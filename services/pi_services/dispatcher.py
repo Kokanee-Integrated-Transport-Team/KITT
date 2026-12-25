@@ -45,7 +45,7 @@ __all__ = [
 
 # TODO values below have no source document. The owner must confirm them (design open questions 5 and 7).
 HANDSHAKE_QUIET_S = 2.0   # quiet window that ends the <S> and <Q> lists on a live link
-MALFORMED_LIMIT = 5       # consecutive unrecognised lines before HALTED(framing_errors)
+MALFORMED_LIMIT = 5       # consecutive unrecognized lines before HALTED(framing_errors)
 
 HALT_STARTUP = "startup"
 HALT_LINK_DOWN = "link_down"
@@ -223,7 +223,9 @@ def evaluate(req: DispatchRequest, dmap: dm.DispatchMap, snap: DispatchSnapshot)
     if snap.live and snap.handshake_done and target.confirm == "sensor":  # P5
         if dmap.sensors[target.confirm_sensor].vpin not in snap.declared:
             return _perm("refused:sensor_undeclared")
-    if snap.live:  # P6
+    if snap.live:  # P6: no live target without an occupancy check on its blocks (D-001, D-222)
+        if not target.blocks or target.ex_kind == "sequence":
+            return _perm("refused:no_occupancy_sensor")
         for block_name in target.blocks:
             if dmap.blocks[block_name].occupancy_sensor is None:
                 return _perm("refused:no_occupancy_sensor")
@@ -595,7 +597,7 @@ class Dispatcher:
             self._sensor_uncertain(reply, now)
             return
         self._malformed += 1
-        self._log.warning("unrecognised reply line: %r", reply)
+        self._log.warning("unrecognized reply line: %r", reply)
         if self._malformed >= MALFORMED_LIMIT:
             self._halt_with(HALT_FRAMING)
 

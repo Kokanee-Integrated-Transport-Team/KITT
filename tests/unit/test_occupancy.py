@@ -4,17 +4,31 @@ test with fixed seeds: the engine never says CLEAR for a block a simulated train
 halts a correct run. Pure logic: no window, no device, no clock. Then KITT LINK's tracker
 (link_occupancy.py), fed with made-up tapped lines, and the files it shares, in a temporary folder."""
 
+import json
 import pathlib
 from dataclasses import replace
 import random
 import tempfile
 import unittest
+from unittest import mock
 
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_occupancy as lo
 from services.pi_services import link_signals as sig
 from services.pi_services import occupancy as oc
+
+
+BOOT = "11111111-2222-3333-4444-555555555555"   # this test run's boot id (lo.this_boot is patched to it)
+_boot_patch = mock.patch.object(lo, "this_boot", lambda: BOOT)
+
+
+def setUpModule() -> None:
+    _boot_patch.start()
+
+
+def tearDownModule() -> None:
+    _boot_patch.stop()
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 OVAL = REPO / "kitt" / "layouts" / "oval-4x8"
@@ -25,30 +39,45 @@ ALL_STRAIGHT = {"T1": oc.STRAIGHT, "T2": oc.STRAIGHT, "T3": oc.STRAIGHT, "T4": o
 
 
 def oval_with_b1_commissioned():
-    """The oval's occupancy.toml as it will be once B1's BD20 passes its loco on/off retest. The file itself
-    has B1 uncommissioned (owner, 2026-12-12: the BD20 is unwired); these tests exercise the engine's logic
-    around a trusted detector, so they use this copy."""
+    """The oval's occupancy.toml with B1 marked commissioned. The file itself has B1 uncommissioned (owner,
+    2026-12-12: the BD20 is unwired). B1 is a Mega detector, and no Mega detector's CLEAR is trusted until a
+    presence proof is built (AUD-C1-01), so this copy is NOT a trusted detector: see the next helper."""
     cfg = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)
     b1 = cfg.detectors["west_curve"]
     return replace(cfg, detectors={**cfg.detectors, "west_curve": replace(b1, commissioned=True)})
 
 
+def oval_with_a_trusted_detector():
+    """The oval with a detector on west_curve whose CLEAR the engine can trust, for the tests of its logic
+    around a trusted detector: commissioned, and on a CSB1 sensor input (made-up wiring; it repeats, as B1
+    does). The Rig gives it the power and district proofs."""
+    cfg = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)
+    b1 = cfg.detectors["west_curve"]
+    return replace(cfg, detectors={**cfg.detectors, "west_curve": replace(b1, sensor="csb1:101", commissioned=True)})
+
+
 def config(detected=(), uncommissioned=(), readers=None, pairs=(), reversing=(), reference="north_main.B",
-           repeats=False, holdoff=0.0):
+           repeats=False, holdoff=0.0, uncommissioned_readers=()):
     """A made-up occupancy.toml. ``holdoff``: [timing] clear_holdoff_s (0 here, so a CLEAR counts at once;
-    the hold-off has its own tests)."""
+    the hold-off has its own tests). Readers are commissioned unless named in ``uncommissioned_readers``."""
     data = {"direction": {"cw_reference": reference}, "timing": {"clear_holdoff_s": holdoff},
             "detectors": [{"block": b, "sensor": f"csb1:{100 + i}", "commissioned": True, "repeats": repeats}
                           for i, b in enumerate(detected)]
             + [{"block": b, "sensor": f"csb1:{200 + i}", "commissioned": False} for i, b in enumerate(uncommissioned)],
-            "rfid_readers": [{"id": k, "block": v} for k, v in (readers or {}).items()],
+            "rfid_readers": [{"id": k, "block": v, "commissioned": k not in uncommissioned_readers}
+                             for k, v in (readers or {}).items()],
             "direction_pairs": list(pairs),
             "reversing_sections": list(reversing)}
     return oc.parse_config(data)
 
 
 class Rig:
-    """An engine on a track, stepped like KITT LINK steps it."""
+    """An engine on a track, stepped like KITT LINK steps it.
+
+    The rig PROVES, at every step, what a detector's CLEAR needs (occupancy.Inputs.power and .live): track
+    power on, and every detector's own district live, both since before the first reading. The tests of
+    the engine's logic around a trusted detector rely on that. A test of dead rails or a missing proof
+    changes ``power`` or ``live`` itself; the engine's own default is no proof (DetectorTrustTests)."""
 
     def __init__(self, cfg, track=TRACK, t: float = 1000.0) -> None:
         self.topo = oc.Topo(track, cfg)
@@ -57,6 +86,8 @@ class Rig:
         self.turnouts = {}
         self.trains = {}
         self.report = None
+        self.power = oc.TrackPower(oc.POWER_ON, 0.0)
+        self.live = {block: 0.0 for block in cfg.detectors}
 
     def step(self, detectors=(), rfid=(), dt: float = 1.0, resets=()):
         self.t += dt
@@ -64,7 +95,8 @@ class Rig:
         reads = tuple(oc.RfidRead(r, cab, self.t) for r, cab in rfid)
         trains = tuple(oc.TrainIn(cab, *v) for cab, v in self.trains.items())
         self.state, self.report = oc.update(self.topo, self.state, oc.Inputs(readings, reads, dict(self.turnouts),
-                                                                             trains, tuple(resets)), self.t)
+                                                                             trains, tuple(resets), self.power,
+                                                                             dict(self.live)), self.t)
         return self.report
 
     def place(self, cab, block, direction=None):
@@ -304,11 +336,11 @@ class HaltTests(unittest.TestCase):
         self.assertIn("<!>", report.halt.text)
         self.assertIn("track power stays on", report.halt.text)
         self.assertIsNotNone(rig.step([("east_curve", False)]).halt)       # latched: clearing does not end it
-        state, ok, text, record = oc.acknowledge_halt(rig.state, False, "Pat Example", rig.t)
+        state, ok, text, record = oc.acknowledge_halt(rig.topo, rig.state, False, "Pat Example", rig.t)
         self.assertFalse(ok)
         self.assertIn("admin mode", text)
         self.assertIsNone(record)
-        rig.state, ok, text, record = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, text, record = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         self.assertTrue(ok, text)
         self.assertEqual(record["by"], "Pat Example")
         self.assertEqual(record["blocks"], ["east_curve"])
@@ -317,10 +349,70 @@ class HaltTests(unittest.TestCase):
     def test_an_acknowledged_detection_stays_an_obstacle(self) -> None:
         rig = self.all_detected()
         rig.step([("east_curve", True)])
-        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         report = rig.step()
         self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
         self.assertEqual(report.blocks["east_curve"].source, oc.SENSOR_LOGIC)
+
+    def test_acknowledging_anchors_no_train_where_the_detector_reads_clear(self) -> None:
+        # motion-dispatch finding 15 (occ-2): a ghost there would hide the next detection.
+        rig = self.all_detected()
+        rig.step([("east_curve", True)])
+        rig.step([("east_curve", False)])                              # latched, but the block now reads clear
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertFalse(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertIsNone(report.halt)
+        report = rig.step([("east_curve", True)])                      # a new train no one accounts for
+        self.assertIsNotNone(report.halt)
+        self.assertIn("east_curve", report.halt.blocks)
+
+    def test_acknowledging_during_the_clear_hold_off_keeps_the_block_occupied(self) -> None:
+        rig = self.all_detected(holdoff=5.0)
+        rig.step([("east_curve", True)])
+        rig.step([("east_curve", False)])                              # within the hold-off: still occupied
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertTrue(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+
+    def test_acknowledging_keeps_the_train_where_an_uncommissioned_detector_reads_clear(self) -> None:
+        # round 7 review, fit point 4: a CLEAR from a detector that is not commissioned is not trusted.
+        others = [b for b in BLOCKS if b != "east_curve"]
+        rig = Rig(config(detected=others, uncommissioned=["east_curve"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.step([(b, False) for b in BLOCKS])
+        self.assertIsNotNone(rig.step([("east_curve", True)]).halt)
+        rig.step([("east_curve", False)])
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertTrue(any("east_curve" in tr.footprint() for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertIsNone(report.halt)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+
+    def test_acknowledging_keeps_the_train_where_a_stale_reading_was_clear(self) -> None:
+        # round 7 review, #187 finding 1 and fit point 4: a repeating detector reads CLEAR, then goes
+        # stale before the acknowledgement. Its CLEAR is not trusted, so the block stays OCCUPIED.
+        rig = self.all_detected(repeats=True)
+        rig.step([(b, b == "east_curve") for b in BLOCKS])
+        self.assertIsNotNone(rig.report.halt)
+        rig.step([(b, False) for b in BLOCKS])                         # latched; east_curve reads clear
+        rig.t += 10.0                                                  # longer than stale_s: no reports
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
+        self.assertTrue(ok)
+        self.assertTrue(any(tr.anchor == "east_curve" for tr in rig.state.trains.values()))
+        report = rig.step()
+        self.assertIsNone(report.halt)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+        self.assertEqual(report.blocks["east_curve"].source, oc.LOGIC)
+        report = rig.step([(b, False) for b in BLOCKS])                # fresh again: never CLEAR unchecked
+        self.assertEqual(report.blocks["east_curve"].state, oc.UNKNOWN)
+        self.assertIn("check it by eye", report.blocks["east_curve"].reason)
+        report = rig.step([(b, b == "east_curve") for b in BLOCKS])    # the kept train explains a detection
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
 
     def test_first_reading_is_not_a_change_and_never_halts(self) -> None:
         rig = Rig(config(detected=BLOCKS))
@@ -397,6 +489,52 @@ class HaltTests(unittest.TestCase):
         self.assertIsNotNone(report.halt)
         self.assertIn("DIR-1", report.halt.text)
 
+    def test_an_uncommissioned_reader_is_noted_but_places_no_train(self) -> None:
+        # motion-dispatch finding 17 (occ-4).
+        rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.step([(b, False) for b in BLOCKS])
+        report = rig.step(rfid=[("R1", 6313)])
+        self.assertIsNone(report.halt)
+        self.assertNotIn("6313", report.trains)
+        self.assertNotIn("6313", rig.state.trains)
+        self.assertTrue(any("R1" in w and "not commissioned" in w for w in report.warnings))
+        self.assertEqual(rig.state.rfid_seen, {})
+        self.assertNotEqual(report.blocks["east_curve"].state, oc.CLEAR)
+
+    def test_an_uncommissioned_reader_never_moves_a_placed_train(self) -> None:
+        # round 7 review, #188 finding 1 and fit point 7: a contradicting read still halts, with a note,
+        # and anchors nothing.
+        rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.step([(b, b == "west_curve") for b in BLOCKS])
+        rig.place(6313, "west_curve", oc.CW)
+        rig.trains[6313] = (0, True, None, oc.CW)
+        report = rig.step(rfid=[("R1", 6313)], dt=30)
+        self.assertIsNotNone(report.halt)
+        self.assertIn("two places", report.halt.text)
+        self.assertIn("reader not commissioned", report.halt.text)
+        self.assertEqual(set(report.halt.blocks), {"east_curve", "west_curve"})
+        self.assertEqual(rig.state.trains["6313"].anchor, "west_curve")
+        self.assertEqual(report.trains["6313"].block, "west_curve")
+        self.assertEqual(rig.state.rfid_seen, {})
+
+    def test_an_uncommissioned_reader_keeps_a_block_with_no_detector_from_reading_clear(self) -> None:
+        # round 7 review, #188 finding 1: on the oval most blocks have no detector, so the read can be the
+        # only evidence of a train there.
+        rig = Rig(config(detected=[], readers={"R1": "east_curve"}, uncommissioned_readers=["R1"]))
+        rig.turnouts = dict(ALL_STRAIGHT)
+        rig.confirm("east_curve")
+        self.assertEqual(rig.step().blocks["east_curve"].state, oc.CLEAR)
+        report = rig.step(rfid=[("R1", 6313)])
+        self.assertNotEqual(report.blocks["east_curve"].state, oc.CLEAR)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+        self.assertNotIn("6313", rig.state.trains)                 # no train is placed from the read
+        self.assertEqual(rig.state.rfid_seen, {})
+        report = rig.step(rfid=[("R1", 6313)])                       # a repeat read adds no second train
+        self.assertEqual(sum(1 for tr in rig.state.trains.values() if tr.ghost), 1)
+        self.assertEqual(report.blocks["east_curve"].state, oc.OCCUPIED)
+
     def test_a_train_read_in_two_places_halts(self) -> None:
         rig = Rig(config(detected=BLOCKS, readers={"R1": "east_curve"}))
         rig.turnouts = dict(ALL_STRAIGHT)
@@ -419,6 +557,19 @@ class HaltTests(unittest.TestCase):
         later = rig.step([("south_main", True)]).halt                  # a new reason: halted again
         self.assertFalse(oc.override_active(override, later))
         self.assertEqual(len(later.reasons), 2)
+
+    def test_a_second_unexplained_detection_with_the_same_reason_ends_the_override(self) -> None:
+        # motion-dispatch finding 14 (occ-1): the same reason text must still give the halt a new serial.
+        rig = self.all_detected()
+        first = rig.step([("east_curve", True)]).halt
+        override, _, _ = oc.override_halt(first, True, "CONFIRM", "Pat Example", rig.t)
+        self.assertTrue(oc.override_active(override, first))
+        self.assertTrue(oc.override_active(override, rig.step([("east_curve", False)]).halt))   # no new event
+        second = rig.step([("east_curve", True)]).halt                 # a new train no one accounts for
+        self.assertEqual(second.reasons, first.reasons)                # the same text, listed once
+        self.assertEqual(second.since, first.since)
+        self.assertGreater(second.serial, first.serial)
+        self.assertFalse(oc.override_active(override, second))
 
     def test_two_trains_are_followed_separately(self) -> None:
         rig = self.all_detected(["west_curve", "east_curve"])
@@ -469,8 +620,8 @@ class SensorTrustTests(unittest.TestCase):
         self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
         self.assertIn("stale", report.blocks["west_curve"].reason)
 
-    def test_the_test_track_once_b1_is_commissioned(self) -> None:
-        rig = Rig(oval_with_b1_commissioned())
+    def test_the_test_track_with_a_trusted_detector_on_the_west_curve(self) -> None:
+        rig = Rig(oval_with_a_trusted_detector())
         report = rig.step([("west_curve", False)])
         self.assertEqual(len(report.unknown_blocks()), 5)
         self.assertIn("Occupancy unknown in 5 blocks", oc.unknown_line(report))
@@ -570,7 +721,7 @@ class LongTrainTests(unittest.TestCase):
         self.assertEqual(set(report.halt.blocks), {"north_main", "south_main"})
         for block in ("north_main", "south_main"):
             self.assertEqual(report.blocks[block].state, oc.OCCUPIED, block)
-        rig.state, ok, _, _ = oc.acknowledge_halt(rig.state, True, "Pat Example", rig.t)
+        rig.state, ok, _, _ = oc.acknowledge_halt(rig.topo, rig.state, True, "Pat Example", rig.t)
         self.assertTrue(ok)
         report = rig.step()
         for block in ("north_main", "south_main"):
@@ -684,14 +835,14 @@ class HelperTests(unittest.TestCase):
     def test_automatic_runs_need_every_block_known_clear(self) -> None:
         today = Rig(oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)).step([("west_curve", False)])
         self.assertIn("west_curve is UNKNOWN", oc.refuse_automatic(today, ["west_curve"]))   # B1 uncommissioned
-        rig = Rig(oval_with_b1_commissioned())
+        rig = Rig(oval_with_a_trusted_detector())
         report = rig.step([("west_curve", False)])
         self.assertEqual(oc.refuse_automatic(report, ["west_curve"]), "")
         self.assertIn("north_main is UNKNOWN", oc.refuse_automatic(report, ["west_curve", "north_main"]))
         self.assertIn("no occupancy report", oc.refuse_automatic(None, ["west_curve"]))
 
     def test_siding_rules(self) -> None:
-        cfg = oval_with_b1_commissioned()
+        cfg = oval_with_a_trusted_detector()
         rig = Rig(cfg)
         report = rig.step([("west_curve", False)])
         advice = oc.siding_rule(cfg, "north_bypass", "B", "east_curve", report)
@@ -719,6 +870,18 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(steps[0].status, oc.PENDING)          # B1 uncommissioned until its retest (2026-12-12)
         self.assertEqual(oc.commissioning_checklist(oval_with_b1_commissioned())[0].status, oc.COMMISSIONED)
         self.assertTrue(all(s.trigger and s.expect for s in steps))
+        self.assertEqual({s.status for s in steps if s.kind == "rfid reader"}, {oc.PLACEHOLDER})
+
+    def test_a_reader_is_pending_until_commissioned(self) -> None:
+        cfg = config(readers={"R1": "east_curve", "R2": "west_curve"}, uncommissioned_readers=["R2"])
+        self.assertFalse(cfg.readers["R2"].commissioned)
+        steps = {s.sensor: s for s in oc.commissioning_checklist(cfg) if s.kind == "rfid reader"}
+        self.assertEqual(steps["R1"].status, oc.COMMISSIONED)
+        self.assertEqual(steps["R2"].status, oc.PENDING)
+        oval = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)
+        self.assertFalse(any(r.commissioned for r in oval.readers.values()))
+        with self.assertRaises(oc.OccupancyConfigError):
+            oc.parse_config({"rfid_readers": [{"id": "R1", "block": "east_curve", "commissioned": "yes"}]})
 
     def test_the_sign_off_table_lists_every_sensor(self) -> None:
         cfg = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)
@@ -780,9 +943,32 @@ def tracker(data_dir=None, demo=False, persist=True, watch_csb1=False):
 
 
 def line(state, link, text, ts, history=False):
-    event = lm.Event(ts=ts, link=link, dir="rx", line=text)
+    event = lm.Event(ts=ts, link=link, dir="rx", line=text, mono=None if history else ts)
     event.history = history
     state.ingest(event)
+
+
+# A made-up proof, for these tests only, that every block's district has been live since time 0
+# (Tracker.feed ``live``). KITT LINK itself has no such proof and passes none (DetectorTrustTests).
+LIVE = {block: 0.0 for block in BLOCKS}
+
+
+def power_on(state, mono, wall=None):
+    """What lo.track_power needs to prove track power ON: a tapped program opens the CSB1 port, and the
+    CSB1 then reports power ON for every track (a bare <p1>), both at monotonic ``mono``."""
+    wall = mono if wall is None else wall
+    state.ingest(lm.Event(ts=wall, link="csb1", dir="open", line="", mono=mono))
+    state.ingest(lm.Event(ts=wall, link="csb1", dir="rx", line="<p1>", mono=mono))
+
+
+def trusted_west_curve(state, data_dir):
+    """A tracker on the oval whose west_curve detector can be trusted to say CLEAR: commissioned, on a CSB1
+    sensor input (csb1:101, made-up wiring) that repeats. B1 itself is a Mega detector, and no Mega
+    detector's CLEAR is trusted until a presence proof is built (AUD-C1-01). Feed it <Q 101> / <q 101>
+    on the csb1 link, with ``power_on`` and ``live=LIVE``."""
+    cfg = oc.load_config(OVAL / oc.CONFIG_FILE, BLOCKS)
+    det = replace(cfg.detectors["west_curve"], sensor="csb1:101", commissioned=True)
+    return lo.Tracker(state.layout.diagram, replace(cfg, detectors={"west_curve": det}), data_dir, {}, True, False)
 
 
 class TrackerTests(unittest.TestCase):
@@ -799,6 +985,12 @@ class TrackerTests(unittest.TestCase):
         line(state, "rfid", "OCC B1 OCCUPIED", 101.0, history=True)
         report = track.feed(state, 101.5)
         self.assertIsNone(report.halt)
+        # D-310: a reloaded reading is history only; the block is UNKNOWN until a live report.
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertNotIn("west_curve", track.state.readings)
+        line(state, "rfid", "OCC B1 OCCUPIED", 102.0)
+        report = track.feed(state, 102.2)
+        self.assertIsNone(report.halt)                       # the first live report never halts
         self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
 
     def test_a_live_detection_nobody_accounts_for_halts_and_is_shared(self) -> None:
@@ -921,21 +1113,19 @@ class TrackerTests(unittest.TestCase):
         self.assertFalse(track.drop_train("?99", True, "Pat Example", 103.0)[0])
 
     def test_an_unidentified_train_is_removed_once_its_detector_reads_clear(self) -> None:
-        # B1 commissioned here, whatever the oval's occupancy.toml says today: only a commissioned
-        # detector's CLEAR proves the train left the block.
-        state, track = tracker(self.dir)
-        cfg = track.config
-        cfg = replace(cfg, detectors={**cfg.detectors,
-                                      "west_curve": replace(cfg.detectors["west_curve"], commissioned=True)})
-        track = lo.Tracker(state.layout.diagram, cfg, self.dir, {}, True, False)
-        line(state, "rfid", "OCC B1 CLEAR", 100.0)
-        track.feed(state, 100.2)
-        line(state, "rfid", "OCC B1 OCCUPIED", 101.0)
-        track.feed(state, 101.2)
+        # A trusted detector on west_curve here, whatever the oval's occupancy.toml says today: only a
+        # trusted detector's CLEAR proves the train left the block.
+        state, _ = tracker(self.dir)
+        track = trusted_west_curve(state, self.dir)
+        power_on(state, 99.0)
+        line(state, "csb1", "<q 101>", 100.0)
+        track.feed(state, 100.2, live=LIVE)
+        line(state, "csb1", "<Q 101>", 101.0)
+        track.feed(state, 101.2, live=LIVE)
         self.assertTrue(track.acknowledge(True, "Pat Example", 102.0)[0])
         key, _ = track.unidentified()[0]
-        line(state, "rfid", "OCC B1 CLEAR", 103.0)             # it left B1: KITT now has it in the blocks beyond
-        track.feed(state, 106.0)                               # after the 1 s clear hold-off
+        line(state, "csb1", "<q 101>", 103.0)                  # it left the block: KITT now has it in the blocks beyond
+        track.feed(state, 106.0, live=LIVE)                    # after the 1 s clear hold-off
         self.assertNotIn("west_curve", dict(track.unidentified())[key])
         written = []
         ok, message, record = track.drop_train(key, True, "Pat Example", 107.0, log=written.append)
@@ -978,23 +1168,24 @@ class TrackerTests(unittest.TestCase):
     def test_demo_wiring_follows_a_train_round_the_oval(self) -> None:
         state, track = tracker(None, demo=True)
         t = 100.0
+        power_on(state, t - 1)                 # with track power proven on and (made up) every district live
         for text in ["<H 1 0>", "<H 2 0>", "<H 3 0>", "<H 4 0>", "<Q 101>"] + [f"<q {n}>" for n in range(102, 107)]:
             line(state, "csb1", text, t)
-        track.feed(state, t)
+        track.feed(state, t, live=LIVE)
         line(state, "rfid", "TAG 0A1B2C3D4E", t + 1)                       # the demo tag: 6313, in west_curve
         line(state, "csb1", "<l 6313 0 151 1>", t + 1)                    # running forward
-        report = track.feed(state, t + 1)
+        report = track.feed(state, t + 1, live=LIVE)
         self.assertEqual(report.trains["6313"].block, "west_curve")
         for when, text in ((2, "<Q 103>"), (3, "<q 101>")):
             line(state, "csb1", text, t + when)
-            report = track.feed(state, t + when)
+            report = track.feed(state, t + when, live=LIVE)
         self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)   # a CLEAR counts after the hold-off
-        report = track.feed(state, t + 3 + track.config.clear_holdoff_s)
+        report = track.feed(state, t + 3 + track.config.clear_holdoff_s, live=LIVE)
         self.assertEqual(report.trains["6313"].span, ("north_main",))
         self.assertEqual(report.trains["6313"].direction, oc.CW)
         self.assertIsNone(report.halt)
         line(state, "csb1", "<Q 105>", t + 4)                               # south_main: 6313 cannot be there
-        self.assertIsNotNone(track.feed(state, t + 4).halt)
+        self.assertIsNotNone(track.feed(state, t + 4, live=LIVE).halt)
 
     def test_a_csb1_restart_voids_its_sensors(self) -> None:
         state, track = tracker(None, demo=True)
@@ -1007,20 +1198,20 @@ class TrackerTests(unittest.TestCase):
 
     def test_csb1_detectors_are_unknown_while_the_csb1_link_cannot_be_seen(self) -> None:
         state, track = tracker(None, demo=True, watch_csb1=True)
-        state.ingest(lm.Event(ts=99.0, link="csb1", dir="open", line=""))     # a tapped program opened the port
+        power_on(state, 99.0)                  # a tapped program opened the port; the CSB1 reports power ON
         for text in ["<q 101>", "<q 102>"]:
             line(state, "csb1", text, 100.0)
-        report = track.feed(state, 100.0)
+        report = track.feed(state, 100.0, live=LIVE)
         self.assertEqual(report.blocks["west_curve"].state, oc.CLEAR)
         state.untapped["csb1"] = ["a program KITT does not tap"]            # the port is taken: the link is not seen
-        report = track.feed(state, 101.0)
+        report = track.feed(state, 101.0, live=LIVE)
         self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)       # its CLEAR is not trusted any more
         self.assertTrue(any("CSB1 link not visible" in w for w in report.warnings))
         self.assertEqual(oc.refuse_automatic(report, ["west_curve"]).count("west_curve is UNKNOWN"), 1)
         state.untapped["csb1"] = []                                          # seen again: counts from its next report
-        self.assertEqual(track.feed(state, 102.0).blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertEqual(track.feed(state, 102.0, live=LIVE).blocks["west_curve"].state, oc.UNKNOWN)
         line(state, "csb1", "<q 101>", 103.0)
-        report = track.feed(state, 103.0)
+        report = track.feed(state, 103.0, live=LIVE)
         self.assertEqual(report.blocks["west_curve"].state, oc.CLEAR)
         self.assertIsNone(report.halt)
 
@@ -1033,6 +1224,89 @@ class TrackerTests(unittest.TestCase):
         self.assertEqual(lo.halt_banner(report), "")
         self.assertEqual(lo.unknown_text(None), "")
 
+
+
+class ReportFreshnessTests(unittest.TestCase):
+    """D-358, audit S3: the shared report's age is judged on the monotonic clock, on the same boot only."""
+
+    M, W = 100.0, 1_800_000_000.0     # KITT LINK's monotonic and wall clocks when it writes
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+        state, self.track = tracker(self.dir)
+        line(state, "rfid", "OCC B1 OCCUPIED", self.W)
+        self.track.feed(state, self.M, wall=self.W)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def raw(self) -> dict:
+        return json.loads((self.dir / lo.REPORT_FILE).read_text())
+
+    def rewrite(self, **changes) -> None:
+        raw = self.raw()
+        for key, value in changes.items():
+            if value is None:
+                raw.pop(key, None)
+            else:
+                raw[key] = value
+        lo.write_json_atomic(self.dir / lo.REPORT_FILE, raw)
+
+    def assert_stale(self, now: float, words: str) -> None:
+        report, problem = lo.read_report(self.dir, now)
+        self.assertIn(words, problem)
+        self.assertTrue(all(b.state == oc.UNKNOWN for b in report.blocks.values()))
+
+    def test_the_writer_stamps_mono_and_boot(self) -> None:
+        raw = self.raw()
+        self.assertEqual((raw[lo.MONO_KEY], raw[lo.BOOT_KEY], raw["ts"]), (self.M, BOOT, self.W))
+        self.assertEqual(lo.read_report(self.dir, self.M + 0.5)[1], "")
+
+    def test_a_backward_wall_step_does_not_make_a_stale_report_fresh(self) -> None:
+        # The wall clock steps back 10 min after the write: on the wall clock the report looks 585 s in the
+        # future (the old check passed it as fresh). On the monotonic clock it is 15 s old: stale.
+        self.assertLess((self.W - 600 + 15) - self.raw()["ts"], 0)
+        self.assert_stale(self.M + lo.REPORT_STALE_S + 5, "s old")
+
+    def test_a_forward_wall_step_does_not_make_a_fresh_report_stale(self) -> None:
+        # The wall clock jumps 10 min ahead (NTP sync after boot): 600 s old on the wall clock, 1 s on mono.
+        report, problem = lo.read_report(self.dir, self.M + 1.0)
+        self.assertEqual(problem, "")
+        self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
+
+    def test_a_report_from_another_boot_is_stale(self) -> None:
+        self.rewrite(boot="99999999-0000-0000-0000-000000000000")
+        self.assert_stale(self.M + 0.5, "another boot")
+
+    def test_no_boot_id_here_is_stale(self) -> None:
+        with mock.patch.object(lo, "this_boot", lambda: None):
+            self.assert_stale(self.M + 0.5, "another boot")
+
+    def test_a_missing_stamp_is_stale(self) -> None:
+        for key in (lo.MONO_KEY, lo.BOOT_KEY):
+            with self.subTest(key=key):
+                state, track = tracker(self.dir)
+                line(state, "rfid", "OCC B1 OCCUPIED", self.W)
+                track.feed(state, self.M, wall=self.W)
+                self.rewrite(**{key: None})
+                self.assert_stale(self.M + 0.5, "no monotonic stamp")
+        self.rewrite(mono="soon")
+        self.assert_stale(self.M + 0.5, "no monotonic stamp")
+
+    def test_a_non_finite_stamp_is_stale(self) -> None:
+        # json.loads accepts NaN and Infinity. A NaN stamp with this boot's id fails every age comparison, so
+        # without the guard it would read fresh for ever (D-001).
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(mono=value):
+                self.rewrite(mono=value)
+                self.assertEqual(self.raw()[lo.BOOT_KEY], BOOT)
+                for now in (self.M + 0.5, self.M + 10_000.0):
+                    self.assert_stale(now, "no monotonic stamp")
+
+    def test_a_negative_age_beyond_one_second_is_stale(self) -> None:
+        self.assert_stale(self.M - lo.REPORT_AHEAD_S - 0.5, "ahead")
+        self.assertEqual(lo.read_report(self.dir, self.M - 0.5)[1], "")   # within 1 s: fresh
 
 class PropertyTests(unittest.TestCase):
     """Simulated trains on the oval (and the balloon), with random detectors, turnout knowledge, speeds and
@@ -1202,6 +1476,218 @@ class PropertyTests(unittest.TestCase):
     def test_balloon(self) -> None:
         for seed in range(30):
             self.simulate(1000 + seed, track=balloon(True), turnout_names=("R",), reference="M.B", reversing=("L",))
+
+
+def mono_line(state, link, text, mono, wall):
+    """A live tapped line with both stamps, as KITT LINK receives it since D-358."""
+    state.ingest(lm.Event(ts=wall, link=link, dir="rx", line=text, mono=mono))
+
+
+class TrackerMonotonicClockTests(unittest.TestCase):
+    """US2 (D-358): the engine's hold-off and stale windows run on the tapped lines' ``mono`` stamps and the
+    monotonic ``now``. A wall-clock step of ten minutes either way (an NTP correction, a manual set) between
+    the readings and the feed changes nothing; the monotonic clock still ends each window on time. The
+    wall clock is kept for the shared report's ``ts``, the halt's ``since`` and the audit record's ``ts``."""
+
+    M = 5000.0             # monotonic seconds since boot
+    W = 1_766_000_000.0    # wall clock (Unix seconds) at the same moment
+    STEP = 600.0           # the wall-clock step
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = pathlib.Path(self.tmp.name)
+
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def b1_commissioned(self):
+        """The oval tracker with B1's BD20 commissioned (as in test_an_unidentified_train_is_removed...)."""
+        state, track = tracker(self.dir)
+        cfg = track.config
+        cfg = replace(cfg, detectors={**cfg.detectors,
+                                      "west_curve": replace(cfg.detectors["west_curve"], commissioned=True)})
+        return state, lo.Tracker(state.layout.diagram, cfg, self.dir, {}, True, False)
+
+    def occupied_then_clear(self, wall_at_clear):
+        """B1 reads OCCUPIED (first reading: no halt), then CLEAR one second later; the CLEAR's wall
+        stamp is ``wall_at_clear``. Returns (state, track, hold-off seconds)."""
+        state, track = self.b1_commissioned()
+        mono_line(state, "rfid", "OCC B1 OCCUPIED", self.M, self.W)
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M + 1.0, wall_at_clear)
+        return state, track, track.config.clear_holdoff_s
+
+    def test_a_forward_wall_step_does_not_end_the_clear_hold_off_early(self) -> None:
+        # The CLEAR is stamped before the step; the wall clock then jumps forward ten minutes.
+        state, track, holdoff = self.occupied_then_clear(self.W + 1.0)
+        self.assertGreater(holdoff, 0.2)
+        report = track.feed(state, self.M + 1.2, wall=self.W + 1.2 + self.STEP)
+        self.assertIn("west_curve", track.state.pending_clear)          # still in its hold-off
+        self.assertEqual(report.blocks["west_curve"].state, oc.OCCUPIED)
+        # The monotonic clock ends the hold-off on time.
+        track.feed(state, self.M + 1.0 + holdoff + 0.1, wall=self.W + 1.1 + holdoff + self.STEP)
+        self.assertNotIn("west_curve", track.state.pending_clear)
+        self.assertFalse(track.state.readings["west_curve"][0])
+
+    def test_a_backward_wall_step_does_not_stretch_the_clear_hold_off(self) -> None:
+        # The CLEAR is stamped after the wall clock stepped back ten minutes.
+        state, track, holdoff = self.occupied_then_clear(self.W + 1.0 - self.STEP)
+        track.feed(state, self.M + 1.2, wall=self.W + 1.2 - self.STEP)
+        self.assertIn("west_curve", track.state.pending_clear)
+        track.feed(state, self.M + 1.0 + holdoff + 0.1, wall=self.W + 1.1 + holdoff - self.STEP)
+        self.assertNotIn("west_curve", track.state.pending_clear)       # ended on the monotonic clock
+        self.assertFalse(track.state.readings["west_curve"][0])
+
+    def test_a_wall_step_inside_the_hold_off_either_way_gives_the_same_result(self) -> None:
+        results = []
+        for step in (0.0, self.STEP, -self.STEP):
+            state, track, holdoff = self.occupied_then_clear(self.W + 1.0)
+            for when in (0.3, holdoff / 2, holdoff + 0.1):
+                track.feed(state, self.M + 1.0 + when, wall=self.W + 1.0 + when + step)
+                results.append((step, when, "west_curve" in track.state.pending_clear,
+                                track.report.blocks["west_curve"].state))
+            self.tmp.cleanup()
+            self.tmp = tempfile.TemporaryDirectory()
+            self.dir = pathlib.Path(self.tmp.name)
+        by_step = {}
+        for step, when, pending, shown in results:
+            by_step.setdefault(step, []).append((when, pending, shown))
+        self.assertEqual(by_step[self.STEP], by_step[0.0])
+        self.assertEqual(by_step[-self.STEP], by_step[0.0])
+        self.assertEqual([p for _, p, _ in by_step[0.0]], [True, True, False])
+
+    def trusted_clear(self):
+        """A tracker whose west_curve detector can be trusted (``trusted_west_curve``), with track power
+        proven on, then one CLEAR report at M. Feed it with ``live=LIVE``."""
+        state, _ = tracker(self.dir)
+        track = trusted_west_curve(state, self.dir)
+        power_on(state, self.M - 1.0, self.W - 1.0)
+        mono_line(state, "csb1", "<q 101>", self.M, self.W)               # a trusted CLEAR: the unsafe one to keep
+        return state, track
+
+    def test_a_backward_wall_step_does_not_keep_a_stale_reading_alive(self) -> None:
+        state, track = self.trusted_clear()
+        stale = track.config.stale_s
+        self.assertEqual(track.feed(state, self.M + 0.2, wall=self.W + 0.2, live=LIVE).blocks["west_curve"].state,
+                         oc.CLEAR)
+        # The wall clock steps back ten minutes; no new reading from the detector.
+        report = track.feed(state, self.M + stale + 1.0, wall=self.W + stale + 1.0 - self.STEP, live=LIVE)
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertIn("(stale)", report.blocks["west_curve"].reason)
+
+    def test_a_forward_wall_step_does_not_make_a_fresh_reading_stale(self) -> None:
+        state, track = self.trusted_clear()
+        stale = track.config.stale_s
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2, live=LIVE)
+        report = track.feed(state, self.M + 1.0, wall=self.W + 1.0 + self.STEP, live=LIVE)
+        self.assertNotIn("stale", report.blocks["west_curve"].reason)
+        self.assertEqual(report.blocks["west_curve"].state, oc.CLEAR)
+        # The monotonic clock still makes it stale on time.
+        report = track.feed(state, self.M + stale + 1.0, wall=self.W + stale + 1.0 + self.STEP, live=LIVE)
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+        self.assertIn("(stale)", report.blocks["west_curve"].reason)
+
+    def test_the_shared_report_halt_and_audit_record_keep_the_wall_clock(self) -> None:
+        state, track = self.b1_commissioned()
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M, self.W)
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        mono_line(state, "rfid", "OCC B1 OCCUPIED", self.M + 1.0, self.W + 1.0)
+        report = track.feed(state, self.M + 1.2, wall=self.W + 1.2)
+        self.assertIsNotNone(report.halt)
+        self.assertEqual(report.ts, self.W + 1.2)
+        self.assertAlmostEqual(report.halt.since, self.W + 1.0, places=6)    # the reading's moment, wall clock
+        raw = json.loads((self.dir / lo.REPORT_FILE).read_text())
+        self.assertEqual(raw["ts"], self.W + 1.2)
+        self.assertAlmostEqual(lo.load_halt(self.dir).since, self.W + 1.0, places=6)
+        # The halt's since stays put on later feeds, after a wall step too.
+        report = track.feed(state, self.M + 2.0, wall=self.W + 2.0 + self.STEP)
+        self.assertAlmostEqual(report.halt.since, self.W + 1.0, places=6)
+        self.assertEqual(report.ts, self.W + 2.0 + self.STEP)
+        written = []
+        ok, message, record = track.acknowledge(True, "Pat Example", self.M + 3.0, log=written.append,
+                                                wall=self.W + 3.0 + self.STEP)
+        self.assertTrue(ok, message)
+        self.assertEqual(written, [record])
+        self.assertEqual(record["ts"], self.W + 3.0 + self.STEP)
+        self.assertEqual(track.report.ts, self.W + 3.0 + self.STEP)
+
+    def test_lines_reloaded_from_the_log_are_placed_by_their_wall_clock_age(self) -> None:
+        state, track = self.b1_commissioned()
+        old = lm.Event(ts=self.W - 2.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=123.0)
+        old.history = True                     # its mono stamp (from another run) is not used
+        track._clocks(self.M, self.W)
+        self.assertAlmostEqual(track._at(old), self.M - 2.0, places=6)
+        state.ingest(old)
+        report = track.feed(state, self.M, wall=self.W)
+        self.assertIsNone(report.halt)
+        self.assertNotIn("west_curve", track.state.readings)          # D-310: history only
+        self.assertEqual(report.blocks["west_curve"].state, oc.UNKNOWN)
+
+    def test_a_reloaded_clear_dated_after_the_wall_clock_never_reads_clear(self) -> None:
+        # A boot before NTP sync: the wall clock is 5 min behind the last logged Mega CLEAR.
+        state, track = self.b1_commissioned()
+        old = lm.Event(ts=self.W + 300.0, link="rfid", dir="rx", line="OCC B1 CLEAR")
+        old.history = True
+        track._clocks(self.M, self.W)
+        self.assertLessEqual(track._at(old), self.M)                    # never stamped in the future
+        state.ingest(old)
+        report = track.feed(state, self.M, wall=self.W)
+        self.assertIn(report.blocks["west_curve"].state, (oc.UNKNOWN, oc.OCCUPIED))
+        # NTP steps the wall clock forward; no new reading from the Mega.
+        for when in (1.0, 3.0, track.config.stale_s + 1.0, 60.0):
+            report = track.feed(state, self.M + when, wall=self.W + when + self.STEP)
+            self.assertIn(report.blocks["west_curve"].state, (oc.UNKNOWN, oc.OCCUPIED), when)
+
+    def test_a_latched_halt_that_gets_another_reason_keeps_its_since(self) -> None:
+        state, track = self.b1_commissioned()
+        track.feed(state, self.M, wall=self.W)
+        base = track.report
+
+        def with_halt():
+            """A report holding the latched halt, as the engine returns one."""
+            return oc.Report(base.blocks, base.trains, (), track.state.halt, 0.0)
+
+        track._clocks(self.M + 1.0, self.W + 1.0)
+        track.state.halt = oc.Halt(1, ("first",), ("west_curve",), self.M + 1.0)   # as the engine latches it
+        track.state.serial = 1
+        self.assertAlmostEqual(track._stamp(with_halt()).halt.since, self.W + 1.0, places=6)
+        # A second reason: a new serial, the since copied (already wall clock), as Engine.halt does.
+        old = track.state.halt
+        track.state.halt = oc.Halt(2, old.reasons + ("second",), old.blocks, old.since)
+        track._clocks(self.M + 5.0, self.W + 5.0 + self.STEP)
+        stamped = track._stamp(with_halt())
+        self.assertAlmostEqual(stamped.halt.since, self.W + 1.0, places=6)
+        self.assertEqual(stamped.halt.serial, 2)
+        # Once acknowledged, the next halt is new and converted again.
+        track.state.halt = None
+        track._stamp(with_halt())
+        track.state.halt = oc.Halt(3, ("third",), ("west_curve",), self.M + 6.0)
+        self.assertAlmostEqual(track._stamp(with_halt()).halt.since, self.W + 6.0 + self.STEP, places=6)
+
+    def test_a_saved_halt_that_gets_a_new_reason_keeps_its_since(self) -> None:
+        state, track = self.b1_commissioned()
+        mono_line(state, "rfid", "OCC B1 CLEAR", self.M, self.W)
+        track.feed(state, self.M + 0.2, wall=self.W + 0.2)
+        mono_line(state, "rfid", "OCC B1 OCCUPIED", self.M + 1.0, self.W + 1.0)
+        self.assertIsNotNone(track.feed(state, self.M + 1.2, wall=self.W + 1.2).halt)
+        # KITT LINK restarts (a new boot: another monotonic origin) and loads the latch.
+        state2, again = self.b1_commissioned()
+        saved = again.state.halt
+        self.assertAlmostEqual(saved.since, self.W + 1.0, places=6)
+        again.feed(state2, 50.0, wall=self.W + 100.0)
+        again.state.halt = oc.Halt(saved.serial + 1, saved.reasons + ("another",), saved.blocks, saved.since)
+        again._clocks(51.0, self.W + 101.0)
+        again.report = again._stamp(again.report)
+        again._save(51.0 + lo.REPORT_EVERY_S)
+        self.assertAlmostEqual(again.report.halt.since, self.W + 1.0, places=6)
+        self.assertAlmostEqual(lo.load_halt(self.dir).since, self.W + 1.0, places=6)
+
+    def test_kitt_link_feeds_the_engine_the_monotonic_clock(self) -> None:
+        source = (REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")
+        self.assertIn("occ.feed(state, occ_now, pending_blocks(state, roster, occ_now), wall=now)", source)
+        self.assertIn("occ_now = mono_clock()", source)
+        self.assertIn("lm.pump(state, source, log, now, occ_now)", source)
+        self.assertNotIn("occ.feed(state, now,", source)
 
 
 if __name__ == "__main__":

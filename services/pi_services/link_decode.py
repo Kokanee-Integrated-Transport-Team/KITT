@@ -69,6 +69,21 @@ _LAMP_LETTERS = {
 }
 _LAMP_REPLIES = {"green": "G", "blink": "B", "red": "R", "flash": "F", "yellow": "Y", "dark": "O"}
 _BAD_RE = re.compile(r"^BAD (0x[0-9A-Fa-f]{2})$")
+# The Pi temperature bar (kitt_mega 2, docs/pi-temp-bar.md): a..m steady, n..y top blinking, z unknown.
+_BAR_STEADY, _BAR_BLINK = "abcdefghijklm", "nopqrstuvwxy"
+_BAR_OK_RE = re.compile(r"^OK bar (?:(\d{1,2})( blink)?|unknown)$")
+# A PCA9685 LED board on the Mega's I2C (kitt_mega): "FAULT bar i2c 0x43 no_answer", "OK bar i2c 0x43".
+_BOARD_RE = re.compile(r"^(FAULT|OK) ([a-z_]+) i2c 0x([0-9A-Fa-f]{2})(?: ([a-z_]+))?$")
+_BOARD_REASONS = {"no_answer": "it does not answer", "refused": "it refused the data", "timeout": "the I2C bus timed out",
+                  "bus_error": "I2C bus error",
+                  "reset": "it had lost its settings (a power cut?) and is being set up again"}
+
+
+def _bar_words(lit: Optional[int], blink: bool = False) -> str:
+    if lit is None:
+        return "unknown (LED 1 slow-blinking)"
+    words = f"{lit} LED{'s' if lit != 1 else ''} lit"
+    return words + (", the top one blinking (very hot)" if blink else "")
 
 _RFID_ERRORS = {
     "frame_length": "a tag frame had the wrong length",
@@ -232,9 +247,29 @@ def describe_rfid(direction: str, line: str) -> Meaning:
             return Meaning(f"track-power lamp: {_LAMP_LETTERS[line]}", POWER)
         if line == "?":
             return Meaning("ask the Mega which firmware it runs", OTHER)
+        if len(line) == 1 and line in _BAR_STEADY:
+            return Meaning(f"Pi temperature bar: {_bar_words(_BAR_STEADY.index(line))}", DIAG)
+        if len(line) == 1 and line in _BAR_BLINK:
+            return Meaning(f"Pi temperature bar: {_bar_words(_BAR_BLINK.index(line) + 1, True)}", DIAG)
+        if line == "z":
+            return Meaning(f"Pi temperature bar: {_bar_words(None)}", DIAG)
     if direction == "rx":
         if line.startswith("OK ") and line[3:] in _LAMP_REPLIES:
             return Meaning(f"lamp shows {_LAMP_LETTERS[_LAMP_REPLIES[line[3:]]]}", POWER)
+        board = _BOARD_RE.match(line)
+        if board:
+            what, name, addr, reason = board.groups()
+            if what == "FAULT":
+                why = _BOARD_REASONS.get(reason or "", reason or "unknown reason")
+                return Meaning(f"{name} LED board (0x{addr.upper()}) fault: {why}; its lights are off until it answers",
+                               ERROR)
+            return Meaning(f"{name} LED board (0x{addr.upper()}) answers again; its lights are back", DIAG)
+        bar = _BAR_OK_RE.match(line)
+        if bar:
+            lit = int(bar.group(1)) if bar.group(1) is not None else None
+            return Meaning(f"temperature bar shows {_bar_words(lit, bool(bar.group(2)))}", DIAG)
+        if line == "WATCHDOG bar":
+            return Meaning("temperature bar watchdog: no letter for 5 s, now unknown", DIAG)
         if line == "WATCHDOG flash":
             return Meaning("lamp watchdog: no letter for 3 s, now red flashing (unknown)", POWER)
         bad = _BAD_RE.match(line)
@@ -288,6 +323,22 @@ def describe(link: str, direction: str, line: str, note: str = "") -> Meaning:
 class Fact:
     value: str
     ts: float
+    mono: Optional[float] = None    # monotonic stamp of the line (None: unstamped or reloaded)
+
+
+AGE_UNKNOWN = "time not known"
+
+
+def mono_age(now: float, mono: Optional[float]) -> Optional[float]:
+    """Seconds from a monotonic stamp to the monotonic ``now``, or None when the stamp is not known
+    (an unstamped line, or one reloaded from the log). A wall clock step never makes an age (UL6)."""
+    return None if mono is None else now - mono
+
+
+def age_text(fmt_age, now: float, mono: Optional[float]) -> str:
+    """``fmt_age`` of the monotonic age, or AGE_UNKNOWN when the stamp is not known."""
+    age = mono_age(now, mono)
+    return AGE_UNKNOWN if age is None else fmt_age(age)
 
 
 @dataclass
@@ -301,6 +352,7 @@ class LastSeen:
     estop_sent: Optional[Fact] = None
     links: dict = field(default_factory=dict)   # link -> Fact("open"/"closed"/"LINK DOWN")
     power_tracks: dict = field(default_factory=dict)   # "" (all tracks) or a track -> "ON"/"OFF"
+    power_before_bare: dict = field(default_factory=dict)   # track letters/names just before the last bare entry
 
     def _power_text(self) -> str:
         """One power word for the header. The CSB1 answers a power change with a burst such as
@@ -316,13 +368,13 @@ class LastSeen:
         parts += [f"{t} {v}" for t, v in self.power_tracks.items() if t and v != overall]
         return ", ".join(parts)
 
-    def update(self, link: str, direction: str, line: str, ts: float) -> None:
+    def update(self, link: str, direction: str, line: str, ts: float, mono: Optional[float] = None) -> None:
         line = line.strip()
         if direction in ("open", "close", "linkdown"):
-            self.links[link] = Fact({"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction], ts)
+            self.links[link] = Fact({"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction], ts, mono)
             return
         if link == "csb1" and direction == "tx" and line == "<!>":
-            self.estop_sent = Fact("e-stop sent", ts)
+            self.estop_sent = Fact("e-stop sent", ts, mono)
             return
         if direction != "rx":
             return
@@ -333,18 +385,25 @@ class LastSeen:
                 state = power or {"0": "OFF", "1": "ON", "2": "ON"}[match.group(1)]
                 track = "" if power or not match.group(2) else match.group(2)
                 if not track:
+                    # the letters reported just before a bare entry, kept so a reader can refuse a letter that
+                    # was OFF and has not been reported ON since ('<p1 A> <p0 B> <p1>')
+                    # a letter that was not ON stays until it is reported ON, even across a second bare entry
+                    kept = {t: v for t, v in self.power_before_bare.items()
+                            if v != "ON" and self.power_tracks.get(t) != "ON"}
+                    self.power_before_bare = {**kept, **{t: v for t, v in self.power_tracks.items() if t}}
                     self.power_tracks = {}
                 self.power_tracks[track] = state
-                self.power = Fact(self._power_text(), ts)
+                self.power = Fact(self._power_text(), ts, mono)
             elif line.startswith("<iDCC-EX"):
-                self.csb1_restart = Fact("restart seen", ts)
+                self.csb1_restart = Fact("restart seen", ts, mono)
                 self.power_tracks = {}
-                self.power = Fact("unknown (CSB1 restarted)", ts)
+                self.power_before_bare = {}
+                self.power = Fact("unknown (CSB1 restarted)", ts, mono)
             else:
                 loco = parse_loco(line)
                 if loco and loco.cab == WATCH_LOCO:
-                    self.loco = Fact(loco.describe(), ts)
+                    self.loco = Fact(loco.describe(), ts, mono)
         elif link == "rfid":
             match = _TAG_RE.match(line)
             if match:
-                self.tag = Fact(match.group(1).upper(), ts)
+                self.tag = Fact(match.group(1).upper(), ts, mono)

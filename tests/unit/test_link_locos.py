@@ -22,7 +22,7 @@ def demo_state() -> lm.MonitorState:
 
 
 def feed(state, ts, line, direction="rx", prog=""):
-    state.ingest(lm.Event(ts=ts, link="csb1", dir=direction, line=line, prog=prog))
+    state.ingest(lm.Event(ts=ts, link="csb1", dir=direction, line=line, prog=prog, mono=ts))
 
 
 class LocoBookTests(unittest.TestCase):
@@ -63,6 +63,103 @@ class LocoBookTests(unittest.TestCase):
         feed(state, 3.0, "<t 6313 0 1>", "tx", "supervised_lap")
         self.assertEqual(llo.control(seen, 4.0), (llo.MANUAL, "manual: supervised_lap"))
         self.assertEqual(llo.control(llo.LocoSeen(1), 4.0)[0], llo.UNKNOWN_CONTROL)
+
+
+class MonotonicWindowTests(unittest.TestCase):
+    """Audit S5: the automation and active windows run on the events' ``mono`` stamps; the wall clock (``ts``)
+    is for display only, so a wall-clock step neither ends a lap window early nor extends one."""
+
+    WALL0 = 1_766_275_200.0      # 2025-12-21 00:00 UTC
+
+    @staticmethod
+    def event(state, wall, mono, line, direction="rx", prog="", history=False):
+        event = lm.Event(ts=wall, link="csb1", dir=direction, line=line, prog=prog, mono=mono)
+        event.history = history
+        state.ingest(event)
+
+    def test_a_forward_wall_step_does_not_end_the_lap_window_early(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, 100.0, "</ START 101>", "tx", "lap_scheduler")
+        seen = state.locos.locos[6313]
+        until = seen.automation.until
+        self.assertEqual(seen.automation.since, 100.0)
+        self.assertEqual(seen.automation.wall, self.WALL0)
+        # NTP steps the wall clock 10 min forward 5 s into the lap; the next report has the new wall time.
+        self.event(state, self.WALL0 + 600 + 5, 105.0, "<l 6313 0 151 0>")
+        self.assertIsNotNone(state.locos.automation(seen, 106.0))
+        self.assertEqual(llo.control(seen, 106.0)[0], llo.AUTOMATION)
+        self.assertIsNotNone(state.locos.automation(seen, until))
+        self.assertIsNone(state.locos.automation(seen, until + 0.001))
+
+    def test_a_backward_wall_step_does_not_extend_the_lap_window(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, 100.0, "</ START 101>", "tx", "lap_scheduler")
+        seen = state.locos.locos[6313]
+        until = seen.automation.until
+        self.event(state, self.WALL0 - 600, 110.0, "<l 6313 0 151 0>")      # wall stepped back 10 min
+        self.assertEqual(seen.automation.until, until)
+        self.assertIsNone(state.locos.automation(seen, until + 0.001))
+
+    def test_the_active_window_ends_on_time_on_mono(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, 100.0, "<l 3176 0 5 0>")
+        self.event(state, self.WALL0 + 3600, 101.0, "<t 1 3176 5 0>", "tx", "usbmon")   # wall an hour ahead
+        self.assertEqual([s.cab for s in state.locos.active(101.0 + llo.ACTIVE_S)], [3176])
+        self.assertEqual(state.locos.active(101.0 + llo.ACTIVE_S + 0.001), [])
+
+    def test_lines_with_no_mono_never_count_as_recent_activity(self) -> None:
+        state = lm.MonitorState()
+        self.event(state, self.WALL0, None, "<l 3176 0 5 0>", history=True)          # reloaded from the log
+        self.event(state, self.WALL0, None, "<t 1 6313 20 1>", "tx", "usbmon", history=True)
+        self.event(state, self.WALL0, None, "</ START 101>", "tx", "lap_scheduler", history=True)
+        self.assertEqual(state.locos.active(0.0), [])
+        self.assertIsNone(state.locos.automation(state.locos.locos[6313], 0.0))
+        self.assertEqual(llo.speed_text(state.locos.locos[3176]), ("4/126", "REV"))    # still shown
+        self.event(state, self.WALL0 + 1, 50.0, "<l 3176 0 5 0>")                  # then a live report
+        self.assertEqual([s.cab for s in state.locos.active(51.0)], [3176])
+
+
+class SafeStartTests(unittest.TestCase):
+    """The supervised lap's and drive's clear step (PR 124) must not make every roster loco "active"."""
+
+    PROG = "lap_scheduler supervised --drive"
+
+    def test_same_strings_as_the_lap(self) -> None:
+        from services.pi_services import supervised_lap as sl
+        self.assertEqual(llo.SAFE_START_TX, frozenset(sl.SPEED_ZERO))
+
+    def test_clear_step_leaves_only_the_lap_loco_active(self) -> None:
+        state = lm.MonitorState()
+        for i, line in enumerate(["<0>", "</ KILL ALL>", "<t 6313 0 1>", "<t 3176 0 1>", "<t 645 0 1>",
+                                  "<t 688 0 1>", "<!>", "<m 645 0 0>", "</ FREE 1>"]):
+            feed(state, 1.0 + i / 10, line, "tx", self.PROG)
+        for cab in (6313, 3176, 645, 688):                         # <!> reports every loco it knows at e-stop
+            feed(state, 2.0, f"<l {cab} 0 129 0>")
+        self.assertEqual(state.locos.active(3.0), [])               # nothing is "on the track" from that
+        feed(state, 4.0, "<t 645 4 1>", "tx", self.PROG)            # the drive's own loco really moves
+        feed(state, 4.1, "<l 645 0 133 0>")
+        self.assertEqual([s.cab for s in state.locos.active(5.0)], [645])
+        self.assertEqual(llo.control(state.locos.locos[645], 5.0), (llo.MANUAL, f"manual: {self.PROG}"))
+        self.assertTrue(state.locos.locos[6313].state.estop)        # the e-stop is still shown for each loco
+
+    def test_a_known_loco_estopped_after_ageing_out_is_active_again_and_stopped(self) -> None:
+        # Another program drove 3176 at one speed for over ACTIVE_S, so it aged out; then <!> stopped it. The
+        # e-stop report must bring it back (stopped), so occupancy sees speed 0, not a train that may be moving.
+        from services.pi_services import link_occupancy as lo
+        state = lm.MonitorState()
+        feed(state, 1.0, "<t 3176 39 1>", "tx", "throttle")
+        feed(state, 1.1, "<l 3176 0 168 0>")                       # forward, step 39
+        later = 1.1 + llo.ACTIVE_S + 60
+        self.assertEqual(state.locos.active(later), [])
+        feed(state, later, "<l 3176 0 129 0>")                      # <!>: forward e-stop
+        self.assertEqual([s.cab for s in state.locos.active(later + 1)], [3176])
+        trains = lo.Tracker._trains(None, state, later + 1)
+        self.assertEqual([(t.cab, t.speed) for t in trains], [(3176, 0)])
+
+    def test_another_program_sending_speed_0_still_counts(self) -> None:
+        state = lm.MonitorState()
+        feed(state, 1.0, "<t 3176 0 1>", "tx", "throttle")
+        self.assertEqual([s.cab for s in state.locos.active(2.0)], [3176])
 
 
 class RosterTests(unittest.TestCase):
@@ -126,7 +223,9 @@ class RosterTests(unittest.TestCase):
         roster = self.roster()
         self.assertEqual({i: e.type for i, e in roster.items()},
                          {6313: "beer", 3176: "beer", 645: "freight", 688: "freight"})
-        self.assertEqual([llo.priority(roster[i]) for i in (6313, 3176, 645, 688)], [1, 1, 2, 2])
+        # Owner, 2026-12-12: a beer train ranks as beer only on a delivery, otherwise as freight.
+        self.assertEqual([llo.priority(roster[i]) for i in (6313, 3176, 645, 688)], [2, 2, 2, 2])
+        self.assertEqual([llo.priority(roster[i], on_delivery=True) for i in (6313, 3176, 645, 688)], [1, 1, 2, 2])
         self.assertEqual(llo.priority(llo.RosterLoco(5, type="passenger")), 3)
         self.assertEqual(llo.priority(llo.RosterLoco(5)), llo.NO_TYPE_PRIORITY)
         self.assertEqual(llo.priority(None), llo.NO_TYPE_PRIORITY)
@@ -143,7 +242,7 @@ class RosterTests(unittest.TestCase):
         self.assertEqual(llo.type_name(None), "NO TYPE")
         for name in llo.TYPE_NAMES.values():
             self.assertEqual(name, name.upper())
-        self.assertEqual(llo.type_text(self.roster()[3176]), "PRECIOUS CARGO · priority 1 (highest)")
+        self.assertEqual(llo.type_text(self.roster()[3176]), "PRECIOUS CARGO · priority 2 (1 on a delivery)")
 
     def test_priority_text_and_key(self) -> None:
         self.assertEqual([llo.priority_text(p) for p in llo.PRIORITIES], ["1 (highest)", "2", "3 (lowest)"])

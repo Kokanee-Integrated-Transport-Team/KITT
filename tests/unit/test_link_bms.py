@@ -42,7 +42,8 @@ class JoinTests(unittest.TestCase):
     def test_inventory_items_join_their_devices(self) -> None:
         g = groups(())
         self.assertEqual(len(g.units_of("fridge")), 6)
-        self.assertEqual(len(g.units_of("power_leds")), 3)
+        self.assertEqual(len(g.units_of("detectors")), 5)
+        self.assertEqual(g.units_of("power_leds"), [])       # its LEDs sit on pin-level places (test-track.toml)
         self.assertEqual(g.units_of("mains"), [])
         self.assertEqual(g.systems_of("fridge"), {bms.UNASSIGNED})       # no tags yet: Unassigned
         self.assertEqual(g.areas_of("fridge"), set())
@@ -61,6 +62,11 @@ class JoinTests(unittest.TestCase):
         g = groups()
         self.assertNotIn("OLD-01", g.tags_of("loadcell"))
         self.assertEqual(g.systems_of("loadcell"), {bms.UNASSIGNED})
+
+    def test_a_retired_item_never_shows_its_old_stage(self) -> None:
+        g = groups(())
+        self.assertEqual([u.stage for u in g.units_of("pi")], ["RETIRED (2026-12-15)"])     # D-206
+        self.assertNotIn("confirmed", " ".join(t for _s, t in bms.details(SYSTEM, g, "pi", None)))
 
     def test_kinds_come_from_the_inventory_or_the_device(self) -> None:
         g = groups(())
@@ -101,7 +107,7 @@ class JoinTests(unittest.TestCase):
 class FilterTests(unittest.TestCase):
     def test_no_filter_shows_everything(self) -> None:
         v = bms.view(SYSTEM, groups(), bms.Filters())
-        self.assertEqual((len(v.shown), len(v.links), v.stubs), (23, 27, []))
+        self.assertEqual((len(v.shown), len(v.links), v.stubs), (24, 29, []))
 
     def test_layers(self) -> None:
         g = groups()
@@ -109,7 +115,7 @@ class FilterTests(unittest.TestCase):
         self.assertTrue(power.links and all(l.kind == "power" for l in power.links))
         logic = bms.view(SYSTEM, g, bms.Filters(layer="logic"))
         self.assertTrue(logic.links and all(l.kind == "logic" for l in logic.links))
-        self.assertEqual(len(power.links) + len(logic.links), 27)
+        self.assertEqual(len(power.links) + len(logic.links), 29)
         with self.assertRaises(ValueError):
             bms.view(SYSTEM, g, bms.Filters(layer="wires"))
 
@@ -197,7 +203,7 @@ class FilterTests(unittest.TestCase):
     def test_link_totals_follow_the_layer_and_count_stubs(self) -> None:
         g = groups()
         power = bms.Filters(layer="power")
-        self.assertIn("14 of 14 links", bms.view(SYSTEM, g, power).summary(power, g))
+        self.assertIn("16 of 16 links", bms.view(SYSTEM, g, power).summary(power, g))
         sensors = bms.Filters(kinds=frozenset({"sensors"}))
         v = bms.view(SYSTEM, g, sensors)
         self.assertIn(f"(+{len(v.stubs)} to hidden devices)", v.summary(sensors, g))

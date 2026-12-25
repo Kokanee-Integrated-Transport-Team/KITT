@@ -1,5 +1,13 @@
 # KITT – Right Of Way (ROW) Yield Test Plan
 
+> **RETIRED. Do not run this plan.** The EX-RAIL yield logic it tests does not exist in the
+> flashed `myAutomation.ino`, and movement authority is on the Pi (`right_of_way.py`); the plan is
+> obsolete (cirKITT audit F055, `docs/cirkitt/CIRKITT_AUDIT_APPENDIX.md`). The steps that expect
+> turnouts to align automatically in front of a running freight train are struck below. They have no IR
+> foul check (`CLAUDE.md`), no e-stop and no two-person staffing, and nothing runs before the power ban
+> (D-215) is met. The "must pass before enabling Pi automation" claim is struck: this plan is not a gate.
+> The file is kept for the record until the core users vote on removing it (D-209).
+
 ## Purpose
 
 This document defines the formal test procedures used to verify
@@ -54,12 +62,12 @@ All tests are performed with:
 
 ## Preconditions (Required for All Tests)
 
-- EXRAIL firmware compiled and flashed
-- Block detection functioning correctly
-- Turnouts respond reliably
-- Trains are mechanically sound
-- No Pi services running
-- No automatic scheduling enabled
+- ~~EXRAIL firmware compiled and flashed~~
+- ~~Block detection functioning correctly~~
+- ~~Turnouts respond reliably~~
+- ~~Trains are mechanically sound~~
+- ~~No Pi services running~~
+- ~~No automatic scheduling enabled~~
 
 ---
 
@@ -98,15 +106,15 @@ Verify that freight is forced into ROW when Kokanee is dispatched.
 - ROW siding empty
 
 ### Procedure
-1. Request Kokanee mainline route
-2. Observe turnout and block behavior
+1. ~~Request Kokanee mainline route~~
+2. ~~Observe turnout and block behavior~~
 
 ### Expected Result
-- Freight route to mainline is cancelled
-- Turnouts align to ROW siding
-- Freight enters ROW block
-- Freight stops fully within ROW
-- Kokanee route becomes active
+- ~~Freight route to mainline is cancelled~~
+- ~~Turnouts align to ROW siding~~
+- ~~Freight enters ROW block~~
+- ~~Freight stops fully within ROW~~
+- ~~Kokanee route becomes active~~
 
 ### Pass Criteria
 - Freight yields automatically and safely
@@ -165,19 +173,19 @@ Verify ROW is released only after Kokanee clears conflict blocks.
 
 ## Failure Conditions (Must Never Occur)
 
-- Head-on movement on single track
-- Turnout thrown under a train
-- Two trains occupying the same block
-- Freight released before Kokanee clears
-- Kokanee blocked by a yielded freight train
+- ~~Head-on movement on single track~~
+- ~~Turnout thrown under a train~~
+- ~~Two trains occupying the same block~~
+- ~~Freight released before Kokanee clears~~
+- ~~Kokanee blocked by a yielded freight train~~
 
-Any failure requires immediate halt and firmware review.
+~~Any failure requires immediate halt and firmware review.~~
 
 ---
 
 ## Notes
 
-- These tests must pass before enabling Pi automation
+- ~~These tests must pass before enabling Pi automation~~
 - Repeat tests after any EXRAIL changes
 - Document all failures with block and turnout states
 

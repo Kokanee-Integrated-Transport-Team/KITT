@@ -12,6 +12,7 @@ import io
 import logging
 import os
 import pathlib
+import re
 import select
 import tempfile
 import unittest
@@ -24,6 +25,17 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 EXAMPLE_MAP = REPO / "services" / "dispatch" / "map.example.toml"
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 SIGNOFF = "2026-12-07 Alice + Bob"
+
+
+def interlock_manifest() -> dm.Manifest:
+    """The sketch with AUTOMATIONs 10, 20 and 30 restored from their commented-out text. They are out of the
+    sketch until VPINs 40 to 42 exist (review/layouts-exrail.md finding 11); the map checks for automation
+    targets still need testing for when they come back."""
+    lines = SKETCH.read_text(encoding="utf-8").splitlines()
+    first = lines.index('// AUTOMATION(10, "Interlock: main loop")')
+    last = next(i for i, line in enumerate(lines) if line.startswith("// ---- Startup Safety"))
+    restored = [re.sub(r"^// ?", "", line) if first <= i < last else line for i, line in enumerate(lines)]
+    return dm.parse_manifest("\n".join(restored))
 
 QUIET = logging.getLogger("kitt.test.dispatch")
 QUIET.addHandler(logging.NullHandler())
@@ -155,6 +167,8 @@ class ManifestAndLoaderTests(unittest.TestCase):
         manifest = dm.load_sketch_manifest(SKETCH)
         self.assertIn(101, manifest.routes)
         self.assertIn(201, manifest.sequences)
+        self.assertEqual(manifest.automations, {})          # 10, 20, 30 out until VPINs 40 to 42 exist
+        manifest = interlock_manifest()
         self.assertEqual(manifest.automations[10][1], "SENSOR_LOOP_EXIT")
         self.assertEqual(manifest.automations[20][0], frozenset({"BLOCK_MAIN_LOOP", "BLOCK_STAGING_SIDING"}))
 
@@ -213,8 +227,13 @@ class ManifestAndLoaderTests(unittest.TestCase):
         return data
 
     def test_consistent_map_passes_cross_check(self) -> None:
-        manifest = dm.load_sketch_manifest(SKETCH)
+        manifest = interlock_manifest()
         dm.check_against_manifest(dm.parse_map(self.sketch_consistent(map_data(verified=True))), manifest)
+
+    def test_automation_target_is_refused_while_the_automations_are_out(self) -> None:
+        manifest = dm.load_sketch_manifest(SKETCH)
+        with self.assertRaisesRegex(dm.MapError, r"targets\.loop_run\]\.ex_id 10 is not an AUTOMATION"):
+            dm.check_against_manifest(dm.parse_map(self.sketch_consistent(map_data(verified=True))), manifest)
 
     def test_reserve_set_must_match_route_blocks(self) -> None:
         manifest = dm.load_sketch_manifest(SKETCH)
@@ -223,7 +242,7 @@ class ManifestAndLoaderTests(unittest.TestCase):
             dm.check_against_manifest(dm.parse_map(data), manifest)
 
     def test_reserve_set_must_match_automation_blocks(self) -> None:
-        manifest = dm.load_sketch_manifest(SKETCH)
+        manifest = interlock_manifest()
         data = self.sketch_consistent(map_data(verified=True))
         data["targets"]["loop_run"]["blocks"] = []
         with self.assertRaisesRegex(dm.MapError, r"targets\.loop_run\]\.blocks"):
@@ -387,6 +406,13 @@ class StateMachineTests(unittest.TestCase):
         self.assertEqual(halt, dp.HALT_UNKNOWN_AFTER_RESTART)
 
 
+def sensored_map() -> dm.DispatchMap:
+    """The verified map with an occupancy sensor (VPIN 50) on main_loop, so loop_run passes P6 when live."""
+    dmap = build_map(verified=True, signoff=SIGNOFF)
+    blocks = dict(dmap.blocks, main_loop=dataclasses.replace(dmap.blocks["main_loop"], occupancy_sensor=50))
+    return dataclasses.replace(dmap, blocks=blocks)
+
+
 class ValidationRuleTests(unittest.TestCase):
     def setUp(self) -> None:
         self.dmap = build_map(verified=True, signoff=SIGNOFF)
@@ -422,6 +448,25 @@ class ValidationRuleTests(unittest.TestCase):
         result = dp.evaluate(request("loop_run"), self.dmap, snapshot(live=True, sensors={40: dp.INACTIVE}))
         self.assertRefusal(result, "refused:no_occupancy_sensor", True)
 
+    def test_p6_live_route_with_no_blocks_is_refused(self) -> None:
+        # noon_test: route 101 with blocks = []; nothing would check occupancy (finding 1, D-001, D-222)
+        self.assertRefusal(dp.evaluate(request("noon_test"), self.dmap, snapshot(live=True)),
+                           "refused:no_occupancy_sensor", True)
+        self.assertIsNone(dp.evaluate(request("noon_test"), self.dmap, snapshot()))   # dry run unchanged
+
+    def test_p6_live_sequence_is_refused(self) -> None:
+        # SEQUENCE 201 cannot have a confirm sensor or reserved blocks: refused live even with blocks listed
+        for blocks in ((), ("main_loop",)):
+            target = dm.Target("seq", "Sequence 201", "sequence", 201, blocks, "operator", None, True)
+            dmap = dataclasses.replace(sensored_map(), targets={"seq": target})
+            self.assertRefusal(dp.evaluate(request("seq"), dmap, snapshot(live=True, sensors={50: dp.INACTIVE})),
+                               "refused:no_occupancy_sensor", True)
+            self.assertIsNone(dp.evaluate(request("seq"), dmap, snapshot(sensors={50: dp.INACTIVE})))   # dry run
+
+    def test_p6_live_target_with_sensored_blocks_passes(self) -> None:
+        result = dp.evaluate(request("loop_run"), sensored_map(), snapshot(live=True, sensors={40: dp.INACTIVE, 50: dp.INACTIVE}))
+        self.assertIsNone(result)
+
     def test_p7_interlock_route_refused_even_if_built_directly(self) -> None:
         target = dm.Target("bad", "x", "route", 1, (), "operator", None, True)
         dmap = dm.DispatchMap(site=self.dmap.site, blocks=self.dmap.blocks, sensors=self.dmap.sensors, targets={"bad": target})
@@ -441,7 +486,7 @@ class ValidationRuleTests(unittest.TestCase):
         self.assertRefusal(dp.evaluate(request(), self.dmap, snapshot(link="STALE")), "refused:heartbeat_stale", False)
 
     def test_t3_handshake_pending_when_live(self) -> None:
-        self.assertRefusal(dp.evaluate(request(), self.dmap, snapshot(live=True, handshake_done=False)), "refused:handshake_pending", False)
+        self.assertRefusal(dp.evaluate(request("loop_run"), sensored_map(), snapshot(live=True, handshake_done=False, sensors={40: dp.INACTIVE, 50: dp.INACTIVE})), "refused:handshake_pending", False)
 
     def test_t4_one_active_slot(self) -> None:
         self.assertRefusal(dp.evaluate(request(), self.dmap, snapshot(active_holder=5)), "refused:dispatch_active", False)
@@ -453,7 +498,7 @@ class ValidationRuleTests(unittest.TestCase):
         self.assertRefusal(dp.evaluate(request("loop_run"), self.dmap, snapshot(sensors={40: dp.ACTIVE})), "refused:block_occupied", False)
 
     def test_t6_power_must_be_on_when_live(self) -> None:
-        self.assertRefusal(dp.evaluate(request(), self.dmap, snapshot(live=True, power=None)), "refused:track_power_not_on", False)
+        self.assertRefusal(dp.evaluate(request("loop_run"), sensored_map(), snapshot(live=True, power=None, sensors={40: dp.INACTIVE, 50: dp.INACTIVE})), "refused:track_power_not_on", False)
 
     def test_t7_block_claimed_by_active_row(self) -> None:
         self.assertRefusal(dp.evaluate(request("loop_run"), self.dmap, snapshot(sensors={40: dp.INACTIVE}, claimed_blocks=frozenset({"main_loop"}), active_holder=None)), "refused:block_claimed", False)
@@ -1120,12 +1165,14 @@ class DispatcherLiveTests(unittest.TestCase):
 
     def test_live_starts_halted_and_refuses_dispatch(self) -> None:
         clock = FakeClock(0.0)
-        d, transport = live_dispatcher(clock)
+        transport = dp.DryRunTransport(logger=QUIET)
+        d = dp.Dispatcher(sensored_map(), ArmedDouble(transport), live=True, store=object(), clock=clock,
+                          wall=lambda: 0.0, logger=QUIET)      # loop_run passes P6; noon_test is refused there
         self.assertEqual(d.status()["halt"], dp.HALT_STARTUP)
-        rid = d.enqueue("noon_test", "operator-a")
+        rid = d.enqueue("loop_run", "operator-a")
         d.step()
         self.assertEqual(d.get(rid).state, dp.RequestState.REQUESTED)
-        self.assertNotIn("</ START 101>", transport.sent)
+        self.assertFalse(any("START" in line for line in transport.sent))
 
     def test_live_handshake_then_resume_after_startup_halt(self) -> None:
         clock = FakeClock(0.0)

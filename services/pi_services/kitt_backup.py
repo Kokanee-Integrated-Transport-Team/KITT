@@ -42,6 +42,7 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Tuple
 
 from services.pi_services import kitt_users as ku
+from services.pi_services import remote_session as rs
 
 BACKUP_DIR = "backups"
 MANIFEST = "manifest.json"
@@ -329,6 +330,10 @@ def main(argv: Optional[list] = None, out=None, err=None) -> int:
                 print(f"{b.name:<30} {b.kind:<12} {detail}", file=out)
             print(f"{len(backups)} backup(s) in {backups_dir(args.data_dir)}", file=out)
         elif args.restore:
+            remote = rs.remote_reason()      # D-497: a remote session is view only; fails closed
+            if remote:
+                raise BackupError(f"kitt_backup --restore does not run from a remote session ({remote}) under "
+                                  "D-497: run it from a terminal at the layout. Nothing was changed")
             result = restore(args.restore, args.data_dir, by=f"terminal ({getpass.getuser()})")
             print(f"Current state saved as {result.pre_restore.name}.", file=out)
             print(f"Restored from {result.restored_from}: {', '.join(result.restored) or 'nothing'}.", file=out)

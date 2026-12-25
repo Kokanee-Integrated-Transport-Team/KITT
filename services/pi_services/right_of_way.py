@@ -33,9 +33,12 @@ Rules (owner, 2026-12-10):
   caller passes its halt in ``plan(halt=...)`` and this check is not used, so the two never disagree.
 - **Every turnout throw needs the turnout's IR foul sensor to say it is clear.** Those sensors are
   not fitted yet: a missing or unknown reading counts as fouled, so no throw is planned and the
-  train that needed it holds, with the reason.
+  train that needed it holds, with the reason. The same check applies to every turnout a route
+  passes, set or only assumed: no train is sent through a turnout whose IR sensor does not confirm it
+  clear.
 - **Head-on:** two trains heading towards each other. The lower-priority one (the higher number:
-  beer 1, freight 2, passenger 3, no type lowest) turns into the nearest free bypass between them and
+  beer 1 while on a delivery, freight 2, passenger 3, no type lowest; a beer train off a delivery ranks as
+  freight, owner 2026-12-12) turns into the nearest free bypass between them and
   holds until the other has passed. Equal priority: the one closer to a free passing place gives
   way; if that is equal or cannot be worked out, the lower loco number gives way. No free passing
   place between them: both hold.
@@ -48,7 +51,8 @@ Rules (owner, 2026-12-10):
   (``debug=True``): every other train keeps its rules. That train then never gives way and may pass
   others, but still never enters a block that is occupied or holds a train (UNKNOWN only by hand,
   with a warning) and never needs a turnout thrown that is not confirmed clear. Off outside debug is
-  ignored, with a note.
+  ignored, with a note. Where a lost train may be (D-308), it goes in only when driven by hand, and
+  then only with a warning naming the lost train (``lost_train_warning``); every other train keeps out.
 - **A stopped train** (``moving=False``) is an obstacle, not a train on the move: it takes part in no
   head-on meeting, is given no next block, claims nothing and needs no turnout thrown. A train behind
   it still waits (no overtaking), and nothing enters its block.
@@ -99,9 +103,19 @@ def type_name(kind: Optional[str]) -> str:
 PROCEED, DIVERT, HOLD, WAIT = "proceed", "divert", "hold", "wait"
 
 
-def priority_of(kind: Optional[str]) -> Optional[int]:
-    """The priority of a train type word ("beer", "freight", "passenger"); None for no type."""
-    return TYPE_PRIORITY.get((kind or "").strip().lower())
+# Owner, 2026-12-12: a beer train ranks as beer only while on a delivery; otherwise at the lower of the beer
+# and freight priorities (link_locos.priority does the same with an admin's changes).
+OFF_ASSIGNMENT_TYPE = {"beer": "freight"}
+
+
+def priority_of(kind: Optional[str], on_delivery: bool = False) -> Optional[int]:
+    """The priority of a train type word ("beer", "freight", "passenger"); None for no type. A beer train
+    has beer priority only ``on_delivery``, else the lower of beer's and freight's."""
+    kind = (kind or "").strip().lower()
+    rank = TYPE_PRIORITY.get(kind)
+    if rank is not None and not on_delivery and kind in OFF_ASSIGNMENT_TYPE:
+        rank = max(rank, TYPE_PRIORITY[OFF_ASSIGNMENT_TYPE[kind]])
+    return rank
 
 
 def _rank(priority: Optional[int]) -> int:
@@ -144,6 +158,10 @@ class TrainPlan:
     yields_to: Optional[int] = None               # the train it is giving way to
     reason: str = ""
     warning: str = ""                             # e.g. going by hand into a block whose occupancy is UNKNOWN
+    # The IR foul check on the turnouts of the route the train would take, whatever else holds it: why it
+    # may not pass them, or "". Set on every train the planner routes, before any right-of-way hold, so a
+    # debug loco with the rules off still gets it (CLAUDE.md IR foul check: only the rules switch off).
+    turnout_hold: str = ""
 
 
 @dataclass(frozen=True)
@@ -183,6 +201,9 @@ class Plan:
     halt: str = ""                                    # set: everything holds (red banner, admin acknowledgement)
     unaccounted: Tuple[str, ...] = ()                 # the blocks behind a halt
     meets: Tuple[Meet, ...] = ()                      # pass into the next plan(): decisions in progress
+    # Block -> the lost trains that may be in or next to it (D-308). The Throttle warns and audits a rules-off
+    # debug loco going into one of these whatever the plan's action for it.
+    lost_near: Dict[str, str] = field(default_factory=dict)
 
     def get(self, cab: int) -> Optional[TrainPlan]:
         return self.trains.get(cab)
@@ -195,6 +216,14 @@ class Plan:
 def yield_banner(to: str) -> str:
     """The banner the Throttle window shows on a train that must give way. ``to``: "688 (freight)"."""
     return f"YIELDING RIGHT OF WAY to {to}: control returns when it has passed"
+
+
+def lost_train_warning(cab: int, block: str, lost: str) -> str:
+    """The warning for a loco driven by hand in throttle debug with its rules off going into a block a
+    lost train may be in (D-308). ``lost``: the lost trains' numbers, "645" or "645, 688"."""
+    return (f"Warning: KITT does not know where {lost} is, and it may be in or next to {block}. "
+            f"{cab} may go in only because it is driven by hand in throttle debug with its right-of-way "
+            f"rules off: drive at caution and watch for {lost}.")
 
 
 # -- the track ------------------------------------------------------------------------------
@@ -379,6 +408,7 @@ class _Planner:
         self.located = {t.cab: t for t in self.trains if t.block is not None and t.leaving is not None}
         self.train_blocks = {t.block: t.cab for t in self.trains if t.block is not None}
         self.keep_out: Dict[str, str] = {}        # block -> why trains with the rules on keep out of it
+        self.lost_near: Dict[str, str] = {}       # block -> the lost trains that may be in or next to it
         self.acknowledged = frozenset(acknowledged)
         self.meets_in: Dict[FrozenSet[int], Meet] = {m.pair: m for m in meets}
         self.meets_out: Dict[FrozenSet[int], Meet] = {}
@@ -467,11 +497,14 @@ class _Planner:
         maybe = [b for b in self.topo.blocks if b not in self.train_blocks and self.occupancy.get(b, UNKNOWN) != CLEAR]
         if not maybe:
             maybe = list(self.topo.blocks)
-            self.notes.append(f"KITT does not know where {names} is and no block accounts for it: every train holds.")
+            self.notes.append(f"KITT does not know where {names} is and no block accounts for it: every train "
+                              f"keeps out of every block, except a loco driven by hand in throttle debug with "
+                              f"its right-of-way rules off, which may go on only with a warning naming {names}.")
         for block in maybe:
             for b in sorted({block} | self.topo.neighbours(block)):
                 self.keep_out.setdefault(b, f"keeping clear of {names}: KITT does not know where it is "
                                             f"(it may be in {block})")
+                self.lost_near[b] = names
 
     # pairs of trains
     def conflicts(self) -> None:
@@ -651,6 +684,18 @@ class _Planner:
         first = worst[0]
         return _Directive(first.kind, first.reason, first.section, first.track, yields)
 
+    def _ir_problem(self, route: Route) -> str:
+        """Why ``route`` may not be used for the IR foul check, or "": every turnout it passes, set or only
+        assumed, needs its IR foul sensor to confirm it clear (no reading counts as fouled)."""
+        for turnout, position in route.needs:
+            if self.ir_clear.get(turnout) is not True:
+                first = (f"{turnout} would have to be set {position}" if self.turnouts.get(turnout) != position
+                         else f"the route passes {turnout} ({position})")
+                return (first + ", but its IR foul sensor "
+                        + ("says it is fouled" if self.ir_clear.get(turnout) is False
+                           else "does not confirm it clear (no reading counts as fouled)"))
+        return ""
+
     def _choose(self, train: Train, routes: List[Route], track: Optional[str]) -> Optional[Route]:
         if track is not None:
             return next((r for r in routes if r.block == track), None)
@@ -703,28 +748,35 @@ class _Planner:
                 continue
             directive = self._directive(cab)
             yields = directive.yields_to if directive else None
-            if directive is not None and directive.kind in (HOLD, WAIT):
-                result[cab] = TrainPlan(cab, directive.kind, False, yields_to=yields, reason=directive.reason + ".")
-                continue
             routes = self.topo.routes(train.block, train.leaving)
-            diverting = directive is not None and directive.kind == DIVERT
             track = None
+            if (directive is not None and directive.section is not None
+                    and any(r.block in directive.section.tracks for r in routes)):
+                track = directive.track
+            route = self._choose(train, routes, track)
+            # The IR foul check for the route it would take, worked out before any right-of-way hold.
+            ir_problem = self._ir_problem(route) if route is not None else ""
+            turnout_hold = f"{cab} holds: {ir_problem}." if ir_problem else ""
+            if directive is not None and directive.kind in (HOLD, WAIT):
+                result[cab] = TrainPlan(cab, directive.kind, False, yields_to=yields, reason=directive.reason + ".",
+                                        turnout_hold=turnout_hold)
+                continue
+            diverting = directive is not None and directive.kind == DIVERT
             if directive is not None:
                 if train.block in directive.section.tracks:
                     text = (f"{cab} holds in {train.block} until {yields} has passed" if diverting
                             else f"{cab} holds in {train.block} until the other train is in {directive.section.other(train.block)}")
                     result[cab] = TrainPlan(cab, HOLD, False, bypass=directive.track if diverting else None,
-                                            yields_to=yields, reason=f"{directive.reason}. {text}.")
+                                            yields_to=yields, reason=f"{directive.reason}. {text}.",
+                                            turnout_hold=turnout_hold)
                     continue
-                if any(r.block in directive.section.tracks for r in routes):
-                    track = directive.track
-            route = self._choose(train, routes, track)
             lead = (directive.reason + ". ") if directive is not None else ""
             bypass = directive.track if diverting else None
 
             def held(why: str) -> TrainPlan:
                 return TrainPlan(cab, HOLD, False, route.block if route else None, route.entered if route else None,
-                                 route.needs if route else (), bypass, yields, lead + f"{cab} holds: {why}.")
+                                 route.needs if route else (), bypass, yields, lead + f"{cab} holds: {why}.",
+                                 turnout_hold=turnout_hold)
 
             if route is None:
                 result[cab] = held("the track ends ahead of it")
@@ -738,20 +790,24 @@ class _Planner:
             if self.rules(train) and route.block in self.keep_out:
                 result[cab] = held(f"before {route.block}, {self.keep_out[route.block]}")
                 continue
+            lost = "" if self.rules(train) else self.lost_near.get(route.block, "")
+            if lost and not train.manual:            # rules off, not by hand: the lost train's blocks count
+                result[cab] = held(f"before {route.block}, {self.keep_out[route.block]}")
+                continue
             problem = ""
             for turnout, position in route.needs:
                 taken = claimed_turnouts.get(turnout)
                 if taken is not None and taken[0] != position:
                     problem = f"{turnout} is needed {taken[0]} for {taken[1]}"
                     break
-                if self.turnouts.get(turnout) != position and self.ir_clear.get(turnout) is not True:
-                    problem = (f"{turnout} would have to be set {position}, but its IR foul sensor "
-                               + ("says it is fouled" if self.ir_clear.get(turnout) is False
-                                  else "does not confirm it clear (no reading counts as fouled)"))
+                if self.ir_clear.get(turnout) is not True:       # every turnout passed, set or assumed
+                    problem = ir_problem
                     break
             if problem:
                 result[cab] = held(problem)
                 continue
+            if lost:                                 # D-308: by hand, rules off, only with this warning
+                self.notices.append(f"{cab} into {route.block}: {lost_train_warning(cab, route.block, lost)}")
             claimed_blocks[route.block] = cab
             throws = []
             for turnout, position in route.needs:
@@ -761,6 +817,8 @@ class _Planner:
                     authorised.append((turnout, position, cab))
             setting = (" once " + " and ".join(f"{t} is set {p}" for t, p in throws)) if throws else ""
             warning = (unknown_warning(cab, route.block) if not self.clear(route.block) else "")
+            if lost:
+                warning = " ".join(w for w in (warning, lost_train_warning(cab, route.block, lost)) if w)
             result[cab] = TrainPlan(cab, DIVERT if diverting else PROCEED, True, route.block, route.entered,
                                     route.needs, bypass, yields,
                                     lead + f"{cab} may go into {route.block}{setting}." + (f" {warning}" if warning else ""),
@@ -780,7 +838,8 @@ class _Planner:
             elif pair <= present and not pair <= set(self.located):
                 meets[pair] = record
         kept = tuple(meets[k] for k in sorted(meets, key=lambda k: sorted(k)))
-        return Plan(result, tuple(authorised), tuple(self.notices), tuple(self.notes), meets=kept)
+        return Plan(result, tuple(authorised), tuple(self.notices), tuple(self.notes), meets=kept,
+                    lost_near=dict(self.lost_near))
 
 
 def unknown_warning(cab: int, block: str) -> str:

@@ -108,7 +108,9 @@ T5 sensor states just before the START write (section 12).
 - P3 `refused:target_disabled`.
 - P4 `refused:automation_unverified`.
 - P5 `refused:sensor_undeclared` (live, after handshake).
-- P6 `refused:no_occupancy_sensor` (live). No block has an occupancy sensor yet.
+- P6 `refused:no_occupancy_sensor` (live). No block has an occupancy sensor yet. Also refused
+  live: a target whose `blocks` list is empty and every `ex_kind = 'sequence'` target, so no target
+  runs live without an occupancy check on its blocks (D-001, D-222).
 - P7 `refused:interlock_route_direct`.
 - Expiry `expired` (permanent): monotonic age greater than `request_ttl_s`.
 - T1 `refused:halted`. T2 `refused:link_down` or `refused:heartbeat_stale`. T3
@@ -186,7 +188,7 @@ Corrections to the design record:
    CommandStation-EX 5.6.6 for AVR at the time. It has since been built for the CSB1's ESP32 and
    flashed (lap-test.md, "Flashed build").
 3. Open question 16 says the RFID reader is read through another program's server. That is wrong.
-   mega_feed.py reads the Mega's own USB serial port (`/dev/ttyACM0` by default). The CSB1 port is
+   mega_feed.py reads the Mega's own USB serial port (its `/dev/serial/by-id/...` name from `KITT_MEGA_PORT`; there is no default). The CSB1 port is
    separate.
 4. docs/SAFETY.md:11 is a checklist item (e-stop wiring is present and tested). It does not say the
    hardware e-stop is the only verified stop. Cite DEPLOYMENT_READINESS.md:70 instead.

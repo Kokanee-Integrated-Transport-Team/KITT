@@ -1,4 +1,4 @@
-"""Cirkitt Designer's Build outputs (step 4 of docs/cirkitt-designer.md): everything needed to
+"""cirKITT Designer's Build outputs (step 4 of docs/cirkitt-designer.md): everything needed to
 build the wiring, made from the wiring files, never typed twice.
 
 - wire list (CSV): one row per wire, both ends, net, colour, gauge, length, status;
@@ -30,8 +30,8 @@ import sys
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from services.pi_services import cirkitt_edit as ced
 from services.pi_services import cirkitt_model as cm
-from services.pi_services import cirkitt_wire as cw
 from services.pi_services import link_system as ls
 
 DEFAULT_OUT = ls.REPO / "build" / "cirkitt"
@@ -127,7 +127,7 @@ def bom(wiring: cm.Wiring, slack: float = DEFAULT_SLACK) -> List[List[str]]:
 
 
 def netlist(wiring: cm.Wiring) -> str:
-    lines = [f"# KITT netlist from {', '.join(wiring.files) or 'no wiring files'} (Cirkitt Designer).",
+    lines = [f"# KITT netlist from {', '.join(wiring.files) or 'no wiring files'} (cirKITT Designer).",
              "# net: ref.pin (part pin number) ...", ""]
     for net in wiring.nets():
         pins = " ".join(f"{wiring.places[p].ref}.{pin}({wiring.pin((p, pin)).number})" for p, pin in net.pins)
@@ -194,9 +194,7 @@ def write_outputs(wiring: cm.Wiring, folder: pathlib.Path, slack: float = DEFAUL
     written = []
     for name, text in outputs(wiring, slack).items():
         path = folder / name
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_text(text)
-        tmp.replace(path)
+        ced.write_atomic(path, text)             # mkstemp + os.replace: never follows a planted .tmp symlink
         written.append(path)
     return written
 

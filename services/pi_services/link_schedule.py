@@ -6,7 +6,8 @@ Read from what is on disk and in /proc, never from a board:
 - the timed lap test (lap_scheduler serve): its run times and live/dry mode from the running
   process's command line, the last slot it ran from its state file;
 - the supervised lap (run by hand): its log, services/data/supervised_laps.log;
-- the programming-track reader (prog_reader): whether it runs, and its last read from its log;
+- the programming-track reader (prog_reader): whether it runs. It keeps no log: armed, it refuses a
+  redirected output, so an old services/data/prog_reader.log is not shown as its last read;
 - the routes and automations in the sketch flashed to the CSB1 (kitt/ex-csb1/myAutomation.ino);
 - the beer delivery, a PLACEHOLDER until the orchestrator is built.
 
@@ -26,14 +27,16 @@ from dataclasses import dataclass, field
 from typing import List, Optional, Sequence, Tuple
 
 from services.pi_services import link_routes as lro
+from services.utils import kitt_time as kt
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 DATA_DIR = REPO / "services" / "data"
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
-DEFAULT_TIMES = ("08:00", "12:00", "17:00")       # lap_scheduler.DEFAULT_TIMES
+# lap_scheduler.DEFAULT_TIMES, in UTC (D-358, D-382): 15:00, 19:00 and 00:00 UTC are
+# 08:00, 12:00 and 17:00 Vancouver (UTC-7, D-357). 00:00 UTC is on the next UTC day.
+DEFAULT_TIMES = ("15:00", "19:00", "00:00")
 STATE_FILE = "lap_scheduler_state.json"
 SUPERVISED_LOG = "supervised_laps.log"
-PROG_LOG = "prog_reader.log"
 
 RUNNING, STOPPED, ON_DEMAND, ON_CSB1, PLACEHOLDER, PROBLEM = (
     "running", "not running", "on demand", "on the CSB1", "placeholder", "problem")
@@ -42,9 +45,11 @@ _TIME_RE = re.compile(r"^([01]\d|2[0-3]):([0-5]\d)$")
 _DEFINE_RE = re.compile(r"^\s*#define\s+(LAP_TIME_MS|LAP_SPEED)\s+(\d+)\b", re.M)
 _ENTRY_RE = re.compile(r'^\s*(ROUTE|AUTOMATION|SEQUENCE)\((\d+)(?:\s*,\s*"([^"]*)")?\)', re.M)
 _SENDLOCO_RE = re.compile(r"SENDLOCO\((\d+),\s*(\d+)\)")
-# loco=N is written only for a lap with a loco other than 6313 (supervised_lap.append_log).
+# loco=N is written only for a lap with a loco other than 6313; the D-315 fields (exception=D-315 loop=...
+# clear_typed_by=... clear_typed_at=...) only for a lap that used that named exception (supervised_lap.append_log).
 _SUPERVISED_RE = re.compile(r"^(\S+) layout=(\S+) operators=(\S*)(?: loco=\d+)?(?: checklist=\S+)?(?: mute=(\S+))? "
-                            r"result=(.*?) csb1_restart_on_open=\S+$")
+                            r"result=(.*?) csb1_restart_on_open=\S+(?: exception=D-315 loop=\S+ clear_typed_by=\S+ "
+                            r"clear_typed_at=\S+ clear_typed=\"[^\"]*\")?$")
 
 
 @dataclass
@@ -67,6 +72,7 @@ class LapRun:
     operators: str
     result: str
     mute: str = ""          # "Y", "N", "unknown", or "" for laps logged before the Mute question
+    old: bool = False       # logged before D-358 with no zone: read as Vancouver, UTC-7 (D-357, D-380)
 
     @property
     def completed(self) -> bool:
@@ -114,13 +120,16 @@ def parse_times(text: str) -> Tuple[dt.time, ...]:
 
 
 def next_slot(now: dt.datetime, times: Sequence[dt.time]) -> dt.datetime:
-    """The first run time strictly after now (as lap_scheduler.next_slot)."""
+    """The first run time strictly after now, as an aware UTC datetime (as lap_scheduler.next_slot).
+    `now` must be aware; the slots are built per UTC day."""
+    now = now.astimezone(kt.UTC)
     days = (now.date(), now.date() + dt.timedelta(days=1))
-    return min(s for s in (dt.datetime.combine(d, t) for d in days for t in times) if s > now)
+    return min(s for s in (dt.datetime.combine(d, t, tzinfo=kt.UTC) for d in days for t in times) if s > now)
 
 
 def read_last_fired(path: pathlib.Path) -> Tuple[Optional[dt.datetime], str]:
-    """(last slot run, problem). A missing file is no run yet; a damaged one is a problem."""
+    """(last slot run, problem). A missing file is no run yet; a damaged one is a problem. The value is
+    ISO UTC with Z; a value with no zone is an old local record, which the scheduler refuses (D-382)."""
     try:
         raw = pathlib.Path(path).read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -128,9 +137,22 @@ def read_last_fired(path: pathlib.Path) -> Tuple[Optional[dt.datetime], str]:
     except OSError as exc:
         return None, f"cannot read {path.name}: {exc}"
     try:
-        return dt.datetime.fromisoformat(json.loads(raw)["last_fired"]), ""
-    except (ValueError, KeyError, TypeError) as exc:
+        text = json.loads(raw)["last_fired"]
+        value = kt.parse_iso_utc(text, naive=kt.UTC)
+    except (ValueError, KeyError, TypeError, OverflowError) as exc:
         return None, f"{path.name} is damaged ({exc})"
+    if not re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", text.strip()):
+        return None, (f"{path.name} records {text!r} with no zone {kt.OLD_RECORD_NOTE}; the lap scheduler "
+                      "refuses it. Check when the last lap ran, then delete the file only after that slot's grace window has passed (to be safe, after the next slot time), so a reset cannot repeat a lap (D-382)")
+    return value, ""
+
+
+def _ref(value: dt.datetime, now: dt.datetime) -> str:
+    """kt.fmt_ref, or a plain note for a date at the edge of the range (Vancouver time would overflow)."""
+    try:
+        return kt.fmt_ref(value, now)
+    except OverflowError:
+        return f"{value.isoformat()} (out of range)"
 
 
 def read_lap_settings(sketch: pathlib.Path) -> Tuple[Optional[int], Optional[int]]:
@@ -152,13 +174,20 @@ def read_supervised(path: pathlib.Path) -> List[LapRun]:
         match = _SUPERVISED_RE.match(line.strip())
         if match is None:
             continue
+        stamp = match.group(1)
         try:
-            when = dt.datetime.fromisoformat(match.group(1))
-        except ValueError:
+            when = kt.parse_iso_utc(stamp, naive=kt.VANCOUVER)   # aware UTC; old lines are local
+        except (ValueError, OverflowError):
             continue
+        old = not re.search(r"(?:[Zz]|[+-]\d\d:?\d\d)$", stamp)
         runs.append(LapRun(when, match.group(2), match.group(3).replace("+", ", "), match.group(5),
-                           match.group(4) or ""))
+                           match.group(4) or "", old))
     return runs
+
+
+def lap_when(run: LapRun, now: Optional[dt.datetime] = None) -> str:
+    """When a supervised lap ended, in D-358 form, with the old-record note for a pre-D-358 line."""
+    return _ref(run.when, now or kt.utc_now()) + (f" {kt.OLD_RECORD_NOTE}" if run.old else "")
 
 
 def read_last_line(path: pathlib.Path) -> str:
@@ -198,6 +227,12 @@ def _when(value: Optional[dt.datetime], now: dt.datetime) -> str:
     return f"{day} {value.strftime('%H:%M')}"
 
 
+def _utc_ref(t: dt.time) -> str:
+    """A UTC run time with Vancouver (fixed UTC-7, D-357) for reference: 15:00 UTC (08:00 Vancouver, UTC-7)."""
+    v = (t.hour * 60 + t.minute - 7 * 60) % (24 * 60)
+    return f"{t:%H:%M} UTC ({v // 60:02d}:{v % 60:02d} Vancouver, UTC-7)"
+
+
 def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Path = SKETCH,
          proc_root: str = "/proc", names: pathlib.Path = lro.NAMES) -> List[Job]:
     data_dir = pathlib.Path(data_dir)
@@ -206,7 +241,8 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
     lap_text = (f"lights and bell on, horn x3, forward at speed {speed if speed is not None else '?'} for "
                 f"{lap_ms / 1000:g} s, stop, bell and lights off" if lap_ms else "the lap in the CSB1 sketch")
 
-    # Timed lap test
+    # Timed lap test, in UTC. A naive `now` has no known zone, so the UTC clock is read instead.
+    unow = now.astimezone(kt.UTC) if now.tzinfo is not None else kt.utc_now()
     argv = find_process("services.pi_services.lap_scheduler", proc_root)
     serving = argv is not None and "serve" in argv
     times_text = (_flag(argv, "--times") if serving else None) or ",".join(DEFAULT_TIMES)
@@ -224,38 +260,40 @@ def jobs(now: dt.datetime, data_dir: pathlib.Path = DATA_DIR, sketch: pathlib.Pa
     else:
         status = STOPPED
     details = [f"What it does: {lap_text} (ROUTE 101 starts SEQUENCE 201).",
-               f"Run times: {', '.join(t.strftime('%H:%M') for t in times)}"
+               f"Run times: {', '.join(_utc_ref(t) for t in times)}"
                + ("" if serving and _flag(argv, "--times") else " (the default)"),
                "Mode: " + ("LIVE" if live else "dry run (nothing sent)" if serving else "not running"),
                "Live laps are refused by the dispatcher until its store exists (docs/dispatch-design.md).",
                "Start it: python3 -m services.pi_services.lap_scheduler serve"]
     if problem:
         details.insert(0, f"PROBLEM: {problem}")
-    out.append(Job("lap_timed", "Lap test (timed)", "timed", "6313", ", ".join(t.strftime("%H:%M") for t in times),
-                   _when(next_slot(now, times), now) + ("" if serving else " (if started)") if times else "?",
-                   _when(last, now), status, details))
+    out.append(Job("lap_timed", "Lap test (timed)", "timed", "6313",
+                   ", ".join(t.strftime("%H:%M") for t in times) + " UTC" if times else "",
+                   kt.fmt_ref(next_slot(unow, times), unow) + ("" if serving else " (if started)") if times else "?",
+                   _ref(last, unow) if last is not None else "never", status, details))
 
     # Supervised lap
     runs = read_supervised(data_dir / SUPERVISED_LOG)
     done = [r for r in runs if r.completed]
     latest = runs[-1] if runs else None
     out.append(Job("lap_supervised", "Lap test (supervised)", "by hand", "6313", "when someone runs it", "—",
-                   f"{_when(latest.when, now)}: {latest.result}" if latest else "never", ON_DEMAND,
+                   f"{lap_when(latest, unow)}: {latest.result}" if latest else "never", ON_DEMAND,
                    [f"What it does: {lap_text}, with a person confirming ON and GO.",
                     f"Runs logged: {len(runs)}, completed: {len(done)}, cancelled or stopped: {len(runs) - len(done)}."]
-                   + [f"{_when(r.when, now)} · {r.layout} · {r.operators or '?'} · {r.result}" for r in runs[-8:][::-1]]
+                   + [f"{lap_when(r, unow)} · {r.layout} · {r.operators or '?'} · {r.result}" for r in runs[-8:][::-1]]
                    + ["Run it: python3 -m services.pi_services.lap_scheduler supervised --port /dev/ttyUSB0"]))
 
     # PROG track reader
     reader = find_process("services.pi_services.prog_reader", proc_root)
-    line = read_last_line(data_dir / PROG_LOG)
     out.append(Job("prog_reader", "PROG track reader", "watcher", "whatever is on the PROG track",
-                   "when the CSB1 port is free, and after power-on current", "on its own",
-                   line or "nothing logged", RUNNING if reader is not None else STOPPED,
+                   "when the CSB1 port is free, and after power-on current", "after YES at its terminal",
+                   "not recorded", RUNNING if reader is not None else STOPPED,
                    ["Sends <R> to read the loco on the programming track; nothing else.",
-                    "Mode: " + ("live (--arm-live)" if reader is not None and "--arm-live" in reader
+                    "Never started at login. Armed, it asks for YES at its own terminal before each read.",
+                    "Mode: " + ("armed (--arm-live): asks for YES before each read"
+                                if reader is not None and "--arm-live" in reader
                                 else "dry run" if reader is not None else "not running"),
-                    f"Last log line: {line or 'none'}"]))
+                    "Its reads are not logged to a file; they show in the CSB1 pane while KITT LINK runs."]))
 
     # Beer delivery
     out.append(Job("delivery", "Beer delivery", "on order", "not assigned", "when an order comes in", "—", "never",

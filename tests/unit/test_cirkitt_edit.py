@@ -1,4 +1,4 @@
-"""Tests for Cirkitt's draft editor: the TOML writer (cirkitt_toml.py), the draft model with undo
+"""Tests for cirKITT's draft editor: the TOML writer (cirkitt_toml.py), the draft model with undo
 (cirkitt_edit.py) and the editor bar's text helpers (cirkitt_editor_gui.py). The repository's wiring
 files are never written: every test works on copies in a temporary folder. No GTK, no hardware."""
 
@@ -8,6 +8,7 @@ import shutil
 import tempfile
 import tomllib
 import unittest
+from unittest import mock
 
 from services.pi_services import cirkitt_edit as ed
 from services.pi_services import cirkitt_editor_gui as ceg
@@ -50,13 +51,23 @@ class DraftTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
+    def next_real_wire(self) -> str:
+        """The wire id after the highest one in the real test-track.toml."""
+        numbers = [int(w.id[1:]) for w in cm.load_wiring().wires if w.id[:1] == "W" and w.id[1:].isdigit()]
+        return f"W{max(numbers, default=0) + 1:03d}"
+
+    def next_real_ref(self, prefix: str) -> str:
+        """The ref after the highest one with this prefix in the real wiring files."""
+        refs = [p.ref[len(prefix):] for p in cm.load_wiring().places.values() if p.ref.startswith(prefix)]
+        return f"{prefix}{max([int(r) for r in refs if r.isdigit()], default=0) + 1}"
+
     def test_edits_undo_redo(self) -> None:
         d = self.draft
         self.assertFalse(d.dirty)
         d.place_part("test-track.toml", "psu_csb1", "psu-dc", "PS1")
         wire = d.add_wire("test-track.toml", "psu_csb1:V_POS", "csb1:PWR_IN_POS", net="12V", colour="red", awg=16,
                           length_m=0.6)
-        self.assertEqual(wire, "W007")
+        self.assertEqual(wire, self.next_real_wire())
         d.update_wire(wire, colour="red/white", awg=None)          # None: back to not recorded
         w = next(x for x in d.wiring().wires if x.id == wire)
         self.assertEqual((w.colour, w.awg), ("red/white", None))
@@ -69,6 +80,65 @@ class DraftTests(unittest.TestCase):
         self.assertFalse(d.dirty)
         with self.assertRaises(ed.EditError):
             d.undo()
+
+    def test_a_wire_to_a_pi_header_pin_is_refused(self) -> None:
+        # S60, D-267: the editor refuses it and changes nothing; a USB port is allowed.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.add_wire("test-track.toml", "pi:GPIO2", "csb1:USB")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+        d.add_wire("test-track.toml", "pi:USB_1", "csb1:USB")
+
+    def test_mega_ground_or_track_output_to_the_pi_power_input_is_refused(self) -> None:
+        # S60 review round, B1: PWR_IN and GND take only a Pi supply part; none exists yet, so all are refused.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.place_part("test-track.toml", "mega9", "arduino-mega-2560", "U8", title="Second Mega")
+        before = json.dumps(d.data, sort_keys=True)
+        for a, b in (("mega9:GND1", "pi:GND"), ("mega9:5V", "pi:PWR_IN"), ("csb1:TRACK_A_1", "pi:PWR_IN"),
+                     ("csb1:TRACK_A_2", "pi:GND"), ("mega9:D2", "pi:USB_1")):
+            with self.assertRaises(ed.EditError) as caught:
+                d.add_wire("test-track.toml", a, b)
+            self.assertIn("D-267", str(caught.exception))
+            self.assertIn({"mega9": "U8 Second Mega", "csb1": "U2"}[a.split(":")[0]], str(caught.exception))
+            self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_a_second_violation_on_a_held_draft_is_refused(self) -> None:
+        # Round 2, P4: a draft that already holds a violation still refuses a change that adds another.
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.place_part("test-track.toml", "mega9", "arduino-mega-2560", "U8", title="Second Mega")
+        d.data["test-track.toml"].setdefault("wires", []).append({"id": "W900", "from": "mega9:5V", "to": "pi:PWR_IN"})
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.add_wire("test-track.toml", "csb1:TRACK_A_1", "mega9:5V")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_an_unlisted_pi_lookalike_is_refused(self) -> None:
+        # D-001: a part that looks like a Pi but is in no Pi table cannot be placed.
+        from services.pi_services import cirkitt_model as cm
+        d = self.draft
+        d.parts["rpi-cm5"] = cm.parse_part({"id": "rpi-cm5", "title": "CM5", "pins": [{"name": "GPIO2", "type": "passive"}]}, "t")
+        before = json.dumps(d.data, sort_keys=True)
+        with self.assertRaises(ed.EditError) as caught:
+            d.place_part("test-track.toml", "cm5", "rpi-cm5", "U7", title="CM5")
+        self.assertIn("D-267", str(caught.exception))
+        self.assertEqual(json.dumps(d.data, sort_keys=True), before)
+
+    def test_a_draft_holding_a_pi_header_wire_is_not_exported(self) -> None:
+        d = self.draft
+        d.place_part("test-track.toml", "pi", "raspberry-pi-5", "U9")
+        d.data["test-track.toml"].setdefault("wires", []).append({"id": "W099", "from": "pi:GPIO2", "to": "csb1:USB"})
+        target = pathlib.Path(tempfile.mkdtemp()) / "out.patch"
+        with mock.patch.object(ed, "check_patch_path", lambda p: pathlib.Path(p)):
+            with self.assertRaises(ed.EditError) as caught:
+                d.export_patch(target)
+        self.assertIn("D-267", str(caught.exception))
+        self.assertFalse(target.exists())
 
     def test_bad_changes_are_refused_and_change_nothing(self) -> None:
         d = self.draft
@@ -113,7 +183,7 @@ class DraftTests(unittest.TestCase):
         d.add_wire("test-track.toml", "csb1:TRACK_A_1", "track_main:RAIL_1", net="TRACK_A_1")
         patch = d.diff()
         self.assertIn("+[[wires]]", patch)
-        self.assertIn('+id = "W007"', patch)
+        self.assertIn(f'+id = "{self.next_real_wire()}"', patch)
         removed = [l for l in patch.splitlines() if l.startswith("-") and not l.startswith("---")]
         self.assertEqual(removed, [])                                        # only additions: nothing reformatted
         path = d.export_patch(self.root / "draft.patch")
@@ -181,15 +251,55 @@ class DraftTests(unittest.TestCase):
         with self.assertRaises(ed.EditError):
             self.draft.add_wire("test-track.toml", "csb1:USB", "bd20:GND", length_m=float("nan"))
 
+    def test_part_values_are_editable(self) -> None:
+        d = self.draft
+        d.place_part("test-track.toml", "r_lamp", "resistor", self.next_real_ref("R"), "Lamp resistor")
+        d.update_place("r_lamp", ohms=220.0)
+        self.assertEqual(d.wiring().places["r_lamp"].ohms, 220.0)
+        with self.assertRaises(ed.EditError):
+            d.update_place("r_lamp", ohms=-1.0)
+
     def test_next_ids(self) -> None:
-        self.assertEqual(self.draft.next_wire_id(), "W007")
-        self.assertEqual(self.draft.next_ref("U"), "U6")
-        self.assertEqual(self.draft.next_ref("R"), "R1")
+        self.assertEqual(self.draft.next_wire_id(), self.next_real_wire())
+        self.assertEqual(self.draft.next_ref("U"), self.next_real_ref("U"))
+        self.assertEqual(self.draft.next_ref("R"), self.next_real_ref("R"))
 
     def test_a_broken_repository_file_cannot_start_a_draft(self) -> None:
         (self.wiring_dir / "test-track.toml").write_text('schema_version = 1\n[wires]\nid = "W1"\n')
         with self.assertRaises(cm.ModelError):
             ed.start(self.system)
+
+
+class SafeWriteTests(unittest.TestCase):
+    def test_a_planted_tmp_symlink_is_never_followed(self) -> None:
+        from services.pi_services import cirkitt_build as cb
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            victim = root / "victim.txt"
+            victim.write_text("keep me")
+            out = root / "out"
+            out.mkdir()
+            target = out / "draft.patch"
+            (out / "draft.patch.tmp").symlink_to(victim)                 # the old fixed temp name
+            ed._write(target, "patch text")
+            self.assertEqual(target.read_text(), "patch text")
+            self.assertEqual(victim.read_text(), "keep me")
+            for name in cb.FILES:
+                (out / f"{name}.tmp").symlink_to(victim)
+            w = cm.load_wiring()
+            cb.write_outputs(w, out)
+            self.assertEqual(victim.read_text(), "keep me")
+            self.assertTrue((out / "bom.csv").is_file())
+            leftovers = [p.name for p in out.iterdir() if p.name.startswith(".")]
+            self.assertEqual(leftovers, [])                                # no temporary files left behind
+
+    def test_a_failed_write_leaves_no_temporary_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            (folder / "target").mkdir()                                    # os.replace onto a folder fails
+            with self.assertRaises(OSError):
+                ed.write_atomic(folder / "target", "x")
+            self.assertEqual(sorted(p.name for p in folder.iterdir()), ["target"])
 
 
 class EditorTextTests(unittest.TestCase):
@@ -212,6 +322,13 @@ class EditorTextTests(unittest.TestCase):
         for bad in ("x", "2 V", "0", "-1", "inf", "nan A"):
             with self.assertRaises(ValueError):
                 ceg.parse_current(bad)
+
+    def test_numbers(self) -> None:
+        self.assertEqual(ceg.parse_number("470"), 470.0)
+        self.assertIsNone(ceg.parse_number(""))
+        for bad in ("x", "0", "-2", "inf"):
+            with self.assertRaises(ValueError):
+                ceg.parse_number(bad)
 
     def test_ref_prefixes(self) -> None:
         self.assertEqual(ceg.ref_prefix("resistor"), "R")

@@ -30,24 +30,121 @@ class TabTests(unittest.TestCase):
         self.assertNotIn("debug", lad.TABS)
         self.assertEqual(lad.TAB_TITLES["test"], "Test & routes")
 
-    def test_developer_tabs_only_behind_the_preview_gate(self) -> None:
-        """Cirkitt Designer is a developer-mode tab; until developer mode exists it shows only with
-        --cirkitt-preview (the placeholder gate), in normal or admin mode alike."""
-        self.assertEqual(lad.DEVELOPER_TABS, ("cirkitt",))
-        self.assertEqual(lad.TAB_TITLES["cirkitt"], "Cirkitt Designer")
-        self.assertNotIn("cirkitt", lad.visible_tabs(False))
-        self.assertNotIn("cirkitt", lad.visible_tabs(True))
+    def test_developer_tabs(self) -> None:
+        """Test & routes is a developer tab (owner, 2026-12-12: the test lap tab "should only be in dev mode").
+        cirKITT Designer is a developer tab too (D-217)."""
+        self.assertEqual(lad.DEVELOPER_TABS, ("test", "cirkitt"))
+        self.assertEqual(lad.ADMIN_TABS, ("users", "roster"))
+        self.assertEqual(lad.TAB_TITLES["cirkitt"], "cirKITT Designer")
+        admin = lad.visible_tabs(True)
+        self.assertNotIn("test", admin)                                  # admin mode no longer shows it
+        self.assertIn("users", admin)
+        developer = lad.visible_tabs(True, developer=True)
+        self.assertIn("test", developer)
+        self.assertIn("users", lad.visible_tabs(False, developer=True))   # developer mode includes admin
+        self.assertIn("developer mode", lad.check_tab_arg("test", False, False))
+        self.assertEqual(lad.check_tab_arg("test", True, True), "")       # a --snapshot-admin test picture
+        everything = lad.visible_tabs(True, developer=True)
+        self.assertEqual(everything, lad.TABS)
+        self.assertEqual(len(everything), 11)
+        self.assertEqual(lad.keys_text(everything), "1-9, 0, -")                  # every tab has a key
+        self.assertEqual(lad.keys_text(everything + ("one more",)), "1-9, 0, - (first 11)")
+        self.assertIsNone(lad.tab_for_key("x", developer))
+        self.assertIn("admin mode", lad.check_tab_arg("users", False, False))
+
+    def test_cirkitt_tab_only_in_developer_mode(self) -> None:
+        """D-217 (owner, 2026-12-19): the cirKITT Designer tab needs developer mode; --cirkitt-preview no
+        longer shows it."""
+        # Off: hidden in normal mode, in admin mode and while a lap runs.
+        for admin, lap in ((False, False), (True, False), (False, True), (True, True)):
+            self.assertNotIn("cirkitt", lad.visible_tabs(admin, lap))
+        # On: shown.
+        self.assertIn("cirkitt", lad.visible_tabs(True, developer=True))
         self.assertIn("cirkitt", lad.visible_tabs(False, developer=True))
-        self.assertNotIn("users", lad.visible_tabs(False, developer=True))
-        self.assertIn("--cirkitt-preview", lad.check_tab_arg("cirkitt", False, False))
-        self.assertIn("--cirkitt-preview", lad.check_tab_arg("cirkitt", True, True))
-        self.assertEqual(lad.check_tab_arg("cirkitt", False, False, developer=True), "")
-        eleven = lad.visible_tabs(True, developer=True)
-        self.assertEqual(len(eleven), 11)
-        self.assertEqual(lad.keys_text(eleven), "1-9, 0, -")
-        self.assertEqual(lad.tab_for_key("minus", eleven), "cirkitt")
-        self.assertIsNone(lad.tab_for_key("x", eleven))
-        self.assertIn("admin mode", lad.check_tab_arg("users", False, False, developer=True))
+        # Toggling developer mode off removes it again (admin mode may stay on).
+        on = lad.visible_tabs(True, False, True)
+        off = lad.visible_tabs(True, False, False)
+        self.assertIn("cirkitt", on)
+        self.assertNotIn("cirkitt", off)
+        self.assertIn("users", off)
+        # --tab cirkitt is refused like any developer tab, except in a --snapshot-admin test picture.
+        self.assertIn("type dev", lad.check_tab_arg("cirkitt", False, False))
+        self.assertIn("type dev", lad.check_tab_arg("cirkitt", True, False))
+        self.assertEqual(lad.check_tab_arg("cirkitt", True, True), "")
+
+    def test_cirkitt_page_built_once_on_first_developer_view(self) -> None:
+        """C49 review: the page is not built in normal mode, admin mode or while a lap runs, and is built
+        exactly once, on the first developer-mode view (the gate run_gui uses, without a display)."""
+        built = {"n": 0}
+
+        def view(admin: bool, lap: bool, developer: bool) -> None:     # as apply_admin_view does
+            if lad.cirkitt_build_due(lad.visible_tabs(admin, lap, developer), built["n"] > 0):
+                built["n"] += 1
+
+        for admin, lap in ((False, False), (True, False), (False, True), (True, True)):
+            view(admin, lap, False)
+        self.assertEqual(built["n"], 0)
+        view(True, False, True)
+        self.assertEqual(built["n"], 1)
+        for state in ((True, False, True), (True, False, False), (False, False, False), (True, True, True)):
+            view(*state)
+        self.assertEqual(built["n"], 1)                                  # never a second time
+
+    def test_cirkitt_writes_refused_in_a_remote_session(self) -> None:
+        """D-497: Save draft, Export patch and Build Export are refused in a remote (view only) session,
+        and without developer mode (D-217)."""
+        from services.pi_services import cirkitt_editor_gui as ceg
+        from services.pi_services import cirkitt_gui as cgui
+
+        remote = lambda what: f"Refused: {what}. This session is remote (ssh), so it is view only (D-497)."
+        local = lambda what: ""
+        for what in (ceg.SAVE_DRAFT, ceg.EXPORT_PATCH, cgui.BUILD_EXPORT):
+            self.assertIn("D-497", lad.cirkitt_output_refused(True, remote, what))
+            self.assertIn("Developer mode is off", lad.cirkitt_output_refused(False, local, what))
+            self.assertEqual(lad.cirkitt_output_refused(True, local, what), "")
+        guard = lambda what: lad.cirkitt_output_refused(True, remote, what)
+
+        class Fake:                    # an EditorBar without GTK: the refusal comes before any widget
+            _refused = ceg.EditorBar._refused
+
+            def __init__(self) -> None:
+                self.guard, self.said, self.Gtk = guard, [], None
+                self.model = None      # Save and Export must not reach the draft
+
+            def update(self, text: str, error: bool = False) -> None:
+                self.said.append((text, error))
+
+        save = Fake()
+        ceg.EditorBar._save(save)
+        self.assertEqual(len(save.said), 1)
+        self.assertIn("save the cirKITT draft", save.said[0][0])
+        self.assertIn("D-497", save.said[0][0])
+        self.assertTrue(save.said[0][1])
+        patch = Fake()
+        ceg.EditorBar._export(patch)
+        self.assertIn("export the cirKITT draft as a patch", patch.said[0][0])
+        self.assertIn("D-497", patch.said[0][0])
+        model = cgui.Model(cgui.ls.DEFAULT_SYSTEM)
+        self.assertEqual(cgui.build_export_check(model), (True, ""))
+        allowed, why = cgui.build_export_check(model, guard)
+        self.assertFalse(allowed)
+        self.assertIn("export the cirKITT build files", why)
+        self.assertIn("D-497", why)
+
+    def test_cirkitt_preview_flag_is_ignored(self) -> None:
+        """The flag is still accepted, so old command lines start, but it shows nothing."""
+        from services.pi_services import link_monitor_gui as gui
+
+        args = lm.build_parser().parse_args(["--gui", "--cirkitt-preview"])
+        self.assertTrue(args.cirkitt_preview)
+        args = lm.build_parser().parse_args(["--gui", "--demo", "--tab", "cirkitt", "--cirkitt-preview"])
+        self.assertEqual(gui.run_gui(args), 2)
+
+    def test_banner_says_which_mode(self) -> None:
+        self.assertTrue(lad.banner_text("tester", 600).startswith("ADMIN MODE · tester"))
+        text = lad.banner_text("tester", 300, developer=True)
+        self.assertTrue(text.startswith("DEVELOPER MODE · tester"))
+        self.assertIn("(5 min left)", text)
 
     def test_a_running_lap_keeps_its_stop_button_in_view(self) -> None:
         shown = lad.visible_tabs(False, lap_running=True)
@@ -55,11 +152,11 @@ class TabTests(unittest.TestCase):
         self.assertNotIn("users", shown)
         self.assertNotIn("roster", shown)
 
-    def test_lap_terminal_keys_only_in_admin_mode(self) -> None:
+    def test_lap_terminal_keys_only_in_developer_mode(self) -> None:
         self.assertEqual(lad.lap_key(True, False, "G"), lad.LAP_KEY_TO_LAP)
         self.assertEqual(lad.lap_key(True, True, "c"), lad.LAP_KEY_TO_LAP)     # Ctrl-C reaches the lap itself
         for key in ("G", "O", "N", "Return", "y"):
-            self.assertEqual(lad.lap_key(False, False, key), lad.LAP_KEY_DROP)  # no GO outside admin mode
+            self.assertEqual(lad.lap_key(False, False, key), lad.LAP_KEY_DROP)  # no GO outside developer mode
         self.assertEqual(lad.lap_key(False, True, "c"), lad.LAP_KEY_STOP)
         self.assertEqual(lad.lap_key(False, True, "C"), lad.LAP_KEY_STOP)
 
@@ -68,7 +165,7 @@ class TabTests(unittest.TestCase):
         once it is answered."""
         import ast
 
-        source = (lm.REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text()
+        source = (lm.REPO / "services" / "pi_services" / "link_monitor_gui.py").read_text(encoding="utf-8")
         functions = {node.name: node for node in ast.walk(ast.parse(source)) if isinstance(node, ast.FunctionDef)}
 
         def calls(fn: ast.FunctionDef, name: str):
@@ -91,13 +188,17 @@ class TabTests(unittest.TestCase):
         self.assertIsNone(lad.tab_for_key("0", normal))
         self.assertIsNone(lad.tab_for_key("minus", normal))
         admin = lad.visible_tabs(True)
-        self.assertEqual(lad.tab_for_key("8", admin), "test")
-        self.assertEqual(lad.tab_for_key("9", admin), "users")
-        self.assertEqual(lad.tab_for_key("0", admin), "roster")         # the tenth tab
-        self.assertIsNone(lad.tab_for_key("minus", admin))
+        self.assertEqual(lad.tab_for_key("8", admin), "users")
+        self.assertEqual(lad.tab_for_key("9", admin), "roster")
+        self.assertIsNone(lad.tab_for_key("0", admin))
+        developer = lad.visible_tabs(True, developer=True)
+        self.assertEqual(lad.tab_for_key("8", developer), "test")
+        self.assertEqual(lad.tab_for_key("9", developer), "users")
+        self.assertEqual(lad.tab_for_key("0", developer), "roster")      # the tenth tab
+        self.assertEqual(lad.tab_for_key("minus", developer), "cirkitt")   # the eleventh tab
         self.assertIsNone(lad.tab_for_key("x", admin))
         self.assertEqual(lad.keys_text(normal), "1-7")
-        self.assertEqual(lad.keys_text(admin), "1-9, 0")
+        self.assertEqual(lad.keys_text(admin), "1-9")
         self.assertEqual(lad.keys_text(lad.visible_tabs(False, lap_running=True)), "1-8")
         self.assertEqual(lad.check_tab_arg("orders", False, False), "")      # the Orders tab is for everyone
 
@@ -118,6 +219,7 @@ class TabTests(unittest.TestCase):
         parser = lm.build_parser()
         args = parser.parse_args(["--gui", "--tab", "users", "--snapshot", "/tmp/x.png", "--snapshot-admin"])
         self.assertEqual(parser.parse_args(["--gui", "--tab", "wiring"]).tab, "system")   # the old tab's name
+        self.assertIn("the old name wiring opens system", " ".join(parser.format_help().split()))
         self.assertEqual(args.tab, "users")
         self.assertTrue(args.snapshot_admin)
         with self.assertRaises(SystemExit):
@@ -126,7 +228,8 @@ class TabTests(unittest.TestCase):
     def test_gui_refuses_an_admin_tab_without_a_snapshot(self) -> None:
         from services.pi_services import link_monitor_gui as gui
 
-        for argv in (["--gui", "--demo", "--tab", "test"], ["--gui", "--demo", "--tab", "users", "--snapshot-admin"]):
+        for argv in (["--gui", "--demo", "--tab", "test"], ["--gui", "--demo", "--tab", "users", "--snapshot-admin"],
+                     ["--gui", "--demo", "--tab", "test", "--cirkitt-preview"]):
             args = lm.build_parser().parse_args(argv)
             self.assertEqual(gui.run_gui(args), 2)
 
@@ -184,13 +287,34 @@ class OrderAndUsersTests(unittest.TestCase):
         self.users.rename("Jordan Hale", "Jordan H", by="admin")
         totals = self.users.totals()
         rows = {r[0]: r for r in lad.user_rows(totals)}
-        self.assertEqual(rows["Alex Moss"][1:5], ("2", "2", "3 in 1 order(s)", "-1"))
-        self.assertTrue(rows["Jordan H"][6])
+        self.assertEqual(rows["Alex Moss"][1:6], ("Not set", "2", "2", "3 in 1 order(s)", "-1"))
+        self.assertTrue(rows["Jordan H"][8])
         self.assertIn("2 beers all time", lad.totals_line(totals))
         lines = lad.audit_lines(self.data / ku.AUDIT_FILE)
         self.assertTrue(lines[0].endswith("rename: name Jordan Hale → name Jordan H"), lines)
         self.assertIn("adjust_total", lines[1])
         self.assertEqual(lad.audit_lines(self.data / "missing.jsonl"), [])
+
+    def test_user_rows_category_filter_and_category_line(self) -> None:
+        lad.place_order(self.users, 3, "Alex Moss", False, "test")
+        self.users.set_category("Alex Moss", ku.SPECIAL_GUEST, by="admin")
+        self.users.set_category("Jordan Hale", ku.MEMBER, by="admin")
+        self.users.set_email("Jordan Hale", "pat@example.org", by="admin")
+        totals = self.users.totals()
+        rows = {r[0]: r for r in lad.user_rows(totals)}
+        self.assertEqual(rows["Alex Moss"][1], "Special guest (client)")
+        self.assertEqual((rows["Jordan Hale"][1], rows["Jordan Hale"][6]), ("Our organization", "pat@example.org"))
+        self.assertEqual([r[0] for r in lad.user_rows(totals, ku.SPECIAL_GUEST)], ["Alex Moss"])
+        self.assertEqual([r[0] for r in lad.user_rows(totals, ku.GUEST)], [])
+        self.assertEqual(lad.category_filter(lad.ALL_CATEGORIES), None)
+        self.assertEqual(lad.category_filter(ku.NOT_SET), ku.NOT_SET)
+        self.assertEqual(lad.category_filter("nonsense"), None)
+        self.assertEqual([v for v, _ in lad.category_choices()], list(ku.CATEGORIES))
+        line = lad.category_line(totals.by_category())
+        self.assertIn("Special guest (client): 1 person, 3 beers (3 this week)", line)
+        self.assertIn("Our organization: 1 person, 0 beers", line)
+        self.assertNotIn("Guest:", line)
+        self.assertEqual(lad.category_line([]), "By category: nobody saved yet.")
 
     def test_backup_rows_and_daily_backup_never_raise(self) -> None:
         lad.place_order(self.users, 1, "Alex Moss", False, "test")
@@ -217,10 +341,10 @@ class RosterTextTests(unittest.TestCase):
         self.assertEqual([r[0] for r in rows], [3176, 6313, 645, 688])
         by_id = {r[0]: r for r in rows}
         self.assertEqual(by_id[6313], (6313, "Kokanee Express 1", "EMD SD40-2", "EMDX", "PRECIOUS CARGO",
-                                       "1 (highest)"))
+                                       "2 (1 on a delivery)"))
         self.assertEqual(by_id[645][4:], ("FREIGHT", "2"))
         self.assertFalse(any("Squamish" in cell or "http" in cell for r in rows for cell in map(str, r)))
-        self.assertEqual(lad.type_cell(roster[3176]), "PRECIOUS CARGO · 1 (highest)")
+        self.assertEqual(lad.type_cell(roster[3176]), "PRECIOUS CARGO · 2 (1 on a delivery)")
         self.assertEqual(lad.type_cell(None), "not on the roster · none (last)")
         self.assertIn("Serial number: 6088-08", lad.history_tooltip(roster[688]))
         self.assertNotIn("Source:", lad.history_tooltip(roster[688]))          # sources only in admin mode
@@ -230,7 +354,7 @@ class RosterTextTests(unittest.TestCase):
         lines = "\n".join(lad.loco_lines(roster))
         self.assertIn("MLW M420B", lines)
         self.assertIn("Priority: 1 is highest", lines)
-        self.assertIn("PRECIOUS CARGO, priority 1 (highest)", lines)
+        self.assertIn("PRECIOUS CARGO, priority 2 (1 on a delivery)", lines)
 
     def test_audit_lines_name_the_type_of_a_type_priority_change(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -238,7 +362,16 @@ class RosterTextTests(unittest.TestCase):
             audit.write_text(json.dumps({"when": "2026-12-11T10:00:00", "by": "Pat Example", "what": "type priority",
                                          "type": "beer", "before": 1, "after": 2}) + "\n")
             self.assertEqual(lad.audit_lines(audit),
-                             ["2026-12-11 10:00:00  Pat Example  type priority PRECIOUS CARGO: 1 → 2"])
+                             ["2026-12-11 10:00:00 (local, old record)  Pat Example  type priority "
+                              "PRECIOUS CARGO: 1 → 2"])
+
+    def test_shown_time_is_utc_with_vancouver(self) -> None:
+        # UL5 (audit row 46): stored times shown in the D-358 form; old local records keep their note.
+        self.assertEqual(lad.shown_time("2026-12-11T10:00:00Z"),
+                         "10:00 UTC 2026-12-11 (03:00 Vancouver 2026-12-11, UTC-7)")
+        self.assertEqual(lad.shown_time(0), "00:00 UTC 1970-01-01 (17:00 Vancouver 1969-12-31, UTC-7)")
+        self.assertEqual(lad.shown_time("2026-12-11T10:00:00"), "2026-12-11 10:00:00 (local, old record)")
+        self.assertEqual(lad.shown_time(None), "?")
 
 
 class ConsoleLookTests(unittest.TestCase):
@@ -292,7 +425,7 @@ class ConsoleLookTests(unittest.TestCase):
     def test_console_uses_link_colours(self) -> None:
         """The Console matches the rest of KITT LINK (owner, 2026-12-11); only the lap terminal stays dark."""
         import pathlib
-        gui = pathlib.Path(lad.__file__).with_name("link_monitor_gui.py").read_text()
+        gui = pathlib.Path(lad.__file__).with_name("link_monitor_gui.py").read_text(encoding="utf-8")
         link = {"#0B6E99", "#1A7F37", "#C62828", "#8A8A8A", "#6A1B9A"}   # KITT LINK's blue, green, red, dim, admin
         self.assertTrue(link <= set(lad.LINK_CONSOLE.values()))
         self.assertEqual(lad.LAP_TERMINAL, {"bg": "#2B2B2B", "fg": "#A9B7C6"})

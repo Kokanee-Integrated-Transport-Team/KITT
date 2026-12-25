@@ -23,7 +23,13 @@ occupancy and turnout states, with the block signal controller's rules (link_sig
 from block_signals.toml in the layout folder).
 
 Like the rest of the monitor this is LAST SEEN, not live truth: nothing is seen while no tapped
-program holds the CSB1 port, and a block without a detector is never shown as free.
+program holds the CSB1 port, and a block without a detector is never shown as free. Every block starts
+unknown until a report arrives (D-310). A detector's CLEAR is trusted only when the layout's
+``occupancy.toml`` marks that detector ``commissioned = true`` and it is not a ``mega:`` detector (no
+Mega detector's CLEAR is trusted until a presence proof is built, AUD-C1-01); any other detector's CLEAR
+leaves its block unknown (treated as occupied, D-001), while its OCCUPIED still counts, as in the
+occupancy engine (occupancy.py). So the Throttle window and the right-of-way plan never take an
+uncommissioned block as known clear.
 
 This module only reads files and text. It never opens a serial port or writes to a board.
 Python 3.11 compatible. Standard library only.
@@ -39,6 +45,7 @@ from typing import Dict, FrozenSet, List, Mapping, Optional, Set, Tuple
 
 from services.pi_services import dispatch_map as dm
 from services.pi_services import link_signals as sig
+from services.pi_services import occupancy as oc
 from services.pi_services.dccex_serial import parse_sensor_event
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -128,6 +135,9 @@ class Diagram:
     prog: Optional["ProgConfig"] = None     # the programming track, from [prog]
     signals: Optional[sig.Track] = None    # block-entrance lamps, from block_signals.toml
     mega_channels: Mapping[str, str] = field(default_factory=dict)   # block -> Mega channel, from block_signals.toml
+    # Blocks whose detector occupancy.toml marks commissioned = true: only their CLEAR is trusted. Empty
+    # (no occupancy.toml, or nothing commissioned) means no block is ever shown free.
+    commissioned: FrozenSet[str] = frozenset()
 
     def view_for(self, width: int, height: int) -> View:
         """The largest view that fits, else the smallest."""
@@ -135,12 +145,13 @@ class Diagram:
         return fits[-1] if fits else self.views[0]
 
     def with_demo_wiring(self) -> "Diagram":
-        """A copy with made-up detectors (sensor 100 + block ID), the reader in the first block and
-        one tag, for --demo only."""
+        """A copy with made-up detectors (sensor 100 + block ID, each treated as commissioned, as in the
+        occupancy engine's demo), the reader in the first block and one tag, for --demo only."""
         blocks = {name: replace(b, sensor=100 + b.ex_id) for name, b in self.blocks.items()}
         first = next(iter(blocks), "")
         return replace(self, title=f"{self.title} · DEMO wiring", blocks=blocks, turnouts_reported=True,
-                       rfid_block=self.rfid_block or first, tags={"0A1B2C3D4E": "6313", **self.tags})
+                       rfid_block=self.rfid_block or first, tags={"0A1B2C3D4E": "6313", **self.tags},
+                       commissioned=frozenset(blocks))
 
 
 def _rows(text, where: str) -> List[str]:
@@ -355,8 +366,46 @@ def _read_block_signals(path: pathlib.Path) -> Tuple[Optional[dict], Dict[str, s
     return {"connections": data["connections"]}, channels
 
 
+def _read_commissioned(path: pathlib.Path, blocks: Mapping[str, BlockInfo]) -> FrozenSet[str]:
+    """The blocks whose detector occupancy.toml marks ``commissioned = true`` and whose CLEAR may be shown
+    as free here.
+
+    No file means no block is commissioned. Only [[detectors]] block, sensor and commissioned are read
+    here; the occupancy engine (occupancy.py) checks the rest of the file. A ``mega:`` detector is left
+    out even when it is marked commissioned, as in the engine (occupancy.lead_doubt, AUD-C1-01): a
+    broken, unplugged or unpowered BD20 lead reads CLEAR on the Mega's pull-up and nothing can tell
+    until a presence proof is built, so its CLEAR stays UNKNOWN here too. So does a row whose sensor is
+    not text. Its OCCUPIED still counts.
+    """
+    if not path.exists():
+        return frozenset()
+    try:
+        with open(path, "rb") as handle:
+            data = tomllib.load(handle)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        raise LayoutError(f"cannot read {path}: {exc}") from exc
+    detectors = data.get("detectors", [])
+    if not isinstance(detectors, list):
+        raise LayoutError(f"{path}: detectors must be a list of tables")
+    out: Set[str] = set()
+    for index, raw in enumerate(detectors, start=1):
+        if not isinstance(raw, dict):
+            raise LayoutError(f"{path}: detectors #{index} must be a table")
+        block, flag = raw.get("block"), raw.get("commissioned", False)
+        if not isinstance(flag, bool):
+            raise LayoutError(f"{path}: detectors #{index}: commissioned must be true or false")
+        if flag:
+            if block not in blocks:
+                raise LayoutError(f"{path}: detectors #{index}: block {block!r} is not in map.toml")
+            if oc.lead_doubt(raw.get("sensor")):       # a Mega detector (or no usable sensor): never shown free
+                continue
+            out.add(block)
+    return frozenset(out)
+
+
 def load_layout(folder=DEFAULT_LAYOUT) -> Diagram:
-    """Read <folder>/map.toml, <folder>/diagram.toml and, for the signal lamps, <folder>/block_signals.toml."""
+    """Read <folder>/map.toml, <folder>/diagram.toml, for the signal lamps <folder>/block_signals.toml, and
+    for which detectors are trusted to say CLEAR <folder>/occupancy.toml."""
     folder = pathlib.Path(folder)
     try:
         dmap = dm.load_map(folder / "map.toml")
@@ -369,6 +418,7 @@ def load_layout(folder=DEFAULT_LAYOUT) -> Diagram:
         raise LayoutError(f"cannot read {folder / 'diagram.toml'}: {exc}") from exc
     signals_table, mega_channels = _read_block_signals(folder / "block_signals.toml")
     diagram = parse_diagram(data, dmap, signals_table, mega_channels)
+    diagram = replace(diagram, commissioned=_read_commissioned(folder / "occupancy.toml", diagram.blocks))
     if diagram.plan is not None:
         diagram = replace(diagram, plan=folder / diagram.plan)
     return diagram
@@ -382,6 +432,7 @@ def load_layout(folder=DEFAULT_LAYOUT) -> Diagram:
 class BlockSeen:
     occupied: Optional[bool] = None
     ts: Optional[float] = None
+    mono: Optional[float] = None     # monotonic stamp of ts (None: not known)
     train: Optional[str] = None
     train_ts: Optional[float] = None
 
@@ -406,6 +457,7 @@ class ProgSeen:
     address: Optional[int] = None     # from an address read (<R> -> <r 6313>)
     how: str = ""                     # what said so
     ts: Optional[float] = None
+    mono: Optional[float] = None     # monotonic stamp of ts (None: not known)
 
 
 class LayoutState:
@@ -419,6 +471,7 @@ class LayoutState:
         self._by_channel = {channel: name for name, channel in diagram.mega_channels.items()}
         self._by_turnout_id = {ident: name for name, ident in diagram.turnouts.items()}
         self.prog = ProgSeen()
+        self._mono: Optional[float] = None     # the stamp of the line update() is reading
         self.prog_track = diagram.prog.track if diagram.prog is not None else ""
 
     def _fresh_turnouts(self) -> Dict[str, Optional[TurnoutSeen]]:
@@ -426,9 +479,10 @@ class LayoutState:
         start = None if self.diagram.turnouts_reported else ASSUMED_CLOSED
         return {name: start for name in self.diagram.turnouts}
 
-    def update(self, link: str, direction: str, line: str, ts: float) -> bool:
+    def update(self, link: str, direction: str, line: str, ts: float, mono: Optional[float] = None) -> bool:
         """Apply one tapped event. Returns True when something on the diagram changed. Only what a
         board said (rx) changes block or turnout state; a command sent is not a fact."""
+        self._mono = mono
         line = line.strip()
         if link == "csb1" and direction in ("open", "close", "linkdown"):
             self.csb1_link = {"open": "open", "close": "closed", "linkdown": "LINK DOWN"}[direction]
@@ -499,18 +553,18 @@ class LayoutState:
         if read:
             cab = int(read.group(1))
             if cab > 0:
-                self.prog = ProgSeen(True, cab, "address read", ts)
+                self.prog = ProgSeen(True, cab, "address read", ts, self._mono)
             else:
-                self.prog = ProgSeen(False, None, "address read: nothing answered", ts)
+                self.prog = ProgSeen(False, None, "address read: nothing answered", ts, self._mono)
             return True
         current = _TRACK_CURRENT_RE.match(line)
         if current and current.group(1) == self.prog_track:
             ma = int(current.group(2))
             if ma >= self.diagram.prog.min_ma:
                 keep = self.prog.address if self.prog.present else None
-                self.prog = ProgSeen(True, keep, f"draws {ma} mA at power-on", ts)
+                self.prog = ProgSeen(True, keep, f"draws {ma} mA at power-on", ts, self._mono)
             else:
-                self.prog = ProgSeen(False, None, f"draws {ma} mA at power-on", ts)
+                self.prog = ProgSeen(False, None, f"draws {ma} mA at power-on", ts, self._mono)
             return True
         return False
 
@@ -531,7 +585,7 @@ class LayoutState:
         picks up a train from an occupied neighbour (see _follow_into)."""
         seen = self.blocks[name]
         was = seen.occupied
-        seen.occupied, seen.ts = occupied, ts
+        seen.occupied, seen.ts, seen.mono = occupied, ts, self._mono
         if not seen.occupied:
             seen.train = seen.train_ts = None
         elif not was and seen.train is None:
@@ -547,10 +601,17 @@ class LayoutState:
             seen.train, seen.train_ts = trains.pop(), ts
 
     def block_state(self, name: str) -> str:
+        """OCCUPIED, FREE, UNKNOWN or NO_DETECTOR. A CLEAR from a detector that occupancy.toml does not
+        mark commissioned is not a reading (an unwired BD20's pull-up reads CLEAR): the block stays
+        UNKNOWN, never FREE. Its OCCUPIED still counts."""
         if self.diagram.blocks[name].sensor is None and name not in self.diagram.mega_channels:
             return NO_DETECTOR
         occupied = self.blocks[name].occupied
-        return UNKNOWN if occupied is None else OCCUPIED if occupied else FREE
+        if occupied is None:
+            return UNKNOWN
+        if occupied:
+            return OCCUPIED
+        return FREE if name in self.diagram.commissioned else UNKNOWN
 
     def signal_aspects(self) -> Dict[str, str]:
         """What each block-entrance lamp would show now (see link_signals). Empty without [signals].
@@ -607,12 +668,12 @@ class LayoutState:
         return ch, STATE_STYLE[state]
 
     def block_lines(self) -> List[Tuple[str, str, Optional[float], str]]:
-        """(title, state, ts of the state, train) per block, in ID order."""
+        """(title, state, monotonic stamp of the state (None: not known), train) per block, in ID order."""
         out = []
         for name, info in self.diagram.blocks.items():
             seen = self.blocks[name]
             train = seen.train or ""
-            out.append((info.title, self.block_state(name), seen.ts, train))
+            out.append((info.title, self.block_state(name), seen.mono, train))
         return out
 
     def turnout_word(self, name: str) -> str:

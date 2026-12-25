@@ -7,8 +7,15 @@
 #
 # EXAMPLES (pseudocode; replace IDs with real values using `udevadm info -a -n /dev/ttyUSB0`):
 #
-# USB Serial adapter for EX-CommandStation (example IDs):
-# SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="kitt/csb1-serial", MODE="0660", GROUP="dialout"
+# USB serial adapter of the EX-CSB1 command station (NOT usable as written: read the note under it):
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", ENV{ID_PATH}=="SOCKET-PATH-HERE", SYMLINK+="kitt/csb1-serial", MODE="0660", GROUP="dialout"
+# NOTE: never key this rule on the vendor and product id alone. KITT has two EX-CSB1 (command station
+# and booster): both are CH340 1a86:7523 with no serial number, so a rule on the ids alone points
+# kitt/csb1-serial at whichever board udev handled last, and prog_reader trusts a /dev/kitt name to be
+# the command station (D-545). The rule must also name the USB socket the command station is plugged
+# into. Read that socket's path with `udevadm info -q property -n /dev/ttyUSB0 | grep ID_PATH=` while
+# only the command station is attached, and put it in place of SOCKET-PATH-HERE (not a real value). The
+# command station must then always go in that socket. Not written or tried on the replacement Pi yet.
 #
 # Load cell ADC USB interface (example):
 # SUBSYSTEM=="hidraw", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="0483", SYMLINK+="kitt/scale0", MODE="0660", GROUP="plugdev"

@@ -5,9 +5,19 @@
 
 Approved by the owner on 2026-12-11, on the test track only, forward only: loco 6313 up to step 24, and
 (later the same day: "645 is on the track not 6313. allow for changing speed up to 60") loco 645 up to step 60.
-Each loco's limits are fixed in DRIVE_LIMITS. There is no guardian process yet: if the Pi or this program dies,
-the loco keeps going at up to its cap until track power is cut.
+Each loco's limits are fixed in DRIVE_LIMITS. A live drive with 645 is refused until R-24's CV122 read of its
+decoder is recorded in kitt/locos/roster.toml with Remember Current Speed off (D-373, D-494). A live drive starts a
+guardian process (drive_guardian.py) that sends the stop sequence if this program dies without a confirmed stop.
+If the Pi itself dies, the loco keeps going at up to its cap until track power is cut.
 How to run it, the limits and the power-cut drill: docs/supervised-drive.md.
+
+Named test-oval exception (D-317, CLAUDE.md "Named test-oval exceptions"): on the test oval only, within M-01's
+limits, the operator's typed by-eye turnout checklist stands in for the turnout IR foul check and lined
+confirmation (D-249), which are not built. Everywhere else they are required. The refusals keep the drive to the
+test track (--layout full is refused), and D-323 keeps it off the oval while the B5/B6 shorts are unfixed (the
+live drive is refused in lap_scheduler until then). Each live drive is logged as a use of this exception: the
+drive log line carries exception=D-317 with who (operators) and when (its time), and checklist=typed:N, the
+number of checklist items typed, so each record ties to the checklist it answered.
 
 --simulate runs everything against an in-process stand-in for the CSB1 (FakeCSB1) and never opens a port or
 device. A live drive opens the CSB1 port through live_transport(), the only place in this module that builds
@@ -17,12 +27,15 @@ copied to KITT LINK. A live drive also listens for KITT LINK's MUTE button, as t
 
 What a run does, in order:
 
-1. Refusals, before anything opens: input or output is not a terminal; an SSH session, or a tmux or screen
-   session (one can be attached from another computer), found from the environment or from this program's
-   parent processes in /proc (you must be at the layout); --layout full (the full-size layout needs real
+1. Refusals, before anything opens: input or output is not a terminal; an SSH or mosh session, or a tmux or
+   screen session (one can be attached from another computer), found from the environment variables those
+   set or from this program's parent processes in /proc; a running screen-sharing server (VNC, RDP, Raspberry
+   Pi Connect), found by remote_session.remote_reason (D-496, D-497). A server not on its list is not caught:
+   the typed checklist item "You can see the whole oval from this keyboard" is the check for that. --layout full (the full-size layout needs real
    sensors); --checked (every answer is typed); any loco not in DRIVE_LIMITS (6313 and 645); for a live
-   drive, another program holding the CSB1 port.
-2. Preflight: your name, the mute question (only for a loco with a known mute function: 6313's F8) and six
+   drive, loco 645 without a usable CV122 record showing Remember Current Speed off (D-373, D-494; checked
+   again in live_transport) and another program holding the CSB1 port.
+2. Preflight: your name, the mute question (only for a loco with a known mute function: 6313's F8) and seven
    checklist items, one at a time. Nothing is pre-typed: you type every answer yourself, and so for ON and GO.
 3. The port opens. If another program also has it open (it opened the port during the checklist), the port
    is closed again and nothing is sent.
@@ -54,8 +67,10 @@ The session is capped at 10 min, with no speed-ups in its last 30 s.
 Limits: a terminal cannot see a key being released, so there is no hold-to-run. Nothing on the CSB1 stops a
 speed set with <t> if the Pi stops (power loss, crash, pulled USB cable): your hand on track power is the
 stop. If you pull track power by hand, press Ctrl-C before you restore it, because the CSB1 keeps the speed.
-No guardian process exists yet (one that would stop the loco if this program is killed): the owner chose on
-2026-12-11 to raise 645's cap to 60 before it is built.
+The guardian (drive_guardian.py, started through GuardedPort right after the port opens, before anything is
+sent) shares the open port and sends the stop sequence if this program ends without a confirmed stop: killed
+(SIGKILL, out of memory), crashed, or finished unconfirmed. If the guardian stops, the drive runs its own stop
+sequence on the next tick.
 
 Output never blocks the drive: lines go through a bounded queue to a writer thread, and are dropped when the
 queue is full. A watchdog thread sends SIGINT to the main thread if the drive loop has not ticked for 2 s.
@@ -63,7 +78,9 @@ A stop signal is never lost: output code ignores only ordinary errors, and the f
 recorded and checked on every tick, so the stop sequence runs even if its exception was dropped somewhere.
 The status line is cut to the terminal's width so its in-place redraw never wraps.
 
-Each run writes one line to services/data/supervised_drives.log, apart from the lap log.
+Each run writes one line to services/data/supervised_drives.log, apart from the lap log. A live run's line records
+it as a use of the D-317 exception (exception=D-317 checklist=typed:N, N items typed); a simulation's says
+exception=none.
 
 Python 3.11 compatible. Standard library only.
 """
@@ -82,21 +99,34 @@ import re
 import select
 import shutil
 import signal
+import socket
+import subprocess
 import sys
 import threading
 import time
+import tomllib
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 
 from services.pi_services import dccex_serial as dcc
+from services.utils import kitt_time as kt
+from services.pi_services import drive_guardian as dg
 from services.pi_services import kitt_mute as km
 from services.pi_services import link_decode as ld
 from services.pi_services import link_tap as lt
 from services.pi_services import prog_reader as pr
 from services.pi_services import supervised_lap as sl
+from services.pi_services import typed_ahead as ta
 
 REPO = sl.REPO
 DEFAULT_LOG = REPO / "services" / "data" / "supervised_drives.log"
+ROSTER = sl.ROSTER     # kitt/locos/roster.toml: the CV122 record (D-494). Looked up when read; no option overrides it.
+
+# D-373, D-491, D-494: these locos run live (drive or lap) only with a recorded CV122 read of their decoder
+# showing Remember Current Speed off. Unknown counts as on (D-001): a missing or unusable record refuses.
+CV122_REQUIRED: FrozenSet[int] = frozenset({645})
+CV122_REMEMBER_SPEED = 2                   # CV122 bit 1 (JMRI's ESU definition, docs/safe-start-design.md)
+CV122_EARLIEST = dt.date(2026, 12, 20)     # D-373's date: an older value (DecoderPro's 2026-08-07) is not a read
 
 APPROVED = "2026-12-11"   # the owner approved the drive's commands, locos and limits on this date
 
@@ -142,6 +172,8 @@ FINISH_SETTLE_S = 1.0     # q: after step 0 is reported, wait this long before t
 FINISH_WAIT_S = 3.0       # q: if step 0 is never reported, run the stop sequence this long after <t LOCO 0 1>
 STALL_LIMIT_S = 2.0       # the watchdog interrupts the main thread when the loop has not ticked for this long
 OUTPUT_QUEUE_MAX = 256    # lines waiting for the terminal; more are dropped
+GUARDIAN_READY_S = 10.0   # a live drive waits this long for its guardian's READY before it sends anything
+OOM_SCORE_ADJ = "500"     # a live drive asks the out-of-memory killer to pick it before its guardian
 
 log = logging.getLogger("kitt.supervised_drive")
 
@@ -226,45 +258,17 @@ def _is_tty(stream) -> bool:
         return False
 
 
-# Parent processes that mean the keyboard may not be at the layout: an SSH or mosh login, or a tmux or screen
-# session (one started at the Pi can later be attached from another computer).
-REMOTE_PARENTS = frozenset({"sshd", "sshd-session", "sshd-auth", "dropbear", "mosh-server",
-                            "tmux", "tmux: server", "screen", "SCREEN"})
-_REMOTE_ENV = ("SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT", "TMUX", "STY")
-_MAX_ANCESTORS = 64
-
-
-def _stat(proc: pathlib.Path, pid: int) -> Tuple[str, int]:
-    """(comm, ppid) from /proc/<pid>/stat. The name is between the first "(" and the last ")"."""
-    text = (proc / str(pid) / "stat").read_text(encoding="utf-8", errors="replace")
-    comm = text[text.index("(") + 1:text.rindex(")")]
-    return comm, int(text[text.rindex(")") + 1:].split()[1])
-
-
-def remote_ancestor(pid: Optional[int] = None, proc="/proc") -> Optional[str]:
-    """The name of the first parent process in REMOTE_PARENTS (sshd, tmux, ...), or None. Walks
-    /proc/<pid>/stat up to init; reads /proc only. If this program's own entry cannot be read, the answer
-    is "unknown" (refused), because then nothing shows that the keyboard is at the layout."""
-    proc = pathlib.Path(proc)
-    pid = os.getpid() if pid is None else pid
-    seen = set()
-    first = True
-    while pid > 1 and pid not in seen and len(seen) < _MAX_ANCESTORS:
-        seen.add(pid)
-        try:
-            comm, ppid = _stat(proc, pid)
-        except (OSError, ValueError, IndexError):
-            return "unknown (could not read /proc)" if first else None   # a parent that just exited: stop
-        if comm in REMOTE_PARENTS:
-            return comm
-        first = False
-        pid = ppid
-    return None
+# The remote checks moved to remote_session.py (S57); imported back under the same names, so refusal and
+# the tests that patch supervised_drive.remote_ancestor keep working.
+from services.pi_services.remote_session import (  # noqa: E402,F401
+    REMOTE_PARENTS, _MAX_ANCESTORS, _REMOTE_ENV, _stat, remote_ancestor, remote_reason)
 
 
 def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional[str]]] = None) -> Optional[str]:
     """Why this drive may not run, or None. Checks the command line, the environment and this program's
-    parent processes (remote_ancestor, from /proc): opens no device."""
+    parent processes (remote_ancestor, from /proc), then remote_session.remote_reason, which also catches a
+    running screen-sharing server (D-496), and for a live 645 drive reads its CV122 record in
+    kitt/locos/roster.toml (D-373, D-494): opens no device."""
     if not (_is_tty(stdin) and _is_tty(stdout)):
         return "the supervised drive needs a terminal for both input and output: a person must type every answer"
     found = next((name for name in _REMOTE_ENV if environ.get(name)), None)
@@ -272,11 +276,13 @@ def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional
         parent = (remote_ancestor if remote is None else remote)()
         if parent:
             found = f"{parent} among this program's parent processes"
+        elif remote is None:
+            found = remote_reason(environ)    # a screen-shared terminal (D-496, D-497); fails closed
     else:
         found = f"{found} is set"
     if found:
-        return (f"the supervised drive does not run over SSH or inside tmux or screen ({found}): run it from a "
-                "terminal at the layout, where you can see the whole oval")
+        return (f"the supervised drive does not run over SSH, while a screen-sharing server runs, or inside tmux "
+                f"or screen ({found}): run it from a terminal at the layout, where you can see the whole oval")
     if getattr(args, "layout", "test") != "test":
         return "--layout full is refused: the supervised drive is for the test track only"
     if getattr(args, "checked", False):
@@ -284,6 +290,77 @@ def refusal(args, environ, stdin, stdout, remote: Optional[Callable[[], Optional
     loco = getattr(args, "loco", DRIVE_LOCO)
     if _drive_loco(loco) is None:
         return f"the supervised drive runs loco {drive_locos_text()} only (not {loco})"
+    if not getattr(args, "simulate", False):
+        return cv122_refusal(loco, "drive")
+    return None
+
+
+def _utc_today() -> dt.date:
+    return dt.datetime.now(dt.timezone.utc).date()
+
+
+def read_cv122_record(loco: int) -> Tuple[Optional[int], str, str]:
+    """(cv122, cv122_read, problem) from ``loco``'s entry in ROSTER (D-494). cv122 is None with problem "" when
+    the entry has no cv122 key (no record), and None with a problem when the roster or record cannot be used."""
+    path = pathlib.Path(ROSTER)
+    try:
+        with open(path, "rb") as f:
+            data = tomllib.load(f)
+    except (OSError, tomllib.TOMLDecodeError) as exc:
+        return None, "", f"cannot read {path.name}: {exc}"
+    entries = data.get("locos")
+    matches = []
+    for raw in entries if isinstance(entries, list) else []:
+        try:
+            if int(raw["id"]) == loco:          # the rule load_roster uses: id = "645" or 645.0 also match
+                matches.append(raw)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+    if len(matches) != 1:
+        return None, "", f"{len(matches)} entries for loco {loco}, not one"
+    raw = matches[0]
+    if type(raw["id"]) is not int:
+        return None, "", f"id {raw['id']!r} is not the integer {loco}"
+    if "cv122" not in raw:
+        return None, "", ""
+    cv122, read = raw["cv122"], raw.get("cv122_read")
+    if type(cv122) is not int or not 0 <= cv122 <= 255:
+        return None, "", f"cv122 {cv122!r} is not an integer 0 to 255"
+    if not isinstance(read, str):
+        return None, "", f"cv122_read {read!r} is not a string starting with the date of the read"
+    found = re.match(r"([0-9]{4}-[0-9]{2}-[0-9]{2})(?![0-9])", read)
+    try:
+        when = dt.date.fromisoformat(found.group(1)) if found else None
+    except ValueError:
+        when = None
+    if when is None:
+        return None, "", f"cv122_read {read!r} does not start with a valid YYYY-MM-DD date"
+    if when < CV122_EARLIEST:
+        return None, "", f"cv122_read is dated {when}, before D-373 ({CV122_EARLIEST})"
+    today = _utc_today()
+    if when > today:
+        return None, "", f"cv122_read is dated {when}, after today ({today} UTC on this computer's clock)"
+    return cv122, read, ""
+
+
+def cv122_refusal(loco, run: str) -> Optional[str]:
+    """Why a live ``run`` ("drive" or "lap") with ``loco`` is refused under D-373, D-491 and D-494, or None.
+    Reads the roster only for a loco in CV122_REQUIRED. Independent of D-323: lap_scheduler's D-323 flag is not
+    read, so lifting it does not lift this, and a record does not lift D-323."""
+    if isinstance(loco, bool) or loco not in CV122_REQUIRED:
+        return None
+    rule = "D-373" if run == "drive" else "D-373 and D-491"
+    head = f"loco {loco} is refused for a live {run} under {rule}"
+    cv122, read, problem = read_cv122_record(loco)
+    if problem:
+        return f"{head}: {loco}'s CV122 record in kitt/locos/roster.toml cannot be used ({problem})"
+    if cv122 is None:
+        tail = f". --drive --simulate --loco {loco} still runs" if run == "drive" else ""
+        return (f"{head}: no recorded CV122 read shows Remember Current Speed (CV122 bit 1) off. R-24's read of "
+                f"{loco}'s decoder goes in kitt/locos/roster.toml (cv122, cv122_read), by a PR the owner approves. "
+                f"No typed checklist item stands in{tail}")
+    if cv122 & CV122_REMEMBER_SPEED:
+        return f"{head}: the recorded CV122 read (cv122 = {cv122}, {read}) shows Remember Current Speed on"
     return None
 
 
@@ -300,11 +377,17 @@ def checklist(loco: int = DRIVE_LOCO) -> Tuple[str, ...]:
     return (
         f"Loco {loco} is on the main loop, stopped, and facing the way it should go (the drive runs forward "
         "only).",
-        "Turnouts 1 and 2 are closed and the main loop is lined, with both turnouts of each bypass pair matching "
-        "(check by eye). The drive never sets or moves a turnout.",
-        # The owner, 2026-12-11: "shorts will be addressed. right now turnouts set to not short." (B5 shorted
-        # with T3/T4 closed and B6 with T3/T4 thrown; not fixed yet.)
-        "The turnouts are set so nothing shorts (check by eye): the B5/B6 shorts are not fixed yet.",
+        # The oval's turnouts are T1 to T4 (kitt/layouts/oval-4x8): T1 and T2 on the north straight, T3 and T4 on
+        # the south straight.
+        "Turnouts T1 and T2 (the north straight) are both closed, so the north main is lined (check by eye). "
+        "The drive never sets or moves a turnout.",
+        # D-323 (owner, 2026-12-20): no drive through the south straight until the M-15 shorts are fixed and the
+        # fix is recorded. M-15: B5 shorts with T3 and T4 both closed, B6 with both thrown, so a matching T3/T4
+        # pair is never "lined" here. The owner, 2026-12-11: "right now turnouts set to not short."
+        "The train does not go through the south straight (B5, B6, T3, T4) (D-323): the B5/B6 shorts are not "
+        "fixed and recorded yet. T3 and T4 are set so nothing shorts (check by eye): a matching T3/T4 pair "
+        "shorts B5 when both are closed and B6 when both are thrown.",
+        sl.ROSTER_ONLY_ITEM,   # D-307
         "The main loop is clear of people, hands, tools and other trains.",
         "You can see the whole oval from this keyboard.",
         "You can reach the track power cut. If you pull track power by hand, press Ctrl-C before you restore it: "
@@ -345,6 +428,17 @@ def drive_preflight(ask: sl.Ask, say: Callable[[str], None], *, name: Optional[s
         if ask(f"{number}. {item} (Y/N): ", "").strip().lower() not in ("y", "yes"):
             raise sl.Aborted(f"checklist item {number} not confirmed")
     return names, mute
+
+
+def ask_typed(prompt: str, default: str = "") -> str:
+    """The drive's questions (name, mute, each checklist item, ON, GO): input() with nothing typed in. Keys
+    typed before the question is shown are thrown away first (typed_ahead; AUD-B2-07), so a Y, an ON or a GO
+    typed or pasted ahead never answers it. If they cannot be thrown away, the question is not asked and the
+    answer is no: sl.Aborted, which cancels before the port opens or runs the stop sequence after it."""
+    failed = ta.discard_typed_ahead()       # immediately before the question is shown
+    if failed:
+        raise sl.Aborted(ta.not_asked(failed))
+    return input(prompt)
 
 
 def on_prompt(loco: int = DRIVE_LOCO) -> str:
@@ -613,6 +707,7 @@ class StallWatchdog:
 # ---- the simulated CSB1 --------------------------------------------------------------------------------
 
 _SPEED_RE = re.compile(r"^<t (\d{1,5}) (\d{1,3}) ([01])>$")
+_MOMENTUM_RE = re.compile(r"^<m (\d{1,5}) \d+ \d+>$")
 _FUNCTION_RE = re.compile(r"^<F (\d{1,5}) (\d{1,2}) ([01])>$")
 
 
@@ -621,18 +716,24 @@ class FakeCSB1:
     SupervisedSerialTransport it takes only the exact commands it was built with. It answers <1 MAIN> with
     <p1 MAIN>, <0> with <p0>, and a speed, function or emergency stop for the loco with an <l ...> line.
 
+    Like CommandStation-EX 5.6.6 it keeps a table of locos (``slots``: loco -> speed byte). A <t> or <m> for a
+    loco not in it adds it at forward, step 0 (LocoSlot::prepare); a <t> is answered only when it changes the
+    speed (DCC::setThrottle); <!> sets every loco in the table to forward/reverse e-stop and reports each one
+    (DCC::estopAll). ``slots`` starts with the drive's loco at forward step 0 unless ``restarted``.
+
     For the tests: ``replies`` maps a command to the lines sent instead of the normal answer, ``silent``
     holds commands that get no answer, ``fail_on`` commands whose send raises LinkDown, ``inject()`` queues
     any line, and ``link_down`` makes reads raise LinkDown (the port went away)."""
 
     def __init__(self, allowed: Iterable[str], *, wait: Callable[[float], None] = time.sleep,
-                 loco: int = DRIVE_LOCO) -> None:
+                 loco: int = DRIVE_LOCO, restarted: bool = False) -> None:
         self._allowed = frozenset(allowed)
         self._wait = wait
         self.loco = loco
         self.queue: Deque[str] = collections.deque()
         self.sent: List[str] = []
-        self.speed_byte = 0x80    # forward, stopped
+        self.slots: Dict[int, int] = {} if restarted else {loco: 0x80}   # loco -> speed byte (0x80: fwd, stopped)
+        self.unreported: set = set()     # locos <!> does not report (for the tests)
         self.functions = 0
         self.power = False
         self.opened = self.closed = False
@@ -644,8 +745,12 @@ class FakeCSB1:
     def open(self) -> None:
         self.opened = True
 
-    def close(self) -> None:
+    def close(self, unlock: bool = True) -> None:
         self.closed = True
+        self.unlocked = unlock
+
+    def fileno(self) -> Optional[int]:
+        return None          # no port: nothing for a guardian to share
 
     def inject(self, line: str) -> None:
         self.queue.append(line)
@@ -658,13 +763,24 @@ class FakeCSB1:
         if command in self.fail_on:
             raise dcc.LinkDown("simulated failure")
         self.sent.append(command)
+        answer = self._answer(command)      # the CSB1's table changes even when a test hides or replaces the answer
         if command in self.replies:
             self.queue.extend(self.replies[command])
         elif command not in self.silent:
-            self.queue.extend(self._answer(command))
+            self.queue.extend(answer)
 
-    def _loco_line(self) -> str:
-        return f"<l {self.loco} 0 {self.speed_byte} {self.functions}>"
+    @property
+    def speed_byte(self) -> int:
+        return self.slots.get(self.loco, 0x80)
+
+    @speed_byte.setter
+    def speed_byte(self, value: int) -> None:
+        self.slots[self.loco] = value
+
+    def _loco_line(self, cab: Optional[int] = None) -> str:
+        cab = self.loco if cab is None else cab
+        functions = self.functions if cab == self.loco else 0
+        return f"<l {cab} 0 {self.slots.get(cab, 0x80)} {functions}>"
 
     def _answer(self, command: str) -> List[str]:
         if command == sl.POWER_ON:
@@ -674,13 +790,23 @@ class FakeCSB1:
             self.power = False
             return ["<p0>"]
         if command == sl.ESTOP_ALL:
-            self.speed_byte = (self.speed_byte & 0x80) | 1
-            return [self._loco_line()]
+            lines = []
+            for cab in list(self.slots):
+                self.slots[cab] = (self.slots[cab] & 0x80) | 1
+                if cab not in self.unreported:
+                    lines.append(self._loco_line(cab))
+            return lines
+        match = _MOMENTUM_RE.match(command)
+        if match:
+            self.slots.setdefault(int(match.group(1)), 0x80)
+            return []
         match = _SPEED_RE.match(command)
-        if match and int(match.group(1)) == self.loco:
-            step, forward = int(match.group(2)), match.group(3) == "1"
-            self.speed_byte = (0x80 if forward else 0) | (step + 1 if step else 0)
-            return [self._loco_line()]
+        if match:
+            cab, step, forward = int(match.group(1)), int(match.group(2)), match.group(3) == "1"
+            new = (0x80 if forward else 0) | (step + 1 if step else 0)
+            old = self.slots.setdefault(cab, 0x80)
+            self.slots[cab] = new
+            return [self._loco_line(cab)] if new != old else []
         match = _FUNCTION_RE.match(command)
         if match and int(match.group(1)) == self.loco:
             bit = 1 << int(match.group(2))
@@ -822,7 +948,15 @@ class SupervisedDrive(sl.SupervisedLap):
         if line.startswith("<X"):
             raise sl.Aborted("the CSB1 refused a command (<X>)")
         state = ld.parse_loco(line)
-        if state is None or state.cab != self._dplan.loco:
+        if state is None:
+            return
+        if state.cab != self._dplan.loco:
+            # Only the driven loco may move (D-001: an unexplained report is ambiguous, so STOP and alert). A
+            # report of another loco above speed 0 is unexplained motion: stop, and name the loco. Stopped or
+            # emergency-stopped reports of other locos (the clear step's <!>) are not motion.
+            if state.speed_step > 0 and not state.estop:
+                raise sl.Aborted(f"unexplained motion: the CSB1 reported loco {state.cab} moving at step "
+                                 f"{state.speed_step} ({line}); only loco {self._dplan.loco} is driven")
             return
         self.last_report = line
         if state.estop:
@@ -908,7 +1042,34 @@ class SupervisedDrive(sl.SupervisedLap):
         self.commanded = new
         self._pending = _Pending(command, new, lo, hi, now + CONFIRM_S)
 
+    def _check_guardian(self) -> None:
+        """A live drive: raise GuardianLost if the guardian has stopped. A simulation has none."""
+        check = getattr(self._t, "check", None)
+        if check is not None:
+            check()
+
+    def stop(self) -> bool:
+        """The lap's stop sequence. Once the CSB1 confirmed power off, the guardian is told it can exit without
+        sending anything; otherwise it sends the stop sequence again when the port closes."""
+        ok = super().stop()
+        if ok and self.power_off_confirmed:
+            release = getattr(self._t, "release", None)
+            if release is not None:
+                try:
+                    release()
+                except BaseException:
+                    pass
+        return ok
+
+    def _send(self, command: str) -> None:
+        """Every command but the stop sequence's: first check the guardian (so after ON is typed, power is not
+        switched on without it)."""
+        if not self._stopping:
+            self._check_guardian()
+        super()._send(command)
+
     def _run_open(self) -> str:
+        self._check_guardian()
         self._power_on(on_prompt(self._dplan.loco), "")
         self._set_momentum()
         if self._ask(go_prompt(self._dplan.loco), "").strip() != "GO":
@@ -949,6 +1110,7 @@ class SupervisedDrive(sl.SupervisedLap):
             self._raise_if_signalled()
             if self._watchdog is not None:
                 self._watchdog.beat()
+            self._check_guardian()
             lines = self._read_for(TICK_S)
             for line in lines:
                 self._check_line(line)
@@ -1032,17 +1194,25 @@ class SupervisedDrive(sl.SupervisedLap):
 # ---- log -----------------------------------------------------------------------------------------------
 
 
+NAMED_EXCEPTION = "D-317"    # the supervised drive's named test-oval exception (CLAUDE.md)
+
+
 def append_drive_log(path, *, mode: str, names: Sequence[str], result: str, top_step: int, duration_s: float,
                      power_off_confirmed: Optional[bool], loco: int = DRIVE_LOCO, cap: int = SPEED_CAP,
-                     wall: Callable[[], dt.datetime] = dt.datetime.now) -> None:
-    """One line per drive, in its own file (never the lap log, so lap statistics are not changed)."""
+                     wall: Callable[[], dt.datetime] = kt.utc_now) -> None:
+    """One line per drive, in its own file (never the lap log, so lap statistics are not changed). A live drive
+    is a use of the D-317 named exception, so its line says so (who: operators; when: the time; what was typed:
+    every checklist item, so checklist=typed:N with N the number of items, tying the record to the checklist's
+    version). A simulation moves no train and uses no exception."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     confirmed = "n/a" if power_off_confirmed is None else ("yes" if power_off_confirmed else "no")
+    exception = (f"exception={NAMED_EXCEPTION} checklist=typed:{len(checklist(loco))}" if mode == "live"
+                 else "exception=none")
     with open(path, "a", encoding="utf-8") as fh:
-        fh.write(f"{wall().isoformat(timespec='seconds')} mode={mode} operators={'+'.join(names) or '?'} "
+        fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} mode={mode} operators={'+'.join(names) or '?'} "
                  f"loco={loco} cap={cap} top_step={top_step} duration_s={duration_s:.0f} result={result} "
-                 f"power_off_confirmed={confirmed}\n")
+                 f"power_off_confirmed={confirmed} {exception}\n")
 
 
 # ---- command line --------------------------------------------------------------------------------------
@@ -1087,8 +1257,11 @@ class SoleOwnerPort:
             raise dcc.TransportError(f"{self._port} is also held by {', '.join(sorted(set(names)))}, so the "
                                      "drive closed it again: close that program first")
 
-    def close(self) -> None:
-        self.inner.close()
+    def close(self, unlock: bool = True) -> None:
+        self.inner.close(unlock=unlock)
+
+    def fileno(self):
+        return self.inner.fileno()
 
     def send_command(self, command: str) -> None:
         self.inner.send_command(command)
@@ -1097,25 +1270,188 @@ class SoleOwnerPort:
         return self.inner.read_line(timeout)
 
 
+class GuardianLost(sl.Aborted):
+    """The drive's guardian is not running: the drive stops."""
+
+
+def spawn_guardian(port_fd: int, control_fd: int, loco: int, log_path) -> subprocess.Popen:
+    """Start drive_guardian with the drive's open port and its end of the control socket (pass_fds: nothing is
+    opened). Its own session, so Ctrl-C and closing the terminal window do not reach it; stdin closed; stderr
+    is the drive's terminal, for its takeover message."""
+    command = [sys.executable, "-m", "services.pi_services.drive_guardian", "--port-fd", str(port_fd),
+               "--control-fd", str(control_fd), "--loco", str(loco)]
+    if log_path is not None:
+        command += ["--log", str(log_path)]
+    return subprocess.Popen(command, cwd=str(REPO), pass_fds=(port_fd, control_fd), close_fds=True,
+                            start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+
+
+class GuardedPort:
+    """Wraps the drive's live link (SoleOwnerPort) with its guardian (drive_guardian.py).
+
+    open(): opens the port and checks for other holders (SoleOwnerPort), then starts the guardian with the open
+    port and waits for its READY. If the guardian does not start, the port is closed again and nothing is sent.
+    check(): raises GuardianLost if the guardian has stopped. release(): tells the guardian the drive's own stop
+    was confirmed, so it exits without sending anything. close(): closes the port and the control socket. If
+    release() was not called, or the drive dies at any point after open(), the guardian sends the stop
+    sequence."""
+
+    def __init__(self, inner, loco: int, log_path=None, *,
+                 launcher: Optional[Callable[[int, int, int, object], object]] = None,
+                 ready_s: float = GUARDIAN_READY_S, proc_root: str = "/proc") -> None:
+        self.inner = inner
+        self._proc_root = proc_root
+        self._loco = loco
+        self._log_path = log_path
+        self._launcher = launcher if launcher is not None else spawn_guardian
+        self._ready_s = ready_s
+        self._control: Optional[socket.socket] = None
+        self.proc = None
+        self.released = False
+        self.stopped = False      # check() found the guardian stopped (SIGSTOP): it can do nothing useful
+
+    def open(self) -> None:
+        self.inner.open()
+        try:
+            self._start_guardian()
+        except BaseException:
+            self._kill_guardian()
+            self.inner.close()
+            raise
+
+    def _start_guardian(self) -> None:
+        port_fd = self.inner.fileno()
+        mine, theirs = socket.socketpair()
+        self._control = mine
+        try:
+            self.proc = self._launcher(port_fd, theirs.fileno(), self._loco, self._log_path)
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise dcc.TransportError(f"the drive guardian could not start ({exc}), so the drive closed the port "
+                                     "again") from exc
+        finally:
+            theirs.close()
+        ready, _, _ = select.select([mine], [], [], self._ready_s)
+        data = mine.recv(16) if ready else b""
+        if dg.READY not in data:
+            raise dcc.TransportError(f"the drive guardian did not report ready within {self._ready_s:.0f} s, so "
+                                     "the drive closed the port again")
+        _raise_own_oom_score()
+
+    def _kill_guardian(self) -> None:
+        proc, self.proc = self.proc, None
+        if proc is not None:
+            try:
+                proc.kill()
+                proc.wait(timeout=2.0)
+            except BaseException:
+                pass
+        if self._control is not None:
+            try:
+                self._control.close()
+            except OSError:
+                pass
+            self._control = None
+
+    def guardian_running(self) -> bool:
+        proc = self.proc
+        return proc is not None and proc.poll() is None
+
+    def check(self) -> None:
+        """Raise GuardianLost if the guardian has exited, or is stopped (SIGSTOP, state T or t in /proc)."""
+        proc = self.proc
+        if proc is None:
+            return
+        if proc.poll() is not None:
+            raise GuardianLost(f"the drive guardian stopped (exit {proc.returncode})")
+        try:
+            stat = pathlib.Path(self._proc_root, str(proc.pid), "stat").read_text(encoding="ascii", errors="replace")
+            state = stat[stat.rindex(")") + 1:].split()[0]
+        except (OSError, ValueError, IndexError):
+            return              # it may have just exited: the next poll() sees that
+        if state in ("T", "t"):
+            self.stopped = True
+            raise GuardianLost("the drive guardian is stopped (SIGSTOP), so it could not stop the train")
+
+    def release(self) -> None:
+        """The drive's own stop sequence ran and power off was confirmed. Never raises."""
+        try:
+            if self._control is not None:
+                self._control.sendall(dg.RELEASE)
+                self.released = True
+        except OSError:
+            pass
+
+    def close(self) -> None:
+        # Not released and the guardian still running: it is about to send the stop sequence on this same open
+        # port, so leave the flock in place for it (TIOCEXCL also stays until its last close).
+        unlock = self.released or self.stopped or not self.guardian_running()
+        try:
+            self.inner.close(unlock=unlock)
+        finally:
+            control, self._control = self._control, None
+            if control is not None:
+                try:
+                    control.close()   # without RELEASE first, the guardian sends the stop sequence now
+                except OSError:
+                    pass
+            proc = self.proc
+            if proc is not None and (self.released or self.stopped):
+                # Released, it exits at once. Stopped, it never would, and would keep the CSB1 in exclusive
+                # mode. Either way it can do nothing useful: kill it if it has not exited within 1 s.
+                try:
+                    proc.wait(timeout=1.0)
+                except subprocess.TimeoutExpired:
+                    try:
+                        proc.kill()
+                        proc.wait(timeout=1.0)
+                    except BaseException:
+                        pass
+                except BaseException:
+                    pass
+
+    def fileno(self):
+        return self.inner.fileno()
+
+    def send_command(self, command: str) -> None:
+        self.inner.send_command(command)
+
+    def read_line(self, timeout: float) -> Optional[str]:
+        return self.inner.read_line(timeout)
+
+
+def _raise_own_oom_score(path: str = "/proc/self/oom_score_adj") -> None:
+    """Best effort: if memory runs out, the kernel kills the drive (its guardian then stops the train) rather
+    than the guardian. Raising one's own score needs no privilege."""
+    try:
+        with open(path, "w", encoding="ascii") as fh:
+            fh.write(OOM_SCORE_ADJ)
+    except OSError:
+        pass
+
+
 def live_transport(port: str, baud: int, command_timeout_s: float,
                    holders: Optional[Callable[[str], List[str]]] = None,
-                   plan: Optional[DrivePlan] = None) -> SoleOwnerPort:
+                   plan: Optional[DrivePlan] = None, log_path=None) -> GuardedPort:
     """The drive's real link to the CSB1, and the only place in this module that builds one.
 
     It takes only the drive's exact commands for its loco (plan.commands, default 6313's DRIVE_PLAN; approved
     by the owner on 2026-12-11),
     opens the port exclusively (flock plus TIOCEXCL: no other program can open it while the drive runs),
     checks right after the open that no other program already had it open (SoleOwnerPort), and copies every
-    command and reply to KITT LINK. Building it opens nothing: SupervisedDrive.run() opens it. Its logger
-    never writes to the terminal, so a stalled terminal cannot hold up a command."""
+    command and reply to KITT LINK. After the open it starts the drive guardian (GuardedPort), which stops
+    the loco if this program dies without a confirmed stop. Building it opens nothing: SupervisedDrive.run()
+    opens it. Its logger never writes to the terminal, so a stalled terminal cannot hold up a command."""
     holders = pr.port_holders if holders is None else holders
     plan = DRIVE_PLAN if plan is None else plan
     if DRIVE_PLANS.get(plan.loco) != plan:
         raise ValueError(f"not an approved drive plan: loco {plan.loco!r}")
+    why = cv122_refusal(plan.loco, "drive")      # D-373, D-494: again here, so no caller builds a live 645 link
+    if why:
+        raise ValueError(why)
     link = dcc.SupervisedSerialTransport(port, baud, command_timeout_s, allowed_commands=plan.commands,
                                          arm_live=True, exclusive=True, logger=quiet_log,
                                          tap=lt.LinkTap("csb1", program="lap_scheduler supervised --drive"))
-    return SoleOwnerPort(link, port, holders)
+    return GuardedPort(SoleOwnerPort(link, port, holders), plan.loco, log_path)
 
 
 def cmd_drive(args, *, environ=None, holders: Optional[Callable[[str], List[str]]] = None) -> int:
@@ -1136,8 +1472,10 @@ def cmd_drive(args, *, environ=None, holders: Optional[Callable[[str], List[str]
     return _drive(args, site, holders)
 
 
-def no_guardian_warning(plan: DrivePlan) -> str:
-    return (f"NO GUARDIAN YET: if this Pi or this program dies, loco {plan.loco} keeps going at up to step "
+def guardian_warning(plan: DrivePlan) -> str:
+    return (f"DRIVE GUARDIAN: if this program is killed or crashes, a separate guardian process sends the stop "
+            f"sequence. It cannot help if the Pi loses power or hangs, the USB cable is pulled, both programs are "
+            f"killed, or this program is frozen (SIGSTOP): then loco {plan.loco} keeps going at up to step "
             f"{plan.cap} until track power is cut. Keep a hand on the track power.")
 
 
@@ -1154,9 +1492,9 @@ def _banner(plan: DrivePlan, site: Optional[Tuple[str, int, float]]) -> None:
           f"{plan.cap} in notches of {plan.notch}. No route, no turnouts. Test track only.")
     print(f"CSB1 port: {port} at {baud} baud, opened by this program alone.")
     print("Ctrl-C at any time: emergency stop and track power off.")
-    print(no_guardian_warning(plan))
-    print("Nothing on the CSB1 stops the train if this Pi or this program stops. If you cut power by hand, press "
-          "Ctrl-C before you restore it.")
+    print(guardian_warning(plan))
+    print("Nothing on the CSB1 stops the train if this Pi stops. If you cut power by hand, press Ctrl-C before you "
+          "restore it.")
 
 
 def _open_control(site, plan: Optional[DrivePlan] = None) -> Optional[km.ControlListener]:
@@ -1183,13 +1521,15 @@ def _drive(args, site: Optional[Tuple[str, int, float]],
     plan = DRIVE_PLANS[getattr(args, "loco", DRIVE_LOCO)]    # refusal() has checked the loco
     note = "" if live else " (Simulated.)"
     _banner(plan, site)
+    if not live and plan.loco in CV122_REQUIRED:
+        print(f"A live drive with loco {plan.loco} is refused under D-373 until its CV122 read is recorded with "
+              "Remember Current Speed off.")
     saved, problem = km.read_state(getattr(args, "mute_state", km.STATE_FILE))
     mute_saved = None if problem else saved.muted
     control = _open_control(site, plan)
     try:
         try:
-            names, mute = drive_preflight(lambda prompt, default="": input(prompt), print, name=args.name,
-                                          mute_saved=mute_saved, plan=plan)
+            names, mute = drive_preflight(ask_typed, print, name=args.name, mute_saved=mute_saved, plan=plan)
         except (sl.Aborted, KeyboardInterrupt, EOFError) as exc:
             print(f"\nCancelled before the drive started: {exc or 'Ctrl-C'}. Nothing was opened or sent.")
             return 1
@@ -1205,10 +1545,16 @@ def _drive(args, site: Optional[Tuple[str, int, float]],
 
         def ask(prompt: str, default: str = "") -> str:
             out.wait_written(2.0)            # show what came before the question first
-            return input(prompt)
+            return ask_typed(prompt)         # then throw away the keys typed until now, and ask
 
         if live:
-            transport = live_transport(*site, holders=holders, plan=plan)
+            try:
+                transport = live_transport(*site, holders=holders, plan=plan,
+                                           log_path=getattr(args, "drive_log", DEFAULT_LOG))
+            except ValueError as exc:     # e.g. 645's CV122 record (D-373) changed since refusal(): nothing opened
+                out.say(f"{exc}. Nothing was opened.")
+                out.close(1.0)
+                return 2
         else:
             transport = FakeCSB1(plan.commands, loco=plan.loco)    # simulation: in-process, nothing is opened
         fd = sys.stdin.fileno()

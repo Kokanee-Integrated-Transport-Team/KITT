@@ -1,7 +1,7 @@
-"""Cirkitt Designer and the device inventory, side by side: one model, checked both ways.
+"""cirKITT Designer and the device inventory, side by side: one model, checked both ways.
 
 The device inventory (``hardware/wiring/inventory.toml``, kitt_inventory.py) holds each device's
-stage (planned ... confirmed working) and the pin assignment table. Cirkitt's wiring files hold the
+stage (planned ... confirmed working) and the pin assignment table. cirKITT's wiring files hold the
 parts, places and wires. This module joins them and checks that they agree
 (docs/cirkitt-designer.md 4.5, docs/inventory.md):
 
@@ -30,14 +30,17 @@ from services.pi_services import occupancy as occ
 
 DEFAULT_LAYOUT = lay.DEFAULT_LAYOUT
 # Stage colours for badges (fill, text): planned grey, acquired blue, installed amber, tested purple,
-# confirmed green.
+# confirmed green, retired red (out of service, kept in the file as a record, D-206).
 STAGE_RGB = {"planned": ((0.90, 0.90, 0.90), (0.35, 0.35, 0.35)),
              "acquired": ((0.85, 0.91, 0.98), (0.08, 0.30, 0.60)),
              "installed": ((1.00, 0.95, 0.84), (0.60, 0.33, 0.02)),
              "tested": ((0.93, 0.88, 0.97), (0.40, 0.16, 0.55)),
-             "confirmed": ((0.89, 0.96, 0.90), (0.10, 0.45, 0.20))}
+             "confirmed": ((0.89, 0.96, 0.90), (0.10, 0.45, 0.20)),
+             "retired": ((0.98, 0.87, 0.87), (0.62, 0.11, 0.11))}
 STAGE_HEX = {"planned": "#5F5F5F", "acquired": "#1565C0", "installed": "#B45309", "tested": "#6A1B9A",
-             "confirmed": "#1A7F37"}
+             "confirmed": "#1A7F37", "retired": "#9E1C1C"}
+RETIRED = "retired"
+BADGE_REASON_CHARS = 40
 
 
 def load(path: pathlib.Path = ki.DEFAULT_INVENTORY) -> Tuple[Optional[ki.Inventory], str]:
@@ -49,10 +52,28 @@ def load(path: pathlib.Path = ki.DEFAULT_INVENTORY) -> Tuple[Optional[ki.Invento
 
 
 def stage_by_place(inv: Optional[ki.Inventory]) -> Dict[str, ki.Item]:
-    """The inventory item that names each Cirkitt place."""
+    """The inventory item that names each cirKITT place. An item in service wins over a retired one for
+    the same place; a place whose only item is retired gets that item, so it shows as retired."""
     if inv is None:
         return {}
-    return {item.place: item for item in inv.items if item.place}
+    found = {item.place: item for item in inv.retired_items() if item.place}
+    found.update({item.place: item for item in inv.active().items if item.place})
+    return found
+
+
+def stage_of(item: ki.Item) -> str:
+    """The stage to show for an item: "retired" for a retired item, never the stage it had before."""
+    return RETIRED if item.retired else item.stage
+
+
+def badge_word(item: ki.Item) -> str:
+    """The badge text on a box: the stage, or RETIRED with its reason (shortened to fit)."""
+    if not item.retired:
+        return item.stage.upper()
+    reason = item.retired_reason
+    if len(reason) > BADGE_REASON_CHARS:
+        reason = reason[:BADGE_REASON_CHARS - 3].rstrip() + "..."
+    return f"RETIRED: {reason}" if reason else "RETIRED"
 
 
 def _graph(wiring: cm.Wiring) -> Dict[cm.PinRef, Set[cm.PinRef]]:
@@ -65,12 +86,21 @@ def _graph(wiring: cm.Wiring) -> Dict[cm.PinRef, Set[cm.PinRef]]:
 
     for wire in wiring.wires:
         join(wire.a, wire.b)
-    for ref in list(adjacency):
+    # Follow bridges from every pin reached so far, including pins reached through another bridge, so
+    # chained bridges (a-b, b-c, c-d) are one path.
+    stack = list(adjacency)
+    seen = set(stack)
+    while stack:
+        ref = stack.pop()
         part = wiring.part_of(ref[0])
         pairs = list(part.bridges) + ([(part.pins[0].name, part.pins[1].name)] if part.id == "resistor" else [])
         for x, y in pairs:
             if ref[1] in (x, y):
                 join((ref[0], x), (ref[0], y))
+                other = (ref[0], y if ref[1] == x else x)
+                if other not in seen:
+                    seen.add(other)
+                    stack.append(other)
     return adjacency
 
 
@@ -86,6 +116,7 @@ def _reach(graph: Dict[cm.PinRef, Set[cm.PinRef]], start: cm.PinRef) -> Set[cm.P
 
 def check_items(wiring: cm.Wiring, inv: ki.Inventory) -> List[ce.Finding]:
     found: List[ce.Finding] = []
+    inv = inv.active()      # a retired item holds no pins and is not checked (D-206)
     graph = _graph(wiring)
     unplaced_boards: Set[str] = set()
     for item in inv.items:
@@ -98,7 +129,7 @@ def check_items(wiring: cm.Wiring, inv: ki.Inventory) -> List[ce.Finding]:
             continue
         part = wiring.part_of(item.place)
         for use in item.pins:
-            if use.item_pin and part.pin(use.item_pin) is None:
+            if part.pin(use.item_pin) is None:
                 found.append(ce.Finding(ce.ERROR, "inventory pin", subject,
                                         f"pin {use.item_pin!r} is not a pin of {part.id} ({item.place})."))
                 continue
@@ -139,7 +170,7 @@ def _detector_item(inv: ki.Inventory, sensor: str) -> Optional[ki.Item]:
     """The item behind an occupancy.toml sensor ("mega:B1" -> the item with a Mega pin whose
     firmware name is detectors:B1)."""
     board, _, channel = sensor.partition(":")
-    for item in inv.items:
+    for item in inv.active().items:
         if any(use.board == board and use.firmware == f"detectors:{channel}" for use in item.pins):
             return item
     return None
@@ -156,9 +187,16 @@ def check_detectors(inv: ki.Inventory, layout: pathlib.Path = DEFAULT_LAYOUT) ->
     for block, det in sorted(config.detectors.items()):
         subject = f"detector {det.sensor} ({block})"
         item = _detector_item(inv, det.sensor)
-        if item is None:
+        if item is None and det.commissioned:
+            # At least as severe as a commissioned detector below confirmed: nothing confirms it works.
+            found.append(ce.Finding(ce.ERROR, "detector stage", subject,
+                                    "occupancy.toml has it commissioned (trusted to say CLEAR), but it has no "
+                                    "item in service in the inventory (a pin with firmware "
+                                    f"detectors:{det.sensor.partition(':')[2]}), so nothing records it as "
+                                    "confirmed working. The owner decides which file is wrong."))
+        elif item is None:
             found.append(ce.Finding(ce.WARN, "detector stage", subject,
-                                    "has no item in the inventory (a pin with firmware "
+                                    "has no item in service in the inventory (a pin with firmware "
                                     f"detectors:{det.sensor.partition(':')[2]})."))
         elif det.commissioned and item.stage != "confirmed":
             found.append(ce.Finding(ce.ERROR, "detector stage", subject,
@@ -176,9 +214,18 @@ def check_detectors(inv: ki.Inventory, layout: pathlib.Path = DEFAULT_LAYOUT) ->
     return found
 
 
-def run(wiring: Optional[cm.Wiring], inv: Optional[ki.Inventory], layout: pathlib.Path = DEFAULT_LAYOUT
-        ) -> List[ce.Finding]:
+def cannot_read(problem: str) -> ce.Finding:
+    """The CANNOT CHECK row for an unreadable inventory, so the checks it stops are not dropped in silence."""
+    return ce.Finding(ce.CANNOT, "inventory", "inventory.toml",
+                      f"cannot read it: {problem}. The inventory cross-checks did not run, including the check "
+                      "that a detector commissioned in occupancy.toml is confirmed working.")
+
+
+def run(wiring: Optional[cm.Wiring], inv: Optional[ki.Inventory], layout: pathlib.Path = DEFAULT_LAYOUT,
+        problem: Optional[str] = None) -> List[ce.Finding]:
+    """``problem``: why the inventory could not be read, when ``inv`` is None; it gives a CANNOT CHECK row,
+    with 'no reason given' when it is empty. None: no inventory was asked for, so no row."""
     if inv is None:
-        return []
+        return [] if problem is None else [cannot_read(problem or "no reason given")]
     found = check_items(wiring, inv) if wiring is not None else []
     return found + check_detectors(inv, layout)

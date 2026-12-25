@@ -11,7 +11,7 @@ One model, no second one:
 - live state: link_system.live_health() / device_health(), passed in by the window.
 
 VIEW ONLY. Pure functions over loaded data: no GTK, no device, no file written. It never imports
-Cirkitt Designer's editing or test modules.
+cirKITT Designer's editing or test modules.
 
 Python 3.11 compatible. Standard library only.
 """
@@ -110,11 +110,18 @@ def device_of(system: ls.System, item) -> str:
     return place if place in system.devices else ""
 
 
+def _stage(item) -> str:
+    """The item's stage, or "RETIRED (date)" when it left service (D-206): never the stage it had before."""
+    retired = getattr(item, "retired", "")
+    return f"RETIRED ({retired})" if retired else item.stage
+
+
 def join(system: ls.System, items: Iterable = (), tag_rows: Iterable[Mapping] = (),
          area_titles: Optional[Mapping[str, str]] = None, note: str = "") -> Groups:
     """Build the join from inventory items (kitt_inventory.Item) and Equipment Tags' tag rows (plain dicts
     with tag, item, title, kind, system, area, place, device, retired). One unit per tag (a counted group
-    has one tag per unit), and one per inventory item that has no tag yet. A retired tag is left out."""
+    has one tag per unit), and one per inventory item that has no tag yet. A retired tag is left out; a
+    retired item stays, marked RETIRED."""
     groups = Groups(area_titles=dict(area_titles or {}), note=note)
     items = list(items)
     by_id = {item.id: item for item in items}
@@ -131,12 +138,12 @@ def join(system: ls.System, items: Iterable = (), tag_rows: Iterable[Mapping] = 
         item = by_id.get(ident)
         tagged.add(ident)
         unit = Unit(ident, item.title if item else str(row.get("title") or ident),
-                    item.kind if item else str(row.get("kind") or ""), item.stage if item else "",
+                    item.kind if item else str(row.get("kind") or ""), _stage(item) if item else "",
                     str(row.get("tag") or ""), str(row.get("system") or ""), str(row.get("area") or ""))
-        add(device_of(system, item) if item else device_of(system, _Row(row)), unit)
+        add((device_of(system, item) if item else "") or device_of(system, _Row(row)), unit)
     for item in items:
         if item.id not in tagged:
-            add(device_of(system, item), Unit(item.id, item.title, item.kind, item.stage))
+            add(device_of(system, item), Unit(item.id, item.title, item.kind, _stage(item)))
     return groups
 
 

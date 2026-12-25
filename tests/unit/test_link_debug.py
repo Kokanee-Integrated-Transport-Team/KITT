@@ -101,9 +101,61 @@ class RouteCatalogueTests(Tmp):
         self.assertIn("IR foul check", lro.run_rule(routes[0])[1])     # turnouts need it, and it is not built
 
     def test_route_without_turnouts_or_sensors_needs_debug_mode(self) -> None:
-        sketch = self.write("s.ino", 'ROUTE(5, "Bell")\n  SENDLOCO(6313, 205)\nDONE\nROUTE(6, "Nothing")\nDONE\n')
+        sketch = self.write("s.ino", 'ROUTE(5, "Bell")\n  SENDLOCO(6313, 205)\nDONE\nROUTE(6, "Nothing")\nDONE\n'
+                                     'SEQUENCE(205)\n  FWD(10)\nDONE\n')
         routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
         self.assertEqual([lro.run_rule(r)[0] for r in routes], [lro.NEEDS_DEBUG, lro.NEEDS_DEBUG])
+
+    def test_start_call_and_follow_are_followed_into_sequences(self) -> None:
+        """S51 (D-249): what a route does in the SEQUENCEs it starts, calls or follows counts for the route,
+        nested and looping sequences included."""
+        sketch = self.write("s.ino", 'ALIAS(SEQ_SET, 300)\nTURNOUT(2, 101, 0, "Siding")\n'
+                                     'ROUTE(7, "Starts")\n  START(300)\nDONE\n'
+                                     'ROUTE(8, "Calls")\n  CALL(SEQ_SET)\nDONE\n'
+                                     'ROUTE(9, "Follows")\n  FOLLOW(301)\n'
+                                     'SEQUENCE(300)\n  THROW(2)\n  RETURN\n'
+                                     'SEQUENCE(301)\n  RESERVE(BLOCK_MAIN_LOOP)\n  FOLLOW(302)\n'
+                                     'SEQUENCE(302)\n  CALL(300)\n  FOLLOW(301)\n')
+        routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
+        by_id = {r.id: r for r in routes}
+        for ident in (7, 8, 9):
+            self.assertEqual(by_id[ident].turnouts, (("turnout 2 (Siding)", "thrown"),), ident)
+            self.assertEqual(by_id[ident].unknown, "")
+            self.assertEqual(lro.run_rule(by_id[ident])[0], lro.BLOCKED)
+        self.assertEqual(by_id[9].blocks, ("main loop (block)",))
+
+    def test_setloco_with_fwd_or_rev_drives_that_loco(self) -> None:
+        sketch = self.write("s.ino", 'ROUTE(11, "Forward")\n  SETLOCO(645)\n  FWD(20)\nDONE\n'
+                                     'ROUTE(12, "Back")\n  SETLOCO(6313)\n  START(310)\nDONE\n'
+                                     'SEQUENCE(310)\n  REV(15)\nDONE\n'
+                                     'ROUTE(13, "Only a loco")\n  SETLOCO(645)\nDONE\n')
+        routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
+        by_id = {r.id: r for r in routes}
+        self.assertEqual(by_id[11].loco, 645)
+        self.assertEqual(by_id[12].loco, 6313)                     # the REV is in the sequence it starts
+        self.assertIsNone(by_id[13].loco)                          # SETLOCO alone moves nothing
+        self.assertEqual(lro.run_rule(by_id[11])[0], lro.NEEDS_DEBUG)
+        self.assertIn("drives loco 645", lro.run_rule(by_id[11])[1])
+
+    def test_a_route_it_cannot_follow_is_unknown_and_blocked(self) -> None:
+        sketch = self.write("s.ino", 'ROUTE(20, "Missing")\n  START(999)\nDONE\n'
+                                     'ROUTE(21, "Word")\n  CALL(NOT_AN_ALIAS)\nDONE\n'
+                                     'ROUTE(22, "Lost loco")\n  SENDLOCO(6313, 998)\nDONE\n'
+                                     'ROUTE(23, "Fine")\nDONE\n')
+        routes, _ = lro.load_routes(sketch, self.dir / "none.toml")
+        by_id = {r.id: r for r in routes}
+        self.assertIn("START(999)", by_id[20].unknown)
+        self.assertIn("CALL(NOT_AN_ALIAS)", by_id[21].unknown)
+        self.assertIn("SENDLOCO(998)", by_id[22].unknown)
+        self.assertEqual(by_id[23].unknown, "")
+        for ident in (20, 21, 22):
+            self.assertEqual(lro.run_rule(by_id[ident])[0], lro.BLOCKED, ident)
+            self.assertTrue(by_id[ident].does().startswith("unknown:"))
+        self.assertEqual(lro.run_rule(by_id[23])[0], lro.NEEDS_DEBUG)
+
+    def test_the_flashed_sketch_has_no_unknown_route(self) -> None:
+        routes, _ = lro.read_sketch()
+        self.assertEqual([(r.key, r.unknown) for r in routes if r.unknown], [])
 
     def test_repo_names_cover_every_entry_in_the_flashed_sketch(self) -> None:
         routes, problems = lro.load_routes()
@@ -146,42 +198,56 @@ class RouteHistoryTests(unittest.TestCase):
 
     def test_monitor_state_feeds_the_history(self) -> None:
         state = lm.MonitorState()
-        state.ingest(lm.Event(ts=5.0, link="csb1", dir="tx", line="</ START 101>", prog="lap"))
+        state.ingest(lm.Event(ts=5.0, link="csb1", dir="tx", line="</ START 101>", prog="lap", mono=5.0))
         self.assertEqual(state.routes.last().id, 101)
 
     def test_last_run_prefers_the_newer_lap_log(self) -> None:
-        now = dt.datetime(2026, 12, 10, 15, 0)
+        now = U(2026, 12, 10, 15, 0)
         routes, _ = lro.load_routes()
-        run = lro.RouteRun(1, dt.datetime(2026, 12, 10, 14, 0).timestamp(), "throttle", "sent")
-        lap = (dt.datetime(2026, 12, 10, 14, 30), "completed")
-        self.assertEqual(lro.last_run(run, now, lap), (101, "today 14:30, completed (supervised lap)"))
-        self.assertEqual(lro.last_run(run, now), (1, "today 14:00, sent (throttle)"))
-        cancelled = (dt.datetime(2026, 12, 10, 14, 30), "cancelled: start not confirmed")
-        self.assertEqual(lro.last_run(run, now, cancelled), (1, "today 14:00, sent (throttle)"))   # not a run
-        start = lro.RouteRun(101, dt.datetime(2026, 12, 10, 14, 20).timestamp(), "lap_scheduler supervised")
+        run = lro.RouteRun(1, U(2026, 12, 10, 14, 0).timestamp(), "throttle", "sent")
+        lap = (U(2026, 12, 10, 14, 30), "completed")
+        self.assertEqual(lro.last_run(run, now, lap), (101, "14:30 UTC (07:30 Vancouver, UTC-7), completed (supervised lap)"))
+        self.assertEqual(lro.last_run(run, now), (1, "14:00 UTC (07:00 Vancouver, UTC-7), sent (throttle)"))
+        cancelled = (U(2026, 12, 10, 14, 30), "cancelled: start not confirmed")
+        self.assertEqual(lro.last_run(run, now, cancelled), (1, "14:00 UTC (07:00 Vancouver, UTC-7), sent (throttle)"))   # not a run
+        start = lro.RouteRun(101, U(2026, 12, 10, 14, 20).timestamp(), "lap_scheduler supervised")
         self.assertEqual(lro.last_run(start, now, cancelled),
-                         (101, "today 14:20, cancelled: start not confirmed (supervised lap)"))    # pairs with START
-        old_lap = (dt.datetime(2026, 12, 10, 13, 0), "completed")
+                         (101, "14:20 UTC (07:20 Vancouver, UTC-7), cancelled: start not confirmed (supervised lap)"))    # pairs with START
+        old_lap = (U(2026, 12, 10, 13, 0), "completed")
         self.assertEqual(lro.last_run(run, now, old_lap)[0], 1)                                     # no slack
         text = lro.last_run_text(run, routes, now)
-        self.assertTrue(text.startswith("1 · Line up the main loop — today 14:00"), text)
+        self.assertTrue(text.startswith("1 · Line up the main loop — 14:00 UTC (07:00 Vancouver, UTC-7)"), text)
         self.assertEqual(lro.last_run_text(None, routes, now), "none seen")
 
     def test_route_rows_and_detail(self) -> None:
         routes, _ = lro.load_routes()
         h = lro.RouteHistory(locos={101: 6313})
-        when = dt.datetime(2026, 12, 10, 14, 5)
+        when = U(2026, 12, 10, 14, 5)
         h.update("csb1", "tx", "</ START 101>", when.timestamp(), "lap")
-        rows = {r.key: r for r in gui.route_rows(routes, h, [], dt.datetime(2026, 12, 10, 15, 0))}
-        self.assertEqual(rows["ROUTE:101"].last, "today 14:05, sent (lap)")   # the name's colon does not cut it
+        rows = {r.key: r for r in gui.route_rows(routes, h, [], U(2026, 12, 10, 15, 0))}
+        self.assertEqual(rows["ROUTE:101"].last, "14:05 UTC (07:05 Vancouver, UTC-7), sent (lap)")   # the name's colon does not cut it
         self.assertEqual(rows["ROUTE:101"].can, lro.LAP)
         self.assertEqual(rows["ROUTE:2"].last, "never seen")
-        h.update("csb1", "tx", "</ START 10>", when.timestamp() + 60, "throttle")
-        rows = {r.key: r for r in gui.route_rows(routes, h, [], dt.datetime(2026, 12, 10, 15, 0))}
-        self.assertEqual(rows["AUTOMATION:10"].last, "today 14:06, sent (throttle)")   # automations too
-        markup = gui.route_detail_markup(next(r for r in routes if r.key == "AUTOMATION:10"), "never seen")
+        h.update("csb1", "tx", "</ START 3>", when.timestamp() + 60, "throttle")
+        rows = {r.key: r for r in gui.route_rows(routes, h, [], U(2026, 12, 10, 15, 0))}
+        self.assertEqual(rows["ROUTE:3"].last, "14:06 UTC (07:06 Vancouver, UTC-7), sent (throttle)")
+        self.assertNotIn("AUTOMATION:10", rows)          # out until VPINs 40 to 42 exist (layouts-exrail.md 11)
+        markup = gui.route_detail_markup(next(r for r in routes if r.key == "ROUTE:3"), "never seen")
         self.assertIn("BLOCKED", markup)
-        self.assertIn("Interlock: main loop", markup)
+        self.assertIn("Route: Delivery spur", markup)
+
+
+def U(*args) -> dt.datetime:
+    """An aware UTC datetime (UL1: the lap log and route times are UTC)."""
+    return dt.datetime(*args, tzinfo=dt.timezone.utc)
+
+
+class RouteNaiveTimeTests(unittest.TestCase):
+    """UL5: link_routes reads a naive time as Vancouver UTC-7, like link_schedule.read_supervised (D-357)."""
+
+    def test_naive_is_vancouver(self) -> None:
+        self.assertEqual(lro._utc(dt.datetime(2026, 12, 10, 7, 0)), U(2026, 12, 10, 14, 0))
+        self.assertEqual(lro._utc(U(2026, 12, 10, 14, 0)), U(2026, 12, 10, 14, 0))
 
 
 class LapLogTests(Tmp):
@@ -194,6 +260,22 @@ class LapLogTests(Tmp):
         runs = lsc.read_supervised(path)
         self.assertEqual([(r.result, r.mute) for r in runs],
                          [("completed", ""), ("cancelled: start not confirmed", "Y")])
+        self.assertTrue(all(r.old for r in runs))                       # no zone: old local records
+        self.assertEqual(runs[0].when, U(2026, 12, 9, 17, 0))           # read as Vancouver, UTC-7
+
+    def test_utc_lines_and_the_old_record_note(self) -> None:
+        path = self.write("laps.log",
+                          "2026-12-09T10:00:00 layout=test operators=Matt checklist=typed result=completed "
+                          "csb1_restart_on_open=no\n"
+                          "2026-12-21T15:00:00Z layout=test operators=Matt checklist=typed mute=N "
+                          "result=completed csb1_restart_on_open=no\n")
+        old, new = lsc.read_supervised(path)
+        self.assertEqual((old.old, new.old), (True, False))
+        self.assertEqual(new.when, U(2026, 12, 21, 15, 0))
+        now = U(2026, 12, 21, 16, 0)
+        self.assertEqual(lsc.lap_when(new, now), "15:00 UTC (08:00 Vancouver, UTC-7)")
+        self.assertIn("(local, old record)", lsc.lap_when(old, now))
+        self.assertLess(old.when, new.when)                             # aware: comparable, no TypeError
 
 
 # -- the lap launcher -----------------------------------------------------------------------------
@@ -243,17 +325,29 @@ class LapLauncherTests(Tmp):
             with self.subTest(active_id=active_id), self.assertRaises(ValueError):
                 ldb.selected_lap_loco(active_id)          # no choice: no lap (never the default 6313)
 
-    def test_loco_choices_are_the_roster_with_6313_first(self) -> None:
+    def test_loco_choices_are_the_allowlist_with_6313_first(self) -> None:
         from services.pi_services import supervised_lap as sl
         self.assertEqual(ldb.LAP_DEFAULT_LOCO, sl.LAP_LOCO)
+        self.assertEqual(ldb.LAP_LOCOS, tuple(sl.LAP_ALLOWLIST))      # D-297: the selector reads the allowlist
         roster, problem = llo.load_roster()
         self.assertEqual(problem, "")
         choices = ldb.lap_loco_choices(roster)
-        self.assertEqual([c for c, _ in choices], [6313, 3176, 645, 688])
-        self.assertEqual(choices[1], (3176, "3176  Kokanee Express 2"))
-        self.assertEqual(set(c for c, _ in choices), set(sl.roster_locos()))   # every choice is a lap loco
+        self.assertEqual([c for c, _ in choices], [6313, 645, 3176, 688])
+        self.assertEqual(choices[2], (3176, "3176  Kokanee Express 2"))
+        lap_roster = sl.roster_locos()
+        for cab, _ in choices:                                          # every choice is a lap loco
+            self.assertEqual(sl.plan_for(cab, lap_roster).loco, cab)
         self.assertEqual(ldb.lap_loco_choices({645: llo.RosterLoco(645), 6313: llo.RosterLoco(6313)}),
                          [(6313, "6313"), (645, "645")])
+
+    def test_roster_loco_not_on_the_allowlist_is_not_offered(self) -> None:
+        roster, problem = llo.load_roster()
+        self.assertEqual(problem, "")
+        roster = dict(roster)
+        roster[1234] = llo.RosterLoco(1234)
+        roster[3] = llo.RosterLoco(3)
+        self.assertEqual([c for c, _ in ldb.lap_loco_choices(roster)], [6313, 645, 3176, 688])
+        self.assertEqual(ldb.lap_loco_choices({1234: llo.RosterLoco(1234)}), [])
 
     def test_terminal_fallback_quotes_and_keeps_the_window(self) -> None:
         argv = ldb.terminal_argv(["python3", "-m", "x", "--port", "/dev/ttyUSB0"], pathlib.Path("/home/a b/KITT"))
@@ -402,9 +496,9 @@ class MuteStateTests(Tmp):
     def test_last_mute_command_seen(self) -> None:
         state = lm.MonitorState()
         reach = ldb.MuteReach({6313: 8})
-        state.ingest(lm.Event(ts=1.0, link="csb1", dir="tx", line="<F 6313 2 1>", prog="lap"))
+        state.ingest(lm.Event(ts=1.0, link="csb1", dir="tx", line="<F 6313 2 1>", prog="lap", mono=1.0))
         self.assertIsNone(gui.last_mute_command(state, reach))
-        state.ingest(lm.Event(ts=2.0, link="csb1", dir="tx", line="<F 6313 8 1>", prog="lap"))
+        state.ingest(lm.Event(ts=2.0, link="csb1", dir="tx", line="<F 6313 8 1>", prog="lap", mono=2.0))
         self.assertEqual(gui.last_mute_command(state, reach).line, "<F 6313 8 1>")
 
 

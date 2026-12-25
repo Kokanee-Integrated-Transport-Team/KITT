@@ -24,6 +24,8 @@ import tomllib
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
+from services.utils import kitt_time as kt
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SKETCH = REPO / "kitt" / "ex-csb1" / "myAutomation.ino"
 NAMES = REPO / "kitt" / "routes" / "routes.toml"
@@ -41,7 +43,10 @@ _TURNOUT_RE = re.compile(r'^\s*TURNOUT\((\d+)\s*,[^)]*?"([^"]*)"\)', re.M)
 _SET_RE = re.compile(r"\b(THROW|CLOSE)\((\w+)\)")
 _BLOCK_RE = re.compile(r"\b(RESERVE|IFRESERVE)\((\w+)\)")
 _WAIT_RE = re.compile(r"\b(AFTER|AT|ATTIMEOUT|IF)\((\w+)")
-_SENDLOCO_RE = re.compile(r"\bSENDLOCO\((\d+)\s*,\s*(\d+)\)")
+_SENDLOCO_RE = re.compile(r"\bSENDLOCO\((\w+)\s*,\s*(\w+)\)")
+_JUMP_RE = re.compile(r"\b(START|CALL|FOLLOW)\((\w+)\)")        # into another entry, usually a SEQUENCE
+_SETLOCO_RE = re.compile(r"\bSETLOCO\((\w+)\)")
+_DRIVE_RE = re.compile(r"\b(FWD|REV|SPEED)\(")                    # drives the task's loco
 _START_RE = re.compile(r"^</ ?START (\d{1,5})>$")
 _LOCO_RE = re.compile(r"^<l (\d{1,5}) ")
 # A function or throttle command to a loco: <F cab fn state>, <t cab speed dir> or <t reg cab speed dir>.
@@ -62,6 +67,7 @@ class Route:
     sequence: Optional[int] = None                 # the sequence that loco runs
     pinned: bool = False                           # routes.toml's default for the quick-access row
     in_sketch: bool = True
+    unknown: str = ""                              # why what it does cannot be read from the sketch, or ""
 
     @property
     def key(self) -> str:
@@ -84,6 +90,8 @@ class Route:
             parts.append("waits for " + ", ".join(self.waits_for))
         if not self.in_sketch:
             return "not in the flashed sketch"
+        if self.unknown:
+            return f"unknown: {self.unknown}"
         return "; ".join(parts) or "nothing KITT LINK can read from the sketch"
 
 
@@ -108,25 +116,82 @@ def read_sketch(sketch: pathlib.Path = SKETCH) -> Tuple[List[Route], str]:
     aliases = {name: value for name, value in _ALIAS_RE.findall(text)}
     turnout_names = {ident: title for ident, title in _TURNOUT_RE.findall(text)}
     matches = list(_ENTRY_RE.finditer(text))
-    out: List[Route] = []
+    bodies: Dict[int, List[str]] = {}          # every entry, SEQUENCEs included, by its number
+    own: List[str] = []
     for i, match in enumerate(matches):
+        body = _strip_comments(text[match.end(): matches[i + 1].start() if i + 1 < len(matches) else len(text)])
+        bodies.setdefault(int(match.group(2)), []).append(body)
+        own.append(body)
+    out: List[Route] = []
+    for match, start_body in zip(matches, own):
         kind = match.group(1)
         if kind not in KINDS:
             continue
-        body = _strip_comments(text[match.end(): matches[i + 1].start() if i + 1 < len(matches) else len(text)])
+        body, loco, sequence, unknown = _reach(int(match.group(2)), start_body, bodies, aliases)
         turnouts = []
         for action, ident in _SET_RE.findall(body):
             ident = aliases.get(ident, ident)
             label = f"turnout {ident}" + (f" ({turnout_names[ident]})" if ident in turnout_names else "")
             turnouts.append((label, "thrown" if action == "THROW" else "closed"))
+        turnouts = list(dict.fromkeys(turnouts))
         blocks = tuple(dict.fromkeys(_pretty(b) for _, b in _BLOCK_RE.findall(body)))
         waits = tuple(dict.fromkeys(_pretty(s) for _, s in _WAIT_RE.findall(body) if s.startswith("SENSOR_")
                                     or s.isdigit()))
-        send = _SENDLOCO_RE.search(body)
         title = match.group(3) or f"{kind} {match.group(2)}"
         out.append(Route(kind, int(match.group(2)), title, title, "", tuple(turnouts), blocks, waits,
-                         int(send.group(1)) if send else None, int(send.group(2)) if send else None))
+                         loco, sequence, unknown=unknown))
     return out, ""
+
+
+def _number(word: str, aliases: Dict[str, str]) -> Optional[int]:
+    """A sketch number, through an ALIAS; None if it is not one."""
+    word = aliases.get(word, word)
+    return int(word) if re.fullmatch(r"-?\d+", word) else None
+
+
+def _reach(ident: int, body: str, bodies: Dict[int, List[str]], aliases: Dict[str, str]
+           ) -> Tuple[str, Optional[int], Optional[int], str]:
+    """(every line the entry can run, the loco it drives, the sequence that loco runs, why it is unknown).
+
+    Follows START, CALL and FOLLOW into the entries they name, and SENDLOCO into the sequence the sent loco
+    runs, as link_xref does, so turnouts, blocks and sensors used there count for the route. SETLOCO with
+    FWD, REV or SPEED drives that loco. A target the sketch does not have, or a word that is not a number,
+    makes the route unknown: KITT cannot tell what it does."""
+    seen = {ident}
+    todo = [body]
+    texts: List[str] = []
+    loco: Optional[int] = None
+    sequence: Optional[int] = None
+    problems: List[str] = []
+    while todo:
+        part = todo.pop(0)
+        texts.append(part)
+        targets: List[Tuple[str, str]] = list(_JUMP_RE.findall(part))
+        for loco_word, seq_word in _SENDLOCO_RE.findall(part):
+            sent, seq = _number(loco_word, aliases), _number(seq_word, aliases)
+            if sent is None:
+                problems.append(f"SENDLOCO names loco {loco_word}, which is not a number")
+            elif loco is None:
+                loco, sequence = sent, seq
+            targets.append(("SENDLOCO", seq_word))
+        for how, word in targets:
+            number = _number(word, aliases)
+            if number is None:
+                problems.append(f"{how}({word}) does not name a number")
+            elif number not in bodies:
+                problems.append(f"{how}({number}) names an entry that is not in the sketch")
+            elif number not in seen:
+                seen.add(number)
+                todo.extend(bodies[number])
+    every = "\n".join(texts)
+    if _DRIVE_RE.search(every):
+        for word in _SETLOCO_RE.findall(every):
+            number = _number(word, aliases)
+            if number is None:
+                problems.append(f"SETLOCO names loco {word}, which is not a number")
+            elif loco is None:
+                loco = number
+    return every, loco, sequence, "; ".join(dict.fromkeys(problems))
 
 
 def read_names(path: pathlib.Path = NAMES) -> Tuple[Dict[Tuple[str, int], dict], str]:
@@ -166,7 +231,8 @@ def load_routes(sketch: pathlib.Path = SKETCH, names: pathlib.Path = NAMES) -> T
         extra = named.get((route.kind, route.id))
         if extra is not None:
             route = Route(route.kind, route.id, route.title, extra["name"], extra["about"], route.turnouts,
-                          route.blocks, route.waits_for, route.loco, route.sequence, extra["pinned"])
+                          route.blocks, route.waits_for, route.loco, route.sequence, extra["pinned"],
+                          unknown=route.unknown)
         out.append(route)
     seen = {(r.kind, r.id) for r in found}
     for (kind, ident), extra in named.items():
@@ -188,6 +254,9 @@ def run_rule(route: Route) -> Tuple[str, str]:
     """(how KITT LINK can start it, why). KITT LINK itself never sends: the lap runs as its own program."""
     if not route.in_sketch:
         return BLOCKED, "it is not in the flashed sketch, so the CSB1 does not know it"
+    if route.unknown:
+        return BLOCKED, (f"what it does cannot be read from the flashed sketch ({route.unknown}), so it could "
+                         "set turnouts or drive a loco that KITT does not know about")
     if route.kind == "ROUTE" and route.id == LAP_ROUTE:
         return LAP, ("runs as the supervised lap with the loco chosen in the Loco selector, in the terminal on "
                      "this tab: checklist, ON, GO, and Stop "
@@ -275,8 +344,10 @@ def last_run(run: Optional[RouteRun], now: dt.datetime,
     START's time is shown with the lap's result. A completed lap with no START seen (KITT LINK was not
     running) counts on its own, at the time it ended, if it is newer than ``run``. Any other lap line (a
     lap cancelled before GO, say) is not a route run and is ignored here."""
-    when = None if run is None else dt.datetime.fromtimestamp(run.ts)
+    now = _utc(now)
+    when = None if run is None else dt.datetime.fromtimestamp(run.ts, dt.timezone.utc)
     if lap is not None:
+        lap = (_utc(lap[0]), lap[1])
         if run is not None and run.id == LAP_ROUTE and dt.timedelta(0) <= lap[0] - when <= dt.timedelta(seconds=LAP_PAIR_S):
             return LAP_ROUTE, f"{_when(when, now)}, {lap[1]} (supervised lap)"
         if lap[1].startswith("completed") and (when is None or lap[0] > when):
@@ -297,11 +368,14 @@ def last_run_text(run: Optional[RouteRun], routes: Sequence[Route], now: dt.date
     return f"{ident}{' · ' + name if name else ''} — {text}"
 
 
+def _utc(value: dt.datetime) -> dt.datetime:
+    """Aware UTC. A naive value is an old local record, read as Vancouver UTC-7 like
+    link_schedule.read_supervised (D-357)."""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=kt.VANCOUVER)
+    return value.astimezone(dt.timezone.utc)
+
+
 def _when(value: dt.datetime, now: dt.datetime) -> str:
-    if value.date() == now.date():
-        day = "today"
-    elif value.date() == now.date() - dt.timedelta(days=1):
-        day = "yesterday"
-    else:
-        day = value.strftime("%a %d %b")
-    return f"{day} {value.strftime('%H:%M')}"
+    """D-358 form, '14:30 UTC (07:30 Vancouver, UTC-7)', with dates when not today (UL5)."""
+    return kt.fmt_ref(_utc(value), _utc(now))

@@ -116,11 +116,13 @@ class IndexTests(unittest.TestCase):
                 if ref.tab == "schedule":
                     self.assertIn(ref.target, keys, ref)
 
-    def test_sensor_used_by_an_automation_reaches_its_name(self) -> None:
+    def test_no_schedule_job_waits_on_the_unconfigured_vpin_40(self) -> None:
+        # AUTOMATION 10 waited on VPIN 40, which nothing configures; it is commented out until the sensor
+        # exists (review/layouts-exrail.md finding 11), so no Schedule job uses that VPIN.
         refs = self.index.where_used("vpin:40")
         targets = {(r.source, r.target) for r in refs if r.tab == "schedule"}
-        self.assertIn((self.index.flashed, "exrail:AUTOMATION:10"), targets)
-        self.assertIn((self.index.routes, "exrail:AUTOMATION:10"), targets)
+        self.assertNotIn((self.index.flashed, "exrail:AUTOMATION:10"), targets)
+        self.assertNotIn((self.index.routes, "exrail:AUTOMATION:10"), targets)
 
     def test_firmware_pins(self) -> None:
         refs = self.index.where_used("device:fridge")
@@ -206,8 +208,8 @@ class IndexTests(unittest.TestCase):
         self.assertIsNone(lx.code_line_for(view, self.index.flashed, 1))
         self.assertEqual(lx.job_code(self.index, "prog_reader").sections, ())
         self.assertIn("PLACEHOLDER", lx.job_code(self.index, "delivery").note)
-        auto = lx.job_code(self.index, "exrail:AUTOMATION:10")
-        self.assertTrue(any("SENSOR_LOOP_EXIT" in l for s in auto.sections for l in s.lines))
+        auto = lx.job_code(self.index, "exrail:AUTOMATION:10")        # out until VPINs 40 to 42 exist
+        self.assertEqual(auto.sections, ())
 
     def test_groups_and_popover(self) -> None:
         groups = lx.groups_in(["mega", "occ:B1", "power", "vpin:40", "turnout:T1"])

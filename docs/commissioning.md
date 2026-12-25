@@ -22,6 +22,48 @@ What an uncommissioned sensor does now:
 - **Siding IR sensor:** a yielding train's position in the bypass cannot be verified; it must be
   stopped by eye before the exit.
 
+## Commissioned is needed, and it is not enough
+
+A detector senses the current a train draws from live rails. It reads CLEAR on dead rails with a
+train standing on them, and a BD20 on the Mega also reads CLEAR when its lead is broken, unplugged or
+unpowered. So the engine believes a detector's CLEAR only when all of these hold (D-001, D-395,
+D-630; `occupancy.py`, `clear_doubt`):
+
+- the detector is commissioned, and its reading is fresh. Every `mega:` detector goes stale after
+  `stale_s` without a report, whatever `repeats` says in the file;
+- **track power is proven on.** KITT LINK takes that from the command station EX-CSB1: power reported
+  ON for every output, no track alert, and the CSB1 link visible. Power off or not known: UNKNOWN;
+- **the detector's own district is proven live.** Nothing on the Pi can prove that today, and the
+  booster's districts are not seen at all, so today **no detector's CLEAR is believed**, and every
+  detected block that is not OCCUPIED shows UNKNOWN. Nothing in the code assumes this proof;
+- the reading was reported after both proofs began. After power is lost and found again, a detector
+  counts from its next report;
+- **it is not a Mega detector.** No Mega detector's CLEAR is believed until a presence proof is built
+  that tells a broken lead from an empty block (a presence wire, or the loop-back self-test of D-378;
+  no pin is chosen and nothing is built). Marking a `mega:` detector `commissioned = true` records that
+  this procedure passed and lets its OCCUPIED pin a train to the block. It does not make its CLEAR
+  believed. KITT LINK shows a warning that says so.
+
+OCCUPIED needs none of this: it is believed with no proof at all, and an OCCUPIED that no train can
+explain still halts KITT.
+
+**A CLEAR under a stopped train is a HALT.** If a detector goes CLEAR under a train the EX-CSB1
+reports stopped (speed 0 for longer than `coast_s`), the train cannot have left. KITT keeps the train
+in that block and halts: check the block by eye (a broken, unplugged or unpowered detector lead, dead
+rails, or the loco was lifted off by hand). The one case that does not halt is track power proven off,
+where a CLEAR is what a detector reads; the train is kept in the block all the same. "Proven off" means
+the EX-CSB1 reported it while KITT LINK was running, when the detector first read CLEAR or a second
+later: a line from before a restart of KITT LINK does not count. It is about this alert only. Never take
+KITT LINK's word that the rails are dead. So lifting a loco
+that KITT has placed and reports stopped off a detected block, with power on, halts KITT. An admin
+acknowledges the halt after looking at the track.
+
+## Turnout controllers: flashing (D-439)
+
+Installed turnout Megas are flashed on the bench only. Before a turnout Mega is taken to the bench, its
+12 V supply, DCC tap, frog feed and CAN lead are unplugged. The Pi never connects straight to a turnout
+Mega's USB port (D-439, P5-9). One more USB isolator is bought only if in-place updates become routine.
+
 ## Who and when
 
 - **Test track (the 4' x 8' oval):** one person may commission, as for any live test
@@ -44,8 +86,29 @@ It prints one numbered step per sensor: what to do, and what KITT must show.
 
 Before you start:
 
-1. Open KITT LINK on the Monitor tab. Track power on only if a step needs a loco to move; otherwise
-   leave it off and place locos or resistor wheelsets by hand.
+1. Open KITT LINK on the Monitor tab. A BD20 detector senses current in a rail feeder, so with no
+   DCC on the rails no current flows and a detector step cannot show OCCUPIED. Every detector step
+   therefore needs DCC on the rails. Track power comes on only after the power ban (D-215 as amended
+   by D-451) is lifted and only with the yes of the owner or the person at the hardware for that
+   power-on. The ban: no power returns to the layout, the test oval or any replacement EX-CSB1
+   (command station or booster) until all of these are true: (1) the USB isolators are bought and
+   fitted in line, so that every USB link between an EX-CSB1 and the Pi, and the link between the Pi
+   and the Mega, goes through a fitted isolator, with no bare USB link from either EX-CSB1 to the
+   Pi, and each supply's 0 V is confirmed floating (D-451, D-327 item 2); (2) the H6 check of each
+   thing that was connected during the 2026-12-15 fault and is powered again has passed and is
+   recorded (D-215, D-451); (3) `main` has passed the audit of D-660; (4) Ron has recorded in
+   `decisions.md` that 1 to 3 are met. Before power returns to the full layout, GFCI protection also
+   covers the layout's mains supply and the outlet that mains tools use (D-327 item 1, D-331,
+   D-451), and Ron records in `decisions.md` that it is fitted and tested. None of this is met today
+   (see `CLAUDE.md`, "No power after the fault"). The feeder rule also holds at all times: the track
+   feeders are unplugged at every EX-CSB1 before the track is cleaned or any mains tool touches it,
+   and everything is unplugged for vacuuming (D-208, D-436; `docs/SAFETY.md`, "Cleaning and
+   power-off procedure"). Until the ban is lifted, commissioning stops before the first detector
+   step. Lifting the ban allows power, not a live run: a step that moves a train also waits for the
+   holds on live runs in `CLAUDE.md` ("Named test-oval exceptions"; D-441, D-440, D-481, D-400,
+   D-670), starting with a latching TRACK POWER STOP fitted and proven on the bench. None of them is
+   met today. With power on and a step that does not need a loco to move, place locos or resistor
+   wheelsets by hand.
 2. Clear the layout of every loco and car (check by eye). Every commissioned detector must read
    CLEAR. A detector that reads OCCUPIED on an empty layout fails at once.
 
@@ -54,7 +117,9 @@ For each sensor, do the step's **Do**, and check the step's **Expect** on KITT L
 - **Block detector** (`[[detectors]]`): put one loco, or a wheelset with a resistor across it, on that
   block only. Within 2 s that block (and no other) shows OCCUPIED with `[S]` on the plan, and the
   Sensors tab shows the sensor's line (`OCC B1 OCCUPIED` for a Mega channel, `<Q n>` for a CSB1
-  input). Take it off: CLEAR within 2 s. Repeat at both ends of the block and in the middle: a block
+  input). Take it off: the sensor's line reads CLEAR within 2 s. The plan shows the block CLEAR `[S]`
+  only where that CLEAR is believed ("Commissioned is needed, and it is not enough", above); today it
+  shows UNKNOWN. Repeat at both ends of the block and in the middle: a block
   with a dead spot fails. If a different block lights up, the sensor is wired to the wrong block: fix
   the wiring or `occupancy.toml`, then start this sensor again.
 - **RFID reader** (`[[rfid_readers]]`): pass a tagged loco slowly over it. One `TAG` line with that
@@ -82,14 +147,17 @@ above (the block must stay OCCUPIED until the last car has left it).
 
 When a sensor passes, record it in `occupancy.toml`: for a detector set `commissioned = true`, `date`
 and a short `notes` line (who, what was checked); for a reader, pair or IR sensor fill in its `block`
-or `turnout`, and set `placeholder = false`. Then fill in the table below and commit both files
-(no personal names in git: use initials or a role, for example "owner").
+or `turnout`, and set `placeholder = false`. A detector passes only when the unplugged-lead check of
+`docs/om/commissioning.md` step 7 passes too, and that check is not built, so no detector is marked
+commissioned yet. The loco on/off test alone cannot catch a broken or unplugged lead. Then fill in the
+table below and commit both files (no personal names in git: use initials or a role, for example
+"owner").
 
 ## Sign-off
 
 | # | Sensor | Kind | Assigned to | Checked (Do / Expect) | Date | By | Second person (full layout) |
 |---|---|---|---|---|---|---|---|
-| 1 | mega:B1 | detector | west_curve | UNCOMMISSIONED 2026-12-12 (owner): BD20 unwired. Was accepted 2026-12-11. Redo the loco on/off test after rewiring | | | n/a (test track) |
+| 1 | mega:B1 | detector | west_curve | UNCOMMISSIONED 2026-12-12 (owner): BD20 unwired. Was accepted 2026-12-11. Redo the loco on/off test after rewiring; not marked commissioned until the unplugged-lead check exists and passes | | | n/a (test track) |
 | 2 | RFID-A | RFID reader | PLACEHOLDER: not placed | | | | |
 | 3 | RFID-B | RFID reader | PLACEHOLDER: not placed | | | | |
 | 4 | DIR-1 | direction pair | PLACEHOLDER: not placed | | | | |

@@ -1,7 +1,7 @@
-"""KITT LINK's Cirkitt Designer tab (docs/cirkitt-designer.md).
+"""KITT LINK's cirKITT Designer tab (docs/cirkitt-designer.md).
 
 Five panels, as designed: Design (with the draft editor and Devices & pins), Simulate and Build work;
-Test and LIVE say which step brings them.
+Test (passive commissioning, cirkitt_test_gui.py) and LIVE are read only towards the layout.
 
 - Design: the pin-level wiring (cirkitt_model.py) drawn with Cairo. Wires in their insulation
   colour, wider for heavier gauges, dashed while a placeholder. Mouse wheel zooms, drag pans,
@@ -11,8 +11,8 @@ Test and LIVE say which step brings them.
 
 No serial port, no command, no device. It never writes the repository's files: edits go to a draft on
 the Pi (cirkitt_edit.py) and exports go where the person chooses. The tab is a developer-mode tab (row X10 of
-docs/permission-modes.md). Developer mode is not built yet, so KITT LINK shows it only when started
-with --cirkitt-preview: a PLACEHOLDER gate, to be replaced by kitt_modes.py.
+docs/permission-modes.md, D-217): KITT LINK builds it the first time developer mode is on (dev in the
+Console) and hides it when developer mode ends.
 
 GTK 3 through the caller's gi modules (passed in, as the rest of KITT LINK does).
 """
@@ -20,53 +20,84 @@ GTK 3 through the caller's gi modules (passed in, as the rest of KITT LINK does)
 from __future__ import annotations
 
 import pathlib
+import threading
 from typing import Callable, Dict, List, Optional, Tuple
 
+from services.pi_services import cirkitt_anim as canim
 from services.pi_services import cirkitt_build as cb
+from services.pi_services import cirkitt_circuit as ccir
 from services.pi_services import cirkitt_checks as cc
 from services.pi_services import cirkitt_edit as ed
 from services.pi_services import cirkitt_editor_gui as ceg
 from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_inventory as cinv
+from services.pi_services import cirkitt_live as clive
 from services.pi_services import kitt_inventory as ki
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_scene as cs
+from services.pi_services import cirkitt_scope as cscope
+from services.pi_services import cirkitt_test as ctest
+from services.pi_services import cirkitt_test_gui as ctg
 from services.pi_services import cirkitt_wirechecks as wc
 from services.pi_services import link_admin as lad
 from services.pi_services import link_system as ls
 
 PANELS = ("Design", "Simulate", "Build", "Test", "LIVE")
-LATER = {"Test": "Test (passive commissioning steps) comes in step 9 of docs/cirkitt-designer.md.",
-         "LIVE": "LIVE (the drawing coloured by real readings, read only) comes in step 5 of docs/cirkitt-designer.md."}
 VERDICT_COLOURS = {cc.FAIL: "#C62828", ce.ERROR: "#C62828", cc.WARN: "#B45309", cc.OK: "#1A7F37",
                    cc.CANNOT: "#5F5F5F", cc.SKIP: "#8A8A8A", ce.INFO: "#8A8A8A"}
 VERDICT_ORDER = {v: i for i, v in enumerate((ce.ERROR, cc.FAIL, cc.WARN, cc.CANNOT, cc.OK, ce.INFO, cc.SKIP))}
 # Halo around a wire whose own checks found a problem (rgba).
 HALOS = {cc.FAIL: (0.78, 0.16, 0.16, 0.35), cc.WARN: (0.95, 0.60, 0.05, 0.35)}
-HEADER = ("CIRKITT DESIGNER · DEVELOPER PREVIEW",
-          "Shown because KITT LINK was started with --cirkitt-preview (a placeholder until developer mode "
-          "exists). Edits go to a draft, never to the repository's files. Draft wiring with placeholders: "
-          "do not wire from this.")
+HEADER = ("cirKITT Designer · DEVELOPER MODE",
+          "Shown in developer mode only. Edits go to a draft, never to the repository's files. Draft wiring "
+          "with placeholders: do not wire from this.")
 
 
-def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None
-                  ) -> List[Tuple[str, str, str, str]]:
+def simulate_rows(system: Optional[ls.System], wiring: Optional[cm.Wiring], inventory=None,
+                  settings: Optional[Dict[str, float]] = None, settings_source: str = "",
+                  settings_error: str = "", inventory_error: Optional[str] = None) -> List[Tuple[str, str, str, str]]:
     """(verdict, item, check, detail) from the load checks, the ERC and the inventory cross-checks,
-    worst first."""
+    worst first. With ``settings_error`` (a settings file that cannot be used) no threshold check is
+    run: an ERROR row naming the file comes first and one CANNOT CHECK row stands for the checks.
+    ``inventory_error``: why the inventory could not be read (None: not asked for); it gives a CANNOT
+    CHECK row."""
     rows: List[Tuple[str, str, str, str]] = []
-    if system is not None:
-        for r in cc.run_checks(system).results:
+    first: List[Tuple[str, str, str, str]] = []
+    if settings_error:
+        first.append((ce.ERROR, "cirKITT settings", "settings file", settings_error))
+        rows.append((cc.CANNOT, "cirKITT settings", "threshold checks",
+                     "Not run: the settings file was not used. Fix it or remove it."))
+    elif system is not None:
+        for r in cc.run_checks(system, settings=settings, settings_source=settings_source).results:
             detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
             rows.append((r.verdict, r.subject, r.check, detail))
     if wiring is not None:
         for f in ce.run_erc(wiring):
             rows.append((f.level, f.subject, f.rule, f.text))
-        for r in wc.run(wiring):
-            detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
-            rows.append((r.verdict, r.subject, r.check, detail))
-    for f in cinv.run(wiring, inventory):
+        if not settings_error:
+            for r in wc.run(wiring, settings, settings_source, flag_settings=system is None):
+                detail = r.text if not r.missing else r.text + " Needs: " + "; ".join(r.missing)
+                rows.append((r.verdict, r.subject, r.check, detail))
+    for f in cinv.run(wiring, inventory, problem=inventory_error):
         rows.append((f.level, f.subject, f.rule, f.text))
-    return sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
+    return first + sorted(rows, key=lambda row: VERDICT_ORDER.get(row[0], 99))
+
+
+def status_markup(model: "Model") -> Optional[str]:
+    """The status line as Pango markup (None: leave it as it is). A refused settings file is always
+    named, beside a wiring error too."""
+    refused = (f'<span foreground="#C62828" weight="bold">{_escape(model.settings_refused())}</span>'
+               if model.settings_error else "")
+    if model.error:
+        return (f'<span foreground="#C62828" weight="bold">Cannot read the wiring: </span>'
+                f'<span foreground="#C62828">{_escape(model.error)}</span>' + (" " + refused if refused else ""))
+    if refused:
+        return refused
+    if model.wiring is not None:
+        files = ", ".join(model.wiring.files) or "no wiring files"
+        return _escape(f"{len(model.wiring.places)} parts, {len(model.wiring.wires)} wires from {files} "
+                       f"and {model.system_path.name}. {model.thresholds()}")
+    return None
 
 
 class Model:
@@ -78,6 +109,7 @@ class Model:
         self.draft: Optional[ed.Draft] = None
         self.editing = False
         self.stages: Dict[str, str] = {}
+        self.badges: Dict[str, str] = {}          # place id -> badge text (a retired item's reason)
         self.wire_flags: Dict[str, str] = {}      # wire id -> worst per-wire check
         self.system: Optional[ls.System] = None
         self.wiring: Optional[cm.Wiring] = None
@@ -85,11 +117,26 @@ class Model:
         self.inventory: Optional[ki.Inventory] = None
         self.inventory_error = ""
         self.error = ""
+        # The same thresholds as the command line (D-334): hardware/wiring/cirkitt-settings.toml when it
+        # exists. A file that cannot be used stops every threshold verdict (the defaults would grade
+        # looser than asked); the drawing, the ERC and the inventory are still shown.
+        self.settings: Dict[str, float] = {}
+        self.settings_source = "the defaults"
+        self.settings_error = ""
         self.reload()
 
     def reload(self) -> None:
         """Read the files again. Never raises: whatever goes wrong is kept in ``error`` and shown."""
         self.error = ""
+        try:
+            self.settings, self.settings_source = cc.settings_for_run()
+            self.settings_error = ""
+        except cc.SettingsError as exc:
+            self.settings, self.settings_source = {}, "the defaults"
+            self.settings_error = str(exc)
+        except Exception as exc:      # any other fault in the file is refused the same way
+            self.settings, self.settings_source = {}, "the defaults"
+            self.settings_error = f"{cc.display_path(cc.SETTINGS_FILE)}: {type(exc).__name__}: {exc}"
         try:
             self.system = ls.load_system(self.system_path)
         except ls.SystemError_ as exc:
@@ -100,18 +147,34 @@ class Model:
             self.inventory, self.inventory_error = cinv.load()
         except Exception as exc:      # as above
             self.inventory, self.inventory_error = None, f"{type(exc).__name__}: {exc}"
-        stages = {place: item.stage for place, item in cinv.stage_by_place(self.inventory).items()}
+        by_place = cinv.stage_by_place(self.inventory)
+        stages = {place: cinv.stage_of(item) for place, item in by_place.items()}
         self.stages = stages
+        self.badges = {place: cinv.badge_word(item) for place, item in by_place.items() if item.retired}
         try:
             self.wiring = self.draft.wiring() if (self.editing and self.draft) else cm.load_wiring(self.system_path)
-            self.scene = cs.build_scene(self.wiring, stages)
-            self.wire_flags = wc.worst_by_wire(wc.run(self.wiring))
+            self.scene = cs.build_scene(self.wiring, stages, self.badges)
+            self.wire_flags = self.flags()
         except cm.ModelError as exc:
             self.wiring, self.scene = None, None
             self.error = self.error or str(exc)
         except Exception as exc:      # as above
             self.wiring, self.scene = None, None
             self.error = self.error or f"{type(exc).__name__}: {exc}"
+
+    def flags(self) -> Dict[str, str]:
+        if self.settings_error:
+            return {}                     # no verdict colour, no halo, no green
+        return wc.worst_by_wire(wc.run(self.wiring, self.settings, self.settings_source, flag_settings=False))
+
+    def thresholds(self) -> str:
+        if self.settings_error:
+            return self.settings_refused()
+        return cc.describe_settings(cc.check_settings(self.settings), self.settings_source)
+
+    def settings_refused(self) -> str:
+        return (f"Settings file not used: {self.settings_error}. "
+                "No threshold verdicts until it is fixed or removed.")
 
     def start_editing(self) -> str:
         """Edit as a draft: resume the saved one, else start from the repository files. Returns a warning
@@ -133,19 +196,33 @@ class Model:
         """Rebuild from the draft after a change (the change was already checked)."""
         try:
             self.wiring = self.draft.wiring()
-            self.scene = cs.build_scene(self.wiring, self.stages)
-            self.wire_flags = wc.worst_by_wire(wc.run(self.wiring))
+            self.scene = cs.build_scene(self.wiring, self.stages, self.badges)
+            self.wire_flags = self.flags()
             self.error = ""
         except Exception as exc:
             self.wiring, self.scene, self.error = None, None, f"{type(exc).__name__}: {exc}"
 
 
+def fit_badge(word: str, room: float, measure) -> str:
+    """The badge text that fits in ``room`` (``measure(text)``: its width with padding). A reason that does
+    not fit is dropped and the badge shows its first word alone (RETIRED); place_details keeps the reason."""
+    if measure(word) <= room:
+        return word
+    return word.split(":", 1)[0]
+
+
 def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float, offset: Tuple[float, float],
                picked: Optional[Tuple[str, str]] = None, family: str = "Sans", error: str = "",
-               flags: Optional[Dict[str, str]] = None) -> bytes:
+               flags: Optional[Dict[str, str]] = None, colours: Optional[Dict[str, Tuple[float, float, float]]] = None,
+               dots: Optional[Dict[str, List[Tuple[float, float]]]] = None,
+               box_colours: Optional[Dict[str, Tuple[float, float, float]]] = None,
+               box_notes: Optional[Dict[str, str]] = None) -> bytes:
     """The Design drawing as PNG bytes, drawn with pycairo. (GTK's own Cairo hand-over needs
     python3-gi-cairo, which is not installed; a PNG shown in a Gtk.Image needs nothing extra.)
-    ``flags``: wire id -> its worst per-wire check (cirkitt_wirechecks): WARN and FAIL get a halo."""
+    ``flags``: wire id -> its worst per-wire check (cirkitt_wirechecks): WARN and FAIL get a halo.
+    ``colours``: wire id -> a colour to draw it in instead of its insulation (voltage or current mode).
+    ``dots``: wire id -> the animated current's dot centres (cirkitt_anim).
+    ``box_colours`` / ``box_notes``: place id -> an outline colour and a short line (the LIVE panel)."""
     import cairo
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, max(1, width), max(1, height))
     cr = cairo.Context(surface)
@@ -187,12 +264,20 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
                 cr.set_dash([])
                 path(trace.points)
                 cr.stroke()
-            cr.set_source_rgb(*trace.rgb)
+            cr.set_source_rgb(*((colours or {}).get(trace.wire, trace.rgb)))
             cr.set_line_width(trace.width)
             cr.set_dash([6, 4] if trace.dashed else [])
             path(trace.points)
             cr.stroke()
         cr.set_dash([])
+        for wire, centres in (dots or {}).items():          # the moving current (Falstad's yellow dots)
+            for x, y in centres:
+                cr.arc(x, y, 2.6, 0, 6.2832)
+                cr.set_source_rgb(0.98, 0.80, 0.05)
+                cr.fill_preserve()
+                cr.set_source_rgb(0.45, 0.35, 0.0)
+                cr.set_line_width(0.6)
+                cr.stroke()
         for trace in scene.traces:
             x = trace.points[2][0]
             y = (trace.points[2][1] + trace.points[3][1]) / 2
@@ -205,18 +290,28 @@ def render_png(scene: Optional[cs.Scene], width: int, height: int, scale: float,
             if box.place == picked_place:
                 cr.set_source_rgb(0.85, 0.6, 0.0)
                 cr.set_line_width(3)
+            elif box_colours and box.place in box_colours:
+                cr.set_source_rgb(*box_colours[box.place])
+                cr.set_line_width(3)
             else:
                 cr.set_source_rgb(*edge)
                 cr.set_line_width(1.2)
             cr.set_dash([5, 3] if box.placeholder else [])
             cr.stroke()
+            if box_notes and box_notes.get(box.place):
+                note = box_notes[box.place]
+                text(box.x + 6, box.y + box.h - 14, note if len(note) <= 34 else note[:33] + "…", 9,
+                     (box_colours or {}).get(box.place, (0.35, 0.35, 0.35)))
             cr.set_dash([])
             text(box.x + 6, box.y + 4, f"{box.ref}  {box.title}", 11, edge, bold=True)
             if box.stage:
                 fill, ink = cinv.STAGE_RGB.get(box.stage, ((0.9, 0.9, 0.9), (0.3, 0.3, 0.3)))
-                word = box.stage.upper()
-                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
                 cr.set_font_size(9)
+                part_width = cr.text_extents(box.part + ("  PLACEHOLDER" if box.placeholder else "")).x_advance
+                cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+                word = fit_badge(box.badge or box.stage.upper(), box.w - part_width - 18,
+                                 lambda t: cr.text_extents(t).x_advance + 8)
                 width = cr.text_extents(word).x_advance + 8
                 cr.rectangle(box.x + box.w - width - 4, box.y + 18, width, 13)
                 cr.set_source_rgb(*fill)
@@ -250,6 +345,19 @@ def drawing_unavailable() -> str:
     return ""
 
 
+BUILD_EXPORT = "export the cirKITT build files"
+
+
+def build_export_check(model, guard: Optional[Callable[[str], str]] = None) -> Tuple[bool, str]:
+    """build_export_allowed, and then ``guard`` (KITT LINK: developer mode and D-497, remote sessions are
+    view only)."""
+    allowed, why = build_export_allowed(model)
+    if allowed and guard is not None:
+        why = guard(BUILD_EXPORT)
+        allowed = not why
+    return allowed, why
+
+
 def build_export_allowed(model) -> Tuple[bool, str]:
     """Build's Export writes wire lists and labels people wire from: never from an unreviewed draft."""
     if model.wiring is None:
@@ -258,6 +366,99 @@ def build_export_allowed(model) -> Tuple[bool, str]:
         return False, ("SHOWING AN UNREVIEWED DRAFT: Export is off while editing. Switch Edit draft off to build "
                        "from the repository files.")
     return True, ""
+
+
+SCOPE_COLOURS = {"v": [(0.10, 0.60, 0.20), (0.10, 0.40, 0.80)], "i": [(0.80, 0.55, 0.0), (0.75, 0.20, 0.55)]}
+
+
+def render_scope_png(result: Optional[cscope.ScopeResult], width: int, height: int, family: str = "Sans",
+                     trigger: bool = True, message: str = "") -> bytes:
+    """The scope screen as PNG bytes (pycairo): 10 x 8 divisions, each channel on its own per-division
+    scale around the centre line (green and blue for voltages, amber and purple for currents), the
+    time base along the bottom. ``trigger``: start at the first channel's first rising crossing of its
+    mean, so a repeating wave stands still."""
+    import cairo
+    import io
+    width, height = max(1, width), max(1, height)
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, width, height)
+    cr = cairo.Context(surface)
+    cr.set_source_rgb(1, 1, 1)
+    cr.paint()
+    left, top, right, bottom = 8.0, 8.0, width - 8.0, height - 8.0
+    w, h = right - left, bottom - top
+    cr.select_font_face(family, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    cr.set_font_size(11)
+    # Grid: 10 x 8 divisions, the centre lines darker.
+    for i in range(11):
+        x = left + w * i / 10
+        cr.set_source_rgb(*((0.70, 0.70, 0.70) if i == 5 else (0.88, 0.88, 0.88)))
+        cr.move_to(x, top)
+        cr.line_to(x, bottom)
+        cr.stroke()
+    for j in range(9):
+        y = top + h * j / 8
+        cr.set_source_rgb(*((0.70, 0.70, 0.70) if j == 4 else (0.88, 0.88, 0.88)))
+        cr.move_to(left, y)
+        cr.line_to(right, y)
+        cr.stroke()
+    if result is None or not result.t or not result.series:
+        cr.set_source_rgb(0.4, 0.4, 0.4)
+        cr.move_to(left + 6, top + 18)
+        cr.show_text(message or "Pick channels and press Run.")
+        out = io.BytesIO()
+        surface.write_to_png(out)
+        return out.getvalue()
+    first = result.channels[0].label or result.channels[0].ref
+    start = 0
+    if trigger and first in result.series:
+        values = result.series[first]
+        start = cscope.trigger_index(values, result.readouts[first].mean)
+    t0, t_end = result.t[start], result.t[-1]
+    span = max(result.t[-1] - result.t[0], 1e-12)
+    used = {"v": 0, "i": 0}
+    for ch in result.channels:
+        label = ch.label or ch.ref
+        values = result.series.get(label)
+        if values is None:
+            continue
+        colour = SCOPE_COLOURS[ch.kind][min(used[ch.kind], 1)]
+        used[ch.kind] += 1
+        per_div = result.per_div[label]
+        cr.set_source_rgb(*colour)
+        cr.set_line_width(1.6)
+        moved = False
+        for k in range(start, len(values)):
+            x = left + w * (result.t[k] - t0) / span
+            if x > right:
+                break
+            y = top + h / 2 - (values[k] / per_div) * (h / 8)
+            y = min(max(y, top), bottom)
+            if moved:
+                cr.line_to(x, y)
+            else:
+                cr.move_to(x, y)
+                moved = True
+        cr.stroke()
+    # Decoded packets: a dashed marker at each start bit, its meaning beside it.
+    for n, packet in enumerate(result.decoded):
+        x = left + w * (packet.start_s - t0) / span
+        if not left <= x <= right:
+            continue
+        cr.set_source_rgb(*((0.75, 0.15, 0.15) if not packet.ok else (0.40, 0.40, 0.40)))
+        cr.set_line_width(1.0)
+        cr.set_dash([3, 3])
+        cr.move_to(x, top)
+        cr.line_to(x, bottom)
+        cr.stroke()
+        cr.set_dash([])
+        cr.move_to(min(x + 3, right - 160), top + 28 + 14 * (n % 3))
+        cr.show_text(packet.text())
+    cr.set_source_rgb(0.35, 0.35, 0.35)
+    cr.move_to(left + 4, top + 13)                        # inside the grid: never clipped by the panel
+    cr.show_text(f"{cscope.format_value(span / 10, 's')}/div" + ("  (triggered)" if trigger and start else ""))
+    out = io.BytesIO()
+    surface.write_to_png(out)
+    return out.getvalue()
 
 
 def fit_view(scene: Optional[cs.Scene], width: int, height: int) -> Tuple[float, Tuple[float, float]]:
@@ -273,7 +474,10 @@ class Canvas:
     """The Design drawing: rendered to an image, with zoom (mouse wheel), pan (drag) and pick (click)."""
 
     def __init__(self, Gtk, Gdk, model: Model, on_pick: Callable[[Optional[Tuple[str, str]]], None],
-                 family: str = "Sans") -> None:
+                 family: str = "Sans", overlay: Optional[Callable[[], Dict]] = None) -> None:
+        """``overlay``: a function giving render_png's overlay arguments (the LIVE panel's drawing);
+        without it, the animated current view's."""
+        self.overlay = overlay
         from gi.repository import GdkPixbuf
         self.Gdk, self.GdkPixbuf = Gdk, GdkPixbuf
         self.model, self.on_pick, self.family = model, on_pick, family
@@ -308,6 +512,8 @@ class Canvas:
         self.drag: Optional[Tuple[float, float, float, float]] = None
         self.moved = False
         self.picked: Optional[Tuple[str, str]] = None
+        # The animated current view: on/off, colour mode, speed, each wire's dot phase, the DC solution.
+        self.anim = {"on": False, "mode": "as built", "slider": 1.0, "phases": {}, "flows": None}
 
     def _allocated(self, widget, alloc) -> None:
         size = (alloc.width, alloc.height)
@@ -328,7 +534,8 @@ class Canvas:
             self.scale, self.offset = fit_view(self.model.scene, width, height)
         try:
             data = render_png(self.model.scene, width, height, self.scale, self.offset, self.picked, self.family,
-                              self.model.error, self.model.wire_flags)
+                              self.model.error, self.model.wire_flags,
+                              **(self.overlay() if self.overlay else dict(zip(("colours", "dots"), self._overlay()))))
         except Exception as exc:          # never a traceback per mouse move: show why instead
             message = (f"The drawing cannot be shown: {type(exc).__name__}: {exc}\n"
                        "It is tried again on the next change, Reload files or Fit drawing.")
@@ -343,6 +550,22 @@ class Canvas:
         loader.write(data)
         loader.close()
         self.image.set_from_pixbuf(loader.get_pixbuf())
+
+    def _overlay(self):
+        """(colours, dots) for render_png from the animated current view's state."""
+        flows = self.anim["flows"]
+        if flows is None or self.model.wiring is None or self.model.scene is None:
+            return None, None
+        from services.pi_services import cirkitt_wirechecks as cwc
+        colours = canim.wire_colours(self.anim["mode"], self.model.wiring.wires, flows.wire_amps, flows.pin_volts,
+                                     set(cwc.mains_wires(self.model.wiring)))
+        dot_map = None
+        if self.anim["on"]:
+            dot_map = {}
+            for trace in self.model.scene.traces:
+                if abs(flows.wire_amps.get(trace.wire, 0.0)) >= canim.MIN_AMPS:
+                    dot_map[trace.wire] = canim.dots(trace.points, self.anim["phases"].get(trace.wire, 0.0))
+        return colours, dot_map
 
     def _note(self, text: str):
         from gi.repository import Gtk
@@ -405,11 +628,13 @@ class Canvas:
         self.on_pick(picked)
 
 
-def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None):
+def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
+              live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None,
+              recorder: Optional[ctest.Recorder] = None):
     """build_page, but anything that goes wrong gives a page saying why instead of an exception, so the
-    Cirkitt tab can never stop KITT LINK (Monitor, HALT banner, STOP LAP) from starting."""
+    cirKITT tab can never stop KITT LINK (Monitor, HALT banner, STOP LAP) from starting."""
     try:
-        return build_page(Gtk, Gdk, system_path, draft_dir)
+        return build_page(Gtk, Gdk, system_path, draft_dir, live_source, guard, recorder)
     except Exception as exc:
         note = Gtk.Label(xalign=0, yalign=0)
         note.set_line_wrap(True)
@@ -419,13 +644,18 @@ def safe_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir
 
 
 def unavailable_text(exc: BaseException) -> str:
-    return (f"Cirkitt tab not available: {type(exc).__name__}: {exc}\n\nThe rest of KITT LINK is not affected. "
+    return (f"cirKITT tab not available: {type(exc).__name__}: {exc}\n\nThe rest of KITT LINK is not affected. "
             "Check the wiring and part files with: python3 -m services.pi_services.cirkitt_erc")
 
 
-def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None):
+def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_dir: Optional[pathlib.Path] = None,
+               live_source: Optional[Callable] = None, guard: Optional[Callable[[str], str]] = None,
+               recorder: Optional[ctest.Recorder] = None):
     """The tab's page. Returns (page widget, helpers dict) where helpers has "reload" and "pick"
-    (for tests and snapshots)."""
+    (for tests and snapshots). ``live_source()``: (KITT LINK's MonitorState, now, fmt_age), read in
+    memory by the LIVE panel. ``guard(what)``: "" if Save draft, Export patch or Build Export may write
+    now, else the refusal text (KITT LINK passes developer mode and D-497). ``recorder``: the Test
+    panel's guard, strict admin audit and session user (None: the Test panel refuses every record)."""
     model = Model(pathlib.Path(system_path), pathlib.Path(draft_dir) if draft_dir else None)
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     page.set_border_width(6)
@@ -496,12 +726,89 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     schedule_scroll.set_size_request(-1, 150)
     schedule_scroll.add(schedule_view)
     editor = ceg.EditorBar(Gtk, model, lambda keep: refill(keep), lambda: canvas.picked,
-                           lambda: page.get_toplevel())
+                           lambda: page.get_toplevel(), guard)
     wiring_split = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
     wiring_split.pack1(design_top, True, False)
     wiring_split.pack2(schedule_scroll, False, False)
     wiring_view = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
     wiring_view.pack_start(editor.box, False, False, 0)
+    # The animated current view (Falstad-style): a DC solution of the wiring, as moving dots and colours.
+    from gi.repository import GLib
+    view_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+    animate = Gtk.ToggleButton(label="Animate current")
+    view_row.pack_start(animate, False, False, 0)
+    view_row.pack_start(Gtk.Label(label="Colour:"), False, False, 0)
+    colour_mode = Gtk.ComboBoxText()
+    for mode in canim.COLOUR_MODES:
+        colour_mode.append(mode, mode)
+    colour_mode.set_active_id("as built")
+    view_row.pack_start(colour_mode, False, False, 0)
+    view_row.pack_start(Gtk.Label(label="Speed:"), False, False, 0)
+    speed_scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0.2, 5.0, 0.1)
+    speed_scale.set_value(1.0)
+    speed_scale.set_size_request(140, -1)
+    view_row.pack_start(speed_scale, False, False, 0)
+    flow_note = Gtk.Label(xalign=0)
+    flow_note.set_line_wrap(True)
+    flow_note.set_selectable(True)
+    view_row.pack_start(flow_note, True, True, 0)
+    wiring_view.pack_start(view_row, False, False, 0)
+    anim_clock = {"last": None, "timer": None}
+
+    def solve() -> None:
+        """The DC solution of what the drawing shows (repository files, or the draft while editing)."""
+        if model.wiring is None:
+            canvas.anim["flows"] = None
+            flow_note.set_text("")
+            return
+        try:
+            flows = ccir.solve_dc(model.wiring)
+        except Exception as exc:            # never take the tab down over a picture
+            canvas.anim["flows"] = None
+            flow_note.set_text(f"Cannot solve the wiring: {type(exc).__name__}: {exc}")
+            return
+        canvas.anim["flows"] = flows
+        moving = sum(1 for a in flows.wire_amps.values() if abs(a) >= canim.MIN_AMPS)
+        head = (flows.error and f"Cannot solve: {flows.error}. ") or \
+            f"DC solution, advice only: current in {moving} of {len(flows.wire_amps)} wires."
+        why = " ".join(flows.notes[:3]) + (f" (+{len(flows.notes) - 3} more notes)" if len(flows.notes) > 3 else "")
+        flow_note.set_text(f"{head} {why}".strip())
+
+    def view_changed(*_args) -> None:
+        canvas.anim["mode"] = colour_mode.get_active_id() or "as built"
+        canvas.anim["slider"] = speed_scale.get_value()
+        active = animate.get_active() or canvas.anim["mode"] != "as built"
+        canvas.anim["on"] = animate.get_active()
+        if active:
+            solve()
+        else:
+            canvas.anim["flows"] = None
+            flow_note.set_text("")
+        if animate.get_active() and anim_clock["timer"] is None:
+            anim_clock["last"] = None
+            anim_clock["timer"] = GLib.timeout_add(66, tick)       # about 15 frames a second
+        canvas.render()
+
+    def tick() -> bool:
+        if not canvas.anim["on"]:
+            anim_clock["timer"] = None
+            return False                                          # stops the timer
+        if not canvas.area.get_mapped() or canvas.anim["flows"] is None:
+            anim_clock["last"] = None                             # hidden: no work, no catching up later
+            return True
+        import time as _time
+        now = _time.monotonic()
+        last = anim_clock["last"]
+        anim_clock["last"] = now
+        if last is not None:
+            canvas.anim["phases"] = canim.advance(canvas.anim["phases"], canvas.anim["flows"].wire_amps,
+                                                  min(now - last, 0.2), canvas.anim["slider"])
+            canvas.render()
+        return True
+
+    animate.connect("toggled", view_changed)
+    colour_mode.connect("changed", view_changed)
+    speed_scale.connect("value-changed", view_changed)
     wiring_view.pack_start(wiring_split, True, True, 0)
     # Design holds two views: the wiring drawing, and the device inventory with the Mega pin map.
     design = Gtk.Notebook()
@@ -550,10 +857,13 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         for pin, can, used in ki.pin_map_rows(inv):
             pin_store.append([pin, can, used])
         counts = ", ".join(f"{n} {ki.STAGE_LABELS[stage]}" for stage, n, _units in ki.stage_counts(inv) if n)
-        lines = [f"{len(inv.items)} devices in hardware/wiring/inventory.toml: {counts}.",
+        retired = inv.retired_items()
+        lines = [f"{len(inv.active().items)} devices in service in hardware/wiring/inventory.toml: {counts}."
+                 + (" Retired, not counted: " + "; ".join(f"{i.id} ({i.retired_reason})" for i in retired) + "."
+                    if retired else ""),
                  *ki.verdict(ki.capacity(inv)),
                  "Pins marked * are proposed, not in the firmware. The inventory owns stages and pin assignments; "
-                 "Cirkitt checks the wiring against them (Simulate)."]
+                 "cirKITT checks the wiring against them (Simulate)."]
         devices_note.set_text("\n".join(lines))
 
 
@@ -574,11 +884,141 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
     simulate_note = Gtk.Label(xalign=0)
     simulate_note.set_line_wrap(True)
     simulate_note.set_text("Gauge and load checks and the electrical rules check, over the wiring files. Advice only: "
-                           "thresholds as recommended in docs/cirkitt-designer.md (9.5), not yet decided. The "
-                           "animated current view and the oscilloscope come in steps 6 and 7.")
+                           "thresholds are adjustable settings (D-334), defaults from docs/cirkitt-designer.md 9.5. The "
+                           "animated current is on Design (Animate current); the virtual oscilloscope is the Scope tab.")
     simulate.pack_start(simulate_note, False, False, 0)
     simulate.pack_start(results_scroll, True, True, 0)
-    panels.append_page(simulate, Gtk.Label(label="Simulate"))
+    # Simulate holds the check list and the virtual oscilloscope.
+    simulate_tabs = Gtk.Notebook()
+    simulate_tabs.append_page(simulate, Gtk.Label(label="Checks"))
+    scope_page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    scope_bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+    scope_a, scope_b, scope_window = Gtk.ComboBoxText(), Gtk.ComboBoxText(), Gtk.ComboBoxText()
+    for seconds in cscope.WINDOWS_S:
+        scope_window.append(str(seconds), f"{seconds * 1e3:g} ms")
+    scope_window.set_active_id(str(1e-3))
+    scope_signal = Gtk.ComboBoxText()
+    for name in cscope.dcc.SIGNALS:
+        scope_signal.append(name, name)
+    scope_signal.set_active_id("1 bits only")
+    scope_trigger = Gtk.CheckButton(label="Trigger")
+    scope_trigger.set_active(True)
+    scope_run = Gtk.Button(label="Run")
+    for label, widget in (("Channel A", scope_a), ("Channel B", scope_b), ("Window", scope_window),
+                          ("DCC signal", scope_signal)):
+        scope_bar.pack_start(Gtk.Label(label=label), False, False, 0)
+        scope_bar.pack_start(widget, False, False, 0)
+    scope_bar.pack_start(scope_trigger, False, False, 0)
+    scope_bar.pack_start(scope_run, False, False, 0)
+    scope_page.pack_start(scope_bar, False, False, 0)
+    scope_note = Gtk.Label(xalign=0)
+    scope_note.set_line_wrap(True)
+    scope_note.set_text("A simulation of the recorded wiring. DCC outputs carry the chosen signal (NMRA S-9.1/S-9.2 "
+                        "timing; a speed packet to a long address takes about 9 ms, so use a 10-20 ms window), and "
+                        "the first voltage channel is decoded back into packets. Advice only, not a measurement.")
+    scope_page.pack_start(scope_note, False, False, 0)
+    scope_screen = Gtk.ScrolledWindow()
+    scope_screen.set_policy(Gtk.PolicyType.EXTERNAL, Gtk.PolicyType.EXTERNAL)
+    scope_screen.set_size_request(300, 220)
+    scope_image = Gtk.Image()
+    scope_screen.add(scope_image)
+    scope_page.pack_start(scope_screen, True, True, 0)
+    scope_readouts = Gtk.Label(xalign=0)
+    scope_readouts.set_line_wrap(True)
+    scope_readouts.set_selectable(True)
+    scope_page.pack_start(scope_readouts, False, False, 0)
+    simulate_tabs.append_page(scope_page, Gtk.Label(label="Scope"))
+    panels.append_page(simulate_tabs, Gtk.Label(label="Simulate"))
+    scope_state = {"result": None, "size": (0, 0), "message": ""}
+
+    def scope_draw() -> None:
+        width, height = scope_state["size"]
+        if width <= 1 or height <= 1:
+            return
+        if drawing_unavailable():
+            return
+        try:
+            data = render_scope_png(scope_state["result"], width, height, family, scope_trigger.get_active(),
+                                    scope_state["message"])
+        except Exception as exc:
+            scope_readouts.set_text(f"The scope cannot be drawn: {type(exc).__name__}: {exc}")
+            return
+        loader = GdkPixbuf.PixbufLoader.new_with_type("png")
+        loader.write(data)
+        loader.close()
+        scope_image.set_from_pixbuf(loader.get_pixbuf())
+
+    def scope_sized(widget, alloc) -> None:
+        if (alloc.width, alloc.height) != scope_state["size"]:
+            scope_state["size"] = (alloc.width, alloc.height)
+            scope_draw()
+
+    def scope_fill_channels() -> None:
+        keep_a, keep_b = scope_a.get_active_id(), scope_b.get_active_id()
+        scope_a.remove_all()
+        scope_b.remove_all()
+        scope_b.append("", "(none)")
+        if model.wiring is not None:
+            for ch in cscope.channels_for(model.wiring):
+                key = f"{ch.kind}|{ch.ref}|{ch.label}"
+                scope_a.append(key, ch.label)
+                scope_b.append(key, ch.label)
+        if not (keep_a and scope_a.set_active_id(keep_a)):
+            scope_a.set_active(0)
+        if not (keep_b and scope_b.set_active_id(keep_b)):
+            scope_b.set_active_id("")
+
+    def scope_show(result, error: str) -> bool:
+        """Back on the GTK thread: show what the worker found, and allow Run again."""
+        scope_run.set_sensitive(True)
+        scope_run.set_label("Run")
+        if result is None:
+            scope_state["result"], scope_state["message"] = None, error
+            scope_readouts.set_text(error)
+            scope_draw()
+            return False
+        scope_state["result"], scope_state["message"] = result, result.error
+        lines = cscope.readout_text(result) + ([f"Cannot simulate: {result.error}"] if result.error else [])
+        notes = " ".join(result.notes[:3]) + (f" (+{len(result.notes) - 3} more notes)" if len(result.notes) > 3 else "")
+        scope_readouts.set_text("\n".join(lines + ([notes] if notes else [])))
+        scope_draw()
+        return False
+
+    def scope_go(*_args) -> None:
+        if model.wiring is None:
+            scope_state["result"], scope_state["message"] = None, "No wiring to simulate."
+            scope_draw()
+            return
+        channels = []
+        for combo in (scope_a, scope_b):
+            key = combo.get_active_id()
+            if key:
+                kind, ref, label = key.split("|", 2)
+                channels.append(cscope.Channel(kind, ref, label))
+        if not channels or not scope_run.get_sensitive():
+            return
+        wiring, window = model.wiring, float(scope_window.get_active_id() or 1e-3)
+        signal = scope_signal.get_active_id() or "1 bits only"
+
+        def work() -> None:
+            # A 20 ms DCC run is many solver steps: it runs here, off the GTK thread, so the window
+            # keeps drawing; Run stays off until the result is back (Mom's review of PR 92).
+            try:
+                result, error = cscope.run(wiring, channels, window, signal=signal), ""
+            except Exception as exc:                              # shown, never a crash
+                result, error = None, f"Cannot simulate: {type(exc).__name__}: {exc}"
+            GLib.idle_add(scope_show, result, error)
+
+        scope_run.set_sensitive(False)
+        scope_run.set_label("Running…")
+        scope_state["result"], scope_state["message"] = None, "Simulating…"
+        scope_draw()
+        threading.Thread(target=work, name="cirkitt-scope", daemon=True).start()
+
+    from gi.repository import GdkPixbuf
+    scope_screen.connect("size-allocate", scope_sized)
+    scope_run.connect("clicked", scope_go)
+    scope_trigger.connect("toggled", lambda *_a: scope_draw())
 
     # -- Build --
     build = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
@@ -646,11 +1086,11 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
                                   + build_note.get_label())
 
     def export(*_args) -> None:
-        allowed, why = build_export_allowed(model)          # not only a greyed button: checked here too
+        allowed, why = build_export_check(model, guard)     # not only a greyed button: checked here too
         if not allowed:
             build_note.set_text(why)
             return
-        dialog = Gtk.FileChooserDialog(title="Export Cirkitt build files into…", transient_for=page.get_toplevel(),
+        dialog = Gtk.FileChooserDialog(title="Export cirKITT build files into…", transient_for=page.get_toplevel(),
                                        action=Gtk.FileChooserAction.SELECT_FOLDER)
         dialog.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Export here", Gtk.ResponseType.OK)
         dialog.set_create_folders(True)
@@ -660,6 +1100,10 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
             folder = pathlib.Path(dialog.get_filename())
         finally:
             dialog.destroy()
+        allowed, why = build_export_check(model, guard)     # rechecked: developer mode may have ended
+        if not allowed:
+            build_note.set_text(why)
+            return
         try:
             written = cb.write_outputs(model.wiring, folder)
         except OSError as exc:
@@ -669,10 +1113,71 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
 
     export_button.connect("clicked", export)
 
-    for name in ("Test", "LIVE"):
-        later = Gtk.Label(label=LATER[name])
-        later.set_line_wrap(True)
-        panels.append_page(later, Gtk.Label(label=name))
+    # -- Test: passive commissioning (cirkitt_test.py, cirkitt_test_gui.py). Nothing sent to any board. --
+    test_panel = ctg.TestPanel(Gtk, model, live_source, pathlib.Path(draft_dir) if draft_dir else None,
+                               lambda: page.get_toplevel(), recorder)
+    panels.append_page(test_panel.box, Gtk.Label(label="Test"))
+
+    # -- LIVE: the wiring coloured by what KITT LINK already hears. READ ONLY (cirkitt_live.py). --
+    live_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+    live_head = Gtk.Label(xalign=0)
+    live_head.set_line_wrap(True)
+    live_head.set_markup('<span foreground="#1565C0" weight="bold">LIVE · READ ONLY</span>  '
+                         '<span foreground="#5F5F5F">Coloured by what KITT LINK already hears (the CSB1 tap, '
+                         'usbmon, mega_feed): nothing is opened or sent. Green OK, amber stale, red fault, grey no '
+                         'report yet or not watched. Not a safety device.</span>')
+    live_box.pack_start(live_head, False, False, 0)
+    live_state = {"view": None, "when": ""}
+
+    def live_overlay() -> Dict:
+        view = live_state["view"]
+        if view is None:
+            return {}
+        return {"colours": {w: m.rgb for w, m in view.wires.items()},
+                "box_colours": {p: m.rgb for p, m in view.places.items()},
+                "box_notes": {p: m.text for p, m in view.places.items()}}
+
+    live_canvas = Canvas(Gtk, Gdk, model, lambda picked: None, family, overlay=live_overlay)
+    live_split = Gtk.Paned(orientation=Gtk.Orientation.VERTICAL)
+    live_frame = Gtk.Frame()
+    live_frame.add(live_canvas.area)
+    live_split.pack1(live_frame, True, False)
+    live_store = Gtk.ListStore(str, str, str, str)
+    live_view = Gtk.TreeView(model=live_store)
+    for i, heading in enumerate(("Health", "Item", "What KITT LINK hears")):
+        column = Gtk.TreeViewColumn(heading, Gtk.CellRendererText(), text=i, foreground=3)
+        column.set_resizable(True)
+        live_view.append_column(column)
+    live_scroll = Gtk.ScrolledWindow()
+    live_scroll.set_size_request(-1, 150)
+    live_scroll.add(live_view)
+    live_split.pack2(live_scroll, False, False)
+    live_box.pack_start(live_split, True, True, 0)
+    live_compare = Gtk.Label(xalign=0)
+    live_compare.set_line_wrap(True)
+    live_compare.set_selectable(True)
+    live_box.pack_start(live_compare, False, False, 0)
+    panels.append_page(live_box, Gtk.Label(label="LIVE"))
+
+    def live_refresh() -> bool:
+        """Once a second, only while the cirKITT tab and LIVE are showing: read KITT LINK's state (no
+        I/O) and redraw. The work is clive.refresh, which has no GTK and is tested."""
+        if live_source is None:
+            live_compare.set_text("LIVE needs KITT LINK's monitor state; this window has none.")
+            return False
+        if panels.get_current_page() != PANELS.index("LIVE") or not live_box.get_mapped():
+            return True
+        view, table, label = clive.refresh(model.wiring, model.error, live_source, ccir.solve_dc)
+        live_state["view"] = view
+        live_store.clear()
+        for health, item, text, colour in table:
+            live_store.append([ls.HEALTH_WORDS.get(health, health), item, text, colour])
+        live_compare.set_text(label)
+        live_canvas.render()
+        return True
+
+    GLib.timeout_add(1000, live_refresh)
+    panels.connect("switch-page", lambda *_a: GLib.idle_add(lambda: live_refresh() and False))
 
     def refill(keep_view: bool = False) -> None:
         schedule.clear()
@@ -681,16 +1186,25 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
             for row in cs.schedule_rows(model.wiring):
                 verdict = model.wire_flags.get(row[0], "")
                 schedule.append(list(row) + [verdict, VERDICT_COLOURS.get(verdict, "#202020")])
-        for verdict, item, check, detail in simulate_rows(model.system, model.wiring, model.inventory):
+        for verdict, item, check, detail in simulate_rows(model.system, model.wiring, model.inventory,
+                                                           model.settings, model.settings_source,
+                                                           model.settings_error, model.inventory_error):
             results.append([verdict, item, check, detail, VERDICT_COLOURS.get(verdict, "#202020")])
-        if model.error:
-            status.set_markup(f'<span foreground="#C62828" weight="bold">Cannot read the wiring: </span>'
-                              f'<span foreground="#C62828">{_escape(model.error)}</span>')
-        elif model.wiring is not None:
-            files = ", ".join(model.wiring.files) or "no wiring files"
-            status.set_text(f"{len(model.wiring.places)} parts, {len(model.wiring.wires)} wires from {files} "
-                            f"and {model.system_path.name}.")
+        markup = status_markup(model)
+        if model.inventory is None:
+            markup = (markup + "\n" if markup else "") + (
+                f'<span foreground="#C62828" weight="bold">Cannot read the device inventory: </span>'
+                f'<span foreground="#C62828">{_escape(model.inventory_error)}. The inventory cross-checks in '
+                f'Simulate did not run (CANNOT CHECK).</span>')
+        if markup is not None:
+            status.set_markup(markup)
         fill_build()
+        test_panel.refresh()                                      # the wiring changed: steps again
+        scope_fill_channels()                                     # the wiring changed: new channel lists
+        scope_state["result"], scope_state["message"] = None, ""
+        scope_draw()
+        if canvas.anim["on"] or canvas.anim["mode"] != "as built":
+            solve()                                               # the wiring changed: solve it again
         fill_devices()
         show_details(None)
         canvas.picked = None
@@ -719,7 +1233,28 @@ def build_page(Gtk, Gdk, system_path: pathlib.Path = ls.DEFAULT_SYSTEM, draft_di
         return False
 
     def open_view_or_edit(name: str) -> bool:
-        """TEST ONLY (--snapshot): also "Edit", which opens Design with the draft editor on."""
+        """TEST ONLY (--snapshot): also "Edit" (the draft editor on), "Animate" (the animated current on) and
+        "Voltage" (voltage colours on)."""
+        if name == "ScopeDCC":                                    # a speed packet to loco 6313, 20 ms
+            scope_window.set_active_id(str(20e-3))
+            scope_signal.set_active_id("loco 6313, forward speed 28")
+            name = "Scope"
+        if name == "Scope":                                       # first wire's current and a rail's voltage
+            panels.set_current_page(PANELS.index("Simulate"))
+            simulate_tabs.set_current_page(1)
+            if model.wiring is not None and model.wiring.wires:
+                first = model.wiring.wires[0]
+                scope_a.set_active_id(f"v|{first.b[0]}:{first.b[1]}|V {model.wiring.places[first.b[0]].ref} {first.b[1]}")
+                scope_b.set_active_id(f"i|{first.id}|I {first.id}")
+            scope_go()
+            return True
+        if name in ("Animate", "Voltage"):
+            panels.set_current_page(PANELS.index("Design"))
+            if name == "Animate":
+                animate.set_active(True)
+            else:
+                colour_mode.set_active_id("voltage")
+            return True
         if name == "Edit":
             panels.set_current_page(PANELS.index("Design"))
             editor.toggle.set_active(True)

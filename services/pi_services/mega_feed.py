@@ -7,10 +7,13 @@ reads, ``OCC <channel> OCCUPIED|CLEAR`` for block occupancy, ``READY <firmware> 
 The firmware is firmware/arduino/kitt_mega (all three jobs in one sketch); the single-purpose sketches
 (mega_io, bd20_occupancy, rfid_reader_mega) print the same lines.
 
-Writing: the only bytes ever sent to the Mega are the lamp letters G B R F Y O and the question ``?``
-(kitt_mega answers it with its READY line). The letters come from one client at a time on a Unix socket
-(``power_lamp.lamp_socket_path()``), which is the supervised lap's ``--lamp`` (power_lamp.FeedLamp).
-Anything else a client sends is dropped. After the port opens, nothing at all is written until the Mega's
+Writing: the only bytes ever sent to the Mega are the lamp letters G B R F Y O, the question ``?``
+(kitt_mega answers it with its READY line) and, for kitt_mega 2, the Pi temperature bar's letters a..z
+(BarFeed, from pi_temp_bar.BarSource; ``--no-bar`` turns it off). The lamp letters come from one client at a
+time on a Unix socket (``power_lamp.lamp_socket_path()``), which is the supervised lap's ``--lamp``
+(power_lamp.FeedLamp). Anything else a client sends is dropped. A bar letter goes out at most once a second,
+only right after a line from the Mega, only to firmware whose READY lists bar pins, and under the same holds
+as the lamp letters. After the port opens, nothing at all is written until the Mega's
 start-up line (READY) has been read, except one ``?`` 3 s later: the Mega's bootloader runs for about a
 second after a reset, and a byte arriving then keeps it in the bootloader, so the sketch never starts
 (seen on the bench, 2026-12-11: three resets during lamp traffic, three stuck bootloaders).
@@ -32,12 +35,23 @@ the client's current letter is sent again.
 
 Run from the repo root:
 
-    python3 -m services.pi_services.mega_feed [--port /dev/ttyACM0] [--baud 115200] [--socket PATH]
-                                              [--lamp-socket PATH | --no-lamp]
+    KITT_MEGA_PORT=/dev/serial/by-id/usb-Arduino...-if00 \
+        python3 -m services.pi_services.mega_feed [--baud 115200] [--socket PATH] [--lamp-socket PATH | --no-lamp]
+
+The Mega's port comes from one setting, the environment variable ``KITT_MEGA_PORT``, and nowhere else. It must
+be the Mega's ``/dev/serial/by-id/...`` name (read it on the Pi with ``ls -l /dev/serial/by-id/``; it includes
+the board's serial number). mega_feed refuses to start, with exit status 4 (EXIT_NO_PORT), when the setting is
+missing or is not under /dev/serial/by-id/. There is no default port: a tty number can change after a
+reboot or when a second USB serial board is plugged in, and opening the wrong port can reset another board.
+The systemd unit reads the setting from ``~/.config/kitt/mega-feed.env`` (example:
+deploy/systemd/user/mega-feed.env.example).
 
 Opening the port can reset the Mega where HUPCL is on (it is off on KITT's Pi). An exclusive lock stops a second program from opening the same port;
 this program retries until the port is free. A second mega_feed also refuses to take over a lamp socket that
-a running one is serving.
+a running one is serving, and exits with status 3 (EXIT_ALREADY_RUNNING) so that systemd does not restart it.
+
+On the Pi it is started by the systemd user service ``kitt-mega-feed.service`` (deploy/systemd/user/), which
+restarts it if it fails. Stop that service before running it by hand or uploading a sketch to the Mega.
 
 Standard library only (termios, fcntl, select, socket).
 """
@@ -58,14 +72,19 @@ import threading
 import termios
 import time
 import tty
-from typing import Callable, Optional, Tuple
+from typing import Callable, Optional, Sequence, Tuple
 
 from services.pi_services import link_tap as lt
+from services.pi_services import pi_temp_bar as ptb
 from services.pi_services import power_lamp as pl
 
 BAUDS = {9600: termios.B9600, 115200: termios.B115200}
 MAX_LINE_BYTES = 256  # without a newline for this long, the bytes are not a line: start again
-DEFAULT_PORT = "/dev/ttyACM0"
+PORT_SETTING = "KITT_MEGA_PORT"   # the one setting that names the Mega's port
+BY_ID_DIR = "/dev/serial/by-id/"  # the only place that name may point into
+MEGA_NAME_PREFIX = "usb-Arduino"  # a genuine Mega (vendor 2341); a CH340 (EX-CSB1) is usb-1a86...
+MEGA_TTY_PREFIX = "/dev/ttyACM"   # the Mega's 16U2 is a CDC ACM device; a CH340 is a different tty family
+EXIT_NO_PORT = 4                  # the setting is missing or not a by-id name: systemd must not restart into it
 RETRY_S = 2.0
 
 READY_RE = re.compile(r"^READY\s+(\S+)(?:\s+(\d+)\b)?")
@@ -76,6 +95,8 @@ FRESH_S = 3 * pl.HEARTBEAT_S   # a client letter older than this is not sent aga
 NO_READY = "(no READY yet)"    # why a letter is held: the firmware has not said what it is since the port opened
 QUIET = "(quiet)"              # why a letter is held: the Mega has printed nothing for HOLD_S
 CLIENT_MAX_BYTES = 64      # a client line longer than this is not a letter: drop the client
+EXIT_ALREADY_RUNNING = 3   # another mega_feed serves the lamp socket: the service must not restart into it
+FEED_EVERY_S = 1.0         # a feed (the temperature bar) sends at most this often, right after a Mega line
 HOLD_S = 2.0               # this long with no line: lamp letters are held, so none is in flight at a reset
 SILENT_S = 3.0             # kitt_mega reports every second: this long with no line and it is not running
 RESET_RETRY_S = 10.0       # after a DTR reset, wait this long for READY before trying again
@@ -85,6 +106,48 @@ STABLE_S = 10.0            # READY and this long of normal reporting clear the r
 HELLO_AFTER_RESET_S = 2.0  # a Mega talking again after a reset without a READY is asked "?" (after its bootloader)
 REPORTING_FIRMWARE = ("kitt_mega", "mega_io")   # sketches that print a line every second
 DTR_LOW_S = 0.2
+
+
+class PortSettingError(ValueError):
+    """The Mega's port setting is missing or is not a /dev/serial/by-id/ name."""
+
+
+def mega_port(environ: Optional[dict] = None) -> str:
+    """The Mega's port from the one setting, ``KITT_MEGA_PORT``, as given. Raises PortSettingError.
+
+    The value must be a plain path under /dev/serial/by-id/ (no "..", no spaces or control characters) whose
+    name starts with ``usb-Arduino``, the Mega's own USB name. Any other by-id name, such as the EX-CSB1's
+    CH340 (``usb-1a86_...``), is refused: opening it every retry could reset the track-power authority. It is
+    not resolved here: os.open follows the by-id link to whatever tty the Mega has today."""
+    env = os.environ if environ is None else environ
+    return check_port_name(env.get(PORT_SETTING, ""))
+
+
+def check_port_name(value: str) -> str:
+    """``value`` if it is an acceptable Mega by-id name (see mega_port), else PortSettingError."""
+    if not value.strip():
+        raise PortSettingError(f"{PORT_SETTING} is not set. Set it to the Mega's {BY_ID_DIR}... name "
+                               f"(ls -l {BY_ID_DIR} on the Pi); mega_feed has no default port.")
+    name = value[len(BY_ID_DIR):] if value.startswith(BY_ID_DIR) else ""
+    if (not name or "/" in name or name in (".", "..")
+            or any(ch.isspace() or not ch.isprintable() for ch in value)):
+        raise PortSettingError(f"{PORT_SETTING}={value!r} is not a {BY_ID_DIR}... name. Set it to the Mega's "
+                               f"by-id name (ls -l {BY_ID_DIR} on the Pi); mega_feed opens no other port.")
+    if not name.startswith(MEGA_NAME_PREFIX):
+        raise PortSettingError(f"{PORT_SETTING}={value!r} is not the Mega: its by-id name starts with "
+                               f"{MEGA_NAME_PREFIX} (another board, such as the EX-CSB1, must never be opened).")
+    return value
+
+
+def check_port_target(path: str) -> None:
+    """Refuse a by-id link that exists but does not lead to a /dev/ttyACM* device. Raises PortSettingError.
+
+    A missing link is not refused here: the Mega may be unplugged, and run() retries."""
+    if os.path.lexists(path):
+        target = os.path.realpath(path)
+        if not target.startswith(MEGA_TTY_PREFIX):
+            raise PortSettingError(f"{PORT_SETTING}={path!r} leads to {target}, not a {MEGA_TTY_PREFIX}* "
+                                   "device, so it is not the Mega; not opened.")
 
 
 def pulse_dtr(fd: int) -> None:
@@ -122,6 +185,49 @@ def parse_ready(line: str) -> Optional[Tuple[str, Optional[int]]]:
     return match.group(1), int(match.group(2)) if match.group(2) else None
 
 
+class BarFeed:
+    """The Pi temperature bar as mega_feed sees it (docs/pi-temp-bar.md): one letter a..z, worked out by
+    pi_temp_bar.BarSource, for firmware whose READY line lists bar pins (kitt_mega 2)."""
+
+    kind = "bar"
+
+    def __init__(self, source: Optional[ptb.BarSource] = None) -> None:
+        self.source = source if source is not None else ptb.BarSource()
+
+    def capability(self, ready_line: str):
+        """What the firmware offers for this feed (the bar pins), or None if it has no bar."""
+        return ptb.parse_bar_pins(ready_line)
+
+    def next_command(self, capability) -> Optional[str]:
+        """The command to send now, or None. Never raises."""
+        try:
+            letter = self.source.next_letter(capability)
+        except Exception:
+            return None
+        return letter if letter in ptb.BAR_LETTERS else None
+
+    def problem(self) -> str:
+        """Why the last command shows unknown, or "" (a change of this is shown on the monitor)."""
+        return getattr(self.source, "problem", "") or ""
+
+    def describe(self) -> str:
+        """A short note for KITT LINK about the last command."""
+        problem = getattr(self.source, "problem", "")
+        if problem:
+            return f"temperature bar unknown: {problem}"
+        temp = getattr(self.source, "temp_c", None)
+        return f"temperature bar: Pi at {temp:.1f} °C" if temp is not None else "temperature bar"
+
+
+def ok_kind(line: str) -> str:
+    """Which command an "OK ..." reply answers, so each kind's repeats are shown once."""
+    rest = line[3:]
+    for kind in ("bar",):
+        if rest == kind or rest.startswith(kind + " "):
+            return kind
+    return "lamp"
+
+
 class LampRelay:
     """Lamp letters from the one lamp client to the Mega, written on the port mega_feed holds.
 
@@ -129,7 +235,7 @@ class LampRelay:
     """
 
     def __init__(self, tap, clock: Callable[[], float] = time.monotonic, hello_wait_s: float = HELLO_WAIT_S,
-                 pulse_fn: Callable[[int], None] = pulse_dtr) -> None:
+                 pulse_fn: Callable[[int], None] = pulse_dtr, feeds: Sequence = ()) -> None:
         self._tap = tap
         self._clock = clock
         self._hello_wait_s = hello_wait_s
@@ -147,7 +253,11 @@ class LampRelay:
         self._letter: Optional[str] = None    # the client's current letter; None with no client
         self._letter_ts = 0.0
         self._tapped: Optional[str] = None    # the letter last shown on the monitor
-        self._last_ok: Optional[str] = None   # the Mega's last "OK ..." reply, shown once
+        self._last_ok: dict = {}              # the Mega's last "OK ..." reply of each kind, shown once
+        self._feeds = list(feeds)             # periodic senders (the temperature bar)
+        self._caps: dict = {}                 # feed kind -> what the firmware's READY offers it
+        self._feed_sent_at: dict = {}         # feed kind -> when it last sent
+        self._feed_tapped: dict = {}          # feed kind -> (command, note) last shown on the monitor
         self._refused_for: Optional[str] = None
         self._asked = False                   # "?" sent since the port opened, and no READY yet
         self._generation = 0                  # counts port openings and closings: an old timer cannot match
@@ -162,7 +272,8 @@ class LampRelay:
             self._generation += 1
             self._fd = fd
             self.firmware = None
-            self._last_ok = None
+            self._last_ok = {}
+            self._caps, self._feed_sent_at, self._feed_tapped = {}, {}, {}
             self._tapped = None
             self._refused_for = None
             self._asked = False
@@ -189,7 +300,13 @@ class LampRelay:
             self._hello_timer = None
 
     def mega_line(self, line: str) -> bool:
-        """Note one line from the Mega. Returns True if it should go to the monitor."""
+        """Note one line from the Mega, then let the feeds send (each at most once a second, and only right
+        after a line, so never into a silent Mega). Returns True if the line should go to the monitor."""
+        show = self._note_line(line)
+        self._run_feeds()
+        return show
+
+    def _note_line(self, line: str) -> bool:
         with self._lock:
             self._last_rx = self._clock()
             self._quiet = False
@@ -202,7 +319,9 @@ class LampRelay:
                 self._reset_at, self._asked_at, self._ready_at = None, None, self._clock()
                 self._note_due = self._gave_up
                 self.firmware = ready
-                self._last_ok = None
+                self._last_ok = {}
+                self._caps = {feed.kind: feed.capability(line) for feed in self._feeds}
+                self._feed_sent_at, self._feed_tapped = {}, {}
                 self._tapped = None
                 self._refused_for = None
                 self._asked = False
@@ -215,12 +334,56 @@ class LampRelay:
             with self._lock:
                 if self._asked:
                     return False      # an older sketch (mega_io) answering "?": not an RFID reader error
-        if line.startswith("OK "):
+        if line.startswith("OK ") and " i2c 0x" not in line:   # an LED board's recovery is news every time
+            kind = ok_kind(line)
             with self._lock:
-                if line == self._last_ok:
-                    return False      # the reply to a heartbeat: shown once, not every second
-                self._last_ok = line
+                if line == self._last_ok.get(kind):
+                    return False      # the reply to a repeat: shown once, not every second
+                self._last_ok[kind] = line
         return True
+
+    # ---- feeds --------------------------------------------------------------------------------
+    def _feed_allowed(self, kind: str, generation: int) -> bool:
+        """Call with the lock held. A feed may write only what a lamp letter could: the port is the one this
+        generation opened, the firmware has said what it is (so not before READY, nor while a silent Mega
+        is being reset), the Mega is not quiet, and the firmware offers this feed."""
+        return (self._fd is not None and generation == self._generation and self.firmware is not None
+                and not self._quiet and self._caps.get(kind) is not None)
+
+    def _run_feeds(self) -> None:
+        for feed in self._feeds:
+            with self._lock:
+                generation = self._generation
+                if not self._feed_allowed(feed.kind, generation):
+                    continue
+                now = self._clock()
+                last = self._feed_sent_at.get(feed.kind)
+                if last is not None and now - last < FEED_EVERY_S:
+                    continue
+                self._feed_sent_at[feed.kind] = now
+                capability = self._caps[feed.kind]
+            command = feed.next_command(capability)   # outside the lock: it may read files
+            if command:
+                self._write_feed(feed, command, generation)
+
+    def _write_feed(self, feed, command: str, generation: int) -> None:
+        try:
+            note = feed.describe()
+            problem = feed.problem() if hasattr(feed, "problem") else note
+        except Exception:
+            note, problem = feed.kind, ""
+        with self._lock:
+            if not self._feed_allowed(feed.kind, generation):
+                return
+            try:
+                os.write(self._fd, (command + "\n").encode("ascii"))
+            except (OSError, UnicodeEncodeError):
+                return
+            # Shown when the command or its problem changes, not every second as the temperature moves.
+            show = self._feed_tapped.get(feed.kind) != (command, problem)
+            self._feed_tapped[feed.kind] = (command, problem)
+        if show:
+            lt.safe_emit(self._tap, "tx", command, note)
 
     def tick(self) -> bool:
         """Called by the reader after it has handled the lines it read, and at least twice a second. Resets a
@@ -358,9 +521,13 @@ class LampRelay:
             self._write(HELLO_QUERY, generation)   # checked again under the lock, as it writes
 
 
+class FeedAlreadyRunning(OSError):
+    """Another mega_feed is listening on the lamp socket."""
+
+
 def bind_lamp_socket(path: str) -> socket.socket:
     """Listen for the lamp client on ``path`` (mode 0600). A stale socket file is replaced; a live one
-    (another mega_feed) raises OSError."""
+    (another mega_feed) raises FeedAlreadyRunning."""
     try:
         mode = os.lstat(path).st_mode
     except FileNotFoundError:
@@ -375,7 +542,7 @@ def bind_lamp_socket(path: str) -> socket.socket:
         except OSError:
             os.unlink(path)   # nobody listening: a socket left by a mega_feed that stopped
         else:
-            raise OSError(f"another mega_feed is serving the lamp on {path}")
+            raise FeedAlreadyRunning(f"another mega_feed is serving the lamp on {path}")
         finally:
             probe.close()
     listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -500,16 +667,35 @@ def read_lines(fd: int, stop: threading.Event, on_line: Callable[[str], None],
             pending = b""
 
 
-def run(path: str, baud: int, tap, stop: threading.Event, open_fn: Callable[[str, int], int] = open_port,
+def run(path: str, baud: int, tap, stop: threading.Event, open_fn: Optional[Callable[[str, int], int]] = None,
         retry_s: float = RETRY_S, relay: Optional[LampRelay] = None) -> None:
     """Keep the port open and tapped until ``stop`` is set, reopening it after a failure. With a relay,
-    lamp letters are written on the same port."""
+    lamp letters are written on the same port.
+
+    With the real opener (open_fn None: open_port), ``path`` is checked first, as main() does: it must be the
+    Mega's by-id name, and before each open it must lead to a /dev/ttyACM* device. A failed check emits "refused" and
+    returns without opening anything."""
+    checked = open_fn is None
+    if open_fn is None:
+        open_fn = open_port
+    if checked:
+        try:
+            check_port_name(path)
+        except PortSettingError as exc:
+            lt.safe_emit(tap, "refused", path, str(exc))
+            return
 
     def on_line(line: str) -> None:
         if relay is None or relay.mega_line(line):
             lt.safe_emit(tap, "rx", line)
 
     while not stop.is_set():
+        if checked:
+            try:
+                check_port_target(path)
+            except PortSettingError as exc:
+                lt.safe_emit(tap, "refused", path, str(exc))
+                return
         try:
             fd = open_fn(path, baud)
         except OSError as exc:
@@ -534,25 +720,37 @@ def run(path: str, baud: int, tap, stop: threading.Event, open_fn: Callable[[str
 def main(argv: Optional[list] = None) -> int:
     parser = argparse.ArgumentParser(prog="python3 -m services.pi_services.mega_feed",
                                      description="Hold the Arduino Mega's port: send its lines to the KITT Link "
-                                                 "Monitor and relay the track-power lamp's letters to it.")
-    parser.add_argument("--port", default=DEFAULT_PORT, help=f"the Mega's serial device (default {DEFAULT_PORT})")
+                                                 "Monitor and relay the track-power lamp's letters to it. "
+                                                 f"The port is the Mega's {BY_ID_DIR}... name in the "
+                                                 f"environment variable {PORT_SETTING}; there is no default.")
     parser.add_argument("--baud", type=int, default=115200, choices=sorted(BAUDS))
     parser.add_argument("--socket", default=None, help="tap socket path (default: as link_tap.default_socket_path)")
     parser.add_argument("--lamp-socket", default=None,
                         help="where the supervised lap's --lamp connects (default: as power_lamp.lamp_socket_path)")
     parser.add_argument("--no-lamp", action="store_true", help="read only: serve no lamp socket, write nothing")
+    parser.add_argument("--no-bar", action="store_true",
+                        help="send no Pi temperature bar letters (kitt_mega 2 then shows the bar as unknown)")
     parser.add_argument("--duration", type=float, help="exit after this many seconds")
     args = parser.parse_args(argv)
+    try:
+        port = mega_port()
+    except PortSettingError as exc:
+        print(f"mega_feed: not started, {exc}", file=sys.stderr)
+        return EXIT_NO_PORT
 
     tap = lt.LinkTap("rfid", path=args.socket, program="mega_feed")
     stop = threading.Event()
     relay: Optional[LampRelay] = None
     server: Optional[LampServer] = None
     if not args.no_lamp:
-        relay = LampRelay(tap)
+        relay = LampRelay(tap, feeds=() if args.no_bar else (BarFeed(),))
         server = LampServer(args.lamp_socket or pl.lamp_socket_path(), relay)
         try:
             server.start()
+        except FeedAlreadyRunning as exc:
+            print(f"mega_feed: not started, {exc}. Only one mega_feed may hold the Mega's port.", file=sys.stderr)
+            tap.close()
+            return EXIT_ALREADY_RUNNING
         except OSError as exc:
             # The sensors matter more than the lamp: keep reading the Mega, write nothing to it.
             print(f"mega_feed: lamp socket {server.path} not served ({exc}); running without the lamp",
@@ -570,7 +768,7 @@ def main(argv: Optional[list] = None) -> int:
         timer.daemon = True
         timer.start()
     try:
-        run(args.port, args.baud, tap, stop, relay=relay)
+        run(port, args.baud, tap, stop, relay=relay)
     finally:
         if server is not None:
             server.close()

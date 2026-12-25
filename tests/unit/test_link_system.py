@@ -1,4 +1,4 @@
-"""Tests for KITT LINK's Sensors, System and Wiring tabs: link_sensors.py, link_system.py and the
+"""Tests for KITT LINK's Sensors and System tabs: link_sensors.py, link_system.py and the
 GUI's markup helpers. Text only, no GTK window, no hardware."""
 
 import copy
@@ -7,6 +7,7 @@ import tomllib
 import unittest
 import xml.etree.ElementTree as ET
 
+from services.pi_services import link_decode as ld
 from services.pi_services import link_layout as lay
 from services.pi_services import link_monitor as lm
 from services.pi_services import link_sensors as lsn
@@ -30,7 +31,7 @@ def monitor(layout: bool = True) -> lm.MonitorState:
 
 
 def feed(state: lm.MonitorState, ts: float, link: str, line: str, direction: str = "rx") -> None:
-    state.ingest(lm.Event(ts=ts, link=link, dir=direction, line=line))
+    state.ingest(lm.Event(ts=ts, link=link, dir=direction, line=line, mono=ts))
 
 
 class SystemFileTests(unittest.TestCase):
@@ -75,8 +76,11 @@ class SystemFileTests(unittest.TestCase):
         self.assertIn("pin 24", labels[("mega", "bd20", "logic")])
         self.assertIn("pin 17", labels[("mega", "rfid", "logic")])
         self.assertIn("/dev/ttyUSB0", labels[("pi", "csb1", "logic")])
+        self.assertIn("D20", labels[("mega", "pca", "logic")])          # signal drivers on the Mega's I2C, not the Pi (D-267)
+        self.assertNotIn(("pi", "pca", "logic"), labels)
         signals = (OVAL / "block_signals.toml").read_text()
-        self.assertIn("on pin 24", signals)
+        self.assertIn('occupancy = { kind = "mega", name = "B1" }', signals)
+        self.assertNotIn("bus = 1", signals)
 
 
 class PlaceholderMarkingTests(unittest.TestCase):
@@ -135,6 +139,28 @@ class SystemParseTests(unittest.TestCase):
             with self.assertRaises(ls.SystemError_, msg=key):
                 ls.parse_system(data)
 
+    def test_a_link_output_must_be_text(self) -> None:
+        # S58 round 8: a booster output link's output terminal (e.g. "OUT_1") is text; absent means "".
+        data = raw_system()
+        self.assertEqual(ls.parse_system(data).links[0].elec.output, "")
+        data["links"][0]["output"] = "OUT_1"
+        self.assertEqual(ls.parse_system(data).links[0].elec.output, "OUT_1")
+        data["links"][0]["output"] = 1
+        with self.assertRaises(ls.SystemError_):
+            ls.parse_system(data)
+
+    def test_dcc_source_is_true_false_or_unset(self) -> None:
+        # S58 round 11: dcc_source says whether a device makes DCC track power; unset is None.
+        data = raw_system()
+        self.assertIsNone(ls.parse_system(data).devices[data["devices"][0]["id"]].elec.dcc_source)
+        for value in (True, False):
+            data["devices"][0]["dcc_source"] = value
+            self.assertIs(ls.parse_system(data).devices[data["devices"][0]["id"]].elec.dcc_source, value)
+        for bad in ("yes", 1):
+            data["devices"][0]["dcc_source"] = bad
+            with self.assertRaises(ls.SystemError_, msg=bad):
+                ls.parse_system(data)
+
     def test_rejects_a_box_outside_the_drawing(self) -> None:
         data = raw_system()
         data["devices"][0]["x"] = data["width"]
@@ -168,12 +194,18 @@ class SensorBookTests(unittest.TestCase):
         self.assertEqual(book.reading("current:A").value, "41 mA")
 
     def test_track_alert_ends_on_restart_or_power_change(self) -> None:
-        for line in ("<iDCC-EX V-5.6.6 / MEGA / STANDARD_MOTOR_SHIELD G-devel>", "<p0>", "<p1 MAIN>"):
+        for line in ("<iDCC-EX V-5.6.6 / MEGA / STANDARD_MOTOR_SHIELD G-devel>", "<p0>", "<p0 A>"):
             book = lsn.SensorBook()
             book.update("csb1", "rx", "<* TRACK A ALERT FAULT *>", 1.0)
             book.update("csb1", "rx", line, 2.0)
             self.assertEqual(book.faults("csb1"), [], line)
             self.assertEqual(book.previous["alert:A"].value, "FAULT", line)
+        # Another track's letter, or a track name (which output is open, D-440), ends no alert on A.
+        for line in ("<p1 B>", "<p1 MAIN>"):
+            book = lsn.SensorBook()
+            book.update("csb1", "rx", "<* TRACK A ALERT FAULT *>", 1.0)
+            book.update("csb1", "rx", line, 2.0)
+            self.assertEqual(book.faults("csb1"), ["track A FAULT"], line)
 
     def test_commands_sent_are_not_readings(self) -> None:
         book = lsn.SensorBook()
@@ -184,6 +216,24 @@ class SensorBookTests(unittest.TestCase):
 class SensorRowTests(unittest.TestCase):
     def rows(self, state, now):
         return {row.key: row for row in lsn.sensor_rows(state, now, lm.fmt_age, ls.load_system())}
+
+    def test_a_backward_wall_step_does_not_make_a_silent_detector_fresh(self) -> None:
+        # UL6: the report's wall stamp is 26 min (1560 s) ahead of the wall clock after a step back; ages use mono.
+        state = monitor()
+        state.ingest(lm.Event(ts=1600.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED", mono=10.0))
+        row = self.rows(state, 40.0)["occ:B1"]
+        self.assertEqual(row.health, lsn.STALE)
+        self.assertIn("silent", row.now)
+        self.assertEqual(ls.live_health(state, 40.0, lm.fmt_age)["mega"].health, ls.STALE)
+
+    def test_a_report_with_no_monotonic_stamp_shows_its_age_as_not_known(self) -> None:
+        state = monitor()
+        state.ingest(lm.Event(ts=10.0, link="rfid", dir="rx", line="OCC B1 OCCUPIED"))     # no mono
+        row = self.rows(state, 11.0)["occ:B1"]
+        self.assertEqual(row.health, lsn.STALE)
+        self.assertIn(ld.AGE_UNKNOWN, row.now)
+        self.assertIn(ld.AGE_UNKNOWN, lsn.row_cells(row, 11.0, lm.fmt_age)[4])
+        self.assertEqual(ld.age_text(lm.fmt_age, 11.0, None), "time not known")
 
     def test_b1_detector_live_then_stale(self) -> None:
         state = monitor()
@@ -214,6 +264,13 @@ class SensorRowTests(unittest.TestCase):
         feed(state, 2.0, "rfid", "ERR checksum")
         self.assertEqual(self.rows(state, 3.0)["rfid"].health, lsn.FAULT)
         self.assertEqual(self.rows(state, 2.0 + lsn.ERROR_SHOW_S + 1)["rfid"].health, lsn.OK)
+
+    def test_rfid_error_after_a_tag_is_a_fault_after_a_backward_wall_step(self) -> None:
+        # UL6: the error's wall stamp (400) is behind the tag's (1000), but by mono it came after.
+        state = monitor()
+        state.ingest(lm.Event(ts=1000.0, link="rfid", dir="rx", line="TAG 0A1B2C3D4E", mono=1.0))
+        state.ingest(lm.Event(ts=400.0, link="rfid", dir="rx", line="ERR checksum", mono=2.0))
+        self.assertEqual(self.rows(state, 3.0)["rfid"].health, lsn.FAULT)
 
 
 class LiveHealthTests(unittest.TestCase):

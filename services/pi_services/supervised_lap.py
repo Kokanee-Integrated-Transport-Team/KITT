@@ -1,11 +1,18 @@
 """Supervised live lap: one run of the lap test on real hardware, with a person watching. Loco 6313 by
-default; any loco in kitt/locos/roster.toml with --loco (see "Other locos" below).
+default; with --loco, only a loco on the D-297 allowlist, LAP_ALLOWLIST (see "Other locos" below).
 
 For early testing, before any occupancy sensor exists. It does not use the dispatcher, which stays
-locked for unattended runs. Instead a person at the terminal confirms each step:
+locked for unattended runs. Instead a person at the terminal confirms each step.
 
-1. Layout and names. Test track: one person. Full-size layout: two people and an emergency stop
-   within reach (CONTRIBUTING.md).
+Named test-oval exception (D-315, CLAUDE.md "Named test-oval exceptions"): the oval's main loop has no occupancy
+sensor, so the lap runs it on the operator's typed "main loop is clear" (MAIN_LOOP_CLEAR), on the test oval only
+(--layout full is refused, D-316). Each use is logged in the run log: exception=D-315 with which loop, who typed
+it, when and what was typed, once as it is typed (log_exception_use) and again on the run's end line (append_log).
+It applies only once lined confirmation (D-249) is built and D-302 is lifted; until then the live lap is refused before any port opens (lap_scheduler.LIVE_LAP_REFUSED, D-302 and D-323). Everywhere else, and
+for the dispatcher (which refuses no_occupancy_sensor), D-001 is unchanged: unknown counts as occupied.
+
+1. Layout and names. Test track only, one person (M-01, D-316). --layout full is refused until the
+   owner approves a full-layout lap.
 2. Checklist: the loco on the main loop and stopped, loop clear, the person watches the whole lap.
 3. The CSB1 serial port is opened. That may restart the CSB1 (CommandStation-EX 5.6.6 starts with
    track power OFF). A restart is detected and waited out. Everything the CSB1 prints is shown.
@@ -22,24 +29,33 @@ locked for unattended runs. Instead a person at the terminal confirms each step:
    A short or overload during the lap gets FAULT_GRACE_S (5 s) to clear; then the stop sequence runs
    and track power is cut (FaultWatch).
 
-Stopping: Ctrl-C, closing the terminal (SIGHUP), SIGTERM, a wrong answer, a serial error, and the
-normal end all run the stop sequence: kill all EX-RAIL tasks, emergency-stop all locos (sent while
-power is still on so decoders receive it), a short pause, all track power off, free the main-loop
-block, bell/lights/horn off. Only the first Ctrl-C counts; later presses, and Ctrl-Z, are ignored
-for the whole run, so nothing can cut the stop sequence short. Output errors cannot stop it either.
+Stopping: Ctrl-C, Ctrl-\\ (SIGQUIT), closing the terminal (SIGHUP), SIGTERM, SIGUSR1, SIGUSR2, SIGALRM, a
+wrong answer, the end of input, a serial error, and the normal end all run the stop sequence: kill all
+EX-RAIL tasks, emergency-stop all locos (sent while power is still on so decoders receive it), a short
+pause, all track power off, free the main-loop block, bell/lights/horn off. Only the first stop signal
+counts; later ones, and Ctrl-Z, are ignored for the whole run, so nothing can cut the stop sequence short.
 Power-off is reported only when the CSB1 confirms it.
+
+The stop never waits for the terminal (AUD-B2-01, AUD-B6-01, AUD-X-4). stop() sends every stop command and
+reads for the power-off report before it says one word: nothing is printed or logged between two stop
+commands. A live run's output goes through LapOutput: say() puts the line on a bounded queue and returns, and
+a writer thread writes it, so a stopped, full, hung or closed terminal or pipe costs lines, never a command.
+The serial port is used by the main thread only. LapTerminal turns off Ctrl-S for the run (no IXON), so a key
+cannot freeze the output. A lap process that is killed outright (SIGKILL, out of memory, power lost) sends
+nothing: track power stays on until it is cut by hand.
 
 Only the exact commands in SUPERVISED_COMMANDS can be sent (SupervisedSerialTransport).
 
 Other locos (owner request 2026-12-11): ROUTE(101) in the flashed sketch sends only 6313 into SEQUENCE(201),
-and the CSB1 cannot be reflashed now. For any other roster loco (--loco) the lap is started directly as a
+and the CSB1 cannot be reflashed now. For any other allowlisted loco (--loco) the lap is started directly as a
 task driving that loco: GO sends </ RESERVE 1> (the main-loop block, which ROUTE 101 would have taken),
 then </ START <cab> 201>. The turnouts are NOT set (ROUTE 101 closes 1 and 2; nothing here may throw a
 turnout without its IR foul sensor), so the checklist adds a by-eye check that turnouts 1 and 2 are
 closed. Every per-loco command (momentum reset, functions off, mute, the start evidence <l cab ...>) is
 built for the chosen loco by lap_plan(), and the allowed commands are exactly that plan's
-(supervised_commands()). The module-level constants below stay those of 6313. A loco that is not in the
-roster is refused before anything is opened. Mute only for a loco whose roster entry has a checked mute
+(supervised_commands()). The module-level constants below stay those of 6313. A loco that is not on
+LAP_ALLOWLIST (D-297: 6313, 645, 3176, 688, each with its cap and direction), or not in the roster, is
+refused before anything is opened. Mute only for a loco whose roster entry has a checked mute
 function.
 
 KITT LINK's MUTE button (kitt_mute.py): while the lap reads the CSB1, it also checks its control socket.
@@ -55,7 +71,9 @@ from __future__ import annotations
 
 import datetime as dt
 import logging
+import os
 import pathlib
+import queue
 import re
 import shutil
 import signal
@@ -66,6 +84,7 @@ from dataclasses import dataclass
 from typing import Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
 
 from services.pi_services import dispatch_map as dm
+from services.utils import kitt_time as kt
 from services.pi_services import link_locos as llo
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -90,6 +109,22 @@ FREE_BLOCK = f"</ FREE {LAP_BLOCK_ID}>"
 # frees it on every other path.
 RESERVE_BLOCK = f"</ RESERVE {LAP_BLOCK_ID}>"
 MUTE_FUNCTION = 8     # 6313's Tsunami2: F8 mutes all sound (docs/lap-test.md, "Loco 6313 decoder")
+
+# Safe start (design: PR 107). Approved by the owner on 2026-12-12: "Yes, approve all four".
+# In every clear step, with track power off: <t LOCO 0 1> for every roster loco puts it in the CSB1's table
+# (CommandStation-EX 5.6.6: LocoSlot::getSlot creates it; DCC::setThrottle prints nothing when the speed does
+# not change, so there is no answer to wait for). The <!> that follows sets every loco in the table to forward
+# e-stop and reports each one (DCC::estopAll: broadcastLoco). The clear step checks that every roster loco's last
+# report is forward e-stop. From power-on the CSB1 then keeps sending each of them a stop, which overrides a
+# decoder that remembers its last speed (after a CSB1 restart <!> alone reaches no loco: the table is empty).
+# It also leaves each loco at e-stop, so a later <t LOCO 0 1> (the drive's GO) is a change and is answered.
+# These exact strings only; a new loco needs the owner's say-so.
+SPEED_ZERO_APPROVED = "2026-12-12"
+SPEED_ZERO_LOCOS = (6313, 3176, 645, 688)
+SPEED_ZERO = tuple(f"<t {loco} 0 1>" for loco in SPEED_ZERO_LOCOS)
+_LOCO_REPORT = re.compile(r"^<l (\d{1,5}) -?\d+ (\d{1,3}) -?\d+>$")
+ESTOP_FORWARD_BYTE = 0x80 | 1        # forward, e-stop: what <!> leaves every loco in the table at
+RESTART_TEXT = ("<iDCC-EX", "<* License")   # lines only a CSB1 start-up prints (unlike <p0 B> after <1 MAIN>)
 PAUSE = None  # marker in STOP_SEQUENCE: wait ESTOP_PAUSE_S so e-stop packets reach the rails before power-off
 CAB_MAX = 10239       # highest DCC long address
 
@@ -139,7 +174,7 @@ def lap_plan(loco: int = LAP_LOCO, mute_function: Optional[int] = None) -> LapPl
     mute_on = mute_off = None
     if mute_function is not None:
         mute_on, mute_off = f"<F {cab} {mute_function} 1>", f"<F {cab} {mute_function} 0>"
-    clear = (POWER_OFF, KILL_ALL, ESTOP_ALL, momentum_reset, FREE_BLOCK)
+    clear = (POWER_OFF, KILL_ALL) + SPEED_ZERO + (ESTOP_ALL, momentum_reset, FREE_BLOCK)
     stop = (KILL_ALL, ESTOP_ALL, PAUSE, POWER_OFF, FREE_BLOCK, momentum_reset) + functions_off
     commands = frozenset(c for c in (POWER_ON, reserve, start, mute_on, mute_off) + clear + stop if c)
     return LapPlan(cab, mute_function, reserve, start, momentum_reset, functions_off, mute_on, mute_off,
@@ -162,12 +197,14 @@ STOP_SEQUENCE = DEFAULT_PLAN.stop_sequence
 SUPERVISED_COMMANDS = DEFAULT_PLAN.commands
 
 PRELUDE_S = 7.0        # lights, bell and three horn blasts before the loco moves (SEQUENCE 201)
-STOP_SETTLE_S = 2.0    # SEQUENCE 201 waits this long after STOP before the end horn
-END_HORN_S = 4.5       # three horn blasts after the stop, then bell and lights off
+STOP_SETTLE_S = 2.0    # SEQUENCE 201 waits this long after STOP, then bell and lights off
+END_HORN_S = 0.0       # no horn at the end of the lap (owner, 2026-12-12; was three blasts, 4.5 s)
 MARGIN_S = 5.0
 SETTLE_S = 3.0         # read time after opening the port, to catch the start of a CSB1 restart
 RESTART_WAIT_S = 8.0   # after a restart marker, wait this long for the CSB1 to finish (STARTUP_DELAY 3 s)
 CLEAR_READ_S = 1.0
+RESTART_SETTLE_S = 0.25    # after ON is typed: read this long for CSB1 start-up lines before power-on
+SPEED_ZERO_REPLY_S = 1.0   # after the clear step's <!>, every roster loco must be reported at e-stop within this
 POWER_REPLY_S = 3.0    # wait this long for <p1 ...> after <1 MAIN>
 POWER_WATCH_S = 1.0    # then watch this long for overload or fault messages
 START_REPLY_S = 2.0    # wait this long for <l 6313 ...> after START
@@ -176,6 +213,9 @@ ESTOP_PAUSE_S = 0.3
 POWER_OFF_CONFIRM_S = 1.0
 PROGRESS_EVERY_S = 5.0
 FAULT_GRACE_S = 5.0    # during the lap, a short may be retried by the CSB1 this long before the lap is stopped
+OUTPUT_QUEUE_MAX = 256       # lines waiting for the terminal (LapOutput); more are dropped
+OUTPUT_PROMPT_WAIT_S = 2.0   # before ON and GO: the lines before the question must be shown within this
+OUTPUT_CLOSE_WAIT_S = 1.0    # at the end of a run: wait this long for the last lines, then leave them
 
 RESTART_MARKERS = ("<iDCC-EX", "<* License", "<p0")
 FAULT_WORDS = ("OVERLOAD", "FAULT", "ALERT")
@@ -266,7 +306,156 @@ class Aborted(Exception):
 
 
 class Hangup(BaseException):
-    """SIGHUP or SIGTERM during a run: handled like Ctrl-C."""
+    """A stop signal other than Ctrl-C during a run (SIGHUP, SIGTERM, SIGQUIT, ...): handled like Ctrl-C."""
+
+
+class LapOutput:
+    """say() for a live run, which never waits for the terminal (AUD-B2-01, AUD-X-4). A line goes on a bounded
+    queue and say() returns; a daemon thread writes the lines with ``write``. If the terminal is stopped, full,
+    hung or closed, the thread waits or fails there and lines are dropped once the queue is full (``dropped``,
+    ``failed``): the lap's loop, its timers and its stop sequence go on.
+
+    Why this cannot hang the caller: say() takes no lock that a blocked or interrupted writer could hold. The
+    queue is a SimpleQueue, whose put() never blocks and is safe when a signal handler raises in the middle of
+    the caller (a queue.Queue's lock could be left held by that). The bound and the "all written" count are plain
+    counters, each changed by one thread only (say() is called from one thread, the lap's). The writer thread
+    touches nothing but ``write``: never the serial port, which stays with the main thread. It blocks every
+    signal for itself, so a stop signal is always delivered to the main thread, which runs the stop sequence, and
+    never to a thread that is stuck in a write. It is a daemon thread, so one stuck in a write does not keep the
+    program from ending."""
+
+    def __init__(self, write: Callable[[str], None], maxsize: int = OUTPUT_QUEUE_MAX) -> None:
+        self._write = write
+        self._max = maxsize
+        self._q: "queue.SimpleQueue[str]" = queue.SimpleQueue()
+        self._queued = 0          # lines put on the queue (the caller's thread only)
+        self._done = 0            # lines the writer is finished with, written or failed (the writer thread only)
+        self._closing = False
+        self._thread: Optional[threading.Thread] = None
+        self.dropped = 0          # lines not queued: the queue was full
+        self.failed = 0           # lines the writer could not write (a closed terminal, a broken pipe)
+
+    def start(self) -> None:
+        if self._thread is None:
+            self._thread = threading.Thread(target=self._drain, name="lap-output", daemon=True)
+            self._thread.start()
+
+    def say(self, msg: str) -> None:
+        """Queue one line. Never blocks and never raises for a full queue: the line is dropped and counted."""
+        if self._queued - self._done >= self._max:
+            self.dropped += 1
+            return
+        self._q.put(f"{msg}\n")
+        self._queued += 1
+
+    def wait_written(self, timeout_s: float) -> bool:
+        """Wait up to ``timeout_s`` until the writer is finished with every queued line. False on timeout: the
+        terminal is not taking output."""
+        deadline = time.monotonic() + timeout_s
+        while self._done < self._queued:
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.01)
+        return True
+
+    def _drain(self) -> None:
+        try:        # signals go to the main thread, never to this one (POSIX; elsewhere there is nothing to block)
+            signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
+        except (AttributeError, ValueError, OSError):
+            pass
+        while True:
+            try:
+                item = self._q.get(timeout=0.1)
+            except queue.Empty:
+                if self._closing:
+                    return
+                continue
+            try:
+                self._write(item)
+            except Exception:
+                self.failed += 1
+            finally:
+                self._done += 1
+
+    def close(self, wait_s: float = OUTPUT_CLOSE_WAIT_S) -> bool:
+        """Give the writer at most ``wait_s`` to finish, then leave it. True when every line that was queued was
+        written; False when lines were left in the queue, dropped or failed (the terminal did not show them)."""
+        written = self.wait_written(wait_s)
+        self._closing = True
+        return written and not self.dropped and not self.failed
+
+
+def terminal_writer(stream) -> Callable[[str], None]:
+    """What LapOutput's thread writes with, for ``stream`` (sys.stdout).
+
+    A stream with a file descriptor is written with os.write on that descriptor, not through the stream object.
+    A thread stuck in stream.write() holds the stream's lock; at the end of the program the interpreter flushes
+    the stream, waits for that lock and never ends, so the exit code would be lost (run on Python 3.11: the
+    program was still there after 8 s; with os.write it ended at once with its code). os.write holds nothing.
+    A stream with no descriptor (a test's StringIO) is written as it is."""
+    try:
+        fd = stream.fileno()
+    except Exception:
+        fd = None
+    if fd is None:
+        def write_stream(text: str) -> None:
+            stream.write(text)
+            stream.flush()
+        return write_stream
+    encoding = getattr(stream, "encoding", None) or "utf-8"
+
+    def write_fd(text: str) -> None:
+        data = text.encode(encoding, errors="replace")
+        while data:                         # a write may take only part: send the rest
+            data = data[os.write(fd, data):]
+    return write_fd
+
+
+def lap_termios(attrs: Sequence, termios_mod=None) -> list:
+    """The lap's terminal mode, from the current one: Ctrl-S and Ctrl-Q do nothing (no IXON, IXOFF), so a key
+    cannot freeze the terminal's output (AUD-X-4). Everything else stays as it was: the questions are still
+    answered a line at a time, Ctrl-C still sends SIGINT and Ctrl-\\ SIGQUIT, and both run the stop sequence."""
+    if termios_mod is None:
+        import termios as termios_mod
+    t = termios_mod
+    new = [attrs[0], attrs[1], attrs[2], attrs[3], attrs[4], attrs[5], list(attrs[6])]
+    new[0] &= ~(t.IXON | t.IXOFF)
+    return new
+
+
+class LapTerminal:
+    """Puts the terminal in the lap's mode (lap_termios) for a run and puts the old mode back afterwards. Both
+    use TCSANOW, which does not wait for output to drain, so neither can hang on a stopped terminal."""
+
+    def __init__(self, stream, termios_mod=None) -> None:
+        self._stream = stream     # the terminal the person types at (sys.stdin)
+        self._fd: Optional[int] = None
+        self._t = termios_mod
+        self._saved = None
+
+    def enter(self) -> Optional[str]:
+        """None when the mode is set, or why it could not be set. The run does not depend on it."""
+        try:
+            if self._t is None:
+                import termios
+                self._t = termios
+            fd = self._stream.fileno()
+            saved = self._t.tcgetattr(fd)
+            self._t.tcsetattr(fd, self._t.TCSANOW, lap_termios(saved, self._t))
+            self._fd, self._saved = fd, saved
+        except Exception as exc:
+            return f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
+        return None
+
+    def restore(self) -> None:
+        """Put the old mode back. Never raises for an ordinary error; may be called again."""
+        saved, self._saved = self._saved, None
+        if saved is None:
+            return
+        try:
+            self._t.tcsetattr(self._fd, self._t.TCSANOW, saved)
+        except Exception:
+            pass
 
 
 def check_lap_target(dmap: dm.DispatchMap) -> None:
@@ -295,17 +484,66 @@ def roster_locos(path=None) -> Dict[int, Optional[int]]:
     return {cab: entry.mute for cab, entry in roster.items()}
 
 
+FORWARD = "forward"
+
+
+@dataclass(frozen=True)
+class LapLocoLimits:
+    """One loco's owner-approved limits on the supervised lap. Changing any of them needs the owner's say-so."""
+    cap: int                     # the top speed step (of 126) the loco may run at on the lap
+    directions: Tuple[str, ...]  # the directions it may run in: (FORWARD,) is forward only
+    decisions: str               # the owner decisions that set these limits
+
+
+# The supervised lap drives only these locos (D-297, owner 2026-12-20: "explicit allow list. add 3176 and 688").
+# The list is kept here, separate from kitt/locos/roster.toml: adding a loco to the roster never makes it a lap
+# loco. Widening it (another loco, a higher cap, reverse) needs a new owner approval; do not change an entry
+# without one. 6313: M-01, forward only to step 24. 645: M-01, step 60; M-01 allows reverse only with a
+# separate approval, and none has been given, so forward only. 3176 and 688: D-301, forward only to step 24
+# until each passes a recorded first test; widening after that test still needs a new owner approval.
+# link_debug.LAP_LOCOS repeats the addresses for the Loco selector (the viewer never imports the lap); a test
+# keeps the two equal.
+LAP_ALLOWLIST: Dict[int, LapLocoLimits] = {
+    6313: LapLocoLimits(24, (FORWARD,), "M-01, D-297"),
+    645: LapLocoLimits(60, (FORWARD,), "M-01, D-297"),
+    3176: LapLocoLimits(24, (FORWARD,), "D-297, D-301"),
+    688: LapLocoLimits(24, (FORWARD,), "D-297, D-301"),
+}
+# What sequence 201 runs every loco at: FWD(LAP_SPEED) with LAP_SPEED 25 in kitt/ex-csb1/myAutomation.ino is
+# DCC step 24, forward; the sequence has no REV. A test keeps these equal to the sketch.
+LAP_SPEED_STEP = 24
+LAP_DIRECTION = FORWARD
+
+
+def lap_limit_refusal(loco) -> Optional[str]:
+    """Why the lap may not drive ``loco`` under LAP_ALLOWLIST, or None when it may: the loco is on the list
+    and the lap's speed step and direction are within its cap and directions."""
+    if isinstance(loco, bool) or not isinstance(loco, int) or loco not in LAP_ALLOWLIST:
+        return (f"loco {loco!r} is not on the supervised lap's allowlist (D-297); the lap runs only "
+                f"{', '.join(str(c) for c in LAP_ALLOWLIST)}. Adding a loco needs a new owner approval")
+    limits = LAP_ALLOWLIST[loco]
+    if LAP_SPEED_STEP > limits.cap or LAP_DIRECTION not in limits.directions:
+        return (f"the lap runs at step {LAP_SPEED_STEP} {LAP_DIRECTION}, outside loco {loco}'s limits "
+                f"(up to step {limits.cap}, {' or '.join(limits.directions)} only; {limits.decisions})")
+    return None
+
+
 def plan_for(loco, roster: Dict[int, Optional[int]]) -> LapPlan:
-    """The lap plan for ``loco``, only if it is in the roster (``roster_locos()``). Raises Aborted otherwise."""
-    if isinstance(loco, bool) or not isinstance(loco, int) or loco not in roster:
+    """The lap plan for ``loco``, only if it is on LAP_ALLOWLIST within its limits (D-297) and in the roster
+    (``roster_locos()``, for its mute function). Raises Aborted otherwise."""
+    refusal = lap_limit_refusal(loco)
+    if refusal is not None:
+        raise Aborted(refusal)
+    if loco not in roster:
         raise Aborted(f"loco {loco!r} is not in kitt/locos/roster.toml; the lap runs only "
-                      f"{', '.join(str(c) for c in roster)}")
+                      f"{', '.join(str(c) for c in LAP_ALLOWLIST if c in roster)}")
     return lap_plan(loco, roster[loco])
 
 
 def roster_name(loco: int, path=None) -> str:
     """The roster name of ``loco`` (for example "BC Rail 645"), or "" when it has none or the roster cannot
-    be read. For display only: which locos may run is decided by roster_locos() and plan_for()."""
+    be read. For display only: which locos may run is decided by LAP_ALLOWLIST and plan_for() (D-297);
+    roster_locos() only supplies the mute function."""
     path = ROSTER if path is None else pathlib.Path(path)
     try:
         roster, _ = llo.load_roster(path, overrides=None)
@@ -359,6 +597,10 @@ def _yes(ask: Ask, prompt: str) -> None:
 
 TURNOUT_ITEM = ("Turnouts 1 and 2 are closed: the main loop is lined (check by eye; the lap does not set them "
                 "for this loco).")
+# D-307 (owner, 2026-12-20): a parked loco that is not in the roster gets no speed 0 in the clear step, and a
+# decoder with speed memory could move it at power-on.
+ROSTER_ONLY_ITEM = ("Only roster locos are on the track (kitt/locos/roster.toml): any other loco is taken off "
+                    "first.")
 
 
 def checklist_items(loco: int = LAP_LOCO) -> Tuple[str, ...]:
@@ -367,11 +609,49 @@ def checklist_items(loco: int = LAP_LOCO) -> Tuple[str, ...]:
     items = (f"Loco {loco} is on the main loop and stopped.",)
     if loco != LAP_LOCO:
         items += (TURNOUT_ITEM,)
-    return items + ("The main loop is clear of people, hands, tools and other trains.",
+    return items + (ROSTER_ONLY_ITEM,
+                    "The main loop is clear of people, hands, tools and other trains.",
                     "You will watch the whole lap, ready to press Ctrl-C or pull track power.")
 
 
 TEST_CHECKLIST_ITEMS = checklist_items(LAP_LOCO)
+
+# D-315: the typed statement that stands in for the main loop's missing occupancy sensor, on the test oval only.
+MAIN_LOOP_CLEAR = "main loop is clear"
+MAIN_LOOP = "test-oval-main"      # the loop it names: the oval's main loop, block 1 (the lap's </ RESERVE 1>)
+
+
+@dataclass(frozen=True)
+class LoopClear:
+    """One use of the D-315 named exception: who typed "main loop is clear", when (UTC), for which loop, and the
+    text as typed (ends stripped; only the phrase passes, in any case)."""
+    by: str
+    at: dt.datetime
+    loop: str = MAIN_LOOP
+    typed: str = MAIN_LOOP_CLEAR
+
+
+def ask_main_loop_clear(ask: "Ask", name: str, wall: Callable[[], dt.datetime] = kt.utc_now) -> LoopClear:
+    """D-315: the operator types "main loop is clear" (nothing pre-typed, --checked does not answer it).
+    Anything else cancels before the port opens."""
+    typed = ask(f'Look along the whole main loop. Type "{MAIN_LOOP_CLEAR}" if it is clear (D-315): ', "")
+    if typed.strip().lower() != MAIN_LOOP_CLEAR:
+        raise Aborted(f'"{MAIN_LOOP_CLEAR}" was not typed (D-315: the main loop has no occupancy sensor)')
+    return LoopClear(name, wall().replace(microsecond=0), typed=typed.strip())
+
+
+def log_exception_use(path: pathlib.Path, clear: LoopClear, layout: str = "test") -> None:
+    """D-315: record the use in the run log as soon as "main loop is clear" is typed, before the port opens, so it
+    is logged even if the run log's end-of-run line is never written. A use that cannot be logged is refused
+    (Aborted), and nothing is opened. KITT LINK's lap list skips this line (it has no result)."""
+    try:
+        path = pathlib.Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as fh:
+            fh.write(f"{kt.iso_utc(clear.at)} layout={layout} use{_exception_fields(clear)}\n")
+    except OSError as exc:
+        raise Aborted(f"the D-315 use could not be logged ({exc}); the main loop exception is used only when "
+                      "logged") from exc
 PORT_NOTE = "Opening the CSB1 port may restart it. A restart leaves track power off."
 
 
@@ -425,23 +705,38 @@ def _mute(ask: Ask, say: Callable[[str], None], plan: "LapPlan", default: bool,
     return mute
 
 
+# D-316: M-01's "test track only" binds the supervised lap. --layout full is refused before anything opens until
+# the owner approves a full-layout lap (CLAUDE.md: two people and an e-stop); only a PR the owner approves at its
+# head sets this False. The full-layout branch below stays in place, unreachable while refused.
+FULL_LAYOUT_REFUSED = True
+FULL_LAYOUT_REFUSAL = ("--layout full is refused: the supervised lap is for the test track only (M-01, D-316) "
+                       "until the owner approves a full-layout lap")
+
+
 def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = None,
               name: Optional[str] = None, checked: bool = False, mute_default: bool = False,
               on_mute: Optional[Callable[[bool], None]] = None,
-              plan: Optional[LapPlan] = None) -> Tuple[str, List[str], Optional[bool]]:
+              plan: Optional[LapPlan] = None,
+              on_clear: Optional[Callable[[LoopClear], None]] = None,
+              wall: Callable[[], dt.datetime] = kt.utc_now) -> Tuple[str, List[str], Optional[bool]]:
     """Layout, names, checklist and mute. Returns (layout, names, mute). Raises Aborted. Opens nothing.
 
     layout and name are asked only when not given. On the test track (one person, CONTRIBUTING.md) the
     checklist is one statement answered once, and `checked` (the command line's --checked) answers it.
-    The full-size layout always asks every item, one at a time, and refuses `checked`.
+    The full-size layout is refused while FULL_LAYOUT_REFUSED (D-316); if allowed, it asks every item, one at
+    a time, and refuses `checked`.
     on_mute(answer) is called as soon as the Mute question is answered (the command line saves it there).
     plan: the loco's LapPlan (default 6313). A loco with no checked mute function is not asked about mute
-    (mute is None) and on_mute is not called. A loco other than 6313 adds the turnout check."""
+    (mute is None) and on_mute is not called. A loco other than 6313 adds the turnout check.
+    On the test track the operator then types "main loop is clear" (D-315), even with --checked; on_clear(LoopClear)
+    is called with who typed it and when, for the run log."""
     plan = DEFAULT_PLAN if plan is None else plan
     if layout is None:
         layout = ask("Which layout is this, test or full? ", "test").strip().lower()
     if layout not in ("test", "full"):
         raise Aborted("answer test or full")
+    if layout == "full" and FULL_LAYOUT_REFUSED:
+        raise Aborted(FULL_LAYOUT_REFUSAL)
     if layout == "full" and checked:
         raise Aborted("--checked is for the test track only; the full-size layout asks every item")
     if name is not None and name.strip() and name.strip().lower() != "unknown":
@@ -456,6 +751,9 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
             say(f"Confirmed on the command line (--checked) by {names[0]}.\n")
         else:
             _yes(ask, "All true? Open the port now")
+        clear = ask_main_loop_clear(ask, names[0], wall)
+        if on_clear is not None:
+            on_clear(clear)
         return layout, names, mute
     if layout == "full":
         say(bullets("Full-size layout:", ("Two different people.", "An emergency stop within reach.")))
@@ -478,14 +776,20 @@ def preflight(ask: Ask, say: Callable[[str], None], *, layout: Optional[str] = N
 
 # The signals that stop a run: Ctrl-C, closing the terminal, kill. A subclass may add more (HANDLED_SIGNALS).
 RUN_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
+# The lap's own additions (AUD-B2-03, AUD-B6-V1). Each of these ends a program that does not handle it, at once
+# and with no stop sequence: Ctrl-\ at the terminal (SIGQUIT), and SIGUSR1, SIGUSR2 and SIGALRM from kill. The lap
+# treats them like Ctrl-C. Still not handled, because they cannot be or must not be: SIGKILL and SIGSTOP (cannot
+# be caught), and the signals of a fault in the program itself (SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT).
+LAP_SIGNALS = RUN_SIGNALS + (signal.SIGQUIT, signal.SIGUSR1, signal.SIGUSR2, signal.SIGALRM)
 
 
 class _RunSignals:
     """Signal handling for the whole run (main thread only). The first Ctrl-C raises KeyboardInterrupt and
-    the first of the other handled signals (SIGHUP, SIGTERM) raises Hangup; after that all of them are
+    the first of the other handled signals (SIGHUP, SIGTERM, ...) raises Hangup; after that all of them are
     ignored. Ctrl-Z is ignored throughout. ``signals``: the handled set (default RUN_SIGNALS).
     ``caught`` records the first handled signal, so a run can still act on it if the exception it raised
-    was caught and dropped somewhere (the supervised drive checks it on every tick)."""
+    was caught and dropped somewhere: the supervised lap and drive check it after every print and in each
+    wait, and raise it again (_raise_if_signalled)."""
 
     def __init__(self, signals: Sequence[int] = RUN_SIGNALS) -> None:
         self._signals = tuple(signals)
@@ -522,13 +826,16 @@ class SupervisedLap:
     """Runs the hardware part of one supervised lap on a transport that can be opened."""
 
     # Signals that stop the run (see _RunSignals), and that the stop sequence ignores while it runs.
-    HANDLED_SIGNALS: Tuple[int, ...] = RUN_SIGNALS
+    HANDLED_SIGNALS: Tuple[int, ...] = LAP_SIGNALS
 
     def __init__(self, transport, lap_ms: int, *, ask: Ask, say: Callable[[str], None],
                  clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
                  logger: Optional[logging.Logger] = None, mute: Optional[bool] = None,
                  control=None, plan: Optional[LapPlan] = None, on_running=None) -> None:
         """plan: the loco's LapPlan (default: 6313, DEFAULT_PLAN). Only its commands are sent.
+
+        say: shows one line. A live run passes LapOutput.say, which never waits for the terminal. Whatever is
+        passed, stop() calls it only after the last stop command and the power-off read.
 
         mute: True sends MUTE_ON and False MUTE_OFF once track power is on, before GO; None sends neither.
         Muting touches only F8: the lap's speed, route and other functions are unchanged. A plan with no mute
@@ -574,21 +881,40 @@ class SupervisedLap:
             pass
 
     def _say(self, msg: str) -> None:
-        try:  # output must never stop the run or the stop sequence (closed terminal, broken pipe)
+        """Output errors (closed terminal, broken pipe) never stop the run or the stop sequence. A stop signal
+        that lands while a line is written is never swallowed before the stop sequence: it is raised again."""
+        try:
             self._say_raw(msg)
-        except BaseException:
+        except Exception:
             pass
+        except BaseException:
+            if not self._stopping:      # Ctrl-C, STOP LAP, SIGHUP, SIGTERM: the stop sequence must run
+                raise
+        self._raise_if_signalled()
+
+    def _raise_if_signalled(self) -> None:
+        """If a stop signal arrived but its exception was caught and dropped somewhere (output code, a
+        library), raise it again, so the stop sequence runs. Not once the stop sequence has begun."""
+        signals = self._run_signals
+        if signals is None or signals.caught is None or self._stopping:
+            return
+        if signals.caught == signal.SIGINT:
+            raise KeyboardInterrupt
+        raise Hangup(signal.Signals(signals.caught).name)
 
     def _send(self, command: str) -> None:
         self._t.send_command(command)
         self.sent.append(command)
         self._say(f"  sent {command}")
 
-    def _read_for(self, seconds: float, stop_when: Optional[Callable[[str], bool]] = None) -> List[str]:
-        """Show CSB1 output for up to `seconds`. Returns the lines read. Stops early on stop_when."""
+    def _read_for(self, seconds: float, stop_when: Optional[Callable[[str], bool]] = None,
+                  report: Optional[List[str]] = None) -> List[str]:
+        """Show CSB1 output for up to `seconds`. Returns the lines read. Stops early on stop_when.
+        ``report``: a list that takes the lines to show instead of saying them now (the stop sequence)."""
         lines = []
         deadline = self._clock() + seconds
         while True:
+            self._raise_if_signalled()      # a stop signal ends every wait at once (not in the stop sequence)
             remaining = deadline - self._clock()
             if remaining <= 0:
                 return lines
@@ -597,7 +923,11 @@ class SupervisedLap:
             if line is None:
                 continue
             lines.append(line)
-            self._say(f"  CSB1: {line}{other_loco_note(line, self._plan.loco)}")
+            shown = f"  CSB1: {line}{other_loco_note(line, self._plan.loco)}"
+            if report is None:
+                self._say(shown)
+            else:
+                report.append(shown)
             if stop_when is not None and stop_when(line):
                 return lines
 
@@ -641,33 +971,52 @@ class SupervisedLap:
 
     def stop(self) -> bool:
         """Send the whole stop sequence, carrying on past failures. Signals are ignored while it runs.
-        Sets stop_ok and power_off_confirmed. Never raises."""
+        Sets stop_ok and power_off_confirmed. Never raises.
+
+        The commands come first (AUD-B2-01, AUD-B6-01): every stop command is written, in the order and with
+        the pause of the plan's stop_sequence, then the port is read for the power-off report, then the lamp is
+        told, and only then is anything said or logged. Nothing between two stop commands can wait for a
+        terminal, a pipe or a log. What there is to say is kept in ``report`` until then."""
         self._stopping = True
         self._live = False
         ok = True
         power_off_sent = False
+        report: List[str] = []
+        failures: List[Tuple[str, BaseException]] = []
         saved = {}
         if threading.current_thread() is threading.main_thread():
             for sig in self.HANDLED_SIGNALS:
                 saved[sig] = signal.signal(sig, signal.SIG_IGN)
         try:
-            ok, power_off_sent = self._stop_commands()
-            if power_off_sent:
+            try:
+                ok, power_off_sent = self._stop_commands(report, failures)
+                if power_off_sent:
+                    try:
+                        lines = self._read_for(POWER_OFF_CONFIRM_S, stop_when=lambda line: line.startswith("<p0"),
+                                               report=report)
+                        self.power_off_confirmed = any(line.startswith("<p0") for line in lines)
+                    except BaseException:
+                        self.power_off_confirmed = False
+            finally:
+                self._report_running(False)   # the lamp is told only after the stop commands went out
+            self.stop_ok = ok                 # the result is set before anything is said: lost output cannot change it
+            for line in report:
+                self._say(line)
+            for command, exc in failures:
                 try:
-                    lines = self._read_for(POWER_OFF_CONFIRM_S, stop_when=lambda line: line.startswith("<p0"))
-                    self.power_off_confirmed = any(line.startswith("<p0") for line in lines)
+                    self._log.error("stop sequence: %s failed: %s", command, exc)
                 except BaseException:
-                    self.power_off_confirmed = False
+                    pass
+            if not ok or not self.power_off_confirmed:
+                self._say("STOP NOT CONFIRMED: pull track power by hand and check the train.")
         finally:
-            self._report_running(False)   # the lamp is told only after the stop commands went out
             for sig, handler in saved.items():
                 signal.signal(sig, handler)
-        self.stop_ok = ok
-        if not ok or not self.power_off_confirmed:
-            self._say("STOP NOT CONFIRMED: pull track power by hand and check the train.")
         return ok
 
-    def _stop_commands(self) -> Tuple[bool, bool]:
+    def _stop_commands(self, report: List[str], failures: List[Tuple[str, BaseException]]) -> Tuple[bool, bool]:
+        """Write every stop command, in order. Says and logs nothing: what was sent and what failed goes in
+        ``report`` and ``failures`` for stop() to show afterwards."""
         ok = True
         power_off_sent = False
         for command in self._plan.stop_sequence:
@@ -678,26 +1027,59 @@ class SupervisedLap:
                     pass
                 continue
             try:
-                self._send(command)
+                self._t.send_command(command)
+                self.sent.append(command)
                 power_off_sent = power_off_sent or command == POWER_OFF
+                report.append(f"  sent {command}")
             except BaseException as exc:  # keep going: the later commands still help
                 ok = False
-                self._say(f"  could not send {command}: {exc}")
-                try:
-                    self._log.error("stop sequence: %s failed: %s", command, exc)
-                except BaseException:
-                    pass
+                report.append(f"  could not send {command}: {exc}")
+                failures.append((command, exc))
         return ok, power_off_sent
 
     def _clear_state(self) -> None:
-        """With power off: power off, kill tasks, stop every stored speed, reset the loco's momentum, free the
-        block. Any failure aborts."""
+        """With power off: power off, kill tasks, put every roster loco in the CSB1's table (SPEED_ZERO), stop
+        every stored speed (<!>), reset the loco's momentum, free the block. Then every roster loco's last report
+        must be forward e-stop within SPEED_ZERO_REPLY_S (<!> reports each loco in the table). Any failure
+        aborts before power-on."""
         for command in self._plan.clear_sequence:
             try:
                 self._send(command)
+            except (KeyboardInterrupt, Hangup):
+                raise                       # a stop signal, not a failed send: reported as the operator's stop
             except BaseException as exc:
                 raise Aborted(f"could not clear leftover state ({command}: {exc}); power was not turned on") from exc
-        self._read_for(CLEAR_READ_S)
+        last: Dict[int, int] = {}
+
+        def all_stopped(line: str) -> bool:
+            match = _LOCO_REPORT.match(line)
+            if match:
+                last[int(match.group(1))] = int(match.group(2))
+            return all(last.get(cab) == ESTOP_FORWARD_BYTE for cab in SPEED_ZERO_LOCOS)
+
+        lines = self._read_for(SPEED_ZERO_REPLY_S, stop_when=all_stopped)
+        more = self._read_for(CLEAR_READ_S)        # anything still coming counts too: the LAST report decides
+        for line in more:
+            all_stopped(line)
+        if any(line.startswith(RESTART_TEXT) for line in lines + more):
+            raise Aborted("the CSB1 restarted during the clear step; power was not turned on")
+        missing = [str(cab) for cab in SPEED_ZERO_LOCOS if last.get(cab) != ESTOP_FORWARD_BYTE]
+        if missing:
+            raise Aborted(f"the CSB1 did not report loco(s) {', '.join(missing)} stopped after <!> (the safe start); "
+                          "power was not turned on")
+        self._say(f"Every roster loco is stopped in the CSB1 ({', '.join(map(str, SPEED_ZERO_LOCOS))}). Track power "
+                  "is still off.")
+
+    def _drain(self, limit: int = 500) -> List[str]:
+        """Every line already waiting from the CSB1, without waiting for more."""
+        lines = []
+        for _ in range(limit):
+            line = self._t.read_line(0.0)
+            if line is None:
+                break
+            lines.append(line)
+            self._say(f"  CSB1: {line}{other_loco_note(line, self._plan.loco)}")
+        return lines
 
     def _reserve_block(self) -> None:
         """A loco other than 6313: take the main-loop block (ROUTE 101's IFRESERVE does it only for 6313).
@@ -725,9 +1107,21 @@ class SupervisedLap:
             except BaseException:
                 signals.ignore_all()
                 self.stop()
-                self._say("Stopped: the stop sequence has run.")
+                if self.stop_ok and self.power_off_confirmed:
+                    self._say("Stopped: the stop sequence has run.")
+                else:
+                    self._say("The stop sequence has run, but the stop is NOT CONFIRMED.")
                 raise
             finally:
+                # The port is never closed without a finished stop sequence (AUD-B2-V4). A first stop signal
+                # that lands in the lines above, between a failure and the signals being ignored, raises there
+                # and skips stop(); its handler has by then ignored every handled signal, so this one runs.
+                if self.stop_ok is None:
+                    try:
+                        signals.ignore_all()
+                    except BaseException:
+                        pass
+                    self.stop()
                 try:
                     self._t.close()
                 except BaseException:
@@ -751,13 +1145,22 @@ class SupervisedLap:
         self._say("Clearing leftover tasks and speeds with track power off. The CSB1 may answer with the status "
                   f"of locos it already knows (<l N ...>); only loco {self._plan.loco} is this lap's.")
         self._clear_state()
+        self._raise_if_signalled()          # never ask ON after a stop signal
         if self._ask(prompt, typed).strip() != "ON":
             raise Aborted("power-on not confirmed")
+        # A CSB1 restart while ON was being typed would have forgotten the safe start: check before power-on.
+        # A short read first, so start-up lines still arriving (a line only counts once it is complete) are seen.
+        if any(line.startswith(RESTART_TEXT) for line in self._read_for(RESTART_SETTLE_S) + self._drain()):
+            raise Aborted("the CSB1 restarted after the clear step; power was not turned on")
         self._send(POWER_ON)
         replies = self._read_for(POWER_REPLY_S, stop_when=lambda line: line.startswith("<p1"))
+        if any(line.startswith(RESTART_TEXT) for line in replies):
+            raise Aborted("the CSB1 restarted at power-on")
         if not any(line.startswith("<p1") for line in replies):
             raise Aborted("the CSB1 did not report track power on; the lap was not started")
         after = self._read_for(POWER_WATCH_S)
+        if any(line.startswith(RESTART_TEXT) for line in after):
+            raise Aborted("the CSB1 restarted at power-on")
         if any(word in line.upper() for line in replies + after for word in FAULT_WORDS):
             raise Aborted("the CSB1 reported an overload or fault after power-on")
         if main_power_lost(replies + after):
@@ -774,6 +1177,7 @@ class SupervisedLap:
 
     def _run_open(self) -> str:
         self._power_on(on_prompt(self._plan.loco), "ON")
+        self._raise_if_signalled()          # never ask GO after a stop signal
         if self._ask(go_prompt(self._plan.loco), "GO").strip() != "GO":
             raise Aborted("start not confirmed")
         if self._plan.reserve is not None:
@@ -800,6 +1204,7 @@ class SupervisedLap:
         next_note = self._clock() + PROGRESS_EVERY_S
         faults = FaultWatch()
         while self._clock() < end:
+            self._raise_if_signalled()      # a stop signal ends the watch at once and the stop sequence runs
             lines = self._read_for(min(0.2, end - self._clock()))
             self._apply_mute()
             if any(line.startswith(RESTART_MARKERS[:2]) for line in lines):
@@ -829,14 +1234,25 @@ class SupervisedLap:
 
 
 def append_log(path: pathlib.Path, layout: str, names: Sequence[str], result: str, restarted: Optional[bool],
-               wall: Callable[[], dt.datetime] = dt.datetime.now, checklist: str = "typed",
-               mute: Optional[bool] = None, loco: int = LAP_LOCO) -> None:
-    """One line per run. ``loco=N`` is written only for a loco other than 6313, so 6313's lines are as before."""
+               wall: Callable[[], dt.datetime] = kt.utc_now, checklist: str = "typed",
+               mute: Optional[bool] = None, loco: int = LAP_LOCO, clear: Optional[LoopClear] = None) -> None:
+    """One line per run. ``loco=N`` is written only for a loco other than 6313, so 6313's lines are as before.
+    ``clear``: the run used the D-315 named exception; the line ends with exception=D-315, the loop, who typed
+    "main loop is clear" and when."""
     path = pathlib.Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     restart = "unknown" if restarted is None else ("yes" if restarted else "no")
     other = "" if loco == LAP_LOCO else f" loco={loco}"
     with open(path, "a", encoding="utf-8") as fh:
-        fh.write(f"{wall().isoformat(timespec='seconds')} layout={layout} operators={'+'.join(names)}{other} "
+        fh.write(f"{kt.iso_utc(wall().replace(microsecond=0))} layout={layout} operators={'+'.join(names)}{other} "
                  f"checklist={checklist} mute={'unknown' if mute is None else ('Y' if mute else 'N')} "
-                 f"result={result} csb1_restart_on_open={restart}\n")
+                 f"result={result} csb1_restart_on_open={restart}{_exception_fields(clear)}\n")
+
+
+def _exception_fields(clear: Optional[LoopClear]) -> str:
+    """The run log's D-315 fields, or "" for a run that did not use the exception."""
+    if clear is None:
+        return ""
+    by = "_".join(clear.by.split()) or "unknown"
+    return (f" exception=D-315 loop={clear.loop} clear_typed_by={by} clear_typed_at={kt.iso_utc(clear.at)} "
+            f'clear_typed="{clear.typed}"')

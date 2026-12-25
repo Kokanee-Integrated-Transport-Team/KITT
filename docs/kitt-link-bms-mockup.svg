@@ -80,7 +80,7 @@
     <rect x="1170" y="2" width="86" height="18" rx="3" class="chip"/><text x="1186" y="15" class="t">Show all</text>
   </g>
   <text x="16" y="164" fill="#B45309" class="head">DRAFT WITH PLACEHOLDERS: do not wire from this.</text>
-  <text x="300" y="164" class="dim">hardware/wiring/kitt-system.toml + Cirkitt wiring files + inventory.toml</text>
+  <text x="300" y="164" class="dim">hardware/wiring/kitt-system.toml + cirKITT wiring files + inventory.toml</text>
 
   <!-- drawing -->
   <rect x="8" y="172" width="830" height="430" fill="#FFFFFF" stroke="#DDDDDD"/>
@@ -151,7 +151,7 @@
     <text x="0" y="358" class="t">(the fridge line)</text>
     <rect x="0" y="378" width="92" height="24" rx="3" class="chip"/><text x="12" y="394" class="t">Focus here</text>
     <rect x="100" y="378" width="96" height="24" rx="3" class="chip"/><text x="112" y="394" class="t">Sensors tab</text>
-    <rect x="204" y="378" width="120" height="24" rx="3" fill="#F2F2F2" stroke="#D0D0D0"/><text x="214" y="394" class="dim">Open in Cirkitt</text>
+    <rect x="204" y="378" width="120" height="24" rx="3" fill="#F2F2F2" stroke="#D0D0D0"/><text x="214" y="394" class="dim">Open in cirKITT</text>
     <text x="330" y="394" class="dim" font-size="10">developer only</text>
   </g>
 

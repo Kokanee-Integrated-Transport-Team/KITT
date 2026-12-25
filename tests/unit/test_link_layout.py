@@ -194,7 +194,8 @@ class MegaChannelTests(unittest.TestCase):
         # The other blocks have no detector, so they are unknown, and unknown never shows clear: every lamp is red.
         self.assertEqual(set(aspects.values()), {"red"})
         self.assertTrue(state.update("rfid", "rx", "OCC B1 CLEAR", 2.0))
-        self.assertEqual(state.block_state("west_curve"), lay.FREE)
+        # B1 is uncommissioned in occupancy.toml: its CLEAR is not a reading, so the block is unknown, never free.
+        self.assertEqual(state.block_state("west_curve"), lay.UNKNOWN)
 
     def test_other_channels_and_other_links_are_ignored(self) -> None:
         state = lay.LayoutState(lay.load_layout(OVAL))
@@ -206,6 +207,78 @@ class MegaChannelTests(unittest.TestCase):
         state = lay.LayoutState(lay.load_layout(OVAL))
         self.assertNotEqual(state.block_state("west_curve"), lay.NO_DETECTOR)
         self.assertEqual(state.block_state("east_curve"), lay.NO_DETECTOR)
+
+
+class CommissionedTests(unittest.TestCase):
+    """Only a detector that occupancy.toml marks commissioned is trusted to say CLEAR (layouts-exrail.md 6, D-310)."""
+
+    def test_b1_is_not_commissioned_in_the_oval(self) -> None:
+        self.assertNotIn("west_curve", lay.load_layout(OVAL).commissioned)
+
+    def test_uncommissioned_clear_is_unknown_and_its_lamps_stay_red(self) -> None:
+        state = lay.LayoutState(lay.load_layout(OVAL))
+        self.assertEqual(state.block_state("west_curve"), lay.UNKNOWN)      # nothing reported yet
+        feed(state, "OCC B1 CLEAR", link="rfid")
+        self.assertEqual(state.block_state("west_curve"), lay.UNKNOWN)
+        self.assertNotIn("free", state.summary().split("|")[1])
+        self.assertEqual(set(state.signal_aspects().values()), {"red"})
+        feed(state, "OCC B1 OCCUPIED", link="rfid", ts=2.0)
+        self.assertEqual(state.block_state("west_curve"), lay.OCCUPIED)       # OCCUPIED still counts
+        feed(state, "OCC B1 CLEAR", link="rfid", ts=3.0)
+        self.assertEqual(state.block_state("west_curve"), lay.UNKNOWN)
+
+    def test_a_commissioned_detector_can_say_free(self) -> None:
+        import dataclasses
+
+        diagram = dataclasses.replace(lay.load_layout(OVAL), commissioned=frozenset({"west_curve"}))
+        state = lay.LayoutState(diagram)
+        feed(state, "OCC B1 CLEAR", link="rfid")
+        self.assertEqual(state.block_state("west_curve"), lay.FREE)
+
+    def test_the_flag_comes_from_occupancy_toml(self) -> None:
+        import shutil
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = pathlib.Path(tmp)
+            for name in ("map.toml", "diagram.toml", "block_signals.toml"):
+                shutil.copy(OVAL / name, folder / name)
+            self.assertEqual(lay.load_layout(folder).commissioned, frozenset())     # no file: nothing trusted
+            text = (OVAL / "occupancy.toml").read_text(encoding="utf-8")
+            # The B1 detector's flag; the RFID readers have their own (S40).
+            flag = 'sensor = "mega:B1"\nrepeats = true\ncommissioned = false'
+            self.assertEqual(text.count(flag), 1)
+            (folder / "occupancy.toml").write_text(text.replace(flag, flag.replace("false", "true")),
+                                                   encoding="utf-8")
+            # AUD-C1-01: B1 is a Mega detector. Marked commissioned, its CLEAR is still not shown free: a
+            # broken, unplugged or unpowered lead reads CLEAR on the Mega's pull-up and nothing can tell.
+            mega = lay.load_layout(folder)
+            self.assertEqual(mega.commissioned, frozenset())
+            state = lay.LayoutState(mega)
+            feed(state, "OCC B1 CLEAR", link="rfid")
+            self.assertEqual(state.block_state("west_curve"), lay.UNKNOWN)
+            feed(state, "OCC B1 OCCUPIED", link="rfid", ts=2.0)
+            self.assertEqual(state.block_state("west_curve"), lay.OCCUPIED)       # OCCUPIED still counts
+            # A commissioned detector on a CSB1 sensor input is the flag this reads (made-up wiring here).
+            csb1 = flag.replace("false", "true").replace("mega:B1", "csb1:101")
+            (folder / "occupancy.toml").write_text(text.replace(flag, csb1), encoding="utf-8")
+            self.assertEqual(lay.load_layout(folder).commissioned, frozenset({"west_curve"}))
+            # A commissioned row with no usable sensor is not trusted either.
+            (folder / "occupancy.toml").write_text(text.replace(flag, csb1.replace('"csb1:101"', "7")),
+                                                   encoding="utf-8")
+            self.assertEqual(lay.load_layout(folder).commissioned, frozenset())
+            (folder / "occupancy.toml").write_text(text.replace(flag, flag.replace("false", '"yes"')),
+                                                   encoding="utf-8")
+            with self.assertRaisesRegex(lay.LayoutError, "commissioned must be true or false"):
+                lay.load_layout(folder)
+
+    def test_the_locos_view_does_not_map_it_to_clear(self) -> None:
+        from services.pi_services import link_locos as ll
+        from services.pi_services import link_signals as sig
+
+        state = lay.LayoutState(lay.load_layout(OVAL))
+        feed(state, "OCC B1 CLEAR", link="rfid")
+        self.assertEqual(ll._occupancy(state)["west_curve"], sig.UNKNOWN)
 
 
 class DiagramValidationTests(unittest.TestCase):

@@ -1,7 +1,8 @@
-"""Tests for Cirkitt Designer's drawing (cirkitt_scene.py) and the tab's non-GTK parts
+"""Tests for cirKITT Designer's drawing (cirkitt_scene.py) and the tab's non-GTK parts
 (cirkitt_gui.py: the PNG render, fitting, the Simulate list). No window, no hardware."""
 
 import importlib.util
+import pathlib
 import unittest
 
 from services.pi_services import cirkitt_checks as cc
@@ -68,8 +69,9 @@ class SceneTests(unittest.TestCase):
         self.assertEqual(rows[1][4:7], ("?", "?", "?"))
 
     def test_the_real_test_track_lays_out(self) -> None:
-        scene = cs.build_scene(cm.load_wiring())
-        self.assertEqual(len(scene.traces), 6)
+        wiring = cm.load_wiring()
+        scene = cs.build_scene(wiring)
+        self.assertEqual(len(scene.traces), len(wiring.wires))
         self.assertGreater(scene.width, 0)
 
 
@@ -101,6 +103,38 @@ class TabPartsTests(unittest.TestCase):
         self.assertTrue(any("Needs:" in r[3] for r in rows if r[0] == cc.CANNOT))
         self.assertEqual(cgui.simulate_rows(None, None), [])
 
+    def test_simulate_list_with_an_unreadable_inventory(self) -> None:
+        rows = cgui.simulate_rows(ls.load_system(), cm.load_wiring(), None,
+                                  inventory_error="bad TOML at line 3")
+        cannot = [r for r in rows if r[2] == "inventory"]
+        self.assertEqual(len(cannot), 1)
+        self.assertEqual(cannot[0][0], ce.CANNOT)
+        self.assertIn("bad TOML at line 3", cannot[0][3])
+        self.assertIn("commissioned", cannot[0][3])
+
+    def test_simulate_list_with_bad_settings_and_an_unreadable_inventory(self) -> None:
+        rows = cgui.simulate_rows(ls.load_system(), cm.load_wiring(), None, {}, "the defaults", "s.toml: bad",
+                                  inventory_error="bad TOML at line 3")
+        self.assertEqual(rows[0][:3], (ce.ERROR, "cirKITT settings", "settings file"))
+        self.assertEqual([r[2] for r in rows if r[2] == "threshold checks"], ["threshold checks"])
+        inventory = [r for r in rows if r[2] == "inventory"]
+        self.assertEqual(len(inventory), 1)
+        self.assertEqual(inventory[0][0], ce.CANNOT)
+
+    def test_model_on_the_real_files_shows_csb1_retired(self) -> None:
+        model = cgui.Model(ls.DEFAULT_SYSTEM)
+        box = model.scene.boxes["csb1"]
+        self.assertEqual(box.stage, "retired")
+        self.assertTrue(box.badge.startswith("RETIRED"))
+
+    def test_a_badge_too_wide_for_its_box_shows_retired_alone(self) -> None:
+        word = "RETIRED: burn damage in the 120 V fault (D-206)"
+        measure = lambda t: len(t) * 4.9 + 8          # about 9 px bold: 47 characters is about 230 px
+        self.assertEqual(cgui.fit_badge(word, 190 - 18, measure), "RETIRED")
+        self.assertEqual(cgui.fit_badge(word, 400, measure), word)
+        self.assertEqual(cgui.fit_badge("PROTOTYPE", 60, measure), "PROTOTYPE")
+        self.assertLessEqual(measure(cgui.fit_badge(word, 190 - 18, measure)), 190 - 18)
+
     def test_model_reports_a_bad_file(self) -> None:
         model = cgui.Model(ls.REPO / "no-such-file.toml")
         self.assertIsNone(model.scene)
@@ -126,6 +160,158 @@ class NoPycairoTests(unittest.TestCase):
             self.assertIn("python3-cairo", cgui.drawing_unavailable())
         if importlib.util.find_spec("cairo") is not None:
             self.assertEqual(cgui.drawing_unavailable(), "")
+
+
+class SettingsInSimulateTests(unittest.TestCase):
+    """S61 review F1: Simulate uses the given settings, flags them once, and names a refused file."""
+
+    def test_simulate_uses_the_settings(self):
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_model as model
+        from services.pi_services import link_system as links
+        rows = gui.simulate_rows(links.load_system(), model.load_wiring(), settings={"psu_warn_share": 0.4},
+                                 settings_source="s.toml")
+        flags = [r for r in rows if r[2] == "setting out of range"]
+        self.assertEqual(len(flags), 1)
+        self.assertIn("set in s.toml", flags[0][3])
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def model_with(self, text):
+        """A GUI Model of the repository files, with ``text`` as its settings file."""
+        import tempfile
+        from unittest import mock
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import link_system as links
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        path = pathlib.Path(folder.name) / "cirkitt-settings.toml"
+        path.write_text(text, encoding="utf-8")
+        with mock.patch.object(cc, "SETTINGS_FILE", path):
+            return gui.Model(links.DEFAULT_SYSTEM), path
+
+    def test_model_applies_a_good_settings_file(self):
+        # S61 review round 2, N-B: the GUI grades on the file's thresholds and shows them.
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_wirechecks as wc
+        model, path = self.model_with("[settings]\npsu_warn_share = 0.4\nwire_heat_warn_share = 0.5\n")
+        self.assertEqual((model.settings_error, model.settings_source), ("", path.name))
+        self.assertEqual(model.settings["wire_heat_warn_share"], 0.5)
+        self.assertTrue(model.wire_flags)
+        self.assertEqual(model.wire_flags, wc.worst_by_wire(wc.run(model.wiring, model.settings)))
+        self.assertIn(f"Thresholds: settings from {path.name}, changed: psu_warn_share = 0.4", model.thresholds())
+        rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
+                                 model.settings_source, model.settings_error)
+        self.assertEqual(len([r for r in rows if r[2] == "setting out of range"]), 1)
+        self.assertEqual(cc.active_settings(), cc.DEFAULTS)
+
+    def test_model_refuses_threshold_verdicts_on_a_bad_settings_file(self):
+        # S61 review round 2, N-A: an in-range FAIL tightened alone is refused by the ordering check.
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_erc as ce
+        from services.pi_services import cirkitt_gui as gui
+        model, _ = self.model_with("[settings]\nwire_heat_fail_share = 0.8\n")
+        self.assertIn("set wire_heat_warn_share as well", model.settings_error)
+        self.assertEqual(model.wire_flags, {})                                   # no colour, no halo
+        self.assertIsNotNone(model.scene)                                        # the drawing is still shown
+        self.assertTrue(model.thresholds().startswith("Settings file not used: "))
+        self.assertTrue(model.thresholds().endswith("No threshold verdicts until it is fixed or removed."))
+        rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
+                                 model.settings_source, model.settings_error)
+        self.assertEqual(rows[0][:3], (ce.ERROR, "cirKITT settings", "settings file"))
+        graded = [r for r in rows if r[1] != "cirKITT settings" and r[0] in (cc.OK, cc.WARN, cc.FAIL)
+                  and r[2] in ("wire current", "wire voltage drop", "supply load", "voltage drop")]
+        self.assertEqual(graded, [])
+        self.assertEqual([r[0] for r in rows if r[2] == "threshold checks"], [cc.CANNOT])
+        with_erc = gui.simulate_rows(None, model.wiring, settings_error="x")
+        self.assertEqual(len(with_erc), 2 + len(ce.run_erc(model.wiring)))
+
+    def fixture(self):
+        """W1 psu -> csb1 with every fact: 18 AWG, 0.3 m, 6 A (OK on the defaults)."""
+        from tests.unit import test_cirkitt_wirechecks as twc
+        return twc.wiring(("W1", "psu:V_POS", "csb1:IN_POS",
+                           {"awg": 18, "length_m": 0.3, "current_a": 6.0, "link": "psu -> csb1"}))
+
+    def test_good_file_changes_real_verdicts(self):
+        # S61 review round 3, R3-1 (a): the file's wire_heat_warn_share turns an OK into a WARN.
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_wirechecks as wc
+        w = self.fixture()
+        self.assertEqual(wc.worst_by_wire(wc.run(w)), {"W1": cc.OK})
+        model, _ = self.model_with("[settings]\nwire_heat_warn_share = 0.5\n")
+        model.wiring = w
+        self.assertEqual(model.flags(), {"W1": cc.WARN})
+        rows = gui.simulate_rows(None, w, None, model.settings, model.settings_source, model.settings_error)
+        self.assertEqual([r[0] for r in rows if r[1].startswith("W1 ") and r[2] == "wire current"], [cc.WARN])
+        default_rows = gui.simulate_rows(None, w)
+        self.assertEqual([r[0] for r in default_rows if r[1].startswith("W1 ") and r[2] == "wire current"], [cc.OK])
+
+    def test_bad_file_rows_are_exact(self):
+        # S61 review round 3, R3-1 (b): the bench grades OK, WARN and FAIL on the defaults; none of it shows.
+        from services.pi_services import cirkitt_checks as cc
+        from services.pi_services import cirkitt_erc as ce
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_inventory as cinv
+        from services.pi_services import link_system as links
+        from tests.unit import test_cirkitt_checks as tcc
+        system, w = links.parse_system(tcc.bench()), self.fixture()
+        graded = {r.verdict for r in cc.run_checks(system).results}
+        self.assertTrue({cc.OK, cc.WARN, cc.FAIL} <= graded)
+        rows = gui.simulate_rows(system, w, None, {}, "the defaults", "s.toml: bad")
+        rest = [(cc.CANNOT, "cirKITT settings", "threshold checks",
+                 "Not run: the settings file was not used. Fix it or remove it.")]
+        rest += [(f.level, f.subject, f.rule, f.text) for f in ce.run_erc(w)]
+        rest += [(f.level, f.subject, f.rule, f.text) for f in cinv.run(w, None)]
+        self.assertEqual(rows, [(ce.ERROR, "cirKITT settings", "settings file", "s.toml: bad")]
+                         + sorted(rest, key=lambda row: gui.VERDICT_ORDER.get(row[0], 99)))
+
+    def test_status_line_names_a_refused_file(self):
+        # S61 review round 3, R3-1 (c) and R3-4: with and without a wiring error, the file named in the repo.
+        from services.pi_services import cirkitt_gui as gui
+        model, path = self.model_with("[settings]\nwire_heat_fail_share = 0.8\n")
+        self.assertTrue(model.settings_error.startswith(path.name + ": "))
+        self.assertNotIn(str(path.parent), model.settings_error)
+        self.assertTrue(gui.status_markup(model).startswith(
+            '<span foreground="#C62828" weight="bold">Settings file not used: '))      # red, on its own
+        self.assertNotIn("Cannot read the wiring", gui.status_markup(model))
+        model.error = "a broken file"
+        self.assertIn("Cannot read the wiring", gui.status_markup(model))
+        self.assertIn('<span foreground="#C62828" weight="bold">Settings file not used: ',
+                      gui.status_markup(model))                                  # NF3: red there too
+        good, _ = self.model_with("[settings]\n")
+        self.assertIn("Thresholds: the default settings", gui.status_markup(good))
+        self.assertNotIn("Settings file not used", gui.status_markup(good))
+
+    def test_any_fault_in_the_settings_file_is_refused(self):
+        # S61 review round 3, V3-1: an exception other than SettingsError cannot stop KITT LINK.
+        from unittest import mock
+        from services.pi_services import cirkitt_checks as cc
+        with mock.patch.object(cc, "settings_for_run", side_effect=ValueError("boom")):
+            model, _ = self.model_with("[settings]\n")
+        self.assertEqual(model.settings_error, "cirkitt-settings.toml: ValueError: boom")     # NF3: the path
+        self.assertEqual(model.wire_flags, {})
+
+    def test_inventory_rows_stay_with_a_bad_file(self):
+        # F5: the inventory cross-checks are not threshold checks; they stay with a bad file.
+        from services.pi_services import cirkitt_gui as gui
+        from services.pi_services import cirkitt_inventory as cinv
+        model, _ = self.model_with("[settings]\nwire_heat_fail_share = 0.8\n")
+        self.assertTrue(model.settings_error)                                     # R5-3: refused
+        inventory = [(f.level, f.subject, f.rule, f.text) for f in cinv.run(model.wiring, model.inventory)]
+        self.assertTrue(inventory)
+        rows = gui.simulate_rows(model.system, model.wiring, model.inventory, model.settings,
+                                 model.settings_source, model.settings_error)
+        for row in inventory:
+            self.assertIn(row, rows)
+
+    def test_model_survives_a_deeply_nested_settings_file(self):
+        # S61 review round 2, N-C: RecursionError becomes a refused settings file.
+        model, _ = self.model_with("[settings]\nx = " + "[" * 5000 + "]" * 5000 + "\n")
+        self.assertTrue(model.settings_error)
+        self.assertEqual(model.wire_flags, {})
 
 
 if __name__ == "__main__":

@@ -57,6 +57,11 @@ class SafetyChecks:
             self.assertTrue(tp.reason)
         for turnout, _, _ in p.throws:
             self.assertIs(ir.get(turnout), True, f"{turnout} thrown without its IR sensor confirming it clear")
+        for tp in p.trains.values():
+            if tp.speed_allowed:
+                for turnout, _ in tp.route:
+                    self.assertIs(ir.get(turnout), True,
+                                  f"{tp.cab} sent through {turnout} without its IR sensor confirming it clear")
 
     def run_sim(self, trains, occupancy=None, turnouts=None, ir=None, steps=8, **kw):
         occupancy = dict(ALL_CLEAR if occupancy is None else occupancy)
@@ -94,8 +99,11 @@ class TopologyTests(unittest.TestCase):
         self.assertIsNone(TOPO.leaving_end(None, "west_curve"))
 
     def test_priorities(self) -> None:
-        self.assertEqual([rw.priority_of(k) for k in ("beer", "Freight", "passenger", "", None, "coal")],
+        self.assertEqual([rw.priority_of(k, on_delivery=True) for k in ("beer", "Freight", "passenger", "", None,
+                                                                        "coal")],
                          [1, 2, 3, None, None, None])
+        # Owner, 2026-12-12: a beer train off a delivery ranks as freight.
+        self.assertEqual([rw.priority_of(k) for k in ("beer", " Beer ", "freight", "passenger")], [2, 2, 2, 3])
         self.assertEqual(rw.yield_banner("688 (freight)"),
                          "YIELDING RIGHT OF WAY to 688 (freight): control returns when it has passed")
 
@@ -197,10 +205,42 @@ class HeadOnTests(SafetyChecks, unittest.TestCase):
             self.assertEqual(p.throws, ())
             self.assertEqual((p.trains[688].action, p.trains[688].yields_to), (rw.HOLD, 6313))
             self.assertIn("IR foul sensor", p.trains[688].reason)
-            self.assertEqual(p.trains[6313].next_block, "north_main")     # set already: no throw needed
+            w = p.trains[6313]                    # T1 set straight already, but not confirmed clear: holds too
+            self.assertEqual((w.action, w.speed_allowed, w.next_block), (rw.HOLD, False, "north_main"))
+            self.assertIn("the route passes T1 (straight), but its IR foul sensor", w.reason)
         snaps = self.run_sim(trains, ir={}, steps=4)
-        self.assertEqual(snaps[-1].blocks, {6313: "north_main", 688: "east_curve"})   # both held, apart
-        self.assertIn("until the other train is in north_bypass", snaps[-1].plan.trains[6313].reason)
+        self.assertEqual(snaps[-1].blocks, {6313: "west_curve", 688: "east_curve"})   # neither moved
+
+    def test_a_set_turnout_with_ir_unknown_or_fouled_gets_no_proceed(self) -> None:
+        # One train, T1 set straight already: no throw, yet it passes T1, so the IR check applies.
+        trains = [beer(6313, "west_curve", "A")]
+        for state, words in ((None, "does not confirm it clear"), (False, "says it is fouled")):
+            ir = dict(IR_CLEAR, T1=state)
+            p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, ir)
+            self.check_plan(p, trains, ALL_CLEAR, ir)
+            self.assertEqual(p.trains[6313].action, rw.HOLD)
+            self.assertFalse(p.trains[6313].speed_allowed)
+            self.assertIn(f"the route passes T1 (straight), but its IR foul sensor {words}", p.trains[6313].reason)
+        p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, IR_CLEAR)
+        self.assertEqual((p.trains[6313].action, p.trains[6313].next_block), (rw.PROCEED, "north_main"))
+
+    def test_a_rules_off_debug_train_gets_the_ir_check_too(self) -> None:
+        trains = [rw.Train(6313, 1, "west_curve", "A", kind="beer", manual=True, debug=True)]
+        p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, {}, rules_on=False, debug=True)
+        self.assertEqual(p.trains[6313].action, rw.HOLD)
+        self.assertIn("the route passes T1", p.trains[6313].reason)
+
+    def test_a_rules_off_train_held_for_another_reason_still_has_its_turnout_hold(self) -> None:
+        """Round 7 fit point 1: the IR foul check is set on the plan before any right-of-way hold, so the
+        Throttle can refuse on it for a rules-off debug loco whatever else holds it."""
+        trains = [rw.Train(688, 1, "east_curve", "A", kind="beer", manual=True, debug=True),
+                  rw.Train(6313, 3, "west_curve", "A", kind="passenger", manual=True, debug=True)]
+        p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, {"T2": True, "T3": True}, rules_on=False, debug=True)
+        self.assertEqual(p.trains[688].action, rw.PROCEED)
+        self.assertEqual(p.trains[688].turnout_hold, "")
+        self.assertEqual(p.trains[6313].action, rw.HOLD)
+        self.assertIn("688 goes into north_main first", p.trains[6313].reason)     # a right-of-way hold
+        self.assertIn("the route passes T1", p.trains[6313].turnout_hold)          # and the IR foul check
 
     def test_unknown_turnout_position_needs_a_throw(self) -> None:
         trains = [beer(6313, "west_curve", "A")]
@@ -272,6 +312,45 @@ class UnknownAndDebugTests(SafetyChecks, unittest.TestCase):
         p = rw.plan(TOPO, trains, ALL_CLEAR, CLOSED, IR_CLEAR)
         self.assertFalse(any(tp.speed_allowed for tp in p.trains.values()))
         self.assertTrue(p.notes)
+        self.assertNotIn("every train holds", " ".join(p.notes))
+        self.assertIn("with a warning naming 688", " ".join(p.notes))
+
+    def test_lost_train_blocks_rules_off_by_hand_only_with_a_warning(self) -> None:
+        """D-308: a loco driven by hand in throttle debug with its rules off may enter a block a lost
+        train may be in, only with a warning naming the lost train. Every other train keeps out."""
+        lost = rw.Train(688, 2, None, None)
+        for occupancy in (dict(ALL_CLEAR, north_main=rw.UNKNOWN, north_bypass=rw.UNKNOWN), ALL_CLEAR):
+            debug_off = rw.Train(6313, 1, "west_curve", "A", kind="beer", rules_enabled=False, debug=True,
+                                 manual=True)
+            p = rw.plan(TOPO, [debug_off, lost], occupancy, CLOSED, IR_CLEAR, debug=True)
+            self.check_plan(p, [debug_off, lost], occupancy, IR_CLEAR)
+            tp = p.trains[6313]
+            self.assertEqual((tp.action, tp.speed_allowed, tp.next_block), (rw.PROCEED, True, "north_main"))
+            self.assertIn("KITT does not know where 688 is", tp.warning)
+            self.assertIn("watch for 688", tp.warning)
+            self.assertTrue(any(n.startswith("6313 into north_main: Warning: KITT does not know where 688")
+                                for n in p.notices), p.notices)
+            # semi-auto or full control (rules on, by hand) and anything automatic keep out (D-001)
+            for other in (rw.Train(6313, 1, "west_curve", "A", kind="beer", manual=True),
+                          rw.Train(6313, 1, "west_curve", "A", kind="beer"),
+                          rw.Train(6313, 1, "west_curve", "A", kind="beer", rules_enabled=False, debug=True)):
+                p = rw.plan(TOPO, [other, lost], occupancy, CLOSED, IR_CLEAR, debug=True)
+                self.check_plan(p, [other, lost], occupancy, IR_CLEAR)
+                self.assertEqual(p.trains[6313].action, rw.HOLD, other)
+                reason = p.trains[6313].reason                  # not by hand: UNKNOWN is refused first
+                self.assertTrue("keeping clear of 688" in reason or "not known to be clear" in reason, reason)
+                self.assertFalse(any(n.startswith("6313 into") for n in p.notices), other)
+
+    def test_the_lost_train_notice_only_once_the_turnout_checks_pass(self) -> None:
+        """Round 7 fit point 8: a rules-off train held by the IR foul check gets no 'into' notice, but the
+        plan still names the blocks near the lost train."""
+        lost = rw.Train(688, 2, None, None)
+        debug_off = rw.Train(6313, 1, "west_curve", "A", kind="beer", rules_enabled=False, debug=True, manual=True)
+        p = rw.plan(TOPO, [debug_off, lost], ALL_CLEAR, CLOSED, {}, debug=True)
+        self.assertEqual(p.trains[6313].action, rw.HOLD)
+        self.assertIn("the route passes T1", p.trains[6313].turnout_hold)
+        self.assertFalse(any(n.startswith("6313 into") for n in p.notices), p.notices)
+        self.assertEqual(p.lost_near.get("north_main"), "688")
 
     def test_unknown_direction_blocks_both_ways(self) -> None:
         trains = [beer(6313, "west_curve", "A"), freight(688, "east_curve", None),

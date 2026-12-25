@@ -6,6 +6,7 @@ a serial port or a terminal device.
 import ast
 import contextlib
 import dataclasses
+import datetime as dt
 import functools
 import io
 import logging
@@ -31,6 +32,22 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 PI = REPO / "services" / "pi_services"
 EXAMPLE_MAP = REPO / "services" / "dispatch" / "map.example.toml"
 
+GOOD_CV122 = ("cv122 = 1", 'cv122_read = "2026-12-21, Pat Example, DecoderPro read-back, decisions.md D-999"')
+TODAY = dt.date(2026, 12, 22)      # sd._utc_today() in the CV122 tests: the Pi's clock, patched
+
+
+def roster_copy(directory, lines=(), text=None) -> pathlib.Path:
+    """A copy of kitt/locos/roster.toml with ``lines`` added to 645's entry (loco level, just after its id), or
+    ``text`` as the whole file. The drive reads it once sd.ROSTER is patched to it (D-494)."""
+    if text is None:
+        text = (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8")
+        assert text.count("\nid = 645\n") == 1
+        text = text.replace("\nid = 645\n", "\nid = 645\n" + "".join(f"{line}\n" for line in lines))
+    path = pathlib.Path(directory) / "roster.toml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
 QUIET = logging.getLogger("kitt.test.supervised_drive")
 QUIET.addHandler(logging.NullHandler())
 QUIET.propagate = False
@@ -44,7 +61,9 @@ APPROVED_DRIVE_COMMANDS = frozenset({
     "<t 6313 0 1>", "<t 6313 4 1>", "<t 6313 8 1>", "<t 6313 12 1>", "<t 6313 16 1>", "<t 6313 20 1>",
     "<t 6313 24 1>", "<m 6313 120 56>",
     "<1 MAIN>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>", "<m 6313 0 0>",
-    "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<F 6313 8 1>", "<F 6313 8 0>"})
+    "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<F 6313 8 1>", "<F 6313 8 0>",
+    # Safe start, approved by the owner on 2026-12-12 ("Yes, approve all four"): the clear step's speed 0s.
+    "<t 3176 0 1>", "<t 645 0 1>", "<t 688 0 1>"})
 # Approved by the owner on 2026-12-11 ("645 is on the track not 6313. allow for changing speed up to 60"): loco
 # 645, <t 645 N 1> for N = 0, 4, ..., 60 and <m 645 120 56>; the rest is the lap's set for 645 (no mute: 645's
 # mute function is not known) without its start or its </ RESERVE 1>. Any change needs the owner's say-so.
@@ -52,7 +71,8 @@ APPROVED_645_DRIVE_COMMANDS = frozenset(
     {f"<t 645 {n} 1>" for n in range(0, 61, 4)} | {
         "<m 645 120 56>",
         "<1 MAIN>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>", "<m 645 0 0>",
-        "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>"})
+        "<F 645 1 0>", "<F 645 0 0>", "<F 645 2 0>",
+        "<t 6313 0 1>", "<t 3176 0 1>", "<t 688 0 1>"})   # safe start, owner 2026-12-12
 PLAN_645 = sd.DRIVE_PLANS[645]
 STOP_645 = [c for c in PLAN_645.lap.stop_sequence if c is not None]
 CLEAR = list(sl.CLEAR_SEQUENCE)
@@ -161,7 +181,9 @@ class DriveCase(unittest.TestCase):
         return d, t
 
     def speeds(self, t):
-        return [c for c in t.sent if c.startswith("<t ")]
+        """The drive's speed commands: those after power-on (the clear step's safe-start speed 0s come before)."""
+        after = t.sent[t.sent.index(sl.POWER_ON) + 1:] if sl.POWER_ON in t.sent else []
+        return [c for c in after if c.startswith("<t ")]
 
     def record(self, t):
         """Note (fake time, command) for every command sent, in self.times."""
@@ -201,6 +223,8 @@ class DrivePlanTests(unittest.TestCase):
 
     def test_never_start_reserve_turnout_reverse_or_above_24(self) -> None:
         for command in PLAN.commands:
+            if command in sl.SPEED_ZERO and command != T0:
+                continue                      # the safe start's speed 0 for the other roster locos, power off
             self.assertFalse(command.startswith(("</ START", "</ RESERVE", "<T")), command)
             self.assertNotIn("-1", command)
             if command.startswith("<t "):
@@ -245,6 +269,8 @@ class DrivePlanTests(unittest.TestCase):
 
     def test_645_never_start_reserve_turnout_reverse_or_above_60(self) -> None:
         for command in PLAN_645.commands:
+            if command in sl.SPEED_ZERO and command != "<t 645 0 1>":
+                continue                      # the safe start's speed 0 for the other roster locos, power off
             self.assertFalse(command.startswith(("</ START", "</ RESERVE", "<T")), command)
             self.assertNotIn("6313", command)
             if command.startswith("<t "):
@@ -265,7 +291,8 @@ class DrivePlanTests(unittest.TestCase):
                          [r"^</ START [0-9]{1,5}>$", r"^<Q>$", r"^<S>$", r"^<R>$"])
         self.assertEqual(sl.SUPERVISED_COMMANDS, frozenset({
             "<1 MAIN>", "</ START 101>", "<0>", "</ KILL ALL>", "<!>", "</ FREE 1>",
-            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}))
+            "<F 6313 1 0>", "<F 6313 0 0>", "<F 6313 2 0>", "<m 6313 0 0>", "<F 6313 8 1>", "<F 6313 8 0>"}
+            | set(sl.SPEED_ZERO)))
         self.assertEqual(PLAN.lap.stop_sequence, sl.STOP_SEQUENCE)
         self.assertEqual(PLAN.lap.clear_sequence, sl.CLEAR_SEQUENCE)
 
@@ -332,6 +359,28 @@ class FakeWatchdog:
         self.stopped += 1
 
 
+class FakeGuardianProc:
+    """Stands in for the drive_guardian process in the command-line tests: nothing is started."""
+
+    def __init__(self) -> None:
+        self.returncode = None
+        self.killed = False
+        self.pid = -1          # no /proc entry: the stopped-state check finds nothing
+        self.hangs = False     # wait() times out until killed (a stopped or stuck guardian)
+
+    def poll(self):
+        return self.returncode
+
+    def kill(self):
+        self.killed = True
+        self.returncode = -9
+
+    def wait(self, timeout=None):
+        if self.returncode is None and self.hangs:
+            raise sd.subprocess.TimeoutExpired("drive_guardian", timeout)
+        return self.returncode
+
+
 class CommandLineTests(unittest.TestCase):
     def setUp(self) -> None:
         patcher = mock.patch.dict(os.environ)
@@ -350,9 +399,57 @@ class CommandLineTests(unittest.TestCase):
         self.fakes = []
         self.built = []       # (args, kwargs) of every real-transport construction (live tests: a fake stands in)
         self.prompts = []
+        # The keyboard (AUD-B2-07). ahead: question number (from 0) -> lines typed before that question was
+        # shown. They wait, as a terminal keeps them, and answer the question unless they are thrown away first;
+        # stolen lists the questions that were answered that way.
+        self.ahead = {}
+        self.waiting = []
+        self.stolen = []
+        self.keyboard = []            # "discard" and "ask", in the order they happened
+        self.discard_fails = None     # why the keys cannot be thrown away, from question discard_fails_from on
+        self.discard_fails_from = 0
         self.opened_paths = []
         self.holders_called = []
         self.remote_parent = None     # what the /proc parent-process check finds (patched: no /proc read)
+        self.guardians = []           # (port_fd, loco, log_path, FakeGuardianProc, our copy of its control end)
+        self.addCleanup(self._close_guardian_fds)
+        refusal = mock.patch.object(ls, "LIVE_DRIVE_REFUSED", False)  # D-323 refusal: tested in its own tests
+        refusal.start()
+        self.addCleanup(refusal.stop)
+        self.use_roster()                    # no CV122 record for 645 (D-494), as on main
+
+    def use_roster(self, *lines) -> None:
+        """Point the drive at a copy of the roster with ``lines`` on 645's entry; the clock says TODAY."""
+        roster = mock.patch.object(sd, "ROSTER", roster_copy(tempfile.mkdtemp(dir=self.tmp.name), lines))
+        roster.start()
+        self.addCleanup(roster.stop)
+        today = mock.patch.object(sd, "_utc_today", lambda: TODAY)
+        today.start()
+        self.addCleanup(today.stop)
+
+    def _close_guardian_fds(self) -> None:
+        for *_, fd in self.guardians:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+    def guardian_heard(self, index=0) -> bytes:
+        """What the drive sent its (fake) guardian before closing the control socket."""
+        fd = self.guardians[index][-1]
+        data = b""
+        while True:
+            chunk = os.read(fd, 64)
+            if not chunk:
+                return data
+            data += chunk
+
+    def fake_spawn_guardian(self, port_fd, control_fd, loco, log_path):
+        mine = os.dup(control_fd)
+        os.write(mine, sd.dg.READY)
+        proc = FakeGuardianProc()
+        self.guardians.append((port_fd, loco, log_path, proc, mine))
+        return proc
 
     def run_cli(self, replies=(), extra=(), stdin=None, stdout=None, keys=(), holders=(), live_fake=None):
         """live_fake: for a live drive, a class like FakeCSB1 built in place of SupervisedSerialTransport (the
@@ -361,9 +458,25 @@ class CommandLineTests(unittest.TestCase):
         err = io.StringIO()
         it = iter(replies)
 
+        self.waiting = list(self.ahead.pop(0, []))
+
         def fake_input(prompt=""):
+            self.keyboard.append("ask")
             self.prompts.append(prompt)
-            return next(it)
+            if self.waiting:
+                answer = self.waiting.pop(0)
+                self.stolen.append((prompt, answer))
+            else:
+                answer = next(it)
+            self.waiting.extend(self.ahead.pop(len(self.prompts), []))
+            return answer
+
+        def discard(*a, **k):
+            self.keyboard.append("discard")
+            if self.discard_fails is not None and len(self.prompts) >= self.discard_fails_from:
+                return self.discard_fails
+            self.waiting.clear()
+            return None
 
         real_csb1 = sd.FakeCSB1
 
@@ -400,6 +513,7 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(contextlib.redirect_stderr(err))
             stack.enter_context(mock.patch.object(sys, "stdin", stdin if stdin is not None else FakeTty()))
             stack.enter_context(mock.patch("builtins.input", fake_input))
+            stack.enter_context(mock.patch.object(sd.ta, "discard_typed_ahead", discard))
             stack.enter_context(mock.patch.object(ls, "ask_with_default", forbidden))
             stack.enter_context(mock.patch.object(dcc, "SupervisedSerialTransport",
                                                   forbidden if live_fake is None else fake_supervised_transport))
@@ -407,7 +521,9 @@ class CommandLineTests(unittest.TestCase):
             stack.enter_context(mock.patch.object(sd.os, "open", recording_open))
             stack.enter_context(mock.patch.object(sd.pr, "port_holders", fake_holders))
             stack.enter_context(mock.patch.object(sd, "remote_ancestor", lambda: remote_parent))
+            stack.enter_context(mock.patch.object(sd, "remote_reason", lambda *a, **k: None))
             stack.enter_context(mock.patch.object(sd, "FakeCSB1", make_csb1))
+            stack.enter_context(mock.patch.object(sd, "spawn_guardian", self.fake_spawn_guardian))
             stack.enter_context(mock.patch.object(sd, "TerminalMode", lambda fd: contextlib.nullcontext()))
             stack.enter_context(mock.patch.object(sd, "TerminalKeys", lambda fd: FakeKeys(self.clock, keys)))
             stack.enter_context(mock.patch.object(sd, "StallWatchdog", FakeWatchdog))
@@ -424,7 +540,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertFalse(self.lap_log.exists())
 
     def test_live_drive_end_to_end_with_a_fake_transport(self) -> None:
-        answers = ["N", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1,
                                       keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0, err)
@@ -447,13 +563,14 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("The CSB1 confirmed track power is off.", out)
         line = self.drive_log.read_text()
         self.assertIn("mode=live operators=Pat Example loco=6313 cap=24 top_step=8", line)
+        self.assertIn("exception=D-317 checklist=typed:7", line)               # S42: logged as that exception
         self.assertIn("result=completed: finished with q power_off_confirmed=yes", line)
         self.assertFalse(self.lap_log.exists())
         self.assertEqual(len(self.prompts), len(answers))     # every answer typed, none pre-typed
 
     def test_live_drive_sends_the_same_bytes_as_the_simulation(self) -> None:
         keys = [(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (2.0, sd.KEY_DOWN), (3.0, sd.KEY_FINISH)]
-        answers = ["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         self.run_cli(answers, extra=("--drive", "--simulate"), keys=keys)
         self.clock = FakeClock(0.0)
         self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0"), keys=keys, live_fake=sd.FakeCSB1)
@@ -465,7 +582,7 @@ class CommandLineTests(unittest.TestCase):
             def open(self):
                 raise dcc.TransportError("cannot open /dev/ttyUSB0: device busy")
 
-        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
+        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
                                     live_fake=NoPort)
         self.assertEqual(code, 2)
         self.assertEqual(self.fakes[0].sent, [])
@@ -481,19 +598,20 @@ class CommandLineTests(unittest.TestCase):
                 super().__init__(*a, **k)
                 self.silent.add(sl.POWER_OFF)
 
-        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
                                     extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=NoPowerOff,
                                     keys=[(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)])
         self.assertEqual(code, 2)
         self.assertIn("STOP NOT CONFIRMED: pull track power by hand and check the train.", out)
         self.assertIn("stop not confirmed", self.drive_log.read_text())
         self.assertIn("power_off_confirmed=no", self.drive_log.read_text())
+        self.assertEqual(self.guardian_heard(), b"")    # never released: the guardian sends the stop again
 
     def test_live_drive_saves_the_mute_answer_and_the_simulation_does_not(self) -> None:
-        self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                      keys=[(0.0, sd.KEY_FINISH)])
         self.assertFalse(self.mute_state.exists())
-        code, _, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+        code, _, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
                                   extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1,
                                   keys=[(0.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0)
@@ -532,7 +650,7 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(self.fakes[0].sent, [])
             return ["jmri"]
 
-        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
+        code, out, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y"], extra=("--drive", "--port", "/dev/ttyUSB0"),
                                     live_fake=sd.FakeCSB1, holders=holders)
         self.assertEqual(code, 2)
         self.assertEqual(self.holders_called, ["/dev/ttyUSB0", "/dev/ttyUSB0"])
@@ -544,7 +662,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("The port was not opened; nothing was sent.", out)
         self.assertFalse(any("Type ON" in p for p in self.prompts))
         self.assertNotIn("STOP NOT CONFIRMED", out)
-        self.assertEqual(len(self.prompts), 7)          # mute, six checklist items: never asked for ON
+        self.assertEqual(len(self.prompts), 8)          # mute, seven checklist items: never asked for ON
         self.assertIn("power_off_confirmed=n/a", self.drive_log.read_text())
 
     def test_refusals_before_anything_opens(self) -> None:
@@ -602,7 +720,7 @@ class CommandLineTests(unittest.TestCase):
         self.assert_nothing_opened()
 
     def test_simulated_drive_end_to_end_opens_no_device(self) -> None:
-        answers = ["N", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        answers = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--simulate"),
                                       keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0, err)
@@ -616,14 +734,40 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("confirmed track power is off. (Simulated.)", out)
         line = self.drive_log.read_text()
         self.assertIn("mode=simulate operators=Pat Example loco=6313 cap=24 top_step=8", line)
+        self.assertIn("exception=none", line)                                  # a simulation uses no exception
         self.assertIn("result=completed: finished with q power_off_confirmed=yes", line)
         self.assertFalse(self.lap_log.exists())      # never in the lap log: lap statistics stay right
         # Every prompt was answered from empty: input() directly, no pre-typed answer anywhere.
         self.assertEqual(len(self.prompts), len(answers))
         self.assertTrue(self.prompts[-2].startswith("Type ON") and self.prompts[-1].startswith("Type GO"))
 
+    def test_live_drive_refused_under_d323_before_anything_opens(self) -> None:
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
+            code, out, err = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+                                          extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1)
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised drive is refused under D-323", err)
+        self.assertIn("B5, B6, T3, T4", err)
+        self.assertIn("Nothing was opened or sent", err)
+        self.assertEqual(self.built, [])
+        self.assertEqual(self.holders_called, [])     # refused before the port is even looked at
+        self.assertFalse(any(p.startswith("/dev") for p in self.opened_paths))
+        self.assert_nothing_opened()
+
+    def test_simulated_drive_still_runs_while_the_live_drive_is_refused(self) -> None:
+        answers = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
+            code, out, err = self.run_cli(answers, extra=("--drive", "--simulate"),
+                                          keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("refused", err)
+        self.assertEqual(len(self.fakes), 1)
+        self.assertEqual(self.fakes[0].sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sd.MOMENTUM, T0, T4, T8, T0] + STOP)
+        self.assertEqual(self.built, [])
+        self.assertIn("mode=simulate", self.drive_log.read_text())
+
     def test_simulated_drive_with_645_has_no_mute_and_logs_its_cap(self) -> None:
-        answers = ["y", "y", "y", "y", "y", "y", "ON", "GO"]       # no mute question for 645
+        answers = ["y", "y", "y", "y", "y", "y", "y", "ON", "GO"]       # no mute question for 645
         code, out, err = self.run_cli(answers, extra=("--drive", "--simulate", "--loco", "645"),
                                       keys=[(0.0, sd.KEY_UP), (1.0, sd.KEY_UP), (3.0, sd.KEY_FINISH)])
         self.assertEqual(code, 0, err)
@@ -632,18 +776,21 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(t.sent, list(PLAN_645.lap.clear_sequence)
                          + [sl.POWER_ON, "<m 645 120 56>", "<t 645 0 1>", "<t 645 4 1>", "<t 645 8 1>", "<t 645 0 1>"]
                          + [c for c in PLAN_645.lap.stop_sequence if c is not None])
-        self.assertFalse(any("6313" in c for c in t.sent))
+        self.assertFalse(any("6313" in c for c in t.sent if c not in sl.SPEED_ZERO))
         self.assertIn("SUPERVISED DRIVE: loco 645, forward only, top speed step 60 in notches of 4", out)
+        self.assertIn("A live drive with loco 645 is refused under D-373 until its CV122 read is recorded with "
+                      "Remember Current Speed off.", out)     # the simulation runs with no record
         self.assertIn("No mute function known for loco 645", out)
-        self.assertIn("The turnouts are set so nothing shorts", out)
+        self.assertIn("T3 and T4 are set so nothing shorts", out)
         self.assertFalse(self.mute_state.exists())                   # no mute answer to save
         line = self.drive_log.read_text()
         self.assertIn("mode=simulate operators=Pat Example loco=645 cap=60 top_step=8", line)
         self.assertEqual(len(self.prompts), len(answers))
         self.assertFalse(any("Mute" in prompt for prompt in self.prompts))
 
-    def test_live_drive_with_645_uses_its_own_allowlist_and_warns_no_guardian(self) -> None:
-        answers = ["y", "y", "y", "y", "y", "y", "ON", "GO"]
+    def test_live_drive_with_645_uses_its_own_allowlist_and_its_guardian(self) -> None:
+        self.use_roster(*GOOD_CV122)         # D-373: a recorded CV122 read with bit 1 off
+        answers = ["y", "y", "y", "y", "y", "y", "y", "ON", "GO"]
         code, out, err = self.run_cli(answers, extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
                                       live_fake=functools.partial(sd.FakeCSB1, loco=645),
                                       keys=[(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)])
@@ -651,15 +798,137 @@ class CommandLineTests(unittest.TestCase):
         _, kw = self.built[0]
         self.assertEqual(kw["allowed_commands"], APPROVED_645_DRIVE_COMMANDS)
         self.assertIn("Loco 645, forward only, top speed step 60 in notches of 4", out)
-        self.assertIn("NO GUARDIAN YET: if this Pi or this program dies, loco 645 keeps going at up to step 60 "
-                      "until track power is cut. Keep a hand on the track power.", out)
+        self.assertIn("DRIVE GUARDIAN: if this program is killed or crashes, a separate guardian process sends "
+                      "the stop sequence. It cannot help if the Pi loses power or hangs, the USB cable is pulled, "
+                      "both programs are killed, or this program is frozen (SIGSTOP): then loco 645 keeps going at "
+                      "up to step 60 until track power is cut.", out)
+        self.assertIn("Nothing on the CSB1 stops the train if this Pi stops.", out)
+        self.assertNotIn("this Pi or this program stops", out)
+        self.assertEqual([(g[1], str(g[2])) for g in self.guardians], [(645, str(self.drive_log))])
+        self.assertEqual(self.guardian_heard(), sd.dg.RELEASE)     # released only after the confirmed stop
         self.assertIn("mode=live operators=Pat Example loco=645 cap=60 top_step=4", self.drive_log.read_text())
 
-    def test_live_banner_for_6313_warns_no_guardian_at_24(self) -> None:
+    def test_live_645_without_a_cv122_record_is_refused_before_anything_opens(self) -> None:
+        # D-373, D-494: no record (main has none). D-323's flag is patched off in setUp: this refusal is separate.
+        code, out, err = self.run_cli(["y", "y", "y", "y", "y", "y", "y", "ON", "GO"],
+                                      extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                      live_fake=functools.partial(sd.FakeCSB1, loco=645))
+        self.assertEqual(code, 2)
+        self.assertIn("loco 645 is refused for a live drive under D-373", err)
+        self.assertIn("Nothing was opened", err)
+        self.assertEqual(self.built, [])
+        self.assertEqual(self.holders_called, [])     # refused before the port is even looked at
+        self.assertEqual(self.guardians, [])
+        self.assertFalse(any(p.startswith("/dev") for p in self.opened_paths))
+        self.assert_nothing_opened()
+
+    def test_live_645_refused_for_each_unusable_or_on_record(self) -> None:
+        cases = {"old date": ("cv122 = 1", 'cv122_read = "2026-08-07, DecoderPro roster"'),
+                 "bad value": ("cv122 = true", GOOD_CV122[1]),
+                 "bit 1 on": ("cv122 = 3", GOOD_CV122[1])}
+        for name, lines in cases.items():
+            with self.subTest(name=name):
+                self.use_roster(*lines)
+                code, _, err = self.run_cli(["y"] * 7 + ["ON", "GO"],
+                                            extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                            live_fake=functools.partial(sd.FakeCSB1, loco=645))
+                self.assertEqual(code, 2)
+                self.assertIn("D-373", err)
+                self.assertEqual((self.built, self.holders_called, self.prompts), ([], [], []))
+
+    def test_a_cv122_record_does_not_lift_d323(self) -> None:
+        self.use_roster(*GOOD_CV122)
+        with mock.patch.object(ls, "LIVE_DRIVE_REFUSED", True):
+            code, _, err = self.run_cli(["y"] * 7 + ["ON", "GO"],
+                                        extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                        live_fake=functools.partial(sd.FakeCSB1, loco=645))
+        self.assertEqual(code, 2)
+        self.assertIn("the live supervised drive is refused under D-323", err)
+        self.assertEqual((self.built, self.holders_called), ([], []))
+        self.assert_nothing_opened()
+
+    def test_late_cv122_refusal_in_live_transport_opens_nothing(self) -> None:
+        # The record passes in refusal() but not in live_transport() (changed during the checklist).
+        calls = []
+        real = sd.cv122_refusal
+
+        def late(loco, run):
+            calls.append(run)
+            return None if len(calls) == 1 else real(loco, run)
+        with mock.patch.object(sd, "cv122_refusal", late):
+            code, out, err = self.run_cli(["y"] * 7, extra=("--drive", "--port", "/dev/ttyUSB0", "--loco", "645"),
+                                          live_fake=functools.partial(sd.FakeCSB1, loco=645))
+        self.assertEqual(code, 2, err)
+        self.assertEqual(calls, ["drive", "drive"])
+        self.assertIn("loco 645 is refused for a live drive under D-373", out)
+        self.assertIn("Nothing was opened.", out)
+        self.assertNotIn("Traceback", err)
+        self.assertEqual((self.built, self.fakes, self.guardians), ([], [], []))
+        self.assertFalse(self.drive_log.exists())        # nothing was opened: no drive log line
+
+    def test_live_banner_for_6313_names_the_guardian_and_step_24(self) -> None:
         code, out, _ = self.run_cli(["N", "n"], extra=("--drive", "--port", "/dev/ttyUSB0"), live_fake=sd.FakeCSB1)
         self.assertEqual(code, 1)
         self.assertEqual(self.fakes, [])
-        self.assertIn("NO GUARDIAN YET: if this Pi or this program dies, loco 6313 keeps going at up to step 24", out)
+        self.assertIn("then loco 6313 keeps going at up to step 24 until track power is cut", out)
+        self.assertEqual(self.guardians, [])            # cancelled at the checklist: no port, no guardian
+
+    # -- keys typed before a question is shown never answer it (AUD-B2-07)
+
+    DRIVE_ANSWERS = ["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"]     # mute, seven checklist items, ON, GO
+
+    def test_every_drive_question_is_shown_only_after_the_keys_before_it_are_thrown_away(self) -> None:
+        code, _, err = self.run_cli(self.DRIVE_ANSWERS, extra=("--drive", "--simulate"),
+                                    keys=[(0.0, sd.KEY_FINISH)])
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.keyboard, ["discard", "ask"] * len(self.DRIVE_ANSWERS))
+        self.assertEqual(self.stolen, [])
+
+    def test_an_answer_typed_ahead_answers_no_drive_question(self) -> None:
+        # The right answer typed before each question in turn; at that question the person then types x. Anything
+        # that went on past it was the typed-ahead answer's doing.
+        for number, good in enumerate(self.DRIVE_ANSWERS):
+            with self.subTest(question=number, typed_ahead=good):
+                self.setUp()
+                self.ahead = {number: [good, good]}
+                code, out, _ = self.run_cli(self.DRIVE_ANSWERS[:number] + ["x"], extra=("--drive", "--simulate"))
+                self.assertEqual(code, 1)
+                self.assertEqual(self.stolen, [])
+                self.assertEqual(len(self.prompts), number + 1)
+                if number < 8:                                  # still in the checklist: nothing was started
+                    self.assertEqual(self.fakes, [])
+                elif number == 8:                               # ON was not typed: no <1 MAIN>
+                    self.assertEqual(self.fakes[0].sent, CLEAR + STOP)
+                else:                                           # GO was not typed: no speed command
+                    self.assertEqual(self.fakes[0].sent, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sd.MOMENTUM] + STOP)
+
+    def test_drive_keys_that_cannot_be_thrown_away_mean_no(self) -> None:
+        why = "error: (5, 'Input/output error')"
+        said = f"could not throw away keys typed before this question ({why}): not asked, so the answer is no"
+        for number, sent in ((0, None), (3, None), (8, CLEAR + STOP),
+                             (9, CLEAR + [sl.POWER_ON, sl.MUTE_OFF, sd.MOMENTUM] + STOP)):
+            with self.subTest(question=number):
+                self.setUp()
+                self.discard_fails, self.discard_fails_from = why, number
+                code, out, _ = self.run_cli(self.DRIVE_ANSWERS, extra=("--drive", "--simulate"))
+                self.assertEqual(code, 1)
+                self.assertEqual(len(self.prompts), number)     # that question was never put
+                self.assertEqual(self.keyboard[-1], "discard")
+                if sent is None:
+                    self.assertEqual(self.fakes, [])
+                    self.assertIn(f"Cancelled before the drive started: {said}. Nothing was opened or sent.",
+                                  " ".join(out.split()))
+                else:
+                    self.assertEqual(self.fakes[0].sent, sent)  # the stop sequence ran
+                    self.assertIn(f"Drive stopped: {said}.", " ".join(out.split()))
+
+    def test_the_real_discard_is_what_the_drive_uses(self) -> None:
+        asked = []
+        with mock.patch("builtins.input", lambda prompt="": asked.append(prompt) or "y"), \
+                mock.patch.object(sd.ta.sys, "stdin", io.StringIO("y\n")):     # not a terminal: never a yes
+            with self.assertRaisesRegex(sl.Aborted, "could not throw away keys typed before this question"):
+                sd.ask_typed("1. The loco is on the track (Y/N): ")
+        self.assertEqual(asked, [])
 
     def test_simulated_drive_cancelled_at_the_checklist_sends_nothing(self) -> None:
         code, out, _ = self.run_cli(["N", "y", "n"], extra=("--drive", "--simulate"))
@@ -671,7 +940,7 @@ class CommandLineTests(unittest.TestCase):
         def short():
             self.fakes[0].inject("<* TRACK A POWER OVERLOAD 5668mA *>")
 
-        code, out, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        code, out, _ = self.run_cli(["Y", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                                     keys=[(0.0, sd.KEY_UP), (2.0, short)])
         self.assertEqual(code, 1)
         self.assertIn("Drive stopped: the CSB1 reported a track fault", out)
@@ -686,7 +955,7 @@ class CommandLineTests(unittest.TestCase):
             out.broken = True
             raise sl.Hangup("SIGHUP")
 
-        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                                   stdout=out, keys=[(0.0, sd.KEY_UP), (2.0, close_window)])
         self.assertEqual(code, 1)
         self.assertEqual(self.fakes[0].sent[-len(STOP):], STOP)
@@ -702,7 +971,7 @@ class CommandLineTests(unittest.TestCase):
             raise KeyboardInterrupt
 
         began = time.monotonic()
-        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
+        code, _, _ = self.run_cli(["N", "y", "y", "y", "y", "y", "y", "y", "ON", "GO"], extra=("--drive", "--simulate"),
                                   stdout=out, keys=[(0.0, sd.KEY_UP), (2.0, stall)])
         self.assertLess(time.monotonic() - began, 5.0)          # never waits on the terminal
         self.assertEqual(code, 1)
@@ -739,9 +1008,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertEqual(ast.unparse(kw["allowed_commands"]), "plan.commands")
         # ... and that plan must be one of the approved ones (DRIVE_PLANS), checked just before it.
         self.assertIn("if DRIVE_PLANS.get(plan.loco) != plan:", source)
-        with self.assertRaises(ValueError):
-            sd.live_transport("/dev/null", 115200, 1.0, holders=lambda port: [],
-                              plan=dataclasses.replace(PLAN_645, cap=64))
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(sd, "ROSTER", roster_copy(tmp, GOOD_CV122)), \
+                mock.patch.object(sd, "_utc_today", lambda: TODAY):
+            with self.assertRaisesRegex(ValueError, "not an approved drive plan"):
+                sd.live_transport("/dev/null", 115200, 1.0, holders=lambda port: [],
+                                  plan=dataclasses.replace(PLAN_645, cap=64))
+        # The CV122 check (D-373) comes after the plan check and before the transport is built.
+        func = next(f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef) and f.name == "live_transport")
+        plan_check = next(n for n in ast.walk(func) if isinstance(n, ast.If)
+                          and ast.unparse(n.test) == "DRIVE_PLANS.get(plan.loco) != plan")
+        cv122 = next(n for n in ast.walk(func) if isinstance(n, ast.Call) and name(n.func) == "cv122_refusal")
+        self.assertLess(plan_check.lineno, cv122.lineno)
+        self.assertLess(cv122.lineno, site.lineno)
         tap = kw["tap"]
         self.assertIsInstance(tap, ast.Call)
         self.assertEqual(name(tap.func), "LinkTap")
@@ -759,7 +1038,10 @@ class CommandLineTests(unittest.TestCase):
 
     def test_live_transport_holds_the_approved_allowlist(self) -> None:
         # Built for real with a path that does not exist: building opens nothing.
-        w = sd.live_transport("/nonexistent/ttyKITT", 115200, 2.0)
+        g = sd.live_transport("/nonexistent/ttyKITT", 115200, 2.0)
+        self.assertIsInstance(g, sd.GuardedPort)
+        self.assertIsNone(g.proc)                       # building starts no guardian
+        w = g.inner
         self.assertIsInstance(w, sd.SoleOwnerPort)
         self.assertIs(w._holders, sd.pr.port_holders)
         t = w.inner
@@ -793,6 +1075,15 @@ class RefusalFunctionTests(unittest.TestCase):
             raise AssertionError("/proc read")
         self.assertIn("SSH_TTY is set", sd.refusal(self.Args(), {"SSH_TTY": "/dev/pts/1"}, FakeTty(), FakeTty(),
                                                    remote=never))
+
+    def test_screen_sharing_server_refused(self) -> None:
+        # No remote= argument and no remote parent: refusal asks remote_session.remote_reason (D-496, D-497).
+        with mock.patch.object(sd, "remote_ancestor", lambda *a, **k: None), \
+                mock.patch.object(sd, "remote_reason", lambda *a, **k: "screen-sharing server wayvnc is running"):
+            why = sd.refusal(self.Args(), {}, FakeTty(), FakeTty())
+        self.assertIsNotNone(why)
+        self.assertIn("while a screen-sharing server runs", why)
+        self.assertIn("(screen-sharing server wayvnc is running)", why)
 
     def write_proc(self, root, procs):
         for pid, (comm, ppid) in procs.items():
@@ -829,6 +1120,146 @@ class RefusalFunctionTests(unittest.TestCase):
     def test_port_refusal_reads_holders_only(self) -> None:
         self.assertIsNone(sd.port_refusal("/dev/ttyUSB0", lambda port: []))
         self.assertIn("held by", sd.port_refusal("/dev/ttyUSB0", lambda port: ["python3", "python3"]))
+
+
+class Cv122RecordTests(unittest.TestCase):
+    """D-373, D-491, D-494: a live drive or lap with 645 needs a recorded CV122 read with bit 1 off (D-001)."""
+
+    class Args:
+        layout, checked, loco, simulate = "test", False, 645, False
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        today = mock.patch.object(sd, "_utc_today", lambda: TODAY)
+        today.start()
+        self.addCleanup(today.stop)
+
+    def why(self, *lines, text=None, args=None):
+        path = roster_copy(tempfile.mkdtemp(dir=self.tmp.name), lines, text)
+        with mock.patch.object(sd, "ROSTER", path):
+            return sd.refusal(args or self.Args(), {}, FakeTty(), FakeTty(), remote=lambda: None)
+
+    def test_no_record_refused(self) -> None:
+        why = self.why()
+        for words in ("loco 645 is refused for a live drive under D-373", "CV122", "Remember Current Speed",
+                      "kitt/locos/roster.toml", "No typed checklist item stands in",
+                      "--drive --simulate --loco 645 still runs"):
+            self.assertIn(words, why)
+
+    def test_bit_1_on_refused(self) -> None:
+        why = self.why("cv122 = 3", GOOD_CV122[1])
+        self.assertIn("under D-373: the recorded CV122 read (cv122 = 3, 2026-12-21, Pat Example", why)
+        self.assertIn("shows Remember Current Speed on", why)
+        self.assertIn("shows Remember Current Speed on", self.why("cv122 = 2", GOOD_CV122[1]))
+
+    def test_good_record_allowed(self) -> None:
+        self.assertIsNone(self.why(*GOOD_CV122))
+        self.assertIsNone(self.why("cv122 = 0", 'cv122_read = "2026-12-20"'))       # D-373's own date
+        self.assertIsNone(self.why("cv122 = 253", 'cv122_read = "2026-12-22, read today"'))
+
+    def test_unusable_records_refused(self) -> None:
+        read = GOOD_CV122[1]
+        cases = {
+            "cv122 true": ("cv122 = true", read), "cv122 string": ('cv122 = "1"', read),
+            "cv122 256": ("cv122 = 256", read), "cv122 -1": ("cv122 = -1", read), "cv122 float": ("cv122 = 1.0", read),
+            "read missing": ("cv122 = 1",), "read empty": ("cv122 = 1", 'cv122_read = ""'),
+            "read not a date": ("cv122 = 1", 'cv122_read = "soon"'),
+            "read not a string": ("cv122 = 1", "cv122_read = 2026-12-21"),
+            "read impossible date": ("cv122 = 1", 'cv122_read = "2026-02-30, Pat"'),
+            "read date too long": ("cv122 = 1", 'cv122_read = "2026-12-210, Pat"'),
+            "read before D-373": ("cv122 = 1", 'cv122_read = "2026-08-07, DecoderPro roster"'),
+            "read after today": ("cv122 = 1", 'cv122_read = "2026-12-23, Pat"'),
+        }
+        for name, lines in cases.items():
+            with self.subTest(name=name):
+                why = self.why(*lines)
+                self.assertIsNotNone(why)
+                self.assertIn("loco 645 is refused for a live drive under D-373", why)
+                self.assertIn("cannot be used", why)
+
+    def test_unreadable_roster_or_entries_refused(self) -> None:
+        base = (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8")
+        second = "\n[[locos]]\nid = 645\ncv122 = 1\n" + GOOD_CV122[1] + "\n"
+        cases = {
+            "unparseable": "[[locos]\nid = 645\n",
+            "no 645": base.replace("\nid = 645\n", "\nid = 646\n"),
+            "two entries": base.replace("\nid = 645\n", "\nid = 645\ncv122 = 1\n" + GOOD_CV122[1] + "\n")
+                           + second,
+            "645 and string 645": base.replace("\nid = 645\n", "\nid = 645\ncv122 = 1\n" + GOOD_CV122[1]
+                                               + "\n") + second.replace("id = 645", 'id = "645"'),
+            "string id": base.replace("\nid = 645\n", '\nid = "645"\ncv122 = 1\n' + GOOD_CV122[1] + "\n"),
+            "float id": base.replace("\nid = 645\n", "\nid = 645.0\ncv122 = 1\n" + GOOD_CV122[1] + "\n"),
+        }
+        for name, text in cases.items():
+            with self.subTest(name=name):
+                why = self.why(text=text)
+                self.assertIsNotNone(why)
+                self.assertIn("cannot be used", why)
+        with mock.patch.object(sd, "ROSTER", pathlib.Path(self.tmp.name) / "missing.toml"):
+            self.assertIn("cannot be used (cannot read missing.toml", sd.refusal(
+                self.Args(), {}, FakeTty(), FakeTty(), remote=lambda: None))
+
+    def test_simulation_and_6313_never_read_the_record(self) -> None:
+        def never(loco):
+            raise AssertionError("the CV122 record was read")
+        simulate = self.Args()
+        simulate.simulate = True
+        live_6313 = self.Args()
+        live_6313.loco = 6313
+        with mock.patch.object(sd, "ROSTER", pathlib.Path(self.tmp.name) / "missing.toml"), \
+                mock.patch.object(sd, "read_cv122_record", never):
+            self.assertIsNone(sd.refusal(simulate, {}, FakeTty(), FakeTty(), remote=lambda: None))
+            self.assertIsNone(sd.refusal(live_6313, {}, FakeTty(), FakeTty(), remote=lambda: None))
+            self.assertIsNone(sd.cv122_refusal(6313, "lap"))
+
+    def test_the_roster_on_main_refuses_a_live_645_drive(self) -> None:
+        # Main has no CV122 record. The PR that adds R-24's read must change this test, where the owner sees it.
+        self.assertEqual(sd.ROSTER, REPO / "kitt" / "locos" / "roster.toml")
+        why = sd.refusal(self.Args(), {}, FakeTty(), FakeTty(), remote=lambda: None)
+        self.assertIn("no recorded CV122 read shows Remember Current Speed (CV122 bit 1) off", why)
+        self.assertIn("D-373 and D-491", sd.cv122_refusal(645, "lap"))
+
+    def test_the_roster_header_documents_the_two_keys(self) -> None:
+        header = [line for line in (REPO / "kitt" / "locos" / "roster.toml").read_text(encoding="utf-8").splitlines()
+                  if line.startswith("#")]
+        text = "\n".join(header)
+        for words in ("# cv122 ", "# cv122_read ", "D-373, D-491, D-494", "Remember Current Speed (bit 1, value 2)",
+                      "2026-12-20", "Only a", "read-back from the decoder counts", "a PR the owner approves",
+                      "reset, replacement or", "before [locos.history]"):
+            self.assertIn(words, text)
+
+    def test_lap_refusal_names_d491_and_no_simulation(self) -> None:
+        with mock.patch.object(sd, "ROSTER", roster_copy(self.tmp.name)):
+            why = sd.cv122_refusal(645, "lap")
+        self.assertIn("loco 645 is refused for a live lap under D-373 and D-491", why)
+        self.assertNotIn("--simulate", why)
+
+    def test_link_locos_reads_a_roster_with_the_record(self) -> None:
+        from services.pi_services import link_locos as llo
+        roster, problem = llo.load_roster(roster_copy(self.tmp.name, GOOD_CV122), overrides=None)
+        self.assertEqual(problem, "")
+        self.assertIn(645, roster)
+        self.assertEqual(sl.plan_for(645, {cab: e.mute for cab, e in roster.items()}).loco, 645)
+
+    def test_the_record_is_read_only_from_the_module_roster(self) -> None:
+        # Patching sd.ROSTER changes the answer: the constant is looked up at call time.
+        self.assertIsNotNone(self.why())
+        self.assertIsNone(self.why(*GOOD_CV122))
+        tree = ast.parse((PI / "supervised_drive.py").read_text())
+        funcs = {f.name: f for f in ast.walk(tree) if isinstance(f, ast.FunctionDef)}
+        for fname in ("read_cv122_record", "cv122_refusal"):
+            f = funcs[fname]
+            self.assertEqual((f.args.defaults, f.args.kw_defaults), ([], []), fname)
+            self.assertNotIn("environ", ast.unparse(f), fname)
+            self.assertNotIn("LIVE_DRIVE_REFUSED", ast.unparse(f), fname)     # independent of D-323
+        names = {n.id for n in ast.walk(funcs["read_cv122_record"]) if isinstance(n, ast.Name)}
+        self.assertIn("ROSTER", names)
+        options = [a.value for c in ast.walk(ast.parse((PI / "lap_scheduler.py").read_text()))
+                   if isinstance(c, ast.Call) and getattr(c.func, "attr", "") == "add_argument"
+                   for a in c.args if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+        self.assertIn("--drive", options)
+        self.assertFalse([o for o in options if "roster" in o.lower()])
 
 
 # ---- preflight ------------------------------------------------------------------------------------------
@@ -887,6 +1318,224 @@ class SoleOwnerPortTests(unittest.TestCase):
         self.assertEqual(seen, [])
 
 
+class GuardedPortTests(unittest.TestCase):
+    """The drive's side of the guardian, with a fake launcher: no process is started, no device opened."""
+
+    def setUp(self) -> None:
+        self.launched = []
+        self.fds = []
+        self.addCleanup(self._close)
+
+    def _close(self):
+        for fd in self.fds:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+    def launcher(self, say_ready=True, fail=None):
+        def launch(port_fd, control_fd, loco, log_path):
+            if fail is not None:
+                raise fail
+            mine = os.dup(control_fd)
+            self.fds.append(mine)
+            if say_ready:
+                os.write(mine, sd.dg.READY)
+            proc = FakeGuardianProc()
+            self.launched.append((port_fd, loco, log_path, proc, mine))
+            return proc
+        return launch
+
+    def heard(self, fd):
+        data = b""
+        while True:
+            chunk = os.read(fd, 64)
+            if not chunk:
+                return data
+            data += chunk
+
+    def test_open_starts_the_guardian_after_the_port_and_waits_for_ready(self) -> None:
+        inner = sd.FakeCSB1(PLAN_645.commands, loco=645)
+        g = sd.GuardedPort(inner, 645, "/tmp/x.log", launcher=self.launcher())
+        with mock.patch.object(sd, "_raise_own_oom_score") as oom:
+            g.open()
+        self.assertTrue(inner.opened)
+        self.assertEqual([(l[1], l[2]) for l in self.launched], [(645, "/tmp/x.log")])
+        oom.assert_called_once()
+        g.check()                                        # running: no error
+        g.release()
+        g.close()
+        self.assertTrue(inner.closed)
+        self.assertEqual(self.heard(self.launched[0][-1]), sd.dg.RELEASE)
+
+    def test_close_without_release_leaves_the_stop_and_the_lock_to_the_guardian(self) -> None:
+        inner = sd.FakeCSB1(PLAN.commands)
+        g = sd.GuardedPort(inner, 6313, None, launcher=self.launcher())
+        with mock.patch.object(sd, "_raise_own_oom_score"):
+            g.open()
+        g.close()
+        self.assertEqual(self.heard(self.launched[0][-1]), b"")   # EOF with no RELEASE: the guardian takes over
+        self.assertIs(inner.unlocked, False)                       # the shared flock stays for the guardian
+
+    def test_close_unlocks_when_released_or_the_guardian_is_gone(self) -> None:
+        for released in (True, False):
+            with self.subTest(released=released):
+                inner = sd.FakeCSB1(PLAN.commands)
+                g = sd.GuardedPort(inner, 6313, None, launcher=self.launcher())
+                with mock.patch.object(sd, "_raise_own_oom_score"):
+                    g.open()
+                if released:
+                    g.release()
+                else:
+                    self.launched[-1][3].returncode = 1
+                g.close()
+                self.assertIs(inner.unlocked, True)
+
+    def test_serial_close_without_unlock_keeps_the_flock(self) -> None:
+        t = dcc.SupervisedSerialTransport("/nonexistent", allowed_commands={"<0>"}, arm_live=True)
+        for unlock, calls in ((True, 1), (False, 0)):
+            with self.subTest(unlock=unlock):
+                t._fd = 99
+                with mock.patch.object(dcc.fcntl, "flock") as flock, mock.patch.object(dcc.os, "close") as close:
+                    t.close(unlock=unlock)
+                self.assertEqual(flock.call_count, calls)
+                close.assert_called_once_with(99)
+
+    def test_a_stopped_guardian_counts_as_lost(self) -> None:
+        with tempfile.TemporaryDirectory() as proc_root:
+            g = sd.GuardedPort(sd.FakeCSB1(PLAN.commands), 6313, None, launcher=self.launcher(), proc_root=proc_root)
+            with mock.patch.object(sd, "_raise_own_oom_score"):
+                g.open()
+            proc = self.launched[0][3]
+            proc.pid = 4321
+            stat = pathlib.Path(proc_root, "4321")
+            stat.mkdir()
+            for state, lost in (("S", False), ("R", False), ("T", True), ("t", True)):
+                with self.subTest(state=state):
+                    (stat / "stat").write_text(f"4321 (python3 (x)) {state} 1 4321 4321 0 -1")
+                    if lost:
+                        with self.assertRaisesRegex(sd.GuardianLost, "SIGSTOP"):
+                            g.check()
+                    else:
+                        g.check()
+            proc.hangs = True              # SIGSTOPped: it would never exit by itself
+            inner = g.inner
+            g.close()
+            self.assertTrue(proc.killed)   # killed, so it no longer holds the CSB1 in exclusive mode
+            self.assertIs(inner.unlocked, True)
+
+    def test_a_released_guardian_that_does_not_exit_is_killed(self) -> None:
+        g = sd.GuardedPort(sd.FakeCSB1(PLAN.commands), 6313, None, launcher=self.launcher())
+        with mock.patch.object(sd, "_raise_own_oom_score"):
+            g.open()
+        proc = self.launched[0][3]
+        g.release()
+        proc.hangs = True
+        g.close()
+        self.assertTrue(proc.killed)
+
+    def test_an_unreleased_running_guardian_is_left_to_stop_the_train(self) -> None:
+        g = sd.GuardedPort(sd.FakeCSB1(PLAN.commands), 6313, None, launcher=self.launcher())
+        with mock.patch.object(sd, "_raise_own_oom_score"):
+            g.open()
+        proc = self.launched[0][3]
+        proc.hangs = True
+        g.close()
+        self.assertFalse(proc.killed)
+
+    def test_no_ready_closes_the_port_and_sends_nothing(self) -> None:
+        inner = sd.FakeCSB1(PLAN.commands)
+        g = sd.GuardedPort(inner, 6313, None, launcher=self.launcher(say_ready=False), ready_s=0.05)
+        with self.assertRaisesRegex(dcc.TransportError, "did not report ready"):
+            g.open()
+        self.assertTrue(inner.closed)
+        self.assertEqual(inner.sent, [])
+        self.assertTrue(self.launched[0][3].killed)
+
+    def test_launch_failure_closes_the_port_and_sends_nothing(self) -> None:
+        inner = sd.FakeCSB1(PLAN.commands)
+        g = sd.GuardedPort(inner, 6313, None, launcher=self.launcher(fail=OSError("no python")))
+        with self.assertRaisesRegex(dcc.TransportError, "could not start"):
+            g.open()
+        self.assertTrue(inner.closed)
+        self.assertEqual(inner.sent, [])
+
+    def test_check_raises_when_the_guardian_stopped(self) -> None:
+        g = sd.GuardedPort(sd.FakeCSB1(PLAN.commands), 6313, None, launcher=self.launcher())
+        with mock.patch.object(sd, "_raise_own_oom_score"):
+            g.open()
+        self.launched[0][3].returncode = 1
+        with self.assertRaisesRegex(sd.GuardianLost, "guardian stopped"):
+            g.check()
+        g.close()
+
+    def test_spawn_guardian_passes_only_the_two_fds_in_a_new_session(self) -> None:
+        with mock.patch.object(sd.subprocess, "Popen") as popen:
+            sd.spawn_guardian(7, 9, 645, "/tmp/d.log")
+        args, kw = popen.call_args
+        self.assertEqual(args[0][1:], ["-m", "services.pi_services.drive_guardian", "--port-fd", "7",
+                                       "--control-fd", "9", "--loco", "645", "--log", "/tmp/d.log"])
+        self.assertEqual(kw["pass_fds"], (7, 9))
+        self.assertIs(kw["start_new_session"], True)
+        self.assertIs(kw["close_fds"], True)
+        self.assertEqual(kw["stdin"], sd.subprocess.DEVNULL)
+
+    def test_oom_score_written_best_effort(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "oom"
+            sd._raise_own_oom_score(str(path))
+            self.assertEqual(path.read_text(), sd.OOM_SCORE_ADJ)
+            sd._raise_own_oom_score(str(pathlib.Path(tmp) / "missing" / "oom"))   # no error
+
+
+class GuardianDuringDriveTests(DriveCase):
+    def test_guardian_lost_mid_drive_runs_the_stop_sequence(self) -> None:
+        launched = []
+
+        def launch(port_fd, control_fd, loco, log_path):
+            os.write(control_fd, sd.dg.READY)
+            proc = FakeGuardianProc()
+            launched.append(proc)
+            return proc
+
+        t = sd.FakeCSB1(PLAN.commands, wait=self.clock.advance)
+        g = sd.GuardedPort(t, 6313, None, launcher=launch)
+        it = iter(("ON", "GO"))
+        d = sd.SupervisedDrive(g, ask=lambda p, default="": next(it), say=self.said.append,
+                               keys=FakeKeys(self.clock, [(0.0, sd.KEY_UP),
+                                                          (2.0, lambda: setattr(launched[0], "returncode", 1))]),
+                               clock=self.clock, sleep=lambda s: None, logger=QUIET, mute=False)
+        with mock.patch.object(sd, "_raise_own_oom_score"):
+            with self.assertRaisesRegex(sd.GuardianLost, "guardian stopped"):
+                d.run()
+        self.assert_stop_ran(t, d)
+        self.assertTrue(d.power_off_confirmed)
+        self.assertFalse(g.released)         # the guardian is gone: there is nothing to release, and no error
+
+    def test_guardian_checked_after_on_is_typed_before_power_on(self) -> None:
+        launched = []
+
+        def launch(port_fd, control_fd, loco, log_path):
+            os.write(control_fd, sd.dg.READY)
+            launched.append(FakeGuardianProc())
+            return launched[-1]
+
+        t = sd.FakeCSB1(PLAN.commands, wait=self.clock.advance)
+        g = sd.GuardedPort(t, 6313, None, launcher=launch)
+
+        def ask(prompt, default=""):
+            launched[0].returncode = 1          # the guardian dies while ON is being typed
+            return "ON"
+
+        d = sd.SupervisedDrive(g, ask=ask, say=self.said.append, clock=self.clock, sleep=lambda s: None,
+                               logger=QUIET, mute=False)
+        with mock.patch.object(sd, "_raise_own_oom_score"):
+            with self.assertRaises(sd.GuardianLost):
+                d.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)  # power never came on
+        self.assert_stop_ran(t, d)             # and the stop sequence still ran (not blocked by the check)
+
+
 class PreflightTests(unittest.TestCase):
     def ask(self, *replies):
         it = iter(replies)
@@ -899,10 +1548,10 @@ class PreflightTests(unittest.TestCase):
 
     def test_every_item_typed_with_nothing_pre_typed(self) -> None:
         said = []
-        names, mute = sd.drive_preflight(self.ask("Pat Example", "Y", "y", "y", "yes", "Y", "y", "y"), said.append,
+        names, mute = sd.drive_preflight(self.ask("Pat Example", "Y", "y", "y", "yes", "Y", "y", "y", "y"), said.append,
                                          mute_saved=True)
         self.assertEqual((names, mute), (["Pat Example"], True))
-        self.assertEqual([d for _, d in self.asked], [""] * 8)
+        self.assertEqual([d for _, d in self.asked], [""] * 9)
         self.assertIn("(saved setting: Y)", self.asked[1][0])
         self.assertEqual(len(self.asked), 2 + len(sd.CHECKLIST))   # one question per item, one at a time
         for (prompt, _), item in zip(self.asked[2:], sd.CHECKLIST):
@@ -910,23 +1559,33 @@ class PreflightTests(unittest.TestCase):
 
     def test_645_has_no_mute_question_and_its_own_checklist(self) -> None:
         said = []
-        names, mute = sd.drive_preflight(self.ask("y", "y", "y", "y", "y", "y"), said.append, name="Pat Example",
+        names, mute = sd.drive_preflight(self.ask("y", "y", "y", "y", "y", "y", "y"), said.append, name="Pat Example",
                                          mute_saved=True, plan=PLAN_645)
         self.assertEqual((names, mute), (["Pat Example"], None))
-        self.assertEqual(len(self.asked), 6)
+        self.assertEqual(len(self.asked), 7)
         self.assertFalse(any("Mute" in prompt for prompt, _ in self.asked))
         self.assertIn("Loco 645 is on the main loop", self.asked[0][0])
         self.assertIn("No mute function known for loco 645", " ".join(said))
 
     def test_checklist_items(self) -> None:
         text = " ".join(sd.CHECKLIST)
-        self.assertEqual(len(sd.CHECKLIST), 6)
+        self.assertEqual(len(sd.CHECKLIST), 7)
         self.assertEqual(sd.checklist(645)[1:], sd.CHECKLIST[1:])     # only the loco number differs
-        for words in ("turnouts are set so nothing shorts", "B5/B6 shorts are not fixed yet",
-                      "forward only", "Turnouts 1 and 2 are closed", "bypass pair matching",
-                      "never sets or moves a turnout",
-                      "clear of people", "whole oval", "press Ctrl-C before you restore it"):
+        for words in ("T3 and T4 are set so nothing shorts", "B5/B6 shorts are not fixed",
+                      "forward only", "never sets or moves a turnout",
+                      "Only roster locos are on the track", "clear of people", "whole oval", "press Ctrl-C before you restore it"):
             self.assertIn(words, text)
+
+    def test_checklist_names_t1_to_t4_and_keeps_off_the_south_straight(self) -> None:
+        # S62 (D-323, M-15): the oval's turnouts by name, not the scaffold's turnouts 1 and 2, and no drive
+        # through the south straight while the B5/B6 shorts are unfixed.
+        text = " ".join(sd.CHECKLIST)
+        for name in ("T1", "T2", "T3", "T4"):
+            self.assertIn(name, text)
+        self.assertNotIn("Turnouts 1 and 2", text)
+        self.assertIn("T1 and T2 (the north straight) are both closed", text)   # closed, as before: not widened
+        self.assertNotIn("bypass pair matching", text)          # a matching T3/T4 pair shorts B5 or B6 (M-15)
+        self.assertIn("does not go through the south straight (B5, B6, T3, T4) (D-323)", text)
 
     def test_empty_or_no_answer_cancels(self) -> None:
         for bad in ("", "n", "N", "maybe"):
@@ -937,7 +1596,7 @@ class PreflightTests(unittest.TestCase):
             sd.drive_preflight(self.ask(""), lambda m: None, name="Pat Example")
 
     def test_name_from_the_command_line(self) -> None:
-        names, mute = sd.drive_preflight(self.ask("N", "y", "y", "y", "y", "y", "y"), lambda m: None, name="Pat Example")
+        names, mute = sd.drive_preflight(self.ask("N", "y", "y", "y", "y", "y", "y", "y"), lambda m: None, name="Pat Example")
         self.assertEqual((names, mute), (["Pat Example"], False))
 
 
@@ -987,6 +1646,50 @@ class StartTests(DriveCase):
         self.assertEqual(self.speeds(t), [])
         self.assert_stop_ran(t, d)
 
+    def test_safe_start_puts_every_roster_loco_at_estop_before_power_on(self) -> None:
+        d, t = self.make(keys=[(0.0, sd.KEY_FINISH)])
+        d.run()
+        on = t.sent.index(sl.POWER_ON)
+        self.assertEqual(t.sent[:on], [sl.POWER_OFF, sl.KILL_ALL] + list(sl.SPEED_ZERO)
+                         + [sl.ESTOP_ALL, "<m 6313 0 0>", sl.FREE_BLOCK])
+        self.assertIn("Every roster loco is stopped in the CSB1 (6313, 3176, 645, 688). Track power is still off.",
+                      self.said)
+
+    def test_just_restarted_csb1_then_go_is_answered(self) -> None:
+        # Firmware: the restarted CSB1 knows no loco; <t L 0 1> to a new entry prints nothing, <!> reports every
+        # entry at e-stop, so GO's <t 6313 0 1> is a change (e-stop -> step 0) and is answered.
+        t = sd.FakeCSB1(PLAN.commands, wait=self.clock.advance, restarted=True)
+        it = iter(("ON", "GO"))
+        d = sd.SupervisedDrive(t, ask=lambda p, default="": next(it), say=self.said.append,
+                               keys=FakeKeys(self.clock, [(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)]), clock=self.clock,
+                               sleep=lambda s: None, logger=QUIET, mute=False)
+        self.assertEqual(d.run(), "completed: finished with q")
+        self.assertEqual(self.speeds(t), [T0, T4, T0])
+        self.assertEqual(t.slots, {6313: 0x80 | 1, 3176: 0x80 | 1, 645: 0x80 | 1, 688: 0x80 | 1})  # stop: <!> again
+
+    def test_a_roster_loco_not_reported_after_estop_means_no_power_on(self) -> None:
+        d, t = self.make()
+        t.unreported.add(3176)
+        with self.assertRaisesRegex(sl.Aborted, "did not report loco\\(s\\) 3176 stopped"):
+            d.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+        self.assertEqual(self.asked, [])                    # ON was never asked
+        self.assert_stop_ran(t, d)
+
+    def test_a_csb1_restart_before_on_means_no_power_on(self) -> None:
+        d, t = self.make()
+        real_ask = d._ask
+
+        def ask(prompt, default=""):
+            if prompt.startswith("Type ON"):
+                t.inject("<iDCC-EX V-5.6.6 / ESP32 / EXCSB1 G-master>")   # it restarted while ON was typed
+            return real_ask(prompt, default)
+        d._ask = ask
+        with self.assertRaisesRegex(sl.Aborted, "restarted after the clear step"):
+            d.run()
+        self.assertNotIn(sl.POWER_ON, t.sent)
+        self.assert_stop_ran(t, d)
+
     def test_go_needs_forward_step_0_within_2_s(self) -> None:
         cases = {"silent": None, "reverse": [loco_line(0, forward=False)], "estop": [loco_line(0, estop=True)],
                  "moving": [loco_line(4)], "refused": ["<X>"]}
@@ -994,10 +1697,16 @@ class StartTests(DriveCase):
             with self.subTest(name=name):
                 self.setUp()
                 d, t = self.make(keys=[(0.0, sd.KEY_UP)])
-                if reply is None:
-                    t.silent.add(T0)
-                else:
-                    t.replies[T0] = reply
+                orig = t.send_command
+
+                def send(command, reply=reply, t=t, orig=orig):
+                    orig(command)
+                    if command == sl.POWER_ON:      # after the clear step's own speed 0, which is answered
+                        if reply is None:
+                            t.silent.add(T0)
+                        else:
+                            t.replies[T0] = reply
+                t.send_command = send
                 with self.assertRaises(sl.Aborted):
                     d.run()
                 self.assertEqual(self.speeds(t), [T0])   # nothing after GO's speed 0
@@ -1065,7 +1774,7 @@ class KeyTests(DriveCase):
         d, t = self.make(keys=[(0.0, sd.KEY_UP), (2.0, sd.KEY_FINISH)])
         self.record(t)
         self.assertEqual(d.run(), "completed: finished with q")
-        zero = self.sent_at(T0, 1)                     # q's speed 0, answered at once with step 0
+        zero = self.sent_at(T0, 2)                     # q's speed 0 (0: safe start, 1: GO), answered at once
         kill = self.sent_at(sl.KILL_ALL, 1)
         self.assertGreaterEqual(kill - zero, sd.FINISH_SETTLE_S - 1e-9)
         self.assertLess(kill - zero, sd.FINISH_SETTLE_S + 0.5)
@@ -1079,13 +1788,13 @@ class KeyTests(DriveCase):
         def send(command):
             if command == T0:
                 count.append(command)
-                if len(count) == 2:
+                if len(count) == 3:                    # 1: safe start, 2: GO, 3: q
                     t.replies[T0] = [loco_line(2)]     # the CSB1 reports the ramp once, never step 0
             orig(command)
         t.send_command = send
         self.record(t)
         self.assertEqual(d.run(), "completed: finished with q")
-        wait = self.sent_at(sl.KILL_ALL, 1) - self.sent_at(T0, 1)
+        wait = self.sent_at(sl.KILL_ALL, 1) - self.sent_at(T0, 2)
         self.assertGreaterEqual(wait, sd.FINISH_WAIT_S - 1e-9)
         self.assertLess(wait, sd.FINISH_WAIT_S + 0.5)
 
@@ -1128,6 +1837,27 @@ class ConfirmationTests(DriveCase):
         with self.assertRaisesRegex(sl.Aborted, "faster than anything sent"):
             d.run()
         self.assert_stop_ran(t, d)
+
+    def test_another_locos_motion_report_stops_and_names_it(self) -> None:
+        # S23 (D-001): FakeCSB1 sends a report of loco 3176 at step 10 during the drive.
+        d, t = self.make(keys=[(0.0, sd.KEY_UP), (2.0, lambda: t.inject("<l 3176 0 139 0>"))])   # 0x80 | 11
+        with self.assertRaisesRegex(sl.Aborted, r"unexplained motion: the CSB1 reported loco 3176 moving at "
+                                                r"step 10 .*only loco 6313 is driven"):
+            d.run()
+        self.assert_stop_ran(t, d)
+
+    def test_another_locos_reverse_motion_report_stops(self) -> None:
+        d, t = self.make(keys=[(0.0, sd.KEY_UP), (2.0, lambda: t.inject("<l 645 0 5 0>"))])      # reverse, step 4
+        with self.assertRaisesRegex(sl.Aborted, "loco 645 moving at step 4"):
+            d.run()
+        self.assert_stop_ran(t, d)
+
+    def test_another_loco_stopped_or_estopped_is_not_motion(self) -> None:
+        for line in ("<l 3176 0 128 0>", "<l 3176 0 129 0>", "<l 645 0 0 0>", "<l 645 0 1 0>"):
+            with self.subTest(line=line):
+                self.setUp()
+                d, t = self.make(keys=[(0.0, sd.KEY_UP), (1.0, lambda: t.inject(line)), (3.0, sd.KEY_FINISH)])
+                self.assertEqual(d.run(), "completed: finished with q")
 
     def test_one_speed_command_at_a_time(self) -> None:
         # Up and Down in the same tick: the target is back where it was, so nothing is sent.
@@ -1201,7 +1931,7 @@ class StopTriggerTests(DriveCase):
         self.assert_stop_ran(t, d)
 
     def test_sigquit_is_handled_like_ctrl_c(self) -> None:
-        self.assertEqual(sl.SupervisedLap.HANDLED_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
+        self.assertEqual(sl.RUN_SIGNALS, (signal.SIGINT, signal.SIGTERM, signal.SIGHUP))   # the lap adds its own
         self.assertEqual(sd.SupervisedDrive.HANDLED_SIGNALS,
                          (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGQUIT))
         before = signal.getsignal(signal.SIGQUIT)
@@ -1374,7 +2104,7 @@ class ReportRangeTests(DriveCase):
         with self.assertRaisesRegex(sl.Aborted, "still reports loco 6313 at step 20"):
             d.run()
         self.assert_stop_ran(t, d)
-        space = self.sent_at(T0, 1)
+        space = self.sent_at(T0, 2)                    # 0: the safe start, 1: GO
         self.assertAlmostEqual(self.sent_at(sl.KILL_ALL, 1) - space, sd.ATTENTION_ABORT_S, delta=0.3)
         beeps = [m for m in self.said if m.startswith("\a")]
         self.assertEqual(len(beeps), 1)
@@ -1431,8 +2161,8 @@ class TimerTests(DriveCase):
         d.run()
         self.assertEqual(self.speeds(t), [T0, T4, T0, T4, T0])
         up = self.sent_at(T4)
-        self.assertAlmostEqual(self.sent_at(T0, 1) - up, sd.ATTENTION_STOP_S, delta=0.3)
-        self.assertGreater(self.sent_at(T4, 1), self.sent_at(T0, 1))       # Up carries on
+        self.assertAlmostEqual(self.sent_at(T0, 2) - up, sd.ATTENTION_STOP_S, delta=0.3)   # 0: safe start, 1: GO
+        self.assertGreater(self.sent_at(T4, 1), self.sent_at(T0, 2))       # Up carries on
         self.assertEqual([c for at, c in self.times if c == sl.POWER_OFF and at < self.sent_at(T4, 1)], [sl.POWER_OFF])  # power stays on: only the clear step's <0>
         beeps = [m for m in self.said if m.startswith("\a")]
         self.assertEqual(len(beeps), 1)
@@ -1796,10 +2526,25 @@ class LogTests(unittest.TestCase):
             path = pathlib.Path(tmp) / "data" / "drives.log"
             sd.append_drive_log(path, mode="simulate", names=["Pat Example"], result="completed: finished with q",
                                 top_step=12, duration_s=95.4, power_off_confirmed=True,
-                                wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0))
-            self.assertEqual(path.read_text(), "2026-12-11T20:00:00 mode=simulate operators=Pat Example loco=6313 "
+                                wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0, tzinfo=dt.timezone.utc))
+            self.assertEqual(path.read_text(), "2026-12-11T20:00:00Z mode=simulate operators=Pat Example loco=6313 "
                                                "cap=24 top_step=12 duration_s=95 result=completed: finished with q "
-                                               "power_off_confirmed=yes\n")
+                                               "power_off_confirmed=yes exception=none\n")
+
+    def test_live_log_line_records_the_d317_exception(self) -> None:
+        # S42: each live drive is a use of the D-317 named test-oval exception: who, when, and what was typed.
+        import datetime as dt
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "drives.log"
+            sd.append_drive_log(path, mode="live", names=["Pat Example"], result="completed: finished with q",
+                                top_step=8, duration_s=60, power_off_confirmed=True,
+                                wall=lambda: dt.datetime(2026, 12, 11, 20, 0, 0, tzinfo=dt.timezone.utc))
+            line = path.read_text()
+        self.assertTrue(line.startswith("2026-12-11T20:00:00Z mode=live operators=Pat Example "))
+        self.assertTrue(line.endswith(" exception=D-317 checklist=typed:7\n"))   # 7 items typed (S24, S62)
+        self.assertEqual(len(sd.CHECKLIST), 7)
+        self.assertEqual(sd.NAMED_EXCEPTION, "D-317")
+        self.assertIn("D-317", sd.__doc__)
 
     def test_own_log_file(self) -> None:
         self.assertEqual(sd.DEFAULT_LOG.name, "supervised_drives.log")

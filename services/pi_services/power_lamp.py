@@ -1,8 +1,14 @@
 """Track-power lamp: what the CSB1 believes about main-track power, as a letter for the Mega.
 
 The CSB1 reports main-track power as ``<p1 MAIN>`` (on) and ``<p0 MAIN>`` (off). A bare ``<p1>`` or
-``<p0>`` means the same. Lines for other outputs (``<p1 A>``) are not main-track power and are ignored.
-Any other power line, such as an overload ``<p2 MAIN>``, is unknown. Unknown is never shown as on.
+``<p0>``, and the name JOIN, mean the same; names are read in either case. Any other power line, such as
+an overload ``<p2 MAIN>``, is unknown. Unknown is never shown as on.
+
+Per-output lines (``<p1 A>``, ``<p0 B>``) are read as supervised_lap.main_power_lost reads them:
+``<1 MAIN>`` is answered with one line per output and then a summary, and output B is not powered by it,
+so ``<p0 B>`` is not a loss when the CSB1 has already named the outputs that are on and B is not one of
+them. ``<p0 X>`` for an output reported on, or before any output was named, is a loss, and any state
+other than 0 or 1 on a named output is unknown. The lamp never shows G or B after main power went off.
 
 The letters are the ones the Mega's lamp understands (firmware/arduino/kitt_mega, and the older mega_io):
   G  track power on, no train known running    (solid green)
@@ -34,6 +40,7 @@ import time
 from typing import Callable, Optional
 
 POWER_LINE = re.compile(r"^<p([0-9])(?:\s+([^\s>]+))?\s*>$")
+MAIN_NAMES = ("MAIN", "JOIN")   # the same names supervised_lap uses for main-track power
 
 
 class Belief(enum.Enum):
@@ -54,8 +61,8 @@ def main_track_power(line: str) -> Optional[Belief]:
     match = POWER_LINE.match(line.strip())
     if match is None:
         return None
-    output = match.group(2)
-    if output not in (None, "MAIN"):
+    output = (match.group(2) or "").upper()
+    if output and output not in MAIN_NAMES:
         return None
     state = match.group(1)
     if state == "1":
@@ -71,10 +78,31 @@ class PowerBelief:
     def __init__(self) -> None:
         self.belief = Belief.UNKNOWN
         self.running = False   # a train of this lap is known to be running
+        self._outputs_on = set()   # other outputs the CSB1 has reported on (<p1 A>)
+
+    def _output_power(self, line: str) -> Optional[Belief]:
+        """What a line for another output (<p1 A>, <p0 B>) says about main-track power, as main_power_lost
+        reads it. None means it says nothing about main."""
+        match = POWER_LINE.match(line.strip())
+        if match is None:
+            return None
+        state, output = match.group(1), (match.group(2) or "").upper()
+        if not output or output in MAIN_NAMES:
+            return None
+        if state == "1":
+            self._outputs_on.add(output)
+            return None
+        if state != "0":
+            return Belief.UNKNOWN
+        if output in self._outputs_on or not self._outputs_on:
+            return Belief.OFF
+        return None
 
     def feed(self, line: str) -> bool:
         """Takes one CSB1 line. Returns True if the belief changed."""
         seen = main_track_power(line)
+        if seen is None:
+            seen = self._output_power(line)
         if seen is None or seen is self.belief:
             return False
         self.belief = seen
@@ -83,6 +111,7 @@ class PowerBelief:
     def reset(self) -> None:
         self.belief = Belief.UNKNOWN
         self.running = False
+        self._outputs_on = set()
 
     def set_running(self, running: bool) -> None:
         """True while the lap's train is known to be running. It only changes the letter while track power is on."""

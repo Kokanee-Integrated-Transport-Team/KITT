@@ -1,4 +1,4 @@
-"""Cirkitt Designer's editor (step 8 of docs/cirkitt-designer.md): changes to the wiring files as a
+"""cirKITT Designer's editor (step 8 of docs/cirkitt-designer.md): changes to the wiring files as a
 DRAFT, with undo, never written into the repository files.
 
 A draft is a copy of every wiring file ``kitt-system.toml`` includes. Each change (place a part,
@@ -10,6 +10,10 @@ Saving writes the draft to a folder on the Pi (``services/data/cirkitt/draft/`` 
 git), with the files' original contents remembered, so a change made to the repository files
 meanwhile is noticed. Export writes a patch (unified diff) of the draft against the repository files,
 to apply in a worktree and send as a pull request. The repository files are never written here.
+
+D-267 (SAFETY): a change that adds a Raspberry Pi wiring violation (cirkitt_erc.pi_header_ends: a wire on a
+Pi header pin, or a Pi USB, power, fan, PCIe or RTC battery pin joined to a part not allowed there) is
+refused, and a draft holding one is not exported.
 
 The system level (``kitt-system.toml``: devices and links) and the parts library are not edited by
 the draft. The device inventory (stages, pin assignments) is not either: it is its own file.
@@ -24,12 +28,15 @@ import datetime
 import difflib
 import hashlib
 import json
+import os
 import pathlib
 import re
+import tempfile
 import tomllib
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
+from services.pi_services import cirkitt_erc as ce
 from services.pi_services import cirkitt_model as cm
 from services.pi_services import cirkitt_toml as ct
 from services.pi_services import link_system as ls
@@ -37,7 +44,7 @@ from services.pi_services import link_system as ls
 DRAFT_DIR = "draft"
 META = "draft.json"
 WIRE_FIELDS = ("net", "colour", "awg", "length_m", "current_a", "status", "link", "notes")
-PLACE_FIELDS = ("title", "status", "pullups", "notes")
+PLACE_FIELDS = ("title", "status", "pullups", "notes", "ohms", "vf", "if_a")
 
 
 class EditError(ValueError):
@@ -104,8 +111,13 @@ class Draft:
         """Run ``change`` on a copy; keep it only if the whole model still reads."""
         before = copy.deepcopy(self.data)
         try:
+            had = set(ce.pi_header_ends(self.wiring()))
             change(self.data)
-            self.wiring()
+            wiring = self.wiring()
+            new = [end for end in ce.pi_header_ends(wiring) if end not in had]
+            if new:
+                wire_id, ref, other = new[0]
+                raise EditError(f"{wire_id}: {ce.describe_pi_violation(wiring, ref, other)}")
         except (cm.ModelError, EditError, KeyError, TypeError, ValueError) as exc:
             self.data = before
             raise EditError(str(exc)) from exc
@@ -234,6 +246,12 @@ class Draft:
         """Write the patch. Refused (nothing written) for a path inside the repository, so an export can
         never land on a tracked file, and for a name that does not end in .patch or .diff."""
         target = check_patch_path(path)
+        wiring = self.wiring()
+        held = ce.pi_header_ends(wiring)
+        if held:
+            wire_id, ref, other = held[0]
+            raise EditError(f"the draft breaks D-267 at {wire_id}: {ce.describe_pi_violation(wiring, ref, other)} "
+                            "Nothing was exported.")
         _write(target, self.diff())
         return target
 
@@ -310,9 +328,25 @@ def _now() -> str:
 
 
 def _write(path: pathlib.Path, text: str) -> None:
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text)
-    tmp.replace(path)
+    """Write ``text`` to ``path`` atomically: a new temporary file made in the same folder with
+    tempfile.mkstemp (a fresh, unpredictable name created exclusively, so a symlink planted at
+    "<path>.tmp" or anywhere else is never followed), then os.replace over the target."""
+    write_atomic(path, text)
+
+
+def write_atomic(path: pathlib.Path, text: str) -> None:
+    path = pathlib.Path(path)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(text)
+        os.replace(tmp_name, path)
+    except BaseException:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise
 
 
 def start(system_path: pathlib.Path = ls.DEFAULT_SYSTEM, parts_dir: pathlib.Path = cm.PARTS_DIR) -> Draft:

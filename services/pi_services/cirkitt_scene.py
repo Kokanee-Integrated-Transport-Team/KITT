@@ -1,4 +1,4 @@
-"""Where Cirkitt Designer draws things: boxes for placed parts, pins on their sides, wires between
+"""Where cirKITT Designer draws things: boxes for placed parts, pins on their sides, wires between
 them, and what a click at a point hits. Pure geometry, so it is tested without a window.
 
 System devices sit where kitt-system.toml puts them (the System page's layout); a wiring-only item
@@ -52,6 +52,7 @@ class Box:
     placeholder: bool
     pins: Dict[str, PinMark] = field(default_factory=dict)
     stage: str = ""            # the device inventory's stage for this place, "" when it has no item
+    badge: str = ""            # the badge text, when it is not just the stage (a retired item's reason)
 
     def contains(self, p: Point) -> bool:
         return self.x <= p[0] <= self.x + self.w and self.y <= p[1] <= self.y + self.h
@@ -98,9 +99,12 @@ def _used_pins(wiring: cm.Wiring) -> Dict[str, List[str]]:
     return used
 
 
-def build_scene(wiring: cm.Wiring, stages: Optional[Dict[str, str]] = None) -> Scene:
-    """``stages``: place id -> the inventory's stage, shown as a badge on the box."""
+def build_scene(wiring: cm.Wiring, stages: Optional[Dict[str, str]] = None,
+                badges: Optional[Dict[str, str]] = None) -> Scene:
+    """``stages``: place id -> the inventory's stage, shown as a badge on the box. ``badges``: place id ->
+    the badge text where it is more than the stage (cirkitt_inventory.badge_word)."""
     stages = stages or {}
+    badges = badges or {}
     used = _used_pins(wiring)
     boxes: Dict[str, Box] = {}
     system = wiring.system
@@ -111,7 +115,8 @@ def build_scene(wiring: cm.Wiring, stages: Optional[Dict[str, str]] = None) -> S
         h = max(float(device.h) if device else 60.0, BOX_HEAD + PIN_STEP * count + 6)
         x, y = (float(device.x), float(device.y)) if device else (0.0, 0.0)
         boxes[place.id] = Box(place.id, place.title, place.ref, place.part, x, y, w, h,
-                              place.status == ls.PLACEHOLDER, stage=stages.get(place.id, ""))
+                              place.status == ls.PLACEHOLDER, stage=stages.get(place.id, ""),
+                              badge=badges.get(place.id, ""))
     # Wiring-only items: beside the first system device they are wired to, else in a column on the right.
     spare_y = MARGIN + ls.BANNER_H
     right = max((b.x + b.w for b in boxes.values() if wiring.places[b.place].system), default=MARGIN)
@@ -200,7 +205,10 @@ def place_details(wiring: cm.Wiring, ident: str, item=None) -> List[str]:
     lines = [f"{place.ref}  {place.title}", f"Part: {part.title} ({part.id})",
              "Status: " + {"placeholder": "PLACEHOLDER (not known yet)",
                            "known": "from notes, not checked"}.get(place.status, place.status)]
-    if item is not None:
+    if item is not None and getattr(item, "retired", ""):
+        lines.append(f"Stage: retired {item.retired}, {item.retired_reason}; inventory item {item.id}. "
+                     "Out of service: it holds no pins and is not checked.")
+    elif item is not None:
         lines.append(f"Stage: {item.stage}" + (f" ({item.stage_date})" if item.stage_date else "")
                      + f", inventory item {item.id}")
         if item.evidence:
