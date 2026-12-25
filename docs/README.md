@@ -38,6 +38,7 @@ between hardware, firmware, and software teams.
 - `ARCHITECTURE.md` - System overview and component boundaries.
 - `DEPLOYMENT_READINESS.md` - Deployment readiness runbook for Raspberry Pi installs.
 - `beer-delivery-runs.md` - Beer delivery run design: order, beer train, precise stop at the loading and delivery spots, elevator hand-over, KITT LINK queue (design only).
+- `cror-signals.md` - Trackside signals under CROR: the 400-series rules in KITT's words, the light configuration per signal location, the aspect logic, and where it runs (design, waiting for the owner).
 - `full-size-layout.md` - Scaling plan for the full-size layout (about 100 ft now, room for 170 ft, D-224); owner decisions and open questions.
 - `MQTT_TOPICS.md` - Message bus topic hierarchy and QoS guidance.
 - `SAFETY.md` - Safety procedures and expectations.
