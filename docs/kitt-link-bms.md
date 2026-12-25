@@ -14,7 +14,7 @@ building bms system. should be able to easily focus on a particular area (fridge
 
 ## 1. What was there before this view
 
-- **System** draws `hardware/wiring/kitt-system.toml` (23 devices, 27 links) with power and logic
+- **System** draws `hardware/wiring/kitt-system.toml` (24 devices, 29 links) with power and logic
   links together. Each device is coloured by what KITT LINK sees now: OK, stale, fault, no report,
   placeholder. Click a device for its live facts and notes (`link_system.live_health`, `details`).
 - **Wiring (draft)** draws the **same file** again, as power *or* logic, with wire numbers and a wire
@@ -44,18 +44,25 @@ drawing).
 | **Kind** | chips: Boards · Sensors · Lights · Actuators · Power · Track (and Wiring parts at the Every wire level) | the "all lights" kind of filter, from the units' inventory kinds, else the device's own `kind`. Kinds don't pull in neighbours |
 | **Focus** | an area list (the inventory's areas): Whole layout · Enclosure (ENC-01) · Hut (HUT-01) · Lift (LIFT-01) · Elevator (ELEV-01) · Fridge (COLD-01) · Beer Ordering Station (BOS-01) · Blocks B1 … B6 · Turnouts T1 … T4 · a train | zooms to that area's items and what they connect to one step out (a supply, the Mega). Breadcrumb "Whole layout › Fridge" and **Show all** (or Esc) |
 | **Find** | a text box | an equipment tag, a name or an id. Picks and centres it |
-| **Status** | chips: Fault · Stale · No report · Placeholder · OK | shows only items in those live states, e.g. "everything that is a placeholder" |
+| **Status** | chips: Fault · Stale · No report · Placeholder · OK · Not watched | shows only items in those live states, e.g. "everything that is a placeholder" |
 
 Filters combine (AND across controls, OR within one row of chips). The toolbar line under it says what
-is shown: "Showing 6 of 23 devices, 4 of 27 links · Focus: Fridge · Layer: Both".
+is shown: "Showing 6 of 24 devices, 4 of 29 links · Focus: Fridge · Layer: Both".
 
 **Hidden neighbours are never silently cut.** When a chosen item connects to something filtered out, the
 line ends in a short stub with the other end's name in grey ("→ Arduino Mega (hidden)"), one label per
 hidden device. Clicking the stub shows that item. A neighbour drawn one step out doesn't sprout stubs of
 its own (the Mega would show ten); it says how many of its links are hidden ("one step out · 10 more
-hidden"); so does a placeholder kept in view ("PLACEHOLDER · 1 more hidden").
+hidden"), after its live text when it is in fault, stale or has no report; so does a placeholder kept in view ("PLACEHOLDER · 1 more hidden").
+
+**Hidden faults are announced.** The line under the toolbar starts with the devices the filters leave out
+that are in fault, stale or have no report yet: "Hidden by the filters: 1 FAULT (EX-CSB1)".
 
 ### 2.2 Every component is clickable
+
+Built so far: clicking a device or a stub's label, the panel and
+**Focus here**. **Not built yet:** clicking a wire, a link or a pin-level place, and the **Sensors tab** and
+**Open in cirKITT** buttons.
 
 Click a device, a place (pin-level part), a wire or a link. The panel at the right shows:
 
@@ -82,7 +89,7 @@ wire), status. It lists **only what the filters show**, and the selected item's 
 ### 2.4 Live colours and the never-guess rule
 
 As today: green OK, amber stale or not visible, red fault, grey no report yet, grey dashed
-PLACEHOLDER. Track power follows the owner's indicator colours (ON green, OFF red, unknown yellow).
+PLACEHOLDER boxes (a placeholder link is dashed in its layer's colour). Track power follows the owner's indicator colours (ON green, OFF red, unknown yellow).
 Nothing is drawn as working unless a board said so. Placeholders stay visible in every filter unless the
 Status chips leave them out, so "what is not known yet" is never hidden by accident: one that doesn't
 match is shown as it is ("N placeholders kept" in the summary line) but adds no neighbours or stubs of its
@@ -92,8 +99,8 @@ can't narrow anything; the summary line says so instead of a bare "Nothing match
 ### 2.5 What links into it
 
 - "Where this sensor is used" → **Go to Wiring** becomes **Go to System**: focus on the device, both layers.
-- The Monitor tab's sensor popover, the Sensors tab details and the Firmware check rows get **Show in
-  System**.
+- **Not built yet:** the Monitor tab's sensor popover, the Sensors tab details and the Firmware check rows
+  get **Show in System**.
 - `--tab wiring` keeps working and opens System (`link_admin.TAB_ALIASES`), with no filter set.
 
 ## 3. Data: one model, grouping and tags on the inventory
@@ -134,8 +141,8 @@ How the view joins them, through Equipment Tags' read-only lookup `services/pi_s
 Chips use those values: **Systems** = Track control · Delivery & ordering · Sensors · Lights · Power ·
 Controllers · Unassigned; **Focus** areas show the registry's `[[areas]]` title with the id ("Fridge (COLD-01)",
 "Beer Ordering Station (BOS-01)": the manual RFID scanner people order with, not a loco reader).
-Today 20 of kitt-system.toml's 23 devices have inventory items; `mains`, `track_main` and `track_prog`
-have none, so they are **Unassigned** (their own chip, never hidden) until items are added. Equipment Tags
+Today 18 of kitt-system.toml's 24 devices have inventory items; `mains`, `psu_mega`, `track_prog`,
+`track_main`, `power_leds` and `lift` have none, so they are **Unassigned** (their own chip, never hidden) until items are added. Equipment Tags
 proposes items for them (mains AC-01, track_prog PROG-01, track_main by block B1 … B6), owner to approve. The
 inventory's `kind` gives the Kind chips.
 
@@ -172,14 +179,16 @@ scene layout is used only at the Every wire level.
 3. **`link_bms.py`** (built; no tab uses it yet): the filters, focus (one step out), hidden-neighbour stubs, the selection's detail
    lines and the filtered wire schedule, as pure functions over the model (3.1), rendered to SVG by
    extending `link_system.render_svg`. No GTK; tested without a window.
-4. **The new System tab** (built) in KITT LINK: toolbar, drawing, detail panel, wire schedule, links in (2.5).
+4. **The new System tab** (built) in KITT LINK: toolbar, drawing, detail panel, wire schedule, "Go to System".
+   Not built yet: **Show in System** (2.5), clickable wires, and the **Sensors tab** and **Open in cirKITT**
+   buttons (2.2).
    It removes the Wiring tab (`--tab wiring` opens System), approved by the owner (2026-12-12). "Go to System"
    and "Focus here" always show both layers (`link_bms.jump`). Wire numbers, the live dotted lines and a key
    are drawn as on the old tabs. Every module KITT LINK imports is checked view-only (`ViewerImportTests`).
 5. **Every wire** detail level: cirKITT's pin-level places and wires, placed with `cirkitt_scene`'s
    geometry, coloured by `cirkitt_live.snapshot` (PR 93, now on main), filtered the same way.
 
-Each PR that changes KITT LINK is reported to Mom, who decides the version.
+Each PR that changes KITT LINK is reported to Ron, who decides the version.
 
 ## 6. Open questions
 

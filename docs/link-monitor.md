@@ -55,7 +55,8 @@ mode (or while a lap runs):
 
 The System tab draws `hardware/wiring/kitt-system.toml`. **It is a draft.** Items
 taken from KITT's firmware and BOM notes are drawn solid, but they have not been checked against
-the layout. Everything not known yet is a grey dashed **PLACEHOLDER**. Do not wire from it. Fill
+the layout. Everything not known yet is a **PLACEHOLDER**: its box is grey and dashed, and its line is
+dashed in its layer's colour (power red, logic blue). Do not wire from it. Fill
 in the placeholders in that file, then regenerate the drawings in `hardware/wiring/`:
 
 ```bash
@@ -116,7 +117,12 @@ board or another program.
   stub: click its label to show that device. A device with no power link recorded gets a dashed red
   **power ?**: its supply is not known, and nothing is guessed. (Leaving filtered items out is the
   default; drawing them faint instead is one setting, `link_bms.FILTERED_OUT`, for the owner to choose.)
-- **Show all** or Esc clears the filters. Changing anything on the toolbar ends "Focus here".
+- **Show all** clears the filters; the layer stays. Esc on the tab (also while typing in Find) clears the
+  filters and the selection. Changing anything on the toolbar ends "Focus here".
+- **A fault is never filtered away silently.** The line above the drawing starts with what the filters
+  leave out that needs attention, for example "Hidden by the filters: 1 FAULT (EX-CSB1)", also for stale
+  devices and those with no report yet; the line is red when a FAULT is hidden. A device drawn one step
+  out keeps its fault, stale or no-report text.
 - Each drawn line has its wire number (P1…, L1…, as on the old Wiring tab); a line whose board link KITT
   LINK does not see now is dotted; the key is in an empty corner of the drawing, or under it when none is.
 - The panel at the right: the device's tag, system, area, its units (inventory items, with stage;

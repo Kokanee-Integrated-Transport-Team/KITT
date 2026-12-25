@@ -94,6 +94,16 @@ class JoinTests(unittest.TestCase):
         self.assertIn("not read (a dependency is missing)", note)
         self.assertNotIn("not on this version", note)
 
+    def test_a_malformed_inventory_or_tag_row_never_raises(self) -> None:
+        with mock.patch.object(ki, "load", side_effect=lambda: ki.parse({"schema_version": 1, "items": 5})):
+            self.assertIn("inventory not read", bms.load_groups(SYSTEM).note)
+        fake = types.ModuleType("services.pi_services.kitt_tags")
+        fake.tag_rows, fake.areas = lambda: ["not a table"], dict
+        with mock.patch.dict(sys.modules, {"services.pi_services.kitt_tags": fake}):
+            g = bms.load_groups(SYSTEM)
+        self.assertIn("equipment tags not read", g.note)
+        self.assertEqual(len(g.units_of("fridge")), 6)                    # the inventory is still used
+
     def test_the_tag_registry_is_used_when_it_is_there(self) -> None:
         fake = types.ModuleType("services.pi_services.kitt_tags")
         fake.tag_rows = lambda: list(ROWS)
@@ -169,6 +179,31 @@ class FilterTests(unittest.TestCase):
         self.assertTrue(all(here in v.core for _l, here, _h in v.stubs))      # kept ones add no stubs
         known = bms.view(SYSTEM, g, bms.Filters(statuses=frozenset({ls.OK})), {"pi": ls.Health(ls.OK, "")})
         self.assertEqual(known.shown, ["pi"])                # Status may leave them out
+
+    def test_a_fault_the_filters_leave_out_is_announced(self) -> None:
+        g = groups()
+        health = ls.device_health(SYSTEM, {"csb1": ls.Health(ls.FAULT, "TRACK A OVERLOAD"),
+                                           "track:main": ls.Health(ls.FAULT, "TRACK A OVERLOAD"),
+                                           "mega": ls.Health(ls.STALE, "silent for 9 s"),
+                                           "pi": ls.Health(ls.OK, "")})
+        for f in (bms.Filters(kinds=frozenset({"sensors"})), bms.Filters(statuses=frozenset({ls.OK})),
+                  bms.Filters(find="fridge"), bms.Filters(systems=frozenset({"delivery"})),
+                  bms.Filters(focus="B3", layer="power"), bms.jump("fridge")):
+            v = bms.view(SYSTEM, g, f, health)
+            text = v.summary(f, g)
+            left_out = [d for d in SYSTEM.devices if d not in v.shown]
+            for state in bms.ATTENTION:
+                titles = [SYSTEM.devices[d].title for d in left_out if health[d].health == state]
+                self.assertEqual(v.hidden.get(state, []), titles, f)
+                for title in titles:
+                    self.assertIn(title, text)
+            self.assertRegex(text, r"^Hidden by the filters: [12] FAULT \(")
+            self.assertIn(SYSTEM.devices["csb1"].title, text)
+        everything = bms.view(SYSTEM, g, bms.Filters(), health)
+        self.assertEqual(everything.hidden, {})
+        self.assertNotIn("Hidden by the filters", everything.summary(bms.Filters(), g))
+        faults = bms.Filters(statuses=frozenset({ls.FAULT}))                # shown: not said to be hidden
+        self.assertNotIn("FAULT", bms.view(SYSTEM, g, faults, health).hidden_text())
 
     def test_without_tags_systems_and_areas_say_why_they_cannot_narrow(self) -> None:
         g = bms.join(SYSTEM, ITEMS, (), {}, "equipment tags not on this version yet: every device is Unassigned")
@@ -283,6 +318,26 @@ class DrawingTests(unittest.TestCase):
         self.assertTrue(f.active)
         self.assertFalse(bms.Filters(layer="power").active)
         self.assertIn("Focused on one device", v.summary(f, g))
+
+    def test_a_neighbour_keeps_its_fault_stale_or_no_report_text(self) -> None:
+        g = groups()
+        f = bms.jump("pi")
+
+        def box(live):
+            health = ls.device_health(SYSTEM, live)
+            svg = bms.render_svg(SYSTEM, g, f, bms.view(SYSTEM, g, f, health), health)
+            return svg.split('data-device="csb1"')[1].split("</g>")[0]
+
+        for state, text in ((ls.FAULT, "OVERLOAD"), (ls.STALE, "not visible"), (ls.WAITING, "no report")):
+            drawn = box({"csb1": ls.Health(state, text)})
+            self.assertIn(f'fill="{ls.EDGES[state]}">{text} · one step', drawn)
+        self.assertIn(">one step out", box({"csb1": ls.Health(ls.OK, "power ON")}))
+
+    def test_units_here_never_replaces_a_state_that_is_not_ok(self) -> None:
+        g = groups()
+        f = bms.Filters(focus="B3")                                          # one of the detectors is in B3
+        svg = bms.render_svg(SYSTEM, g, f, bms.view(SYSTEM, g, f))
+        self.assertIn(">PLACEHOLDER · 1 of 5", svg.split('data-device="detectors"')[1].split("</g>")[0])
 
     def test_a_jump_shows_both_layers(self) -> None:
         f = bms.jump("ir")
