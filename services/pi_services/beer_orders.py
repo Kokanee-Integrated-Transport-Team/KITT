@@ -114,9 +114,9 @@ class QueueError(ku.UserError):
 
 
 def for_label(category: str) -> str:
-    """The category as said after a name on the queue: "special guest, client", "our organisation";
+    """The category as said after a name on the queue: "special guest, client", "our organization";
     "" when not set."""
-    return {ku.MEMBER: "our organisation", ku.GUEST: "guest", ku.SPECIAL_GUEST: "special guest, client"}.get(
+    return {ku.MEMBER: "our organization", ku.GUEST: "guest", ku.SPECIAL_GUEST: "special guest, client"}.get(
         category, "")
 
 

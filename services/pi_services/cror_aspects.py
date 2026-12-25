@@ -16,7 +16,7 @@ The rules, in short:
   this move, every turnout on it is lined (sensed, D-249) in the wanted position, IR clear and route
   locked, every block up to the next signal is known clear, every district on the route is known live
   (D-412), and no conflicting signal is off.
-- Stale, missing, unknown, unrecognised or future-dated input counts as not met. Unknown counts as
+- Stale, missing, unknown, unrecognized or future-dated input counts as not met. Unknown counts as
   occupied (D-001), fouled (IR rule) and dead (D-412).
 - With every need met, the aspect comes from the route's speed (normal or Slow) and from what the next
   signal shows (table ``_TABLE``): 405, 409, 411, 431, 434 or 435.

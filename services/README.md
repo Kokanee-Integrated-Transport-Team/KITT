@@ -30,7 +30,7 @@ and microcontrollers. DecoderPro on the Pi is used only for programming decoders
 - **Sensor state**: Sensor gateway output topics are authoritative for normalized state.
 - **UI state**: KITT LINK reads from order service data and MQTT telemetry.
 
-## Startup & Runtime Behavior
+## Startup & Runtime Behaviour
 - Services are started via systemd units from `deploy/systemd/system`.
 - Each service can run stand-alone for development.
 - Services log to stdout for capture by journald.

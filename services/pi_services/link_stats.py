@@ -36,7 +36,7 @@ with a real time are bucketed, and nothing is spread or guessed:
 - a person's category is their category now (kitt_users.py); a deleted user's beers count for the
   office but get no row of their own, as on the leaderboards.
 
-The leaderboards can show one people category only (our organisation, guests, special guests (clients),
+The leaderboards can show one people category only (our organization, guests, special guests (clients),
 or not set: kitt_users.py); the tiles always count everyone, and ``by_category`` adds up each category.
 
 Nothing is invented: a figure with no source says so. Python 3.11 compatible. Standard library only.

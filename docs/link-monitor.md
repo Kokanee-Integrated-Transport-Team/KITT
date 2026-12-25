@@ -50,7 +50,7 @@ mode (or while a lap runs):
 | Tab | What it shows |
 |---|---|
 | **Test & routes** (developer mode) | Every route and automation under a descriptive name, the last route run, ★ quick-access pins; the supervised test lap in a terminal on the tab with a STOP LAP button; and a live readout of the CSB1 link, the Mega link and every sensor. |
-| **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organisation email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
+| **Users & totals** | **Add user…** at the top (it asks for a category); every user with their category, this week's and all-time beers, and a **Show** filter by category; select a user, then **Edit <name>** to rename, delete, set the category, save a member's organization email or correct a total (with a reason); the backups with **Backup now** and **Restore selected…**; the newest admin changes. |
 | **Roster** | The four locos: picture, ID, name, model, road, TYPE and priority; click one for its history and the write-ups. The same view as the read-only Roster window, plus the edit controls: a loco's train type, its own priority, and the priority of each type. |
 | **Cirkitt Designer** | Developer-mode tab, shown only in developer mode (D-217). Design: the pin-level wiring drawn with wire colours and gauges (zoom, pan, click for details) over the wire schedule. Simulate: the gauge and load checks and the electrical rules check. Build: wire list, cut list, BOM, netlist, and an export with printable labels. Edit draft: changes to the wiring as a draft (never the repository files), exported as a patch. LIVE: the wiring coloured by what KITT LINK hears, read only. Test: passive commissioning steps, stage changes kept in a test draft with a strict admin audit line and exported as a patch (`docs/cirkitt-designer.md`). |
 
@@ -461,7 +461,7 @@ it says so.
   "This week" starts on Monday at 00:00 local time for orders and corrections; the web app's weekly
   board is taken as the web app keeps it. Deleted users are left off the leaderboards but their beers
   stay in the total.
-- **People categories** (the owner, 2026-12-12): each saved user is **our organisation**
+- **People categories** (the owner, 2026-12-12): each saved user is **our organization**
   (`member`), a **guest**, a **special guest (client)** (`special_guest`), or **not set**. The
   category is an added field (`category`) on each user in `services/data/kitt_users.json`; older
   KITT LINK versions ignore it and keep it when they save. A user saved without one (by an older
@@ -581,10 +581,10 @@ after it is clicked, and hide again when another name is selected or **Done** is
   and still count in the grand total. Adding the same name again brings them back.
 - **Record a correction**: a number of beers (+ or -) and a reason, which is required. It is stored
   as a correction; orders are never rewritten.
-- **Set category**: our organisation, guest, or special guest (client). A special guest's beer
+- **Set category**: our organization, guest, or special guest (client). A special guest's beer
   orders are served before everyone else's. A user who stops being a member loses their
-  organisation email (the audit line keeps what it was).
-- **Organisation email**: members only; empty removes it. Kept only in `kitt_users.json` on the Pi.
+  organization email (the audit line keeps what it was).
+- **Organization email**: members only; empty removes it. Kept only in `kitt_users.json` on the Pi.
 
 **Add user…** asks for the category too. The **Show** picker above the table limits it to one
 category; the line under the totals adds up each category. Only admin mode sets a category (it

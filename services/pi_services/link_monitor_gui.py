@@ -39,8 +39,8 @@ routes tab (owner, 2026-12-12):
   both links and every sensor. While a lap runs, this tab stays shown in every mode, so STOP LAP stays
   in view;
 - Users & totals: Add user at the top (it asks for a category); a Show filter by people category; select
-  a user, then "Edit <name>" to rename or delete them, set their category (our organisation, guest,
-  special guest (client)), save a member's organisation email, or correct a total (recorded as a
+  a user, then "Edit <name>" to rename or delete them, set their category (our organization, guest,
+  special guest (client)), save a member's organization email, or correct a total (recorded as a
   correction, with a reason); backups (Backup now, Restore) and the
   newest admin changes. Every change goes to the audit log;
 - Roster: the same roster view as the read-only Roster window, with edit controls: a loco's train
@@ -1258,7 +1258,7 @@ def add_user_dialog(Gtk, window, users: ku.Users, by: str, allowed: Callable[[],
                 continue
             chosen = category.get_active_id()
             if not chosen:
-                note.set_markup(_span("Pick a category: our organisation, guest or special guest (client).",
+                note.set_markup(_span("Pick a category: our organization, guest or special guest (client).",
                                       BAD_RED, True))
                 continue
             if not allowed():          # admin mode may have re-locked while the dialog was open
@@ -2703,7 +2703,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     for value, label in lad.CATEGORY_FILTERS:
         stats_filter.append(value, label)
     stats_filter.set_active_id(lad.ALL_CATEGORIES)
-    stats_filter.set_tooltip_text("One people category only: our organisation, guests, special guests (clients), "
+    stats_filter.set_tooltip_text("One people category only: our organization, guests, special guests (clients), "
                                   "for the consumption peaks and the leaderboards. The tiles always count everyone.")
     stats_filter_row.pack_start(stats_filter, False, False, 0)
     stats_categories = Gtk.Label(xalign=0)
@@ -3213,7 +3213,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     user_store = Gtk.ListStore(str, str, str, str, str, str, str, str, bool)
     user_table = Gtk.TreeView(model=user_store)
     for index, heading in enumerate(("Name", "Category", "This week", "All time", "On orders", "Corrections",
-                                     "Organisation email", "Note")):
+                                     "Organization email", "Note")):
         renderer = Gtk.CellRendererText()
         column = Gtk.TreeViewColumn(heading, renderer, text=index)
         column.set_resizable(True)
@@ -3231,7 +3231,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     edit_title = Gtk.Label(xalign=0)
     selected_bar.pack_start(edit_title, False, False, 0)
     edit_user_button = Gtk.Button(label="Edit")
-    edit_user_button.set_tooltip_text("Shows rename, category, organisation email, record a correction and delete "
+    edit_user_button.set_tooltip_text("Shows rename, category, organization email, record a correction and delete "
                                       "for this user.")
     edit_user_button.set_no_show_all(True)
     selected_bar.pack_start(edit_user_button, False, False, 0)
@@ -3264,18 +3264,18 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
     for value, label in lad.category_choices():
         category_combo.append(value, label)
     category_button = Gtk.Button(label="Set category")
-    category_button.set_tooltip_text("Our organisation, guest, or special guest (client): a special guest's beer "
+    category_button.set_tooltip_text("Our organization, guest, or special guest (client): a special guest's beer "
                                      "orders are served before everyone else's. Logged.")
     edit_grid.attach(Gtk.Label(label="Category", xalign=0), 0, 2, 1, 1)
     edit_grid.attach(category_combo, 1, 2, 2, 1)
     edit_grid.attach(category_button, 3, 2, 2, 1)
     email_entry = Gtk.Entry()
-    email_entry.set_placeholder_text("organisation email (members only; empty removes it)")
+    email_entry.set_placeholder_text("organization email (members only; empty removes it)")
     email_entry.set_hexpand(True)
     email_button = Gtk.Button(label="Save email")
-    email_button.set_tooltip_text("Only a member of our organisation has an organisation email. Kept on the Pi "
+    email_button.set_tooltip_text("Only a member of our organization has an organization email. Kept on the Pi "
                                   "only. Logged.")
-    edit_grid.attach(Gtk.Label(label="Organisation email", xalign=0), 0, 3, 1, 1)
+    edit_grid.attach(Gtk.Label(label="Organization email", xalign=0), 0, 3, 1, 1)
     edit_grid.attach(email_entry, 1, 3, 2, 1)
     edit_grid.attach(email_button, 3, 3, 1, 1)
     edit_done_button = Gtk.Button(label="Done")
@@ -3435,7 +3435,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             return
         message = f"{name} is now {ku.category_label(category).lower()}."
         if had_email and category != ku.MEMBER:
-            message += " Their organisation email was removed (members only)."
+            message += " Their organization email was removed (members only)."
         email_entry.set_text(users.email(name))
         users_done(True, message)
 
@@ -3448,7 +3448,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
         except (ku.UserError, OSError) as exc:
             users_done(False, f"Email not saved: {exc}")
             return
-        users_done(True, f"Organisation email for {name} saved." if email else f"Organisation email for {name} removed.")
+        users_done(True, f"Organization email for {name} saved." if email else f"Organization email for {name} removed.")
 
     def backup_now_clicked(_button) -> None:
         if not admin_allowed(backup_note):
@@ -3527,7 +3527,7 @@ def run_gui(args, clock: Callable[[], float] = time.time, mono_clock: Callable[[
             widget.set_sensitive(can)
         member = can and next((r[1] for r in user_store if r[0] == name), "") == ku.category_label(ku.MEMBER)
         for widget in (email_entry, email_button):
-            widget.set_sensitive(member)            # an organisation email is for members only
+            widget.set_sensitive(member)            # an organization email is for members only
         add_user_button.set_sensitive(admin_on)
         # shown in admin mode (a --snapshot-admin picture draws them too, never usable); usable only in admin mode
         show = name is not None and admin_view()

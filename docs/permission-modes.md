@@ -99,7 +99,7 @@ TEST light; section 8, several laps at once) builds on this.
   automatic. Narrowed 2026-12-19 (D-241): only for a test that involves no other component (no fridge,
   lift or elevator), and each use waits for a warning and a typed reason, logged first.
 - **Before developer mode exists, the raw-command box must be tightened** (gaps 12-15): today any
-  command it does not recognise can be sent after CONFIRM, and several of those defeat the "never"
+  command it does not recognize can be sent after CONFIRM, and several of those defeat the "never"
   list. That is the first build step (section 7).
 
 **What the modes can and cannot protect against.** Every mode check lives in KITT LINK and the
@@ -187,7 +187,7 @@ pinned tests), not behind a mode check.
 | S16 | Turnout IR foul check (no reading = fouled) | throwing points under a train | `throttle_modes.py:396-398`; `right_of_way.py:747-751` | dry run | nobody, every mode. No sensors fitted, so every KITT throw is refused | refusal shown |
 | S17 | Turnout interlock (turnout's block must be free) | throwing under a train | `throttle_modes.py:399-405` | dry run | throttle debug (always off there); full control with the password again | throttle audit |
 | S18 | Semi-auto speed zones (`automation.toml`) | speed where it is locked | `throttle_modes.py:116-120`; `kitt/layouts/oval-4x8/automation.toml:12-19` | dry run | debug ignores zones (`throttle_modes.py:124`) | n/a |
-| S19 | Raw-command tiers: allowed / CONFIRM / blocked | dangerous CSB1 commands | `throttle_modes.py:207-237`, `classify_raw` `:303-323`. **Anything not recognised goes to CONFIRM** (`:323`), not to blocked | dry run | throttle debug for allowed and CONFIRM tiers; blocked tier: nobody (but see gap 12) | throttle audit |
+| S19 | Raw-command tiers: allowed / CONFIRM / blocked | dangerous CSB1 commands | `throttle_modes.py:207-237`, `classify_raw` `:303-323`. **Anything not recognized goes to CONFIRM** (`:323`), not to blocked | dry run | throttle debug for allowed and CONFIRM tiers; blocked tier: nobody (but see gap 12) | throttle audit |
 | S20 | Dispatcher permanent and transient refusals (P1-P7, T1-T7), live sign-off | unsafe dispatch | `dispatcher.py:207-262`, `:278-310` | live refused (no store yet) | nobody (live dispatch cannot run today) | Python log |
 | S21 | One program owns the CSB1 port | two programs talking at once | `prog_reader.py:250-252` (`exclusive=True`); lap start refused while held `link_debug.py:152-160` | live | **partly enforced:** the lap does not set `TIOCEXCL` (`lap_scheduler.py:680-682`); `flock` is advisory (`dccex_serial.py:219-223`), so a non-KITT program can share the port | n/a |
 | S22 | Order limits: max 24, fridge rules, never a driven beer train | wrong orders | `beer_orders.py:62`, `:255-275`, `:324-328`, `:517-548` | live (records) | nobody | queue log |
@@ -225,7 +225,7 @@ None of these is fixed by this design. Each is a candidate follow-up (section 7 
     interlock covers a reserved route (the code checks only the turnout's block); `docs/SAFETY.md`
     "ambiguous sensor state defaults to STOP" disagrees with UNKNOWN by hand (owner 2026-12-11).
 12. **The raw-command CONFIRM tier defeats the "never" list.** Anything `classify_raw` does not
-    recognise goes to CONFIRM (`throttle_modes.py:323`). Checked against the CSB1 firmware source
+    recognize goes to CONFIRM (`throttle_modes.py:323`). Checked against the CSB1 firmware source
     (DCC-EX 5.6.6, `DCCEXParser.cpp`), these then go out after typed CONFIRM:
     - `<z 100>` (lowercase: the block `^<Z \d` is case-sensitive) drives a CSB1 pin directly;
     - `<D SERVO …>`, `<D ANOUT …>` move servos, i.e. points, with no IR check;

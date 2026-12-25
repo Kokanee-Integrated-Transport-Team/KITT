@@ -16,11 +16,11 @@ Files (all in services/data, on the Pi only; none of them is in git):
   number of beers.
 
 Categories (the owner, 2026-12-12): every saved user may have a ``category``: ``member`` (our
-organisation), ``guest`` or ``special_guest`` (a client). It is an added field on each user in
+organization), ``guest`` or ``special_guest`` (a client). It is an added field on each user in
 kitt_users.json; a user without it (any user saved by an older KITT LINK, a name added while ordering
 or from the terminal) is "not set" until an admin picks one. Only an admin sets it, on the Users &
 totals tab, behind Edit (admin mode; there is no terminal command for it, since it sets queue
-priority); it is logged. A member may have an organisation ``email`` (also an added
+priority); it is logged. A member may have an organization ``email`` (also an added
 field, on the Pi only); a user who stops being a member loses it. A special guest's beer orders are
 served before everyone else's (beer_orders.py). Names on orders that are not saved users (web app
 orders) count as "not set". Older KITT LINK versions ignore both fields and keep them when they save.
@@ -86,7 +86,7 @@ MAX_EMAIL = 254
 # People categories (the owner, 2026-12-12). NOT_SET is a user with no category yet.
 MEMBER, GUEST, SPECIAL_GUEST, NOT_SET = "member", "guest", "special_guest", ""
 CATEGORIES = (MEMBER, GUEST, SPECIAL_GUEST)
-CATEGORY_LABELS = {MEMBER: "Our organisation", GUEST: "Guest", SPECIAL_GUEST: "Special guest (client)",
+CATEGORY_LABELS = {MEMBER: "Our organization", GUEST: "Guest", SPECIAL_GUEST: "Special guest (client)",
                    NOT_SET: "Not set"}
 _EMAIL = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s.]+")
 
@@ -300,11 +300,11 @@ def check_category(category: object) -> str:
         return SPECIAL_GUEST
     if text in ("organisation", "organization", "our_organisation", "our_organization"):
         return MEMBER
-    raise UserError("The category must be our organisation (member), guest or special guest (client).")
+    raise UserError("The category must be our organization (member), guest or special guest (client).")
 
 
 def check_email(text: object) -> str:
-    """An organisation email to save ("" clears it). Raises UserError."""
+    """An organization email to save ("" clears it). Raises UserError."""
     email = _tidy(text)
     if not email:
         return ""
@@ -378,7 +378,7 @@ class UserTotal:
     registered: bool = True   # False: a name on orders (for example from the web app) not in the registry
     user_id: str = ""
     category: str = NOT_SET   # member, guest, special_guest, or NOT_SET (an unsaved name is NOT_SET too)
-    email: str = ""           # a member's organisation email, if an admin saved one
+    email: str = ""           # a member's organization email, if an admin saved one
 
 
 @dataclass
@@ -653,14 +653,14 @@ class Users:
         return category_of(next((u for u in self._active(self.load()) if key(u["name"]) == wanted), None))
 
     def email(self, name: str) -> str:
-        """A member's organisation email ("" if none, or not a member)."""
+        """A member's organization email ("" if none, or not a member)."""
         wanted = key(name)
         user = next((u for u in self._active(self.load()) if key(u["name"]) == wanted), None)
         return _tidy(user.get("email")) if category_of(user) == MEMBER else ""
 
     def set_category(self, name: str, category: str, by: str) -> str:
         """Admin: set a saved user's category; returns it. A user who stops being a member loses their
-        organisation email (the audit line keeps what it was)."""
+        organization email (the audit line keeps what it was)."""
         by = self._need_by(by)
         category = check_category(category)
         data = self.load()
@@ -678,13 +678,13 @@ class Users:
         return category
 
     def set_email(self, name: str, email: str, by: str) -> str:
-        """Admin: save (or, with "", remove) a member's organisation email; returns it. Only members."""
+        """Admin: save (or, with "", remove) a member's organization email; returns it. Only members."""
         by = self._need_by(by)
         email = check_email(email)
         data = self.load()
         user = self._saved_user(data, name)
         if category_of(user) != MEMBER:
-            raise UserError(f"Only a member of our organisation has an organisation email; {user['name']} is "
+            raise UserError(f"Only a member of our organization has an organization email; {user['name']} is "
                             f"{category_label(category_of(user)).lower()}.")
         old = _tidy(user.get("email"))
         if email == old:
