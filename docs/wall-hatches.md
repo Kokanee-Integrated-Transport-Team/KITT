@@ -1,5 +1,35 @@
 # Wellness room wall hatches: command, interlock, obstruction, power loss and a test oval stand-in
 
+> **Status, 2026-12-25 (revision 8): the motorized hatch design for Phase 1, not yet approved to build.**
+> Nothing here is built, bought, powered or cut. This revision is a short update after Ron's answer on this PR
+> (comment 8075238885, `review/hatches-2026-12-25/review-of-pr-267.md` on `coordination`). The body below is
+> revision 7; a new pull request rewrites it as the only hatch design, with opening sizes, forces with numbers,
+> drawings and a bench test plan. What has changed since revision 7:
+> - **Phase 1.** The hatches are in Phase 1, the wellness room loop (D-733, which replaces the order of D-712).
+> - **Motors from the start** (D-795, confirming L6 of D-522). The hand-pulled first version is dropped, and this
+>   note leads for the hatch: opening, panel, frame, forces, drawings and hatch tests. Ron's lift and hatch design
+>   and stop design (`review/lift-and-hatch-design-2026-12-25.md`, `review/emergency-stop-design-2026-12-25.md`)
+>   keep the wiring, relay and pin names, stops and resets. No motor runs before the bench emergency stop is built
+>   and tested (D-756).
+> - **Walls not fire-rated.** The host confirmed that the wellness room walls are not fire-rated (D-792). Section 2.9
+>   is closed on that point.
+> - **Reset stage (proposed).** Ron proposes a bought safety relay in place of the KR, KM and TE reset stage of 2.7
+>   item 2. No more work is done on that stage; it stays in the body as the fallback until the owners decide. The
+>   safety relay type is not chosen.
+> - **Hatch 2 takes two tracks (proposed).** About 95 mm (3 3/4 in) apart at the panel, with the turnout moved
+>   0.17 m (7 in) towards B (estimates). The tracks keep spreading inside the wall. Section 1's "one track" is out
+>   of date.
+> - **Approach beams (D-702 (3), proposed).** No separate task for now: in Phase 1 all track is dead while a hatch is
+>   not proven open, and that stops a pushed train too. The owners still have to agree.
+> - **People in the room while trains run** (D-751). A shut hatch stops the trains; people do not. See the hand
+>   protection note in 2.2.
+> - **Headroom at hatch 1.** The track supports draft (PR #289, not measured) puts the beam 25 mm (1 in) lower than
+>   the records: rail to beam 291 mm, not 316. The two headroom cases of section 1 become about **191 or 291 mm**
+>   (7 1/2 or 11 1/2 in).
+> - **Car outline.** A loaded car is about 66 mm (2 5/8 in) wide and 80 mm (3 1/8 in) high with the can on its side
+>   (D-671 (3); estimate until measured, D-644).
+> - **Force condition 4** now counts friction in the push needed to open a shut panel (section 3 item 3).
+
 Task `R-wall-hatch` (issue #253, packet `family/R-wall-hatch.md` on `coordination`, D-502). SAFETY research and
 design note. **Nothing here is built, bought, powered or cut** (D-215 as amended by D-451, D-481). Ron reviews;
 the owner decides. This note feeds the owner's questions Q-155 (command and interlock path) and Q-156
@@ -21,7 +51,8 @@ below). "Audit" means the physical connection audit in `system-review.md` on
 a6d956c (`revH/README.md`, `revH/pcb/board.py`) and in the audit rows they cite; this note did not re-read the
 board files.
 
-**Phase.** The full-size layout has three phases; the hatches belong to phase 2, the wellness room (D-712).
+**Phase.** The full-size layout has three phases; the hatches belong to Phase 1, the wellness room loop (D-733,
+which replaces the order of D-712).
 
 **Two-way running (D-701, D-702), not yet designed here.** D-701 has every part of the layout, hatches included,
 driven by trains in either direction; going the other way means the train runs in reverse with the cars leading,
@@ -35,8 +66,8 @@ under D-701:
 - D-702 (3) answers that with a break beam on each side of each hatch that sees the front of a train whatever
   leads and cuts the whole approach section when the hatch is not proven open, and with resistive wheelsets on
   all cars. Rev H has no free input (2.6), so the beams would have to act in hardware on their own approach relays
-  beside K4a and K4b, with their own reset rule. Their design, and whether it belongs in this note or its own task,
-  is asked of Ron in the PR.
+  beside K4a and K4b, with their own reset rule. Ron answered (2026-12-25): no separate task for now; in Phase 1
+  all track is dead while a hatch is not proven open, which stops a pushed train too (owners to agree).
 - The tests and the stand-in (2.8) cover one side and the loco leading; each S test needs both sides, and a
   cars-leading case once a loco is approved for reverse (D-702 (1)).
 - D-699 (a proposal) and D-703 (reversing section) are not applied: if D-699 is agreed, the reverser parts of this
@@ -105,7 +136,7 @@ principles, not as compliance claims.
 
 | Standard and scope | What it says (as read) | How it is used here |
 |---|---|---|
-| US 16 CFR part 1211 (incorporates UL 325); automatic **residential garage door** operators | 1211.7(b)(1)(i): the inherent entrapment system "shall initiate reversal of the door within 2 seconds of contact with the obstruction". 1211.7(b)(7)(i): applies to an operator that measures or monitors the **actual position** of the door (in increments of 1 inch or less, as Ron's re-check read it). 1211.7(b)(8)(i): for an operator that does **not**, reversal when the lower limit is not reached within 30 s of the start of the close. 1211.8(a): an external photoelectric or edge sensor makes the door reverse and return to "the fully open position", with no time in seconds. 1211.8(c): the operator monitors an external device "at least once during each close cycle"; on an open or short circuit in its wiring a closing vertical door opens, and a **horizontally sliding door shall not move** in either direction | (b)(1)(i): reverse on **contact** within 2 s (test H4). (b)(8)(i): source for the close time-out; the hatch has only two end switches, so it is the non-monitoring kind, and 30 s is an upper bound that the hatch's much shorter timer stays under. The end-switch plausibility check is this note's own reasoning, not (b)(7)(i). 1211.8(a): reverse to fully open on a sensor trip (test H3, no time from the source). 1211.8(c): source for checking the curtain and edge every close. For a wiring fault this note chooses **reopen** for both a rising and a sideways panel, on D-482's reasoning, not on 1211.8(c). Read at [16 CFR 1211.7](https://www.law.cornell.edu/cfr/text/16/1211.7) and [1211.8](https://www.law.cornell.edu/cfr/text/16/1211.8) through summarising fetches; the amendment at 91 FR 68459 (2026-10-30) was not read |
+| US 16 CFR part 1211 (incorporates UL 325); automatic **residential garage door** operators | 1211.7(b)(1)(i): the inherent entrapment system "shall initiate reversal of the door within 2 seconds of contact with the obstruction". 1211.7(b)(7)(i): applies to an operator that measures or monitors the **actual position** of the door (in increments of 1 inch or less, as Ron's re-check read it). 1211.7(b)(8)(i): for an operator that does **not**, reversal when the lower limit is not reached within 30 s of the start of the close. 1211.8(a): an external photoelectric or edge sensor makes the door reverse and return to "the fully open position", with no time in seconds. 1211.8(c): the operator monitors an external device "at least once during each close cycle"; on an open or short circuit in its wiring a closing vertical door opens, and a **horizontally sliding door shall not move** in either direction | (b)(1)(i): reverse on **contact** within 2 s (test H4). (b)(8)(i): source for the close time-out; the hatch has only two end switches, so it is the non-monitoring kind, and 30 s is an upper bound that the hatch's much shorter timer stays under. The end-switch plausibility check is this note's own reasoning, not (b)(7)(i). 1211.8(a): reverse to fully open on a sensor trip (test H3, no time from the source). 1211.8(c): source for checking the curtain and edge every close. For a wiring fault this note chooses **reopen** for both a rising and a sideways panel, on D-482's reasoning, not on 1211.8(c). Read at [16 CFR 1211.7](https://www.law.cornell.edu/cfr/text/16/1211.7) and [1211.8](https://www.law.cornell.edu/cfr/text/16/1211.8) through summarizing fetches; the amendment at 91 FR 68459 (2026-10-30) was not read |
 | EN 12453:2017; power operated doors, gates and barriers in reach of persons, **primarily for vehicular use** | The UK HSE describes the force limits as "basically 400 N for crushing and 1400 N for impact", as maxima | An upper bound only; the full table was not read (paid standard) ([HSE bulletin](https://hse.gov.uk/safetybulletins/revision-standards-powered-doors.htm)) |
 | ANSI/BHMA A156.19 (2026 edition current); **power assist and low energy power operated swing doors** | 15 lbf (67 N), 1 in from the latch edge, as the force required to prevent a **stopped** door from opening or closing | A holding-force figure, **not** a crush limit, and for swing doors, not sliding or rising panels ([BHMA summary](https://buildershardware.com/ANSI-BHMA-Standards/Hardware-Highlights/A15619-2026-Power-Assist-and-Low-Energy-Power-Operated-Doors)) |
 | ISO 13854; **safety of machinery**, minimum gaps to avoid crushing (crushing only) | A gap of at least **25 mm** for a finger and **100 mm** for a hand, wrist or fist | What gap avoids crushing. Read from the 1996 edition's table; the 2017 edition replaced it and was not read ([ISO 13854:1996 sample](https://cdn.standards.iteh.ai/samples/22598/44d1054ccf4f41e1adefb8020dbaaa13/ISO-13854-1996.pdf)) |
@@ -123,6 +154,13 @@ principles, not as compliance claims.
    figures (section 3 item 3, force budget).
 5. A closing edge cannot keep ISO 13854's 25 mm finger gap, so the force limit, the curtain, the contact edge and
    the release are the protection there, not the gap.
+
+**People in the room while trains run (D-751).** Trains may run with people in the wellness room, so nothing in this
+note may assume the room is empty. The panel's protection (curtain on each face, contact edge, 20 N figure, release,
+pocket guard) already works with a person at either face, and the person at a switch cannot see a hand on the other
+side of the wall, so the 20 N figure must hold on both faces and also when the program or the motor board fails.
+**Not covered yet:** a hand reaching into an open opening while a train passes through it. The curtains stop the
+panel, not the train. This is for the rewrite and the owners (reasoning).
 
 **How an obstruction is detected** (reasoning, on the sources named):
 
@@ -288,7 +326,7 @@ limits how often a faulty firmware could retry.
 - **Link to the Pi:** at 8.6 m and 7.7 m the J5 link is beyond one USB segment, so the USB-to-serial adapter sits at
   the board with a short J5 lead and a station hub is fed through an active repeater, or the enclosure moves, or a
   station bus is chosen (audit PA-16; D-501; PAQ-6 parked under Q-184). The hatch's safety does not use the link.
-- **Power-up:** de-energised, the hatch is open, K4a and K4b are **latched off** and the trip and run-out latches
+- **Power-up:** de-energized, the hatch is open, K4a and K4b are **latched off** and the trip and run-out latches
   come up **set** (2.7, section 3 item 4). The hatch does not move after
   power-up or RESET until the Pi has confirmed the train state (D-510 (2)), and reads UNKNOWN until both positions
   are read (BOD 6.4).
@@ -329,7 +367,7 @@ Consequences (reasoning):
 2. **K4 latches off; it comes back only by a person** (S267-D-1, S267-P-1; R267-D-05, R267-P6). There is one
    cut-out relay per side of the hatch, **K4a** and **K4b** (section 3 item 8; S267-P-6); in this note a bare
    "K4" means both together. Each is a self-holding
-   (seal-in) relay whose de-energised state is off. Their common coil chain runs through the e-stop supply, the
+   (seal-in) relay whose de-energized state is off. Their common coil chain runs through the e-stop supply, the
    OPEN-A and OPEN-B NO contacts, the CLOSED NC contact and the CLOSE request stage's NC contact (S267-D-4); each
    relay then has its own seal-in contact. So both **drop** whenever OPEN is lost on either switch, a CLOSE request
    is accepted, an e-stop is pressed or the hatch's 24 V is lost, and they **stay off** until a person's reset:
@@ -518,10 +556,10 @@ Two stages, each waiting for the power rules (D-215, D-451) and, for any loco, D
 
 ### 2.9 The wall
 
-The record says W1 is **not rated** (D-546 (5): "D-399's 'rating known' reads as not rated"), so on the record no
-separation is breached. If either wall proves to be rated, a spring-open hatch is not acceptable in it: the opening
-would need a listed closure that fails closed, and this design would have to change (reasoning; packet item 9). The
-cable holes through the fixed frames are the only firestop item. The owner **disregarded** the landlord consent and
+The record says W1 is **not rated** (D-546 (5): "D-399's 'rating known' reads as not rated"), and the host has
+confirmed that neither wellness room wall is fire-rated (D-792). So no separation is breached and a spring-open
+hatch is acceptable in both walls; the earlier condition for a rated wall falls away, and the cable holes through
+the fixed frames need no firestop. The owner **disregarded** the landlord consent and
 code consultant question (D-546 (4)) and engaged no structural engineer for this scope (D-546 (2)), so the design
 states how the frames are fixed and who checks them. Wall backing is not in the fit-out (D-542). Nothing is cut
 under this task.
@@ -570,8 +608,10 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
    3. Edge force, at every x: F_c - F_s,min <= F_lim (conservative, friction ignored). With 2, this leaves the
       window F_s + F_f + F_seal + F_sw < F_c <= F_lim + F_s,min, so friction, seal and switches together must stay
       well under F_lim; a constant-force spring makes the window widest.
-   4. Holds closed: F_m > F_s(CLOSED) + F_seal, and F_m - F_s(CLOSED) <= F_hold, so a person can push the panel open
-      against the energised magnet.
+   4. Holds closed: F_m > F_s(CLOSED) + F_seal, and F_m + F_f + F_d - F_s(CLOSED) <= F_hold, so a person can push
+      the panel open against the energized magnet. Friction and detent resist the push, so they are counted
+      (Ron's review, 2026-12-25); this assumes the driver is disabled at CLOSED, or the clutch slip force F_c takes
+      the place of F_d. The seal force is left out of the push as a margin, since it helps the panel open.
    5. Opening: edge force at or under F_open and speed at or under v_open, by a rotary damper or a constant-force
       spring with a damper (UNVERIFIED). The pulleys, spring and damper are guarded, and so is the **pocket mouth**
       where the opening panel draws back into the frame (a brush or a guard lip), because the panel opens without
@@ -630,7 +670,7 @@ section sets what it must do. Every named part is UNVERIFIED until its datasheet
      and then starts the close, in the order above. Firmware does not retry by itself (2.4). So a hand that moves away, or a curtain that clears as the panel
      reopens, does not let the panel close on it again; a faulty firmware can at most start one fresh, fully gated
      close per hold-off. The owner may instead want every trip to need a person's reset (owner question 4).
-   - **Holding magnet, energise-to-hold** (R267-D-04, R267-P3, R267-P4): at CLOSED a small electromagnet on the
+   - **Holding magnet, energize-to-hold** (R267-D-04, R267-P3, R267-P4): at CLOSED a small electromagnet on the
      frame holds the panel on its hard stop. Its feed runs through the safety-circuit supply (so the e-stop drops
      it), the CLOSED NO contact and a **NO contact of K3**. K3 is held in by a hardware watchdog (a retriggerable
      one-shot or charge pump) that needs **continuous pulses** from Rev H LED output 2, and K3's coil chain also runs
@@ -754,7 +794,7 @@ motor run, and the yes of the person at the hardware; S tests with a locomotive 
 | H12 | Make both positions at once. Then stick OPEN-A made and jam the panel part-way, and press the reset button; repeat with OPEN-B stuck | FAULT (IN1 and IN5 disagree, or OPEN and CLOSED together); K4a and K4b do not pick up on the reset, because the other OPEN switch is open; no train let in |
 | H13 | Power up with the panel held part-way | No motion until the Pi confirms the train state (D-510 (2)); UNKNOWN until both positions read; K4a and K4b latched off; trip and run-out latches set |
 | H14 | Rising panel only: remove one spring or cord, then the other, with the panel open, a test object of the agreed stiffness under the edge | The second member or the arrester holds the panel; peak force on the object at or under F_lim; FAULT |
-| H15 | Opening force and speed at the leading edge, the pulleys and the pocket mouth; force to push the panel open against the energised magnet, from each side | At or under F_open, v_open and F_hold; no exposed pinch point |
+| H15 | Opening force and speed at the leading edge, the pulleys and the pocket mouth; force to push the panel open against the energized magnet, from each side | At or under F_open, v_open and F_hold; no exposed pinch point |
 | H16 | After a normal close, with the hatch then opened and OPEN proven and K4 not reset: reset Rev H; hold it in reset; power-cycle its logic with the safety circuit's 24 V on; drive the fan output and LED output 2 on and off by a test lead, with LED output 1 (CLOSE) held low throughout so no close can start (S267-D-1, S267-P-1). Then, with the lamp lit, press the button and tape it down at that press (a person's reset); keep it taped through, in this order, a full close and open, a timer run-out, a fresh CLOSE edge after the hold-off, an e-stop press and release, and a 24 V loss and return; then release it, wait for the ready lamp and press once. Repeat the taped part with the button's NC contact bridged (bridge fitted with the e-stop pressed, tape at a valid press). Separately, a power-up case: tape the button with the e-stop pressed, then release the e-stop (N267-1, N267-6, N267-12) | Rev H part: K4a and K4b stay off every time; only a press once the ready lamp has lit picks them up. Taped: one pick-up at the taping press and none after; after the run-out the latch stays set, shown by a fresh CLOSE edge after the hold-off not starting the timer (IN4 does not change); after release and the lamp, one press picks them up. NC bridged: the same, with KM's indicator lit at each chain completion and the ready lamp never lit again after the taping press. Power-up case: the lamp never lights and K4a and K4b stay off |
 | H17 | Fit, move and remove every test lead and test switch only with the e-stop pressed. First fit a timed test switch in the CLOSED NC lead of K4's chain and a variable supply on the safety 24 V; every timed break and dip below is made with them. Measure, at KM's NC contact with a scope and KM's indicator fitted, t_KM,pick (at the nominal supply and with N0 at V_TE) and t_KM,rel; measure T_TE, t_TE,reset and the voltage at which TE stops being held at zero against KM's must-operate voltage. Then measure t_TE,det, as the shortest single break in TE's feed that restarts TE, and check that a dip of N0 below V_TE of that length also restarts it. Fit an open test switch across one button NO contact; release the e-stop, reset normally, and close the switch across the contact only while K4a and K4b are both in and the lamp is off. For the run-out-clear contact, then run a timer run-out. With each of the three contacts in turn: for contacts a and b, a close and open, and (b) trip a curtain mid-close, hold CLOSE past the hold-off with the panel back at OPEN, drop it (no close starts with the run-out latch set, so not for the third); (a) with OPEN proven past the hold-off, send a CLOSE edge with a curtain blocked (KM's indicator goes out, showing it was accepted), hold it, drop it; (c) reset Rev H while it holds an accepted CLOSE at OPEN; (d) open the timed switch in 1 ms steps up to twice t_KM,rel, then for 200 ms and 2 s; a chatter of 2 ms open and 2 ms closed for 2 s; then, after a break longer than t_KM,rel, a chatter at duty cycles that keep KM out (its indicator dark), with open times stepped down from t_TE,reset to t_TE,det, each run for longer than T_TE; repeated dips of N0 below V_TE, each of t_TE,det, at the same duty cycles and for longer than T_TE; a supply dip held below KM's release voltage for longer than T_TE, then restored; an e-stop press and release; a 24 V loss and return. Separately, a power-up case: fit a lead across one contact with the e-stop pressed and release it. Then, with no switch or lead: repeat (a) to (c) and the timed breaks and time the ready lamp after each; hold KM in by hand and press after waiting; disconnect KM's coil and press (N267-4, N267-6, N267-10, N267-12, N267-13) | Figures: t_TE,reset at most half of t_KM,rel; T_TE at least ten times t_KM,pick at V_TE and 0.5 to 2 s; TE held at zero below V_TE, with KM's coil then above its must-operate voltage. t_TE,det within its required figure. Chatter with KM out and open times down to t_TE,det, and repeated dips below V_TE of t_TE,det: the ready lamp never lights. A dip below V_TE of t_TE,det restarts TE. Switch or lead closed: the ready lamp never lights, K4a and K4b stay off after each case, and for the run-out-clear contact the latch stays set (a fresh CLOSE edge after the hold-off does not start the timer; IN4 unchanged). No switch or lead: after a break shorter than KR's drop-out delay the lamp stays lit; after a longer break, and after (a) to (c), the lamp goes out and lights again a full T_TE after the chain is complete, never sooner. KM held in: the lamp stays off and the press does nothing. KM coil off: the lamp lights and the press does nothing |
 | S1 | Hatch flap not OPEN; start the leg route | Route refuses or holds before the section |
