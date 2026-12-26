@@ -1,0 +1,124 @@
+{
+ "job": "compare-layouts-3",
+ "title": "Layouts of Phase 3 that are still in question",
+ "version": "2821fddc-97e9",
+ "updated": "2026-12-26 12:49 UTC",
+ "state": "finished: the most runs that were planned (360 per set-up and kind of order)",
+ "runs": 5400,
+ "simulated_hours": 4959.0,
+ "processor_hours": 9.21,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "one": {
+   "kind": "one",
+   "n": 3
+  },
+  "four": {
+   "kind": "burst",
+   "n": 4
+  },
+  "h10": {
+   "kind": "rate",
+   "perH": 10,
+   "hours": 2
+  }
+ },
+ "table": [
+  {
+   "setup": "as drawn",
+   "runs": 1080,
+   "beers": 9617,
+   "middle_min": 3.43,
+   "slow_tenth_min": 10.9,
+   "held_pct": 8.9,
+   "long_trains_km_per_hour": 21.7,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 1080,
+    "mid": 1.5,
+    "low": -0.7,
+    "high": 3.7
+   }
+  },
+  {
+   "setup": "no siding at C",
+   "runs": 1080,
+   "beers": 9617,
+   "middle_min": 3.67,
+   "slow_tenth_min": 10.88,
+   "held_pct": 8.6,
+   "long_trains_km_per_hour": 21.86,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 1080,
+    "mid": 1.8,
+    "low": -0.4,
+    "high": 4.0
+   }
+  },
+  {
+   "setup": "short leg",
+   "runs": 1080,
+   "beers": 9617,
+   "middle_min": 3.5,
+   "slow_tenth_min": 10.78,
+   "held_pct": 7.1,
+   "long_trains_km_per_hour": 20.08,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  },
+  {
+   "setup": "no north siding",
+   "runs": 1080,
+   "beers": 9612,
+   "middle_min": 5.4,
+   "slow_tenth_min": 12.7,
+   "held_pct": 12.9,
+   "long_trains_km_per_hour": 18.13,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 1,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 1080,
+    "mid": 61.7,
+    "low": 54.7,
+    "high": 69.1
+   }
+  },
+  {
+   "setup": "no south siding",
+   "runs": 1080,
+   "beers": 9598,
+   "middle_min": 4.23,
+   "slow_tenth_min": 11.3,
+   "held_pct": 8.0,
+   "long_trains_km_per_hour": 21.09,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 1,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 1079,
+    "mid": 22.4,
+    "low": 18.0,
+    "high": 27.1
+   }
+  }
+ ],
+ "first_seed": 5630000
+}
