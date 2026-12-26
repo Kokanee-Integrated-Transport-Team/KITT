@@ -5,7 +5,7 @@ Design on paper, 2026-12-25 (D-720), on the phases of D-733 and D-739 (wellness 
 must check the load calculation before anything is fixed (D-552).
 
 **All quantities are provisional.** The layout may still change: the leg TB beside the wellness room is being
-studied (D-791, D-793), and the turnout move at hatch 2 is proposed, not decided.
+studied (D-791, D-793), and the track layout at hatch 2 is still open (D-819).
 
 ## One-Page Summary: Track Supports
 
@@ -35,13 +35,29 @@ constructed or tested. Quantities are provisional, because the layout may still 
   treated as hazardous and is not to be disturbed.
 
 **Prefabrication**
-- Steel first, then 12 numbered shelf pieces, up to 1.85 m (6 ft) long, with track and wiring tested on a bench.
+- Steel first, then 13 numbered shelf pieces, up to 1.85 m (6 ft) long, with track and wiring tested on a bench.
 - Phase 1 has 11 supports and 52 anchors in the beams, in holes at most 60 mm (2 3/8 in) deep.
 
 **Calculated strength**
 - Carries its own weight, the trains and one person hanging from the edge.
-- Highest steel stress is 91 % of the design limit, at the shelf end beside the second hatch.
+- Highest steel stress is 91 % of the design limit, at the shelf end beside the second hatch. It falls
+  to 77 % if the turnout there is placed outside the wall; that choice is open.
+- The person decides the steel size, not the earthquake. No lighter version is recommended.
 - The seismic force is an assumed high value, to be replaced by the value for the site.
+
+**Material and price**
+
+| | Phase 1 | Phase 2, added |
+|---|---|---|
+| Supports and anchors | 11 and 52 | 10 and 64 |
+| Steel | 92 m (302 ft) | 86 m (282 ft) |
+| Shelf | 16 m (53 ft) | 20 m (65 ft) |
+| Priced parts, steel rails as drawn | $9,219 | $8,845 |
+| Priced parts, lower-priced rail of the same size | $4,929 | $4,984 |
+
+- Canadian dollars, shop prices of 2026-12-26, before tax and shipping. **This is not the full cost.** Anchors,
+  labour, drilling, surveys and the engineer's check are not known yet.
+- The lower-priced rail is slightly stronger by calculation, but its maker's rating is still needed.
 
 **Outstanding**
 1. **Urgent:** the new walls are not yet constructed. The two hatch openings, the later opening in the kitchen wall
@@ -82,7 +98,7 @@ drawing readings, about +/- 50 mm). The track positions come from the layout map
 
 | Leg | Main design | Reason | Fallback |
 |---|---|---|---|
-| Lounge, west side of the Phase 1 loop | R1 to R4 between beams 7 and 8 | The leg runs between two beams | Brackets on the new wellness wall, on backing |
+| Lounge, west side of the Phase 1 loop | R1 to R4 between beams 7 and 8 | The leg runs between two beams | None. The new wellness wall is about 1.0 m away, too far for brackets |
 | North side, through hatch 1 | R1 in the lounge; H1 under beam 8 in the room | The wall stands under beam 8, so only part of the beam is free | Brackets on the new wall, with backing |
 | Wellness room east side | R5 to R7 between beams 8 and 9 | The existing east wall borders the next suite and needs no fixing in this design | Brackets on the east wall, only with written agreement |
 | Outside hatch 2 | R8 (wide frame, two tracks), H2, H3 | Crosses beams 7 and 8 | Backing in the wellness south wall |
@@ -166,14 +182,16 @@ checked**. If none does, use more anchors, not deeper holes.
 
 ## 5. First prefabrication package, Phase 1
 
-Provisional counts, not an order. They change if the leg TB is added or the turnout stays where it was. All
+Provisional counts, not an order. They change if the leg TB is added. R8, the 290 wide shelf end and the 91 % depend
+on the track layout at hatch 2, which is still open (D-819). Material list and prices for all phases:
+[materials-and-prices.md](track-supports/materials-and-prices.md). All
 lengths wait for site measurements. Track: about 14.5 m for the loop, plus the bypass.
 
 **Supports: 3 H and 8 R.** Labels `SUP-P1-H1` to `H3` and `SUP-P1-R1` to `R8`, as on TS-1.
 
 | Steel part | Section | Length | Count |
 |---|---|---|---|
-| Carrier rails, in lengths up to 3050, spliced at a support | 41 x 82 | about 30 m in all | |
+| Carrier rails, in lengths up to 3050, spliced at a support | 41 x 82 | about 34 m in all | |
 | Cross rail | 41 x 82 | 2330 | 8 |
 | Post, type H | 41 x 41 | 447 | 10 |
 | Post, type R (R1 has two frames) | 41 x 41 | 475 to 930, after measuring | 18 |
@@ -189,7 +207,7 @@ lengths wait for site measurements. Track: about 14.5 m for the loop, plus the b
 | East, room side: S, T | 2 | about 1450 | straight, one roughed-in turnout; T is 290 wide at the hatch end |
 | South: T | 2 | about 1200 | one roughed-in turnout |
 | West: S, T | 2 | about 1450 | one roughed-in turnout |
-| **All** | **12** | | plus the capped stub towards H3 with the fourth roughed-in turnout. The corner piece outside hatch 2 also carries a short capped end of the second track |
+| **All** | **12** | | plus the capped stub (piece 13) towards H3 with the fourth roughed-in turnout. The corner piece outside hatch 2 also carries a short capped end of the second track |
 
 Labels: `SUP-P1-S-01` is Phase 1, south leg, piece 1, with its weight and a clockwise arrow, readable from the
 floor. A 1.5 m piece weighs about 11 kg with track and wiring.
@@ -265,15 +283,19 @@ lifted (D-451).
 - **Everyone:** the beams are 25 mm lower than the records assume. Rail to beam is 291 mm, not 316.
 - **PR #267 (hatches):** its two headroom cases, 216 and 316 mm, become about 191 and 291 mm. Both are more than the 100 mm
   proposed above the rail.
-- **PR #267 and the track plan, hatch 2:** **proposed, not decided:** one opening takes two tracks, about 95 mm
-  apart at the panel, and the turnout moves 0.17 m towards B. My own reading of the map gives 74 to 114 mm at the
+- **PR #267 and the track plan, hatch 2:** **still open (D-819).** This design is drawn for one
+  of the options: one opening takes two tracks, about 95 mm
+  apart at the panel, and the turnout moves 0.17 m towards B. The map, read for this design, gives 74 to 114 mm at the
   panel and 121 to 197 mm at the far face, so it agrees. Decide this before the wall is framed. For the supports:
   - R7 stays where it is. The turnout then starts about 0.28 m south of it, so no joint or post is in its way.
   - The shelf end at the hatch widens from 250 to 290.
   - R8 needs the wide frame: the tracks are about 220 to 410 mm apart there.
   - No support is added and the number of anchors stays the same.
+  - With the turnout outside the wall instead (opening about 200 mm), the shelf end stays 250 wide, the highest steel
+    use is 77 %, and R8 is an ordinary frame, moved about 0.3 m south. H2 and H3 move 0.55 m along their beams.
+    That is the better option for the supports.
 - **Fire rating:** the wellness room walls are not fire-rated (D-792, the host's answer). The openings need no rated
-  frame for that reason. I don't read D-792 as covering the existing east wall towards the next suite. Nothing in
+  frame for that reason. D-792 isn't taken here as covering the existing east wall towards the next suite. Nothing in
   this design depends on it.
 - **Bypass at A:** two loaded cars, each about 66 mm wide, touch when the tracks are 61 mm apart. If trains pass
   each other there in Phase 1 (D-799), the tracks must be further apart. The 350 deck has room for that.

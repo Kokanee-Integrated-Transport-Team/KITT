@@ -140,6 +140,37 @@ def hatch2():
     assert out["panel"][1] + side <= 165 and out["frame R8"][1] + side <= 460
 
 
+def sizing():
+    """What decides the steel: the person or the earthquake, and what a lighter rail would carry."""
+    L, w, share = 2.65, w1 * g, 0.236 / 0.210
+    dead = 1.25 * w * L**2 / 16                    # one rail
+    person = 1.5 * PERSON_DOWN * L / 4 * share
+    quake = CE * w * L**2 / 8 / 2
+    print("WHAT DECIDES THE SIZE, carrier rail, 2.65 m clear, moment on one rail")
+    print(f"  person {person:.0f} Nm, own weight and trains {dead:.0f} Nm, earthquake sideways {quake:.0f} Nm")
+    cap41 = PHI * FY * S41 * SLOT
+    print(f"  41x41 rail carries {cap41:.0f} Nm: without a person {dead/cap41:.0%} used, "
+          f"with a person {(dead+person)/cap41:.0%} used")
+    print(f"  heaviest pull a 41x41 rail allows at mid-span: {(cap41-dead)/(1.5*L/4*share):.0f} N of the 1000 N")
+    s = 2.65
+    while 1.25 * w * s**2 / 16 + 1.5 * PERSON_DOWN * s / 4 * share > cap41:
+        s -= 0.01
+    print(f"  longest clear span for 41x41 with a person: {s:.2f} m; the beams are 3.05 m apart")
+    # two 41x41 back to back, joined at the factory, not slotted: S 0.572 in3, I 0.930 in4, 3.80 lb/ft (P1001 size)
+    SB, WB = 0.572 * 16.387e-6, 3.80 * 1.488
+    extra = 2 * (WB - W82) * g
+    assert SB > S82 * SLOT
+    bend("back-to-back rail, person at mid-span", dead + 1.25 * extra * L**2 / 16 + person, SB)
+    bend("back-to-back rail, tip at hatch 2, 290 wide deck",
+         1.25 * (w2 * g + extra) * 0.8**2 / 4 + 1.5 * PERSON_DOWN * 0.8 * 0.276 / 0.210, SB)
+    # hatch 2 with the turnout outside the wall (one option of D-819), 900 mm radius: single shelf, narrow frames
+    bend("hatch 2 option with the turnout outside, tip, 250 wide deck",
+         1.25 * w1 * g * 0.8**2 / 4 + 1.5 * PERSON_DOWN * 0.8 * share, S82 * SLOT)
+    off = 0.37**2 / (2 * 0.9) * 1000
+    print(f"  same option, R8 moved 0.3 m south: tracks {off:.0f} mm apart there, post needed at {off+44:.0f}, 149 given")
+    assert off + 44 < 125
+
+
 print(f"Line load: single {single:.1f} -> {w1} kg/m, double {double:.1f} -> {w2} kg/m")
 print(f"Earthquake: {CE:.2f} x weight sideways, {CV} x weight extra down")
 print(f"Lowest steel {TRAPEZE_BOTTOM*1000:.0f} mm; rail to beam {(BEAM-RAIL)*1000:.0f} mm")
@@ -147,5 +178,6 @@ carrier()
 t = post_h()
 v = cross_rail()
 hatch2()
+sizing()
 print(f"ANCHOR to ask for: rated factored pull at least 4000 N, shear 2000 N (found {t:.0f} and {v:.0f})")
 assert t < 4000 and v < 2000
