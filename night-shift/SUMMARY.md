@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-26 05:51 UTC** (22:51 Vancouver).
+Written by a program, not by Claude, at **2026-12-26 08:52 UTC** (01:52 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,14 +8,14 @@ Written by a program, not by Claude, at **2026-12-26 05:51 UTC** (22:51 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-2** (383 of 640 runs), **tune-drawn-2** (try 2 of at most 32, 2 in a row without gain (ends at 6)).
-- Since the first start on 2026-12-25 23:50 UTC: 25718 cases, 76.6 hours of processor time, 5 starts, round 2 of the list.
-- Uses 13 of 20 threads at the lowest priority; 29 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-3** (2 of 960 runs), **map-stress-3** (37 of 1800 runs).
+- Since the first start on 2026-12-25 23:50 UTC: 49638 cases, 133.1 hours of processor time, 5 starts, round 3 of the list.
+- Uses 19 of 20 threads at the lowest priority; 42 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
 
-- **Unsafe: 4.** Other (stuck, never ends, program error): 196.
+- **Unsafe: 4.** Other (stuck, never ends, program error): 239.
 - Unsafe: planner-stress-1, case 5200056, version 1c911a77-1210, found 2026-12-26 01:42 UTC, the same when repeated: yes.
 - Unsafe: planner-stress-1, case 5200207, version 1c911a77-1210, found 2026-12-26 02:13 UTC, the same when repeated: yes.
 - Unsafe: map-stress-2, case 5510645, version 2821fddc-97e9, found 2026-12-26 04:51 UTC, the same when repeated: yes.
@@ -26,14 +26,135 @@ Written by a program, not by Claude, at **2026-12-26 05:51 UTC** (22:51 Vancouve
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-2`, version `1c911a77-1210`: running, 383 of 640 runs.
-- 383 runs, 434 simulated hours, 4150 orders.
-- Faults: 35 x an order never arrives (only with a smaller search or older rules than today) (9.1 %), 15 x an order never arrives (3.9 %). Unsafe: **0**.
+- Job `planner-stress-3`, version `1c911a77-1210`: running, 2 of 960 runs.
+- 2 runs, 2 simulated hours, 27 orders.
+- **No fault so far.**
+
+### Stress test of the map logic: random buttons in all phases
+
+- Job `map-stress-3`, version `2821fddc-97e9`: running, 37 of 1800 runs.
+- 37 runs, 131 simulated hours, 1121 orders.
+- Faults: 4 x a long train never moves again (10.8 %). Unsafe: **0**.
+
+### Repeats old cases: same case, same version, same result
+
+- Job `drift-2`, version `all`: finished (120 cases repeated), 120 of up to 120 cases.
+- 120 of 120 old cases gave exactly the same result again.
+
+### A day at the office, over and over: quiet mornings, busy evenings
+
+- Job `compare-week-2`, version `2821fddc-97e9`: finished (the most runs that were planned (40 per set-up and kind of order)), round 40 of at most 40.
+- Fastest so far: **3 beer trains**. Unsafe runs: **0**.
+- 2 beer trains, stops 30 s: middle 3.1 min, slow tenth 10.3 min, 1997 beers, long trains 21 scale km per hour, slower than the best by 5.8 % (-3.0 to 15.4 %), not a clear difference
+- 1 beer train: middle 12.2 min, slow tenth 44.0 min, 1997 beers, long trains 23 scale km per hour, slower than the best by 277.8 % (213.9 to 354.6 %)
+- 3 beer trains: middle 2.9 min, slow tenth 9.1 min, 1997 beers, long trains 21 scale km per hour
+- no siding at C: middle 2.9 min, slow tenth 10.3 min, 1997 beers, long trains 22 scale km per hour, slower than the best by 4.3 % (-4.2 to 13.7 %), not a clear difference
+- short leg: middle 2.6 min, slow tenth 10.3 min, 1997 beers, long trains 20 scale km per hour, slower than the best by 3.8 % (-4.1 to 12.3 %), not a clear difference
+
+### Phase 2: one or two beer trains
+
+- Job `compare-phase2-2`, version `2821fddc-97e9`: finished (more runs do not change the answer), round 40 of at most 160.
+- Fastest so far: **2 beer trains**. Unsafe runs: **0**.
+- 1 beer train: middle 23.8 min, slow tenth 77.0 min, 1878 beers, long trains 28 scale km per hour, not delivered 25, slower than the best by 79.3 % (54.3 to 108.4 %)
+- 2 beer trains: middle 5.7 min, slow tenth 23.0 min, 1903 beers, long trains 21 scale km per hour
+
+### 24 beers at once: trains with 1 to 6 beer cars
+
+- Job `rush-24-2`, version `rush`: finished (the most runs that were planned (32 per set-up and kind of order)), round 32 of at most 32.
+- Fastest so far: **3 trains, 4 cars, unloading takes all cans at once**. Unsafe runs: **0**.
+- 2 trains, 1 car, lifts as designed: middle 42.1 min, slow tenth 75.7 min, 768 beers, long trains 23 scale km per hour, slower than the best by 106.8 % (94.4 to 120.0 %)
+- 2 trains, 1 car, unloading takes all cans at once: middle 42.0 min, slow tenth 75.2 min, 768 beers, long trains 23 scale km per hour, slower than the best by 105.3 % (92.4 to 118.9 %)
+- 2 trains, 2 cars, lifts as designed: middle 31.9 min, slow tenth 56.6 min, 768 beers, long trains 20 scale km per hour, slower than the best by 56.4 % (47.9 to 65.5 %)
+- 2 trains, 2 cars, unloading takes all cans at once: middle 28.2 min, slow tenth 50.1 min, 768 beers, long trains 21 scale km per hour, slower than the best by 37.7 % (29.0 to 47.0 %)
+- 2 trains, 3 cars, lifts as designed: middle 30.2 min, slow tenth 52.6 min, 768 beers, long trains 17 scale km per hour, slower than the best by 44.2 % (35.5 to 53.5 %)
+- 2 trains, 3 cars, unloading takes all cans at once: middle 24.6 min, slow tenth 41.8 min, 768 beers, long trains 19 scale km per hour, slower than the best by 16.8 % (9.9 to 24.0 %)
+- 2 trains, 4 cars, lifts as designed: middle 29.6 min, slow tenth 50.9 min, 768 beers, long trains 17 scale km per hour, slower than the best by 39.9 % (31.2 to 49.3 %)
+- 2 trains, 4 cars, unloading takes all cans at once: middle 24.2 min, slow tenth 40.6 min, 768 beers, long trains 18 scale km per hour, slower than the best by 10.2 % (3.6 to 17.2 %)
+- 2 trains, 5 cars, lifts as designed: middle 29.1 min, slow tenth 51.3 min, 768 beers, long trains 15 scale km per hour, slower than the best by 41.3 % (32.0 to 51.3 %)
+- 2 trains, 5 cars, unloading takes all cans at once: middle 23.1 min, slow tenth 39.4 min, 768 beers, long trains 17 scale km per hour, slower than the best by 7.7 % (1.4 to 14.3 %)
+- 2 trains, 6 cars, lifts as designed: middle 31.2 min, slow tenth 52.0 min, 768 beers, long trains 14 scale km per hour, slower than the best by 38.1 % (30.3 to 46.4 %)
+- 2 trains, 6 cars, unloading takes all cans at once: middle 24.2 min, slow tenth 39.3 min, 768 beers, long trains 14 scale km per hour, slower than the best by 3.1 % (-2.7 to 9.2 %), not a clear difference
+- 3 trains, 1 car, lifts as designed: middle 33.0 min, slow tenth 60.0 min, 753 beers, long trains 18 scale km per hour, not delivered 15, slower than the best by 62.6 % (52.9 to 72.9 %)
+- 3 trains, 1 car, unloading takes all cans at once: middle 31.8 min, slow tenth 58.4 min, 761 beers, long trains 20 scale km per hour, not delivered 7, slower than the best by 58.9 % (49.7 to 68.7 %)
+- 3 trains, 2 cars, lifts as designed: middle 29.0 min, slow tenth 48.2 min, 768 beers, long trains 16 scale km per hour, slower than the best by 35.6 % (27.5 to 44.2 %)
+- 3 trains, 2 cars, unloading takes all cans at once: middle 22.8 min, slow tenth 39.7 min, 768 beers, long trains 18 scale km per hour, slower than the best by 12.2 % (5.8 to 18.9 %)
+- 3 trains, 3 cars, lifts as designed: middle 27.1 min, slow tenth 47.0 min, 768 beers, long trains 16 scale km per hour, slower than the best by 27.1 % (17.9 to 36.9 %)
+- 3 trains, 3 cars, unloading takes all cans at once: middle 21.7 min, slow tenth 38.0 min, 768 beers, long trains 15 scale km per hour, slower than the best by 4.5 % (-4.1 to 13.8 %), not a clear difference
+- 3 trains, 4 cars, lifts as designed: middle 28.1 min, slow tenth 47.0 min, 768 beers, long trains 14 scale km per hour, slower than the best by 26.3 % (18.8 to 34.3 %)
+- 3 trains, 4 cars, unloading takes all cans at once: middle 22.6 min, slow tenth 36.2 min, 768 beers, long trains 17 scale km per hour
+- 3 trains, 5 cars, lifts as designed: middle 27.7 min, slow tenth 50.5 min, 768 beers, long trains 14 scale km per hour, slower than the best by 34.3 % (24.3 to 45.2 %)
+- 3 trains, 5 cars, unloading takes all cans at once: middle 22.9 min, slow tenth 36.5 min, 768 beers, long trains 14 scale km per hour, slower than the best by 0.4 % (-6.1 to 7.2 %), not a clear difference
+- 3 trains, 6 cars, lifts as designed: middle 31.7 min, slow tenth 54.6 min, 768 beers, long trains 11 scale km per hour, slower than the best by 41.5 % (31.1 to 52.7 %)
+- 3 trains, 6 cars, unloading takes all cans at once: middle 24.3 min, slow tenth 38.9 min, 768 beers, long trains 11 scale km per hour, slower than the best by 3.4 % (-2.6 to 9.7 %), not a clear difference
+
+### Trains that run slower or faster than the program believes
+
+- Job `compare-speeds-2`, version `2821fddc-97e9`: finished (more runs do not change the answer), round 40 of at most 120.
+- Fastest so far: **faster by up to 30 %**. Unsafe runs: **0**.
+- as believed: middle 4.0 min, slow tenth 10.4 min, 913 beers, long trains 22 scale km per hour, slower than the best by 19.5 % (12.3 to 27.2 %)
+- slower by up to 10 %: middle 6.8 min, slow tenth 22.4 min, 897 beers, long trains 24 scale km per hour, not delivered 1, slower than the best by 96.2 % (69.1 to 127.5 %)
+- faster by up to 10 %: middle 3.5 min, slow tenth 9.2 min, 913 beers, long trains 23 scale km per hour, slower than the best by 9.8 % (3.3 to 16.7 %)
+- slower by up to 30 %: middle 9.6 min, slow tenth 30.4 min, 913 beers, long trains 20 scale km per hour, slower than the best by 156.4 % (119.5 to 199.5 %)
+- faster by up to 30 %: middle 2.9 min, slow tenth 8.0 min, 913 beers, long trains 24 scale km per hour
+- mixed by up to 30 %: middle 7.2 min, slow tenth 19.0 min, 913 beers, long trains 19 scale km per hour, slower than the best by 95.1 % (72.7 to 120.5 %)
+
+### Stops at the lifts of 20, 30 and 45 s
+
+- Job `compare-stops-2`, version `2821fddc-97e9`: finished (more runs do not change the answer), round 40 of at most 120.
+- Fastest so far: **20 s**. Unsafe runs: **0**.
+- 20 s: middle 10.4 min, slow tenth 32.9 min, 1858 beers, long trains 23 scale km per hour
+- 30 s: middle 11.9 min, slow tenth 36.6 min, 1858 beers, long trains 21 scale km per hour, slower than the best by 15.9 % (10.5 to 21.7 %)
+- 45 s: middle 14.3 min, slow tenth 43.0 min, 1858 beers, long trains 20 scale km per hour, slower than the best by 39.7 % (30.4 to 49.6 %)
+
+### One, two or three beer trains in Phase 3
+
+- Job `compare-trains-2`, version `2821fddc-97e9`: finished (more runs do not change the answer), round 40 of at most 160.
+- Fastest so far: **3 beer trains**. Unsafe runs: **0**.
+- 1 beer train: middle 36.2 min, slow tenth 85.6 min, 2429 beers, long trains 23 scale km per hour, not delivered 193, slower than the best by 196.4 % (160.1 to 237.8 %)
+- 2 beer trains: middle 8.8 min, slow tenth 37.4 min, 2622 beers, long trains 22 scale km per hour, slower than the best by 15.6 % (8.2 to 23.6 %)
+- 3 beer trains: middle 8.0 min, slow tenth 22.2 min, 2622 beers, long trains 19 scale km per hour
+
+### Better settings for the dispatcher, layout: short leg
+
+- Job `tune-leg-2`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 8 of at most 32, 6 in a row without gain (ends at 6).
+- Best settings: **score 96.9** (95 % range 94.6 to 99.2), today = 100, lower is better. Beer times 97.0 (94.6 to 99.4), long trains run 101 % of today's laps. Checked on 288 cases that were not used for the search.
+- Changed: avsid 20.9 (today 12), depth 12.0 (today 11), det 122.0 (today 60), roam 0 (today 1), wberth 0.0481 (today 0.03). Computing time per plan 19.8 ms (today 18.1 ms).
+
+### Layouts of Phase 3 that are still in question
+
+- Job `compare-layouts-2`, version `2821fddc-97e9`: finished (the most runs that were planned (240 per set-up and kind of order)), round 240 of at most 240.
+- Fastest so far: **short leg**. Unsafe runs: **0**.
+- as drawn: middle 4.0 min, slow tenth 11.0 min, 6493 beers, long trains 22 scale km per hour, slower than the best by 1.2 % (-1.2 to 3.7 %), not a clear difference
+- no siding at C: middle 3.9 min, slow tenth 11.3 min, 6493 beers, long trains 22 scale km per hour, slower than the best by 2.3 % (-0.4 to 5.1 %), not a clear difference
+- short leg: middle 3.9 min, slow tenth 11.7 min, 6493 beers, long trains 20 scale km per hour
+- no north siding: middle 5.6 min, slow tenth 14.3 min, 6493 beers, long trains 18 scale km per hour, slower than the best by 60.5 % (52.5 to 69.1 %)
+- no south siding: middle 4.4 min, slow tenth 11.9 min, 6439 beers, long trains 21 scale km per hour, not delivered 2, slower than the best by 22.6 % (17.3 to 28.2 %)
+
+### Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
+
+- Job `compare-against-2`, version `2821fddc-97e9`: finished (more runs do not change the answer), round 40 of at most 240.
+- Fastest so far: **rest 600 s**. Unsafe runs: **0**.
+- rest 0 s: middle 2.0 min, slow tenth 5.5 min, 1053 beers, long trains 19 scale km per hour, slower than the best by 1.9 % (0.6 to 3.1 %)
+- rest 60 s: middle 2.0 min, slow tenth 5.5 min, 1053 beers, long trains 19 scale km per hour, slower than the best by 1.9 % (0.6 to 3.1 %)
+- rest 120 s: middle 2.1 min, slow tenth 5.8 min, 1053 beers, long trains 17 scale km per hour, slower than the best by 4.9 % (2.9 to 6.9 %)
+- rest 300 s: middle 1.8 min, slow tenth 5.5 min, 1053 beers, long trains 10 scale km per hour, slower than the best by 0.9 % (-0.2 to 2.1 %), not a clear difference
+- rest 600 s: middle 1.7 min, slow tenth 5.5 min, 1053 beers, long trains 6 scale km per hour
+
+### Better settings for the dispatcher, layout: no siding at C
+
+- Job `tune-noC-2`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 32, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
+
+### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
+
+- Job `planner-stress-2`, version `1c911a77-1210`: finished (640 runs), 640 of 640 runs.
+- 640 runs, 733 simulated hours, 7070 orders.
+- Faults: 58 x an order never arrives (only with a smaller search or older rules than today) (9.1 %), 31 x an order never arrives (4.8 %). Unsafe: **0**.
 
 ### Better settings for the dispatcher, layout: as drawn
 
-- Job `tune-drawn-2`, version `study-ef8c7cc7`: running, try 2 of at most 32, 2 in a row without gain (ends at 6).
-- No better settings found so far (2 tries): today's dispatcher stays the best.
+- Job `tune-drawn-2`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 32, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
@@ -170,24 +291,26 @@ Written by a program, not by Claude, at **2026-12-26 05:51 UTC** (22:51 Vancouve
 
 - **First: look at the unsafe cases.** `results/faults.json` has the case; the same case and version give the same run again. Find the rule that failed, repair it in the planner or the map, add the case as a test, and send it through the normal review.
 - Stuck cases are not dangerous, but a beer does not arrive: look at the kinds in `results/faults.json` and whether one cause explains many.
-- Finished comparisons (compare-against-1, compare-layouts-1, compare-trains-1, rush-24-1, compare-stops-1, compare-speeds-1, compare-week-1, compare-phase2-1) may go to the host as they are, with the word simulation.
+- Better settings are a **proposal**. Compare them with today's on the map in all phases, then propose them in a pull request. Do not copy them into the live map without a review.
+- Finished comparisons (compare-against-1, compare-layouts-1, compare-trains-1, rush-24-1, compare-stops-1, compare-speeds-1, compare-week-1, compare-phase2-1, compare-against-2, compare-layouts-2, compare-trains-2, rush-24-2, compare-stops-2, compare-speeds-2, compare-week-2, compare-phase2-2) may go to the host as they are, with the word simulation.
 - To ask for something: `requests.json`, see `README.md`.
 
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-noC-2`: Better settings for the dispatcher, layout: no siding at C
-- `tune-leg-2`: Better settings for the dispatcher, layout: short leg
-- `compare-against-2`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
-- `compare-layouts-2`: Layouts of Phase 3 that are still in question
-- `compare-trains-2`: One, two or three beer trains in Phase 3
-- `optimization-close-2`: Set-ups of the layout study that were too close to call
-- `rush-24-2`: 24 beers at once: trains with 1 to 6 beer cars
-- `compare-stops-2`: Stops at the lifts of 20, 30 and 45 s
-- `compare-speeds-2`: Trains that run slower or faster than the program believes
-- `compare-week-2`: A day at the office, over and over: quiet mornings, busy evenings
-- `compare-phase2-2`: Phase 2: one or two beer trains
-- `drift-2`: Repeats old cases: same case, same version, same result
+- `tune-drawn-3`: Better settings for the dispatcher, layout: as drawn
+- `tune-noC-3`: Better settings for the dispatcher, layout: no siding at C
+- `tune-leg-3`: Better settings for the dispatcher, layout: short leg
+- `compare-against-3`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
+- `compare-layouts-3`: Layouts of Phase 3 that are still in question
+- `compare-trains-3`: One, two or three beer trains in Phase 3
+- `optimization-close-3`: Set-ups of the layout study that were too close to call
+- `rush-24-3`: 24 beers at once: trains with 1 to 6 beer cars
+- `compare-stops-3`: Stops at the lifts of 20, 30 and 45 s
+- `compare-speeds-3`: Trains that run slower or faster than the program believes
+- `compare-week-3`: A day at the office, over and over: quiet mornings, busy evenings
+- `compare-phase2-3`: Phase 2: one or two beer trains
+- `drift-3`: Repeats old cases: same case, same version, same result
 - After that a new round begins by itself, with new seeds and longer runs.
 
 ## Versions

@@ -1,0 +1,39 @@
+{
+ "job": "map-stress-3",
+ "title": "Stress test of the map logic: random buttons in all phases",
+ "version": "2821fddc-97e9",
+ "updated": "2026-12-26 08:52 UTC",
+ "state": "running or waiting",
+ "runs": 37,
+ "simulated_hours": 131.1,
+ "processor_hours": 0.11,
+ "classes": {
+  "long-train-never-moves": 4
+ },
+ "orders": 1121,
+ "phases": {
+  "phase 1": 7,
+  "phase 2": 15,
+  "phase 3": 15
+ },
+ "faults": [
+  [
+   5710016,
+   "long-train-never-moves"
+  ],
+  [
+   5710002,
+   "long-train-never-moves"
+  ],
+  [
+   5710026,
+   "long-train-never-moves"
+  ],
+  [
+   5710024,
+   "long-train-never-moves"
+  ]
+ ],
+ "first_seed": 5710000,
+ "next_seed": 5710046
+}

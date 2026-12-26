@@ -2,20 +2,20 @@
  "job": "planner-stress-2",
  "title": "Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes",
  "version": "1c911a77-1210",
- "updated": "2026-12-26 05:51 UTC",
- "state": "running or waiting",
- "runs": 383,
- "simulated_hours": 434.2,
- "processor_hours": 11.49,
+ "updated": "2026-12-26 06:56 UTC",
+ "state": "finished: 640 runs",
+ "runs": 640,
+ "simulated_hours": 733.2,
+ "processor_hours": 20.76,
  "classes": {
-  "order-stuck-small-search": 35,
-  "order-stuck": 15
+  "order-stuck-small-search": 58,
+  "order-stuck": 31
  },
- "orders": 4150,
+ "orders": 7070,
  "phases": {
-  "phase 1": 61,
-  "phase 2": 68,
-  "phase 3": 254
+  "phase 1": 109,
+  "phase 2": 123,
+  "phase 3": 408
  },
  "faults": [
   [
@@ -217,8 +217,48 @@
   [
    5400379,
    "order-stuck-small-search"
+  ],
+  [
+   5400385,
+   "order-stuck-small-search"
+  ],
+  [
+   5400395,
+   "order-stuck-small-search"
+  ],
+  [
+   5400405,
+   "order-stuck-small-search"
+  ],
+  [
+   5400396,
+   "order-stuck-small-search"
+  ],
+  [
+   5400401,
+   "order-stuck-small-search"
+  ],
+  [
+   5400428,
+   "order-stuck"
+  ],
+  [
+   5400369,
+   "order-stuck-small-search"
+  ],
+  [
+   5400438,
+   "order-stuck-small-search"
+  ],
+  [
+   5400445,
+   "order-stuck"
+  ],
+  [
+   5400439,
+   "order-stuck"
   ]
  ],
  "first_seed": 5400000,
- "next_seed": 5400395
+ "next_seed": 5400640
 }

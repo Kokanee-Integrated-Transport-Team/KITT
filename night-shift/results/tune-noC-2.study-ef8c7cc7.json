@@ -1,0 +1,27 @@
+{
+ "job": "tune-noC-2",
+ "title": "Better settings for the dispatcher, layout: no siding at C",
+ "version": "study-ef8c7cc7",
+ "updated": "2026-12-26 07:26 UTC",
+ "state": "finished: no more gain in 6 tries in a row",
+ "runs": 5184,
+ "simulated_hours": 3635.2,
+ "processor_hours": 7.12,
+ "layout": "no siding at C",
+ "best_settings": {},
+ "check": null,
+ "tries": 6,
+ "steps": [
+  {
+   "gen": 5,
+   "check": 108.9,
+   "range": [
+    98.8,
+    121.4
+   ],
+   "taken": false
+  }
+ ],
+ "refused_by_check": 1,
+ "note": "Score as in the training study: 100 = today, lower is better, beer first, laps count at most 5 points."
+}
