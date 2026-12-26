@@ -2,20 +2,21 @@
  "job": "planner-stress-1",
  "title": "Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes",
  "version": "1c911a77-1210",
- "updated": "2026-12-26 01:42 UTC",
+ "updated": "2026-12-26 02:41 UTC",
  "state": "running or waiting",
- "runs": 58,
- "simulated_hours": 61.8,
- "processor_hours": 2.18,
+ "runs": 317,
+ "simulated_hours": 357.8,
+ "processor_hours": 9.59,
  "classes": {
-  "order-stuck-small-search": 5,
-  "unsafe": 1
+  "order-stuck-small-search": 30,
+  "unsafe": 2,
+  "order-stuck": 16
  },
- "orders": 593,
+ "orders": 3321,
  "phases": {
-  "phase 3": 36,
-  "phase 1": 13,
-  "phase 2": 9
+  "phase 3": 209,
+  "phase 1": 47,
+  "phase 2": 61
  },
  "faults": [
   [
@@ -41,8 +42,176 @@
   [
    5200056,
    "unsafe"
+  ],
+  [
+   5200050,
+   "order-stuck-small-search"
+  ],
+  [
+   5200061,
+   "order-stuck-small-search"
+  ],
+  [
+   5200067,
+   "order-stuck"
+  ],
+  [
+   5200078,
+   "order-stuck-small-search"
+  ],
+  [
+   5200088,
+   "order-stuck-small-search"
+  ],
+  [
+   5200115,
+   "order-stuck"
+  ],
+  [
+   5200113,
+   "order-stuck-small-search"
+  ],
+  [
+   5200130,
+   "order-stuck-small-search"
+  ],
+  [
+   5200133,
+   "order-stuck-small-search"
+  ],
+  [
+   5200097,
+   "order-stuck-small-search"
+  ],
+  [
+   5200121,
+   "order-stuck"
+  ],
+  [
+   5200138,
+   "order-stuck-small-search"
+  ],
+  [
+   5200144,
+   "order-stuck"
+  ],
+  [
+   5200148,
+   "order-stuck-small-search"
+  ],
+  [
+   5200111,
+   "order-stuck"
+  ],
+  [
+   5200151,
+   "order-stuck-small-search"
+  ],
+  [
+   5200163,
+   "order-stuck"
+  ],
+  [
+   5200172,
+   "order-stuck"
+  ],
+  [
+   5200146,
+   "order-stuck"
+  ],
+  [
+   5200182,
+   "order-stuck"
+  ],
+  [
+   5200183,
+   "order-stuck"
+  ],
+  [
+   5200181,
+   "order-stuck-small-search"
+  ],
+  [
+   5200169,
+   "order-stuck-small-search"
+  ],
+  [
+   5200162,
+   "order-stuck"
+  ],
+  [
+   5200192,
+   "order-stuck-small-search"
+  ],
+  [
+   5200207,
+   "unsafe"
+  ],
+  [
+   5200203,
+   "order-stuck-small-search"
+  ],
+  [
+   5200206,
+   "order-stuck-small-search"
+  ],
+  [
+   5200232,
+   "order-stuck"
+  ],
+  [
+   5200242,
+   "order-stuck-small-search"
+  ],
+  [
+   5200255,
+   "order-stuck-small-search"
+  ],
+  [
+   5200241,
+   "order-stuck-small-search"
+  ],
+  [
+   5200243,
+   "order-stuck-small-search"
+  ],
+  [
+   5200298,
+   "order-stuck"
+  ],
+  [
+   5200277,
+   "order-stuck-small-search"
+  ],
+  [
+   5200300,
+   "order-stuck"
+  ],
+  [
+   5200276,
+   "order-stuck"
+  ],
+  [
+   5200309,
+   "order-stuck-small-search"
+  ],
+  [
+   5200254,
+   "order-stuck"
+  ],
+  [
+   5200289,
+   "order-stuck-small-search"
+  ],
+  [
+   5200318,
+   "order-stuck-small-search"
+  ],
+  [
+   5200319,
+   "order-stuck-small-search"
   ]
  ],
  "first_seed": 5200000,
- "next_seed": 5200063
+ "next_seed": 5200320
 }
