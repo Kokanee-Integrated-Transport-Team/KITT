@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-26 04:51 UTC** (21:51 Vancouver).
+Written by a program, not by Claude, at **2026-12-26 05:51 UTC** (22:51 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,32 +8,38 @@ Written by a program, not by Claude, at **2026-12-26 04:51 UTC** (21:51 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-2** (101 of 640 runs), **map-stress-2** (645 of 1200 runs).
-- Since the first start on 2026-12-25 23:50 UTC: 22305 cases, 58.2 hours of processor time, 5 starts, round 2 of the list.
-- Uses 19 of 20 threads at the lowest priority; 34 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-2** (383 of 640 runs), **tune-drawn-2** (try 2 of at most 32, 2 in a row without gain (ends at 6)).
+- Since the first start on 2026-12-25 23:50 UTC: 25718 cases, 76.6 hours of processor time, 5 starts, round 2 of the list.
+- Uses 13 of 20 threads at the lowest priority; 29 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
 
-- **Unsafe: 3.** Other (stuck, never ends, program error): 127.
+- **Unsafe: 4.** Other (stuck, never ends, program error): 196.
 - Unsafe: planner-stress-1, case 5200056, version 1c911a77-1210, found 2026-12-26 01:42 UTC, the same when repeated: yes.
 - Unsafe: planner-stress-1, case 5200207, version 1c911a77-1210, found 2026-12-26 02:13 UTC, the same when repeated: yes.
 - Unsafe: map-stress-2, case 5510645, version 2821fddc-97e9, found 2026-12-26 04:51 UTC, the same when repeated: yes.
+- Unsafe: map-stress-2, case 5510877, version 2821fddc-97e9, found 2026-12-26 05:02 UTC, the same when repeated: yes.
 - Lists and examples: `results/faults.json`.
 
 ## Results so far
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-2`, version `1c911a77-1210`: running, 101 of 640 runs.
-- 101 runs, 110 simulated hours, 1034 orders.
-- Faults: 9 x an order never arrives (only with a smaller search or older rules than today) (8.9 %), 2 x an order never arrives (2.0 %). Unsafe: **0**.
+- Job `planner-stress-2`, version `1c911a77-1210`: running, 383 of 640 runs.
+- 383 runs, 434 simulated hours, 4150 orders.
+- Faults: 35 x an order never arrives (only with a smaller search or older rules than today) (9.1 %), 15 x an order never arrives (3.9 %). Unsafe: **0**.
+
+### Better settings for the dispatcher, layout: as drawn
+
+- Job `tune-drawn-2`, version `study-ef8c7cc7`: running, try 2 of at most 32, 2 in a row without gain (ends at 6).
+- No better settings found so far (2 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
-- Job `map-stress-2`, version `2821fddc-97e9`: running, 645 of 1200 runs.
-- 645 runs, 2281 simulated hours, 18117 orders.
-- Faults: 1 x unsafe (0.2 %), 32 x a long train never moves again (5.0 %), 1 x the program of the run stops with an error (0.2 %), 1 x a beer never arrives (0.2 %). Unsafe: **1**.
+- Job `map-stress-2`, version `2821fddc-97e9`: finished (1200 runs), 1200 of 1200 runs.
+- 1200 runs, 4247 simulated hours, 34282 orders.
+- Faults: 2 x unsafe (0.2 %), 60 x a long train never moves again (5.0 %), 3 x a beer never arrives (0.2 %), 1 x the program of the run stops with an error (0.1 %). Unsafe: **2**.
 
 ### Repeats old cases: same case, same version, same result
 
@@ -170,7 +176,6 @@ Written by a program, not by Claude, at **2026-12-26 04:51 UTC** (21:51 Vancouve
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-drawn-2`: Better settings for the dispatcher, layout: as drawn
 - `tune-noC-2`: Better settings for the dispatcher, layout: no siding at C
 - `tune-leg-2`: Better settings for the dispatcher, layout: short leg
 - `compare-against-2`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
