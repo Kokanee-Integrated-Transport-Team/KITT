@@ -2,16 +2,26 @@
  "job": "tune-drawn-1",
  "title": "Better settings for the dispatcher, layout: as drawn",
  "version": "study-ef8c7cc7",
- "updated": "2026-12-26 02:42 UTC",
- "state": "running or waiting",
- "runs": 3384,
- "simulated_hours": 2383.6,
- "processor_hours": 4.27,
+ "updated": "2026-12-26 03:04 UTC",
+ "state": "finished: no more gain in 6 tries in a row",
+ "runs": 5184,
+ "simulated_hours": 3693.8,
+ "processor_hours": 6.68,
  "layout": "as drawn",
  "best_settings": {},
  "check": null,
- "tries": 4,
- "steps": [],
- "refused_by_check": 0,
+ "tries": 6,
+ "steps": [
+  {
+   "gen": 5,
+   "check": 96.9,
+   "range": [
+    92.9,
+    101.6
+   ],
+   "taken": false
+  }
+ ],
+ "refused_by_check": 1,
  "note": "Score as in the training study: 100 = today, lower is better, beer first, laps count at most 5 points."
 }

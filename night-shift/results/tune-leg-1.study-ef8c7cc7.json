@@ -1,0 +1,27 @@
+{
+ "job": "tune-leg-1",
+ "title": "Better settings for the dispatcher, layout: short leg",
+ "version": "study-ef8c7cc7",
+ "updated": "2026-12-26 03:56 UTC",
+ "state": "finished: no more gain in 6 tries in a row",
+ "runs": 5184,
+ "simulated_hours": 3610.0,
+ "processor_hours": 8.02,
+ "layout": "short leg",
+ "best_settings": {},
+ "check": null,
+ "tries": 6,
+ "steps": [
+  {
+   "gen": 5,
+   "check": 99.1,
+   "range": [
+    98.0,
+    100.4
+   ],
+   "taken": false
+  }
+ ],
+ "refused_by_check": 1,
+ "note": "Score as in the training study: 100 = today, lower is better, beer first, laps count at most 5 points."
+}

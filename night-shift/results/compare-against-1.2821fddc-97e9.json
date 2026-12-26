@@ -1,0 +1,124 @@
+{
+ "job": "compare-against-1",
+ "title": "Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes",
+ "version": "2821fddc-97e9",
+ "updated": "2026-12-26 03:48 UTC",
+ "state": "finished: more runs do not change the answer",
+ "runs": 600,
+ "simulated_hours": 537.5,
+ "processor_hours": 0.07,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "one": {
+   "kind": "one",
+   "n": 3
+  },
+  "four": {
+   "kind": "burst",
+   "n": 4
+  },
+  "h10": {
+   "kind": "rate",
+   "perH": 10,
+   "hours": 2
+  }
+ },
+ "table": [
+  {
+   "setup": "rest 0 s",
+   "runs": 120,
+   "beers": 1048,
+   "middle_min": 1.98,
+   "slow_tenth_min": 5.28,
+   "held_pct": 16.9,
+   "long_trains_km_per_hour": 19.56,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 2.9,
+    "low": 1.6,
+    "high": 4.3
+   }
+  },
+  {
+   "setup": "rest 60 s",
+   "runs": 120,
+   "beers": 1048,
+   "middle_min": 1.98,
+   "slow_tenth_min": 5.28,
+   "held_pct": 16.9,
+   "long_trains_km_per_hour": 19.56,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 2.9,
+    "low": 1.6,
+    "high": 4.3
+   }
+  },
+  {
+   "setup": "rest 120 s",
+   "runs": 120,
+   "beers": 1048,
+   "middle_min": 1.98,
+   "slow_tenth_min": 5.28,
+   "held_pct": 16.5,
+   "long_trains_km_per_hour": 16.89,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 3.4,
+    "low": 1.7,
+    "high": 5.1
+   }
+  },
+  {
+   "setup": "rest 300 s",
+   "runs": 120,
+   "beers": 1048,
+   "middle_min": 1.78,
+   "slow_tenth_min": 5.38,
+   "held_pct": 11.5,
+   "long_trains_km_per_hour": 9.87,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 2.5,
+    "low": 1.0,
+    "high": 3.9
+   }
+  },
+  {
+   "setup": "rest 600 s",
+   "runs": 120,
+   "beers": 1048,
+   "middle_min": 1.67,
+   "slow_tenth_min": 5.27,
+   "held_pct": 5.9,
+   "long_trains_km_per_hour": 5.85,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  }
+ ],
+ "first_seed": 5220000
+}

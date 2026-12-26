@@ -1,0 +1,12 @@
+{
+ "job": "drift-1",
+ "title": "Repeats old cases: same case, same version, same result",
+ "version": "all",
+ "updated": "2026-12-26 04:31 UTC",
+ "state": "finished: 60 cases repeated",
+ "runs": 60,
+ "simulated_hours": 0.0,
+ "processor_hours": 0.12,
+ "same": 60,
+ "not_same": []
+}

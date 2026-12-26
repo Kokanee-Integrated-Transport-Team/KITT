@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26 02:42 UTC",
+ "updated": "2026-12-26 04:51 UTC",
  "note": "case + version = the same run again. Full files stay on the computer of the night shift.",
  "unsafe": [
   {
@@ -17,393 +17,17 @@
    "case": "5200207",
    "found": "2026-12-26 02:13 UTC",
    "same_when_repeated": true
+  },
+  {
+   "cls": "unsafe",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510645",
+   "found": "2026-12-26 04:51 UTC",
+   "same_when_repeated": true
   }
  ],
  "others": [
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310177",
-   "found": "2026-12-26 01:37 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200042",
-   "found": "2026-12-26 01:37 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310246",
-   "found": "2026-12-26 01:39 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200034",
-   "found": "2026-12-26 01:41 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310297",
-   "found": "2026-12-26 01:41 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310314",
-   "found": "2026-12-26 01:41 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200050",
-   "found": "2026-12-26 01:42 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310346",
-   "found": "2026-12-26 01:43 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200061",
-   "found": "2026-12-26 01:45 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310426",
-   "found": "2026-12-26 01:45 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "beer-never-comes",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310437",
-   "found": "2026-12-26 01:45 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200067",
-   "found": "2026-12-26 01:46 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310451",
-   "found": "2026-12-26 01:46 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310470",
-   "found": "2026-12-26 01:47 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "beer-never-comes",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310435",
-   "found": "2026-12-26 01:47 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200078",
-   "found": "2026-12-26 01:47 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310493",
-   "found": "2026-12-26 01:47 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310520",
-   "found": "2026-12-26 01:48 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200088",
-   "found": "2026-12-26 01:48 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "beer-never-comes",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310539",
-   "found": "2026-12-26 01:49 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310547",
-   "found": "2026-12-26 01:50 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310574",
-   "found": "2026-12-26 01:51 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "beer-never-comes",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310529",
-   "found": "2026-12-26 01:51 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-1",
-   "version": "2821fddc-97e9",
-   "case": "5310593",
-   "found": "2026-12-26 01:52 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200115",
-   "found": "2026-12-26 01:52 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200113",
-   "found": "2026-12-26 01:52 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200130",
-   "found": "2026-12-26 01:54 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200133",
-   "found": "2026-12-26 01:55 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200097",
-   "found": "2026-12-26 01:55 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200121",
-   "found": "2026-12-26 01:55 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200138",
-   "found": "2026-12-26 01:56 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200144",
-   "found": "2026-12-26 01:57 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200148",
-   "found": "2026-12-26 01:59 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200111",
-   "found": "2026-12-26 02:00 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200151",
-   "found": "2026-12-26 02:01 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200163",
-   "found": "2026-12-26 02:05 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200172",
-   "found": "2026-12-26 02:06 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200146",
-   "found": "2026-12-26 02:06 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200182",
-   "found": "2026-12-26 02:06 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200183",
-   "found": "2026-12-26 02:06 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200181",
-   "found": "2026-12-26 02:07 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200169",
-   "found": "2026-12-26 02:08 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200162",
-   "found": "2026-12-26 02:09 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200192",
-   "found": "2026-12-26 02:13 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200203",
-   "found": "2026-12-26 02:16 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200206",
-   "found": "2026-12-26 02:17 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200232",
-   "found": "2026-12-26 02:19 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-1",
-   "version": "1c911a77-1210",
-   "case": "5200242",
-   "found": "2026-12-26 02:21 UTC",
-   "same_when_repeated": true
-  },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-1",
@@ -458,7 +82,7 @@
    "version": "1c911a77-1210",
    "case": "5200276",
    "found": "2026-12-26 02:34 UTC",
-   "same_when_repeated": null
+   "same_when_repeated": true
   },
   {
    "cls": "order-stuck-small-search",
@@ -474,7 +98,7 @@
    "version": "1c911a77-1210",
    "case": "5200254",
    "found": "2026-12-26 02:35 UTC",
-   "same_when_repeated": null
+   "same_when_repeated": true
   },
   {
    "cls": "order-stuck-small-search",
@@ -482,7 +106,7 @@
    "version": "1c911a77-1210",
    "case": "5200289",
    "found": "2026-12-26 02:37 UTC",
-   "same_when_repeated": null
+   "same_when_repeated": true
   },
   {
    "cls": "order-stuck-small-search",
@@ -499,6 +123,390 @@
    "case": "5200319",
    "found": "2026-12-26 02:38 UTC",
    "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-1",
+   "version": "1c911a77-1210",
+   "case": "5200240",
+   "found": "2026-12-26 02:45 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-1",
+   "version": "1c911a77-1210",
+   "case": "5200312",
+   "found": "2026-12-26 02:48 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-1",
+   "version": "1c911a77-1210",
+   "case": "5200305",
+   "found": "2026-12-26 02:52 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510016",
+   "found": "2026-12-26 04:31 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400003",
+   "found": "2026-12-26 04:32 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510023",
+   "found": "2026-12-26 04:32 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400012",
+   "found": "2026-12-26 04:33 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510083",
+   "found": "2026-12-26 04:33 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510046",
+   "found": "2026-12-26 04:33 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510089",
+   "found": "2026-12-26 04:34 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510086",
+   "found": "2026-12-26 04:34 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510109",
+   "found": "2026-12-26 04:34 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510131",
+   "found": "2026-12-26 04:35 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400021",
+   "found": "2026-12-26 04:35 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510117",
+   "found": "2026-12-26 04:35 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510145",
+   "found": "2026-12-26 04:35 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510166",
+   "found": "2026-12-26 04:36 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510183",
+   "found": "2026-12-26 04:36 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510153",
+   "found": "2026-12-26 04:36 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "program-error",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510217",
+   "found": "2026-12-26 04:37 UTC",
+   "same_when_repeated": false
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510204",
+   "found": "2026-12-26 04:37 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510228",
+   "found": "2026-12-26 04:37 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510232",
+   "found": "2026-12-26 04:38 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510261",
+   "found": "2026-12-26 04:38 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400039",
+   "found": "2026-12-26 04:39 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "beer-never-comes",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510300",
+   "found": "2026-12-26 04:40 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400042",
+   "found": "2026-12-26 04:40 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400046",
+   "found": "2026-12-26 04:40 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510307",
+   "found": "2026-12-26 04:40 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510330",
+   "found": "2026-12-26 04:40 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510366",
+   "found": "2026-12-26 04:42 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510372",
+   "found": "2026-12-26 04:42 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510375",
+   "found": "2026-12-26 04:43 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510392",
+   "found": "2026-12-26 04:43 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510407",
+   "found": "2026-12-26 04:44 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510421",
+   "found": "2026-12-26 04:44 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400065",
+   "found": "2026-12-26 04:45 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510444",
+   "found": "2026-12-26 04:45 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510458",
+   "found": "2026-12-26 04:45 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510482",
+   "found": "2026-12-26 04:46 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400051",
+   "found": "2026-12-26 04:48 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510587",
+   "found": "2026-12-26 04:49 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400067",
+   "found": "2026-12-26 04:49 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510602",
+   "found": "2026-12-26 04:49 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400094",
+   "found": "2026-12-26 04:50 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-2",
+   "version": "1c911a77-1210",
+   "case": "5400018",
+   "found": "2026-12-26 04:50 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510634",
+   "found": "2026-12-26 04:50 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": "5510625",
+   "found": "2026-12-26 04:51 UTC",
+   "same_when_repeated": null
   }
  ],
  "examples": [
@@ -634,6 +642,60 @@
      "207 nonsense order ('MOON', 0.0, None, 0)",
      "275 order 2 to B",
      "340 a foul sensor shows something: ['TN']"
+    ]
+   }
+  },
+  {
+   "cls": "unsafe",
+   "job": "map-stress-2",
+   "version": "2821fddc-97e9",
+   "case": {
+    "kind": "map",
+    "seed": 5510645,
+    "raw": 0
+   },
+   "result": {
+    "id": "m5510645",
+    "seed": 5510645,
+    "cls": "unsafe",
+    "phase": 3,
+    "lay": "no siding NS",
+    "mix": "<><>",
+    "beers": 1,
+    "load": "A",
+    "act": "bdn",
+    "orders": 15,
+    "hours": 1.26,
+    "red": 1,
+    "touch": 0,
+    "own": 0,
+    "where": "b1>NW~ | b2>NL~S1/WLOW/WB/WJ/WTOP/N1/L1/WW/WA/WT | fr>WC/WJ/WTOP/N1~L1/WW/WA/WQ/WX/WE/E1/CM/E2/NL/S1 | pa>NM~",
+    "first": [
+     "RED b2 NL> | b1>NW~ | b2>NL~S1/WLOW/WB/WJ/WTOP/N1/L1/WW/WA/WT | fr>WLOW/WC/WJ/WTOP/N1~L1/WW/WA/WQ/WX/WE/E1/CM/E2/NL/S1 | pa>NM~"
+    ],
+    "log": [
+     "1611 order",
+     "1675 orders at once: 3",
+     "1990 order",
+     "2053 order",
+     "2126 order",
+     "2251 routes: fixed or dispatcher",
+     "2750 order",
+     "2809 order",
+     "2839 orders at once: 1",
+     "2899 orders at once: 2",
+     "3439 order",
+     "3466 order",
+     "3717 other phase and back",
+     "3766 off b1",
+     "4220 on b1",
+     "4382 other phase and back",
+     "4506 order",
+     "4661 order",
+     "4789 other phase and back",
+     "4829 orders at once: 3",
+     "5520 other phase and back",
+     "5553 the first fault came here"
     ]
    }
   },

@@ -1,0 +1,140 @@
+{
+ "job": "compare-speeds-1",
+ "title": "Trains that run slower or faster than the program believes",
+ "version": "2821fddc-97e9",
+ "updated": "2026-12-26 04:29 UTC",
+ "state": "finished: more runs do not change the answer",
+ "runs": 480,
+ "simulated_hours": 535.6,
+ "processor_hours": 1.39,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "four": {
+   "kind": "burst",
+   "n": 4
+  },
+  "h10": {
+   "kind": "rate",
+   "perH": 10,
+   "hours": 2
+  }
+ },
+ "table": [
+  {
+   "setup": "as believed",
+   "runs": 80,
+   "beers": 944,
+   "middle_min": 4.47,
+   "slow_tenth_min": 11.62,
+   "held_pct": 9.5,
+   "long_trains_km_per_hour": 22.45,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 80,
+    "mid": 21.6,
+    "low": 14.7,
+    "high": 28.9
+   }
+  },
+  {
+   "setup": "slower by up to 10 %",
+   "runs": 80,
+   "beers": 944,
+   "middle_min": 7.4,
+   "slow_tenth_min": 25.88,
+   "held_pct": 30.5,
+   "long_trains_km_per_hour": 21.89,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 80,
+    "mid": 97.7,
+    "low": 71.4,
+    "high": 127.9
+   }
+  },
+  {
+   "setup": "faster by up to 10 %",
+   "runs": 80,
+   "beers": 944,
+   "middle_min": 3.92,
+   "slow_tenth_min": 10.15,
+   "held_pct": 9.7,
+   "long_trains_km_per_hour": 22.53,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 80,
+    "mid": 9.5,
+    "low": 3.9,
+    "high": 15.3
+   }
+  },
+  {
+   "setup": "slower by up to 30 %",
+   "runs": 80,
+   "beers": 944,
+   "middle_min": 10.63,
+   "slow_tenth_min": 39.33,
+   "held_pct": 33.6,
+   "long_trains_km_per_hour": 20.48,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 80,
+    "mid": 171.9,
+    "low": 132.2,
+    "high": 218.4
+   }
+  },
+  {
+   "setup": "faster by up to 30 %",
+   "runs": 80,
+   "beers": 944,
+   "middle_min": 3.18,
+   "slow_tenth_min": 9.2,
+   "held_pct": 11.5,
+   "long_trains_km_per_hour": 24.35,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  },
+  {
+   "setup": "mixed by up to 30 %",
+   "runs": 80,
+   "beers": 944,
+   "middle_min": 7.6,
+   "slow_tenth_min": 21.78,
+   "held_pct": 28.3,
+   "long_trains_km_per_hour": 19.21,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 80,
+    "mid": 96.7,
+    "low": 73.9,
+    "high": 122.6
+   }
+  }
+ ],
+ "first_seed": 5280000
+}
