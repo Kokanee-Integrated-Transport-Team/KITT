@@ -2,20 +2,21 @@
  "job": "planner-stress-4",
  "title": "Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes",
  "version": "1c911a77-1210",
- "updated": "2026-12-26 14:53 UTC",
+ "updated": "2026-12-26 15:59 UTC",
  "state": "running or waiting",
- "runs": 254,
- "simulated_hours": 281.0,
- "processor_hours": 8.66,
+ "runs": 593,
+ "simulated_hours": 665.9,
+ "processor_hours": 19.36,
  "classes": {
-  "order-stuck-small-search": 24,
-  "order-stuck": 12
+  "order-stuck-small-search": 54,
+  "order-stuck": 25,
+  "unsafe": 1
  },
- "orders": 2716,
+ "orders": 6389,
  "phases": {
-  "phase 2": 46,
-  "phase 1": 46,
-  "phase 3": 162
+  "phase 2": 94,
+  "phase 1": 97,
+  "phase 3": 402
  },
  "faults": [
   [
@@ -161,8 +162,104 @@
   [
    5800250,
    "order-stuck"
+  ],
+  [
+   5800242,
+   "order-stuck"
+  ],
+  [
+   5800224,
+   "order-stuck-small-search"
+  ],
+  [
+   5800278,
+   "order-stuck"
+  ],
+  [
+   5800293,
+   "order-stuck"
+  ],
+  [
+   5800330,
+   "order-stuck-small-search"
+  ],
+  [
+   5800332,
+   "order-stuck-small-search"
+  ],
+  [
+   5800322,
+   "order-stuck"
+  ],
+  [
+   5800325,
+   "order-stuck"
+  ],
+  [
+   5800307,
+   "order-stuck-small-search"
+  ],
+  [
+   5800305,
+   "order-stuck-small-search"
+  ],
+  [
+   5800297,
+   "order-stuck-small-search"
+  ],
+  [
+   5800257,
+   "order-stuck"
+  ],
+  [
+   5800338,
+   "order-stuck-small-search"
+  ],
+  [
+   5800353,
+   "order-stuck-small-search"
+  ],
+  [
+   5800368,
+   "order-stuck-small-search"
+  ],
+  [
+   5800366,
+   "order-stuck-small-search"
+  ],
+  [
+   5800282,
+   "order-stuck"
+  ],
+  [
+   5800363,
+   "order-stuck-small-search"
+  ],
+  [
+   5800387,
+   "order-stuck-small-search"
+  ],
+  [
+   5800389,
+   "order-stuck-small-search"
+  ],
+  [
+   5800422,
+   "order-stuck"
+  ],
+  [
+   5800437,
+   "order-stuck-small-search"
+  ],
+  [
+   5800423,
+   "order-stuck"
+  ],
+  [
+   5800455,
+   "order-stuck-small-search"
   ]
  ],
  "first_seed": 5800000,
- "next_seed": 5800261
+ "next_seed": 5800601
 }
