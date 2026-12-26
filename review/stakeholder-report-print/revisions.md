@@ -45,6 +45,8 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R39 | Host: many beers at once: third beer train, 1 to 6 beer cars per train, siding lengths, layouts, cost, time, "what happens if someone order 24 beers at once"; "only 1 beer train for phase 1" (D-810). | | | |
 | R40 | Host: the cost totals are not accurate, a bigger breakdown of shelves and supports is needed, and the cost must be shown by layout option against beer delivery time (D-812). | | | |
 | R41 | Host: never use "we"; take "we" and "our" out of the report (D-817). Searched on 2026-12-25: none in any page; STYLE rule 4 changed. Search again before each build. | | | |
+| R42 | Host about the simplified pages: "this is not good. there's no detail. I said don't make it busy not make the pages meaningless. this is for TECHNICAL people who want DETAILS. how. how. how. HOW IT WORKS but actually how not just what it does". Every subject is written again with the mechanism, values and calculations (STYLE rule 14); three examples first. | | | |
+| R43 | Host: "put all the options in the report": all track options at hatch 2, 200 to 450 mm (D-819). | | | |
 
 ## R1: how the units are written
 
