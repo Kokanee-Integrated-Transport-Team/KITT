@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-26 13:53 UTC** (06:53 Vancouver).
+Written by a program, not by Claude, at **2026-12-26 14:53 UTC** (07:53 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,15 +8,14 @@ Written by a program, not by Claude, at **2026-12-26 13:53 UTC** (06:53 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-4** (75 of 1280 runs), **map-stress-4** (444 of 2400 runs).
-- Since the first start on 2026-12-25 23:50 UTC: 77667 cases, 223.9 hours of processor time, 5 starts, round 4 of the list.
-- Uses 19 of 20 threads at the lowest priority; 33 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-4** (254 of 1280 runs), **map-stress-4** (2223 of 2400 runs).
+- Since the first start on 2026-12-25 23:50 UTC: 79675 cases, 242.8 hours of processor time, 5 starts, round 4 of the list.
+- Uses 19 of 20 threads at the lowest priority; 22 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
 
-- **Unsafe: 10.** Other (stuck, never ends, program error): 489.
-- Unsafe: planner-stress-1, case 5200056, version 1c911a77-1210, found 2026-12-26 01:42 UTC, the same when repeated: yes.
+- **Unsafe: 13.** Other (stuck, never ends, program error): 637.
 - Unsafe: planner-stress-1, case 5200207, version 1c911a77-1210, found 2026-12-26 02:13 UTC, the same when repeated: yes.
 - Unsafe: map-stress-2, case 5510645, version 2821fddc-97e9, found 2026-12-26 04:51 UTC, the same when repeated: yes.
 - Unsafe: map-stress-2, case 5510877, version 2821fddc-97e9, found 2026-12-26 05:02 UTC, the same when repeated: yes.
@@ -26,21 +25,24 @@ Written by a program, not by Claude, at **2026-12-26 13:53 UTC** (06:53 Vancouve
 - Unsafe: map-stress-3, case 5711405, version 2821fddc-97e9, found 2026-12-26 09:38 UTC, the same when repeated: yes.
 - Unsafe: map-stress-3, case 5711480, version 2821fddc-97e9, found 2026-12-26 09:40 UTC, the same when repeated: yes.
 - Unsafe: map-stress-4, case 5910213, version 2821fddc-97e9, found 2026-12-26 13:44 UTC, the same when repeated: yes.
+- Unsafe: map-stress-4, case 5910672, version 2821fddc-97e9, found 2026-12-26 14:02 UTC, the same when repeated: yes.
+- Unsafe: map-stress-4, case 5911195, version 2821fddc-97e9, found 2026-12-26 14:21 UTC, the same when repeated: yes.
+- Unsafe: map-stress-4, case 5911465, version 2821fddc-97e9, found 2026-12-26 14:30 UTC, the same when repeated: yes.
 - Lists and examples: `results/faults.json`.
 
 ## Results so far
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-4`, version `1c911a77-1210`: running, 75 of 1280 runs.
-- 75 runs, 82 simulated hours, 820 orders.
-- Faults: 5 x an order never arrives (only with a smaller search or older rules than today) (6.7 %), 2 x an order never arrives (2.7 %). Unsafe: **0**.
+- Job `planner-stress-4`, version `1c911a77-1210`: running, 254 of 1280 runs.
+- 254 runs, 281 simulated hours, 2716 orders.
+- Faults: 24 x an order never arrives (only with a smaller search or older rules than today) (9.4 %), 12 x an order never arrives (4.7 %). Unsafe: **0**.
 
 ### Stress test of the map logic: random buttons in all phases
 
-- Job `map-stress-4`, version `2821fddc-97e9`: running, 444 of 2400 runs.
-- 444 runs, 1567 simulated hours, 12935 orders.
-- Faults: 1 x unsafe (0.2 %), 29 x a long train never moves again (6.5 %), 3 x a beer never arrives (0.7 %). Unsafe: **1**.
+- Job `map-stress-4`, version `2821fddc-97e9`: running, 2223 of 2400 runs.
+- 2223 runs, 7896 simulated hours, 63975 orders.
+- Faults: 4 x unsafe (0.2 %), 141 x a long train never moves again (6.3 %), 8 x a beer never arrives (0.4 %), 2 x the program of the run stops with an error (0.1 %). Unsafe: **4**.
 
 ### A day at the office, over and over: quiet mornings, busy evenings
 

@@ -2,20 +2,20 @@
  "job": "planner-stress-4",
  "title": "Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes",
  "version": "1c911a77-1210",
- "updated": "2026-12-26 13:53 UTC",
+ "updated": "2026-12-26 14:53 UTC",
  "state": "running or waiting",
- "runs": 75,
- "simulated_hours": 82.0,
- "processor_hours": 1.71,
+ "runs": 254,
+ "simulated_hours": 281.0,
+ "processor_hours": 8.66,
  "classes": {
-  "order-stuck-small-search": 5,
-  "order-stuck": 2
+  "order-stuck-small-search": 24,
+  "order-stuck": 12
  },
- "orders": 820,
+ "orders": 2716,
  "phases": {
-  "phase 2": 14,
-  "phase 1": 11,
-  "phase 3": 50
+  "phase 2": 46,
+  "phase 1": 46,
+  "phase 3": 162
  },
  "faults": [
   [
@@ -45,8 +45,124 @@
   [
    5800049,
    "order-stuck-small-search"
+  ],
+  [
+   5800078,
+   "order-stuck-small-search"
+  ],
+  [
+   5800094,
+   "order-stuck"
+  ],
+  [
+   5800101,
+   "order-stuck-small-search"
+  ],
+  [
+   5800071,
+   "order-stuck"
+  ],
+  [
+   5800053,
+   "order-stuck"
+  ],
+  [
+   5800050,
+   "order-stuck"
+  ],
+  [
+   5800082,
+   "order-stuck-small-search"
+  ],
+  [
+   5800070,
+   "order-stuck-small-search"
+  ],
+  [
+   5800097,
+   "order-stuck-small-search"
+  ],
+  [
+   5800129,
+   "order-stuck-small-search"
+  ],
+  [
+   5800131,
+   "order-stuck-small-search"
+  ],
+  [
+   5800159,
+   "order-stuck-small-search"
+  ],
+  [
+   5800156,
+   "order-stuck-small-search"
+  ],
+  [
+   5800171,
+   "order-stuck-small-search"
+  ],
+  [
+   5800160,
+   "order-stuck-small-search"
+  ],
+  [
+   5800183,
+   "order-stuck-small-search"
+  ],
+  [
+   5800164,
+   "order-stuck-small-search"
+  ],
+  [
+   5800190,
+   "order-stuck-small-search"
+  ],
+  [
+   5800178,
+   "order-stuck-small-search"
+  ],
+  [
+   5800197,
+   "order-stuck"
+  ],
+  [
+   5800187,
+   "order-stuck"
+  ],
+  [
+   5800213,
+   "order-stuck-small-search"
+  ],
+  [
+   5800123,
+   "order-stuck"
+  ],
+  [
+   5800234,
+   "order-stuck-small-search"
+  ],
+  [
+   5800227,
+   "order-stuck"
+  ],
+  [
+   5800209,
+   "order-stuck-small-search"
+  ],
+  [
+   5800216,
+   "order-stuck-small-search"
+  ],
+  [
+   5800243,
+   "order-stuck"
+  ],
+  [
+   5800250,
+   "order-stuck"
   ]
  ],
  "first_seed": 5800000,
- "next_seed": 5800083
+ "next_seed": 5800261
 }
