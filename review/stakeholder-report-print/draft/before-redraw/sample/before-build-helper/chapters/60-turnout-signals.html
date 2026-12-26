@@ -1,0 +1,182 @@
+<!-- made by signals_readers_draw.py -->
+<section class="page tight">
+<h1>Turnout Signals</h1>
+<p class="lead">Light signals are planned at every turnout. They show personnel, including an operator driving manually, whether a train may proceed, at what speed, and where it must stop.</p>
+<h2>Proposed Signals</h2>
+<table><tr><th>Signal</th><th>Location</th><th>Lights</th><th>Basis</th></tr>
+<tr><td><b>Entry</b></td><td>before the turnout</td><td>two heads, 6 lights</td><td>two possible routes</td></tr>
+<tr><td><b>Main</b></td><td>on the main track</td><td>one head, 3 lights, A plate</td><td>one route; plate denotes an absolute stop</td></tr>
+<tr><td><b>Siding</b></td><td>on the siding</td><td>one low head, 3 lights</td><td>one route, always at slow speed</td></tr></table>
+<p>A typical turnout has 3 signals and 12 lights. A head is a group of three lights. Lights that a signal could never display are omitted.</p>
+<h2>Applicable Rules</h2>
+<p>The signals follow the Canadian Rail Operating Rules (CROR) of Transport Canada, version of January 28, 2025, as a project requirement. Rules used: 405 Clear, 409 Clear to Slow, 411 Clear to Stop, 431 Slow to Clear, 435 Slow to Stop, 438 Take or Leave Siding or Other Track, and 439 Stop.</p>
+<h2>Construction</h2>
+<ul><li><b>Masts.</b> 3D printed: 16 parts per typical turnout, on a print area of approximately 150 x 125 mm (6 x 5 in).</li>
+<li><b>Wiring.</b> All soldering is done at the bench, to avoid soldering on a ladder at the shelf. Conductors run through the hollow mast to one resistor per light in the foot, then to the turnout controller enclosure (hut), without a connector at the mast.</li>
+<li><b>Resistors.</b> 470 ohm preliminary, to limit each light to 4 to 6 mA at 5 V, calculated with typical LED data.</li>
+<li><b>Controller.</b> One Arduino Mega, a programmable controller board, is proposed per hut. The preliminary list uses 56 of its 68 usable input and output pins and leaves 12 spare. Of the pins used, lights take 18: 12 signal, 3 block lights and 3 street lamps. A smaller Arduino Nano with additional chips remains an option.</li></ul>
+<h2>Functional Limits</h2>
+<p>The signals display the decisions of the control system and do not hold a train. Holding trains is a function of the control system, so that it does not depend on a working light.</p>
+<h2>Outstanding Work</h2>
+<ul><li><b>Prototype.</b> Select and measure one LED, print one test housing and construct one mast to confirm the fit.</li>
+<li><b>Cable test.</b> A light conductor shorted to 0 V energizes its light, and this is not detected. The test must show that a damaged cable does not display a false green.</li>
+<li><b>Fuse rating.</b> A 0.5 A fuse is planned for the light supply. A desktop review recommends 0.25 A to protect the 0.05 mm&sup2; (30 AWG) mast conductors; the calculated load is approximately 0.1 A.</li>
+<li><b>Software.</b> Written for three heads on every mast; revision required.</li>
+<li><b>Remaining signals.</b> Signals at the triangle, the wye and any beer sidings are not designed.</li></ul>
+<p class="note">Nothing in this section has been printed, constructed or tested. Dimensions are taken from a 3D model.</p>
+</section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHERE DO THE SIGNALS STAND?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">WHERE DO THE SIGNALS STAND?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">One on each of the three tracks that meet at a turnout. A train stops at the red mark.</text>
+<g fill="none" stroke="#2f3034" stroke-width="7" stroke-linecap="round"><path d="M10 330H990"/><path d="M400 330C500 330 520 450 620 450H990"/></g><path d="M290 313V347" stroke="#c8102e" stroke-width="5"/><path d="M720 313V347" stroke="#c8102e" stroke-width="5"/><path d="M720 433V467" stroke="#c8102e" stroke-width="5"/><g transform="translate(290 356) scale(1.25)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(720 182.25) scale(1.25)"><rect x="-2" y="44" width="4" height="50" fill="#808183"/><rect x="-10" y="93" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-8.5" y="50" width="17" height="17" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63.5" text-anchor="middle" font-size="14" font-weight="600" fill="#2b2c30">A</text></g>
+<g transform="translate(720 476) scale(1.25)"><rect x="-2" y="44" width="4" height="8" fill="#808183"/><rect x="-10" y="51" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<path d="M20 306H142" stroke="#6c6d6f" stroke-width="2.4"/><path d="M150 306l-11 -5v10Z" fill="#6c6d6f"/><path d="M980 306H858" stroke="#6c6d6f" stroke-width="2.4"/><path d="M850 306l11 -5v10Z" fill="#6c6d6f"/><path d="M980 426H858" stroke="#6c6d6f" stroke-width="2.4"/><path d="M850 426l11 -5v10Z" fill="#6c6d6f"/><text x="20.0" y="292.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">train</text>
+<text x="980.0" y="292.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="end">train</text>
+<text x="980.0" y="412.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="end">train</text>
+<text x="470.0" y="312.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">turnout</text>
+<text x="990.0" y="359.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="end">main track</text>
+<text x="990.0" y="479.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="end">siding</text>
+<text x="262.0" y="392.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="end">Entry signal</text>
+<text x="262.0" y="416.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">two routes ahead:</text>
+<text x="262.0" y="438.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">two heads of three lights</text>
+<text x="692.0" y="212.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="end">Main signal</text>
+<text x="692.0" y="236.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">one route ahead: one head.</text>
+<text x="692.0" y="258.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">A plate: never pass at red</text>
+<text x="692.0" y="512.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="end">Siding signal</text>
+<text x="692.0" y="536.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">one route ahead, always slow:</text>
+<text x="692.0" y="558.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">one low head</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Turnout: a track switch. Head: a group of three lights. Each signal has only the lights it needs: 12 lights per turnout.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">The siding signal stands to the left of its track, which the rules permit.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Not constructed. Not to scale.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHAT DO THE LIGHTS MEAN?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">WHAT DO THE LIGHTS MEAN?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Green: go. Yellow: go, but be ready to stop or to slow down. Red alone: stop.</text>
+<rect x="284" y="98" width="432" height="470" rx="6" fill="#f4f5f7"/><rect x="728" y="98" width="272" height="470" rx="6" fill="#f4f5f7"/><text x="500.0" y="124.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="middle">Straight through</text>
+<text x="864.0" y="124.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="middle">Through the curve</text>
+<text x="215.0" y="152.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">Stop</text>
+<text x="345.0" y="152.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">Go</text>
+<text x="487.0" y="152.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">Go, ready to</text>
+<text x="487.0" y="172.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">stop at the</text>
+<text x="487.0" y="192.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">next signal</text>
+<text x="640.0" y="152.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">Go, be slow</text>
+<text x="640.0" y="172.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">at the</text>
+<text x="640.0" y="192.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">next signal</text>
+<text x="787.0" y="152.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">Go</text>
+<text x="787.0" y="172.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">slowly</text>
+<text x="920.0" y="152.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">Go slowly,</text>
+<text x="920.0" y="172.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">ready to stop at</text>
+<text x="920.0" y="192.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="middle">the next signal</text>
+<text x="0.0" y="272.0" font-size="19" font-weight="600" fill="#0000dd" text-anchor="start">Entry signal</text>
+<text x="0.0" y="294.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="start">2 heads</text>
+<text x="0.0" y="415.0" font-size="19" font-weight="600" fill="#0000dd" text-anchor="start">Main signal</text>
+<text x="0.0" y="437.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="start">1 head, A plate</text>
+<text x="0.0" y="528.0" font-size="19" font-weight="600" fill="#0000dd" text-anchor="start">Siding signal</text>
+<text x="0.0" y="550.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="start">1 low head</text>
+<path d="M0 350H1000" stroke="#d3d4d8"/><path d="M0 470H1000" stroke="#d3d4d8"/><g transform="translate(215 211) scale(1.0)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(345 211) scale(1.0)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(487 211) scale(1.0)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(640 211) scale(1.0)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="84.5" r="5.6" fill="#55575b"/></g>
+<g transform="translate(787 211) scale(1.0)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#19d267"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#55575b"/></g>
+<g transform="translate(920 211) scale(1.0)"><rect x="-2" y="92" width="4" height="30" fill="#808183"/><rect x="-10" y="121" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#ffc21a"/><path d="M13 70.5h6M12.4 65.5l5 -3.4M12.4 75.5l5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M-13 70.5h-6M-12.4 65.5l-5 -3.4M-12.4 75.5l-5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="0" cy="84.5" r="5.6" fill="#55575b"/></g>
+<g transform="translate(215 358) scale(1.0)"><rect x="-2" y="44" width="4" height="46" fill="#808183"/><rect x="-10" y="89" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-8.5" y="50" width="17" height="17" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63.5" text-anchor="middle" font-size="14" font-weight="600" fill="#2b2c30">A</text></g>
+<g transform="translate(345 358) scale(1.0)"><rect x="-2" y="44" width="4" height="46" fill="#808183"/><rect x="-10" y="89" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-8.5" y="50" width="17" height="17" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63.5" text-anchor="middle" font-size="14" font-weight="600" fill="#2b2c30">A</text></g>
+<g transform="translate(487 358) scale(1.0)"><rect x="-2" y="44" width="4" height="46" fill="#808183"/><rect x="-10" y="89" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/><rect x="-8.5" y="50" width="17" height="17" rx="1.5" fill="#fff" stroke="#2b2c30" stroke-width="1.4"/><text x="0" y="63.5" text-anchor="middle" font-size="14" font-weight="600" fill="#2b2c30">A</text></g>
+<g transform="translate(215 482) scale(1.0)"><rect x="-2" y="44" width="4" height="14" fill="#808183"/><rect x="-10" y="57" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(787 482) scale(1.0)"><rect x="-2" y="44" width="4" height="14" fill="#808183"/><rect x="-10" y="57" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#19d267"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/></g>
+<g transform="translate(920 482) scale(1.0)"><rect x="-2" y="44" width="4" height="14" fill="#808183"/><rect x="-10" y="57" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#ffc21a"/><path d="M13 22.5h6M12.4 17.5l5 -3.4M12.4 27.5l5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M-13 22.5h-6M-12.4 17.5l-5 -3.4M-12.4 27.5l-5 3.4" stroke="#b98900" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="0" cy="36.5" r="5.6" fill="#55575b"/></g>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Rays: a flashing light. A plate: the train must not pass a red light in any case. A dark signal also means stop.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">The lights follow the Canadian Rail Operating Rules; the rule numbers are on the first page of this section.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Not designed yet: signals at the lounge triangle, the Fort Langley wye and any beer sidings in the kitchen.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHAT IF TWO TURNOUTS MEET?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">WHAT IF TWO TURNOUTS MEET?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">They share four signals, placed outside. No train may stop between them.</text>
+<rect x="330" y="274" width="340" height="52" rx="8" fill="#fbe4e7"/><g fill="none" stroke="#2f3034" stroke-width="7" stroke-linecap="round"><path d="M10 300H990"/><path d="M10 420H200C300 420 320 300 420 300"/><path d="M990 420H800C700 420 680 300 580 300"/></g><path d="M150 283V317" stroke="#c8102e" stroke-width="5"/><path d="M150 403V437" stroke="#c8102e" stroke-width="5"/><g transform="translate(150 135.6) scale(1.2)"><rect x="-2" y="92" width="4" height="20" fill="#808183"/><rect x="-10" y="111" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(150 444) scale(1.2)"><rect x="-2" y="44" width="4" height="8" fill="#808183"/><rect x="-10" y="51" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<path d="M850 283V317" stroke="#c8102e" stroke-width="5"/><path d="M850 403V437" stroke="#c8102e" stroke-width="5"/><g transform="translate(850 135.6) scale(1.2)"><rect x="-2" y="92" width="4" height="20" fill="#808183"/><rect x="-10" y="111" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/><rect x="-9" y="48" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="56.5" r="5.6" fill="#55575b"/><circle cx="0" cy="70.5" r="5.6" fill="#55575b"/><circle cx="0" cy="84.5" r="5.6" fill="#ff2a36"/></g>
+<g transform="translate(850 444) scale(1.2)"><rect x="-2" y="44" width="4" height="8" fill="#808183"/><rect x="-10" y="51" width="20" height="6" rx="1.5" fill="#6c6d6f"/><rect x="-9" y="0" width="18" height="45" rx="4" fill="#2b2c30"/><circle cx="0" cy="8.5" r="5.6" fill="#55575b"/><circle cx="0" cy="22.5" r="5.6" fill="#55575b"/><circle cx="0" cy="36.5" r="5.6" fill="#ff2a36"/></g>
+<text x="500.0" y="234.0" font-size="20" font-weight="600" fill="#c8102e" text-anchor="middle">No signal here</text>
+<text x="500.0" y="258.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">not a stopping place</text>
+<path d="M10 276H92" stroke="#6c6d6f" stroke-width="2.4"/><path d="M100 276l-11 -5v10Z" fill="#6c6d6f"/><path d="M990 276H908" stroke="#6c6d6f" stroke-width="2.4"/><path d="M900 276l11 -5v10Z" fill="#6c6d6f"/><path d="M10 396H92" stroke="#6c6d6f" stroke-width="2.4"/><path d="M100 396l-11 -5v10Z" fill="#6c6d6f"/><path d="M990 396H908" stroke="#6c6d6f" stroke-width="2.4"/><path d="M900 396l11 -5v10Z" fill="#6c6d6f"/><text x="178.0" y="182.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="start">Main signal</text>
+<text x="178.0" y="206.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">two routes ahead: two heads</text>
+<text x="822.0" y="182.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="end">Main signal</text>
+<text x="822.0" y="206.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">two routes ahead</text>
+<text x="178.0" y="472.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="start">Siding signal</text>
+<text x="178.0" y="496.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">one route ahead: one low head</text>
+<text x="822.0" y="472.0" font-size="20" font-weight="600" fill="#0000dd" text-anchor="end">Siding signal</text>
+<text x="822.0" y="496.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">one route ahead</text>
+<text x="0.0" y="566.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">Where this occurs</text>
+<text x="0.0" y="592.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Phase 3:</text>
+<text x="84.0" y="592.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">between the north office siding and the wye</text>
+<text x="0.0" y="617.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Optional:</text>
+<text x="84.0" y="617.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">in the kitchen, if both beer sidings there are constructed; beside the kitchen, if the siding at C is constructed</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Wye: the track triangle where a train can turn. Its own signals are not designed yet.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Not constructed. Not to scale.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><img src="fig/signal-parts.png" alt="The printed parts of the three signal masts and their print layout"></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>HOW IS A SIGNAL WIRED?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">HOW IS A SIGNAL WIRED?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Inside the hollow mast, down to the foot, then through the shelf to the turnout hut.</text>
+<image href="fig/sr-mast.jpg" x="85" y="88" width="250.0" height="540.0"/>
+<image href="fig/sr-foot.jpg" x="430" y="170" width="548.8" height="392.0"/>
+<text x="0.0" y="106.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="start">Entry signal, cut open</text>
+<text x="430.0" y="106.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="start">Foot, enlarged</text>
+<path d="M209.3 132.2L257.3 138.2" stroke="#0000dd" stroke-width="1.5"/><circle cx="209.3" cy="132.2" r="3" fill="#0000dd"/><text x="264.3" y="144.2" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">lights</text>
+<path d="M197.3 377.3L149.3 377.3" stroke="#0000dd" stroke-width="1.5"/><circle cx="197.3" cy="377.3" r="3" fill="#0000dd"/><text x="142.3" y="383.3" font-size="18" font-weight="600" fill="#2f3034" text-anchor="end">hollow mast</text>
+<path d="M175.2 504.6L123.2 470.6" stroke="#0000dd" stroke-width="1.5"/><circle cx="175.2" cy="504.6" r="3" fill="#0000dd"/><text x="116.2" y="476.6" font-size="18" font-weight="600" fill="#2f3034" text-anchor="end">foot</text>
+<path d="M223 475L580 190M223 551L440 480" stroke="#b4b6bb" stroke-width="1.5" stroke-dasharray="5 5"/><path d="M699.5 221.0L763.5 136.0" stroke="#0000dd" stroke-width="1.5"/><circle cx="699.5" cy="221.0" r="3" fill="#0000dd"/><text x="770.5" y="142.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">7 conductors from the lights</text>
+<text x="770.5" y="163.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="start">6 lights, 1 common supply</text>
+<text x="770.5" y="184.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="start">0.05 mm² (30 AWG)</text>
+<path d="M744.3 295.1L822.3 229.1" stroke="#0000dd" stroke-width="1.5"/><circle cx="744.3" cy="295.1" r="3" fill="#0000dd"/><text x="829.3" y="235.1" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">one resistor per light</text>
+<text x="829.3" y="256.1" font-size="17" font-weight="400" fill="#2f3034" text-anchor="start">limits the current</text>
+<path d="M724.5 345.4L608.5 495.4" stroke="#0000dd" stroke-width="1.5"/><circle cx="724.5" cy="345.4" r="3" fill="#0000dd"/><text x="601.5" y="501.4" font-size="18" font-weight="600" fill="#2f3034" text-anchor="end">cable tie</text>
+<text x="601.5" y="522.4" font-size="17" font-weight="400" fill="#2f3034" text-anchor="end">takes the pull</text>
+<path d="M875.3 496.1L875.3 526.1" stroke="#0000dd" stroke-width="1.5"/><circle cx="875.3" cy="496.1" r="3" fill="#0000dd"/><text x="1000.0" y="546.1" font-size="18" font-weight="600" fill="#2f3034" text-anchor="end">ribbon cable to the turnout hut</text>
+<text x="1000.0" y="567.1" font-size="17" font-weight="400" fill="#2f3034" text-anchor="end">10 conductors: the supply uses 4 of them</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Turnout hut: the controller enclosure beside the turnout. All soldering is done at the bench, not at the shelf.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Cable: 0.08 mm² (28 AWG). Main and siding signals: 4 conductors in the mast, 5 in the cable. Shelf hole: 14 mm (9/16 in). Not constructed.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>CAN A DAMAGED CABLE SHOW A FALSE GREEN?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">CAN A DAMAGED CABLE SHOW A FALSE GREEN?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">It is unlikely, because each green conductor lies between two supply conductors. A test must confirm it.</text>
+<circle cx="5" cy="104" r="4" fill="#2f3034"/><text x="22.0" y="110.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">A light needs both: the +5 V supply, always present, and 0 V, which the hut connects to switch it on.</text>
+<text x="0.0" y="156.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="start">Ribbon cable of an entry signal, 10 conductors side by side</text>
+<rect x="4" y="172" width="92" height="56" rx="10" fill="#ff8a1f"/><text x="50.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">+5 V</text>
+<text x="50.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle"></text>
+<rect x="104" y="172" width="92" height="56" rx="10" fill="#19c267"/><text x="150.0" y="254.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="middle">green</text>
+<text x="150.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">main</text>
+<rect x="204" y="172" width="92" height="56" rx="10" fill="#ff8a1f"/><text x="250.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">+5 V</text>
+<text x="250.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle"></text>
+<rect x="304" y="172" width="92" height="56" rx="10" fill="#19c267"/><text x="350.0" y="254.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="middle">green</text>
+<text x="350.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">siding</text>
+<rect x="404" y="172" width="92" height="56" rx="10" fill="#ff8a1f"/><text x="450.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">+5 V</text>
+<text x="450.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle"></text>
+<rect x="504" y="172" width="92" height="56" rx="10" fill="#f0bd12"/><text x="550.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">yellow</text>
+<text x="550.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">siding</text>
+<rect x="604" y="172" width="92" height="56" rx="10" fill="#f0bd12"/><text x="650.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">yellow</text>
+<text x="650.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">main</text>
+<rect x="704" y="172" width="92" height="56" rx="10" fill="#ff8a1f"/><text x="750.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">+5 V</text>
+<text x="750.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle"></text>
+<rect x="804" y="172" width="92" height="56" rx="10" fill="#ff2a36"/><text x="850.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">red</text>
+<text x="850.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">main</text>
+<rect x="904" y="172" width="92" height="56" rx="10" fill="#ff2a36"/><text x="950.0" y="254.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">red</text>
+<text x="950.0" y="276.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">siding</text>
+<path d="M50 136V128H250V136M250 136V128H450V136" fill="none" stroke="#2f3034" stroke-width="0"/><text x="0.0" y="330.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="start">If the green conductor</text>
+<text x="420.0" y="330.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="start">the green light</text>
+<path d="M0 348H1000" stroke="#d3d4d8"/><text x="0.0" y="384.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">touches the +5 V conductor beside it</text>
+<text x="420.0" y="384.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">stays dark: it has no 0 V</text>
+<path d="M0 406H1000" stroke="#d3d4d8"/><text x="0.0" y="442.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">breaks</text>
+<text x="420.0" y="442.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">stays dark: it has no 0 V</text>
+<path d="M0 464H1000" stroke="#d3d4d8"/><text x="0.0" y="500.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">touches a conductor at 0 V</text>
+<text x="420.0" y="500.0" font-size="19" font-weight="600" fill="#c8102e" text-anchor="start">could light by mistake, and nobody is told</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">A dark signal counts as stop. A conductor is at 0 V if its light is switched on or if it touches a 0 V part.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Main and siding signals use the same order with 5 conductors: +5 V, green, +5 V, yellow, red.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Not constructed or tested. The test on a crushed cable is outstanding.</text>
+</svg></section>

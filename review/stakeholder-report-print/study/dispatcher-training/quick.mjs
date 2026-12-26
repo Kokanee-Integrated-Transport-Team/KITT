@@ -1,0 +1,4 @@
+// quick.mjs: are results of h_tune (switches off) the same as the baseline? and what do swap and pdn do in a few cases
+import fs from 'fs';import {run} from './h_tune.mjs';const b={};for(const l of fs.readFileSync('r_base3.jsonl','utf8').split('\n'))if(l){const r=JSON.parse(l);b[r.id]=r}
+const ids=['drawn|3|one|><><|2000002','leg|3|two|<>><|2000001','drawn|3|four|><><|2000001','noC|3|four|>>><|2000002'];const K=r=>JSON.stringify([r.b,r.lap,r.km,r.pn]);
+for(const id of ids){const r=run(id),s=run(id,{par:{gik:1,swap:20,pdn:2}}),r2=run(id);console.log(id,K(r)===K(b[id])?'same':'DIFFERENT',K(r)===K(r2)?'repeat same':'REPEAT DIFFERENT','| today',r.b.map(x=>x[0]+x[2]).join(' '),'sw',r.sw.join(),'ms',r.ms,'pmax',r.pmax,'pms',r.pms,'| swap+pdn',s.b.map(x=>x[0]+x[2]).join(' '),'swaps',s.swaps,'sw',s.sw.join(),'bad',s.red+s.touch+s.own)}

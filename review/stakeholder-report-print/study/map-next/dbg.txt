@@ -1,0 +1,3 @@
+const last=xs[xs.length-1][0],Z=last+end,st=4,
+=>
+const last=xs[xs.length-1][0],Z=last+end,st=4;if(!(h0-T.len<Z+st)&&window.LOGX&&LOGX.length<3)LOGX.push({id:T.id,h0,end,Z,last,ents:ents.map(e=>e.join()),len:T.len});const 

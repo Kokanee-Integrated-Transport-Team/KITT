@@ -110,6 +110,15 @@
   },
   {
    "group": "How many plans",
+   "name": "gik",
+   "today": 0.0,
+   "kind": "flag",
+   "meaning": "CORRECTION from map-next: a step counts as seen before only if as many goals are done. 1 = correction on",
+   "low": 0.0,
+   "high": 1.0
+  },
+  {
+   "group": "How many plans",
    "name": "wid",
    "today": 3.0,
    "kind": "int",

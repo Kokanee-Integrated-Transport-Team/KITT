@@ -1,0 +1,135 @@
+{
+ "groups": [
+  [
+   "This study: optimization",
+   {
+    "runs": 23916,
+    "beers": 185041,
+    "hours": 20001.604722222364,
+    "red": 0,
+    "touch": 0,
+    "no time": 119,
+    "copies": 533
+   }
+  ],
+  [
+   "Layout study",
+   {
+    "runs": 66350,
+    "beers": 65859,
+    "hours": 23460.09959444284,
+    "red": 9,
+    "touch": 0,
+    "no time": 1544,
+    "copies": 7547
+   }
+  ],
+  [
+   "Dispatcher checks",
+   {
+    "runs": 35883,
+    "beers": 48143,
+    "hours": 20845.082383334546,
+    "red": 16,
+    "touch": 0,
+    "no time": 1576,
+    "copies": 3775
+   }
+  ],
+  [
+   "First beer time tests",
+   {
+    "runs": 4254,
+    "beers": 8118,
+    "hours": 0,
+    "red": 0,
+    "touch": 0,
+    "no time": 4254
+   }
+  ],
+  [
+   "New rules for the long trains (map-next)",
+   {
+    "runs": 20050,
+    "beers": 30663,
+    "hours": 15464.620833333485,
+    "red": 0,
+    "touch": 0,
+    "no time": 8,
+    "copies": 306
+   }
+  ],
+  [
+   "Phase 1, trains against each other",
+   {
+    "runs": 89,
+    "beers": 5168,
+    "hours": 0,
+    "red": 0,
+    "touch": 0,
+    "no time": 89,
+    "not runs": 20,
+    "copies": 8
+   }
+  ],
+  [
+   "Barrier arms and hatch",
+   {
+    "runs": 8523,
+    "beers": 39723,
+    "hours": 6620.527338889037,
+    "red": 0,
+    "touch": 16485,
+    "no time": 0,
+    "copies": 927
+   }
+  ],
+  [
+   "Beer rush, longer beer trains",
+   {
+    "runs": 2509,
+    "beers": 33003,
+    "hours": 1201.2427777777748,
+    "red": 0,
+    "touch": 0,
+    "no time": 0,
+    "copies": 243
+   }
+  ],
+  [
+   "Dispatcher training",
+   {
+    "runs": 7230,
+    "beers": 44030,
+    "hours": 4654.241666666767,
+    "red": 0,
+    "touch": 0,
+    "no time": 0,
+    "copies": 1049,
+    "not runs": 624
+   }
+  ],
+  [
+   "Python planner tests (kitt-95)",
+   {
+    "runs": 2162,
+    "beers": 2302,
+    "hours": 0,
+    "red": 0,
+    "touch": 0,
+    "no time": 2162,
+    "copies": 47
+   }
+  ]
+ ],
+ "all": {
+  "runs": 170966,
+  "beers": 462050,
+  "hours": 92247.41931666681,
+  "red": 25,
+  "touch": 16485,
+  "no time": 9752,
+  "copies": 14435,
+  "not runs": 644
+ }
+}

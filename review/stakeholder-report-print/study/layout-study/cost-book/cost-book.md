@@ -2,7 +2,7 @@
 
 **The layout as drawn costs about $52,990 for all three phases ($35,220 to $82,800). $3,210 of it is already acquired, $49,780 is still to spend.** The report's $20,310 leaves out large parts of the build; section 6 shows each one.
 
-**A siding does cost close to $1,000: $870 at C and $1,080 at the north office.** One counting mistake made it $144 too high. Parts that were forgotten take back most of that.
+**A siding does cost close to $1,000: $870 at C and $1,080 at the north office.** One counting mistake made each siding $144 too high. Parts that were forgotten take much or all of that back.
 
 - North office siding, $1,080: two complete turnouts $640, cables $200, track $150, wider shelf $60, detector and tag reader $40.
 - Leaving out the siding at C saves $870 and costs the beer nothing measurable, if the long trains may rest in turn.
@@ -16,7 +16,7 @@
 Three classes, never mixed:
 
 - **Acquired:** paid for and in hand or ordered, with proof in the records. Counted at what was paid. An approval to buy is not a purchase.
-- **Known price:** still to buy, price read or quoted in the records.
+- **Known price:** still to buy, price read or quoted in the records. Some are web listings that nobody confirmed with the seller (turnouts, flex track), and where the records hold two prices the middle is their mean (motors, GFCI devices, label maker, box cars). Low and high show it.
 - **Estimate:** still to buy, no price in the records. Low, middle and high figure from general knowledge.
 
 ## 1. Each phase, as drawn
@@ -70,6 +70,8 @@ Three classes, never mixed:
 | As drawn, 3.5 m (12 ft) of the lounge triangle waits for Phase 2 | $23,660 | $2,570 | $21,080 | −$1,070 | not run | not run | not run | Trains cannot turn in Phase 1. The total for all phases stays |
 
 - Low to high for the layout as drawn: $15,930 to $39,720. All options move with it.
+- **Newer than this table:** Phase 1 now runs the freight train without a break, against the beer train. Simulated with 30 s stops, 72 to 80 % of the beers are not held, at about 17 laps an hour. The options were not simulated that way. The table compares them on the older footing, all trains the same way round.
+- As drawn the passing track is too short for its lift place: 2.00 m (79 in) of track that can be switched off is needed, 1.16 m (46 in) is drawn. Each metre more of siding costs only about $30 in track and shelf; the room is the question. It is the only loading place of this phase.
 - Leaving out the passing track at A frees two bought turnouts and some track. They wait for Phase 2, so only $710 is saved now.
 
 ### Phase 2
@@ -80,12 +82,13 @@ Three classes, never mixed:
 | Without the siding at C | $33,970 | $3,100 | $30,870 | −$860 | 63 % | 3.1 / 5.7 min | 6.0 | Same beer times as drawn. Not possible if C becomes an unloading place |
 | Without the siding at C and the passing track at A | $33,150 | $3,090 | $30,060 | −$1,680 | 63 % | 3.7 / 6.5 min | 4.2 | Cheapest, but the beer is 33 s slower and Phase 3 needs the track at A |
 | Without the siding at C, with the short leg TB | $35,220 | $3,110 | $32,110 | +$370 | 90 % | 2.9 / 4.9 min | 0.1 | Long trains no longer pass the wellness room |
-| Without the siding at C, with the long cut-off | $34,990 | $3,110 | $31,880 | +$140 | 100 % | 2.7 / 3.6 min | 0.0 | Fastest beer to B. Long trains no longer pass the wellness room. Room not measured. High end of the range: a shelf and steel of its own |
+| Without the siding at C, with the long cut-off | $34,990 | $3,110 | $31,880 | +$140 to +$1,750 | 100 % | 2.7 / 3.6 min | 0.0 | Fastest beer to B. Long trains no longer pass the wellness room. Room not measured. High end of the range: a shelf and steel of its own |
 | As drawn, with the kitchen south siding | $35,880 | $3,120 | $32,770 | +$1,030 | 54 % | 3.2 / 5.7 min | 6.3 | No gain for the beer in this phase. Room not measured |
 | Loading at Creston, unloading at Nelson, both with a siding | $36,630 | $3,130 | $33,510 | +$1,780 | 79 % | 2.1 / 2.9 min | not in the study | Fridge, lifts and unloader move there; A and B are no longer served |
 
 - Low to high for the layout as drawn: $23,010 to $54,260. All options move with it.
 - The last row is priced with the machines moved, not doubled.
+- The long cut-off: the low figure is a wider shelf, the high one a shelf and steel of its own. Only a measurement on site can settle it.
 
 ### Phase 3
 
@@ -97,8 +100,8 @@ Three classes, never mixed:
 | Without the siding at C, with the kitchen south siding | $53,160 | $3,210 | $49,950 | +$170 | not run | not run | not run | 92 % | 1.7 / 6.2 min | 4.0 / 4.3 |
 | As drawn, with the short leg TS | $54,280 | $3,210 | $51,070 | +$1,290 | 100 % | 1.6 / 4.7 min | 0.4 / 0.0 | 97 % | 1.6 / 5.6 min | 0.7 / 0.6 |
 | As drawn, with the short leg TB | $54,230 | $3,210 | $51,020 | +$1,240 | 100 % | 1.6 / 7.4 min | 0.0 / 0.0 | 97.5 % | 1.8 / 6.0 min | 0.0 / 0.0 |
-| Without the siding at C, with the kitchen south siding and the long cut-off | $54,170 | $3,210 | $50,960 | +$1,190 | 100 % | 1.6 / 8.2 min | 0.0 / 0.0 | 98 % | 1.7 / 4.9 min | 0.0 / 0.0 |
-| As drawn, with the whole New track proposal | $57,310 | $3,210 | $54,100 | +$4,330 | 100 % | 1.6 / 4.2 min | 0.0 / 0.0 | 97.5 % | 1.7 / 4.9 min | 0.0 / 0.0 |
+| Without the siding at C, with the kitchen south siding and the long cut-off | $54,170 | $3,210 | $50,960 | +$1,190 to +$2,790 | 100 % | 1.6 / 8.2 min | 0.0 / 0.0 | 98 % | 1.7 / 4.9 min | 0.0 / 0.0 |
+| As drawn, with the whole New track proposal | $57,310 | $3,210 | $54,100 | +$4,330 to +$5,930 | 100 % | 1.6 / 4.2 min | 0.0 / 0.0 | 97.5 % | 1.7 / 4.9 min | 0.0 / 0.0 |
 
 - Without the siding at C: same beer times if the long trains rest in turn.
 - Without the siding at C and the south office siding: the beer is 1 min slower on average.
@@ -113,7 +116,7 @@ Three classes, never mixed:
 
 **What this says about the choice:**
 
-- **Leave out the siding at C** if the long trains may rest in turn: $870 less to spend, no measurable loss for the beer.
+- **Leave out the siding at C** if the long trains may rest in turn: $870 less to spend, no measurable loss for the beer. **Condition: C does not become an unloading place.** Unloading at C needs that siding as its bypass, and about 2.9 m (9 ft 6 in) between its turnouts, where 1.2 m (4 ft) is drawn.
 - **Keep the passing track at A and both office sidings.** Over all places and directions in Phase 3 they save the average beer 79 s (A), 90 s (north) and 34 s (south).
 - If the long trains must never rest, the siding at C or the kitchen south siding is needed.
 - The choice of sidings moves the total by about 2 % for each siding. The support method moves it far more.
@@ -126,23 +129,35 @@ Some are in the Phase 1 table above too.
 |---|---|---:|---:|---|
 | Controllers only for the 2 turnouts in use | 1 | $20,930 | −$1,230 | Four controllers move to Phase 2, the total for all phases stays |
 | Controllers only for the 8 turnouts in use | 1 to 2 | $30,450 | −$1,280 | Four controllers move to Phase 3, the total for all phases stays |
+| One turnout and 3.5 m (12 ft) of the lounge triangle wait for Phase 2 | 1 | $21,080 | −$1,070 | Trains cannot turn in Phase 1. The total for all phases stays |
 | Every shelf on wall brackets, no steel and no hangers | 1 | $18,110 | −$4,050 | The lowest limit, not a plan: it needs a wall with backing beside every metre of track |
 | Every shelf on wall brackets, no steel and no hangers | 1 to 2 | $24,050 | −$7,680 | The lowest limit, not a plan: it needs a wall with backing beside every metre of track |
 | Every shelf on wall brackets, no steel and no hangers | 1 to 3 | $35,780 | −$14,000 | The lowest limit, not a plan: it needs a wall with backing beside every metre of track |
 | The test table stays, without power | 1 | $22,550 | +$400 | 4 turnouts, about 10 m (33 ft) of track, 4 detectors, 4 servos, 8 switches and 12 readers stay on it. It has no controllers and no power of its own |
-| One turnout and 3.5 m (12 ft) of the lounge triangle wait for Phase 2 | 1 | $21,080 | −$1,070 | Trains cannot turn in Phase 1. The total for all phases stays |
-| The test table stays, without power | 1 to 3 | $50,310 | +$540 | The same parts, bought again over the three phases |
 | The test table stays, with controllers of its own | 1 | $23,640 | +$1,480 | As above, and 4 controllers with boxes and signals, two 12 V supplies and 2 more detectors for the table. It has no command station and no computer of its own |
 | The test table stays, with everything of its own | 1 | $25,000 | +$2,840 | As above, and two command stations, a computer, a network adapter and 4 isolators for the table. The table works while Phase 1 is constructed |
+| The test table stays, without power | 1 to 3 | $50,310 | +$540 | The same parts, bought again over the three phases |
 | The test table stays, with controllers of its own | 1 to 3 | $51,400 | +$1,620 | As above, and 4 controllers with boxes and signals, two 12 V supplies and 2 more detectors for the table. It has no command station and no computer of its own |
 | The test table stays, with everything of its own | 1 to 3 | $52,760 | +$2,980 | As above, and two command stations, a computer, a network adapter and 4 isolators for the table. The table works while Phase 1 is constructed |
 
 - None of these choices was simulated by itself. Controllers and the test table do not change the track that the trains use, so the Phase 1 table shows the beer times of the layout as drawn.
 - Every other table here takes the test table apart for Phase 1, as the report does. The buying list keeps it.
+- A table with everything of its own still shares the storage drive and the screen.
+
+**One controller for both turnouts of a siding**, by the study in `../one-mega/one-mega.md` (estimates):
+
+| Where | Against one controller each | Works |
+|---|---:|---|
+| Passing track at A, 2.1 m (7 ft) | saves about $100 | after a bench test |
+| Siding at C, 2.9 m (10 ft) | saves about $70 | after a bench test |
+| Office sidings, about 8 m (26 ft) | costs about $60 to $80 more | no, not without extra parts |
+| The two pairs of turnouts side by side at C | saves about $240 for both | after a bench test; the pairs exist only with the siding at C |
+
+- It gives up a safety rule: two confirmations from two controllers. The study advises to keep one controller for each turnout. It is not used in any total here.
 
 ## 4. Each piece and each place by itself
 
-Price to buy, nothing taken off for parts in hand.
+Price to buy, nothing taken off for parts in hand. Every part of every piece: `cost-book-options.csv`.
 
 | Piece | In the layout as drawn | From phase | Track | Price | Low to high | Known price | Before |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -167,10 +182,11 @@ Price to buy, nothing taken off for parts in hand.
 
 - A place for loading or unloading costs far more than before, because its controls, locks, brake, guards and stop buttons were not in the old price.
 - The two short legs bring their own shelf and steel; the sidings only widen a shelf.
+- Unloading at C also needs the siding at C, which is a line of its own here.
 
 ## 5. One siding item by item
 
-**The two turnouts with their controllers are the price, not the track.** The north office siding is almost four times as long as the track at A and costs about a quarter more.
+**The two turnouts with their controllers are the price, not the track.** The north office siding is almost four times as long as the track at A and costs about a third more.
 
 ### North office siding, 8.2 m (27 ft), Phase 3
 
@@ -186,7 +202,7 @@ Price to buy, nothing taken off for parts in hand.
 | Cables | $49 | $195 | $0 | $195 | +$146 | Forgotten: the 12 V and track signal cables from the cupboard to each box |
 | One occupancy detector | $24 | $26 | $24 | $2 | +$2 | With its lead and self-test wire |
 | One tag reader | $9 | $10 | $9 | $1 | +$1 | With its cover |
-| **Total** | **$1,065** | **$1,082** | $576 | $506 | **$17** | now $820 to $1,490, before $940 to $1,190 |
+| **Total** | **$1,065** | **$1,082** | $576 | $506 | **+$17** | now $820 to $1,490, before $940 to $1,190 |
 
 ### Siding at C, 2.9 m (10 ft), Phase 2
 
@@ -224,7 +240,10 @@ Price to buy, nothing taken off for parts in hand.
 
 - Nothing for the north office siding is already paid. At C only the tag reader is: the 8 servos and 16 switches in hand are all used in Phase 1, by the turnouts and the barrier arms.
 - Clocks and street lamps for looks would add $74 to each siding.
-- One controller for both turnouts of a siding would save about $60. It changes a safety rule and is under study, so it is not used here.
+- One controller for both turnouts: see section 3. It does not help an office siding.
+- **The shelf is the weak point of these sums.** They assume the siding close beside the main track. The map draws the office sidings 0.50 m (20 in) away. Built like that, the shelf of one would cost about $300 instead of $60.
+- **No supports are in a siding price.** The Phase 3 hangers are double ones, $935 dearer in all than single ones. If only the two office sidings make that necessary, each of them carries up to $470 more. The supports draft does not say.
+- **Too short as drawn:** at A 1.16 m (46 in) for 2.00 m (79 in) of track that can be switched off, at C 1.2 m (4 ft) for about 2.9 m (9 ft 6 in) if C becomes an unloading place.
 
 Every single part of the three sidings, with its unit price: `cost-book-sidings.csv`.
 
@@ -331,7 +350,10 @@ Paid, but not counted for a part:
 | Glue | $15 | quantity left not recorded; not taken off the list |
 | Wire connectors | $11 | quantity left not recorded; not taken off the list |
 
-- **Still to spend may be lower.** Reported in hand or ordered, but without a payment on record, so counted as still to buy: control boards for the machines ($260), motors ($120), the loading lift ($290).
+- **Still to spend may be lower.** Reported in hand or ordered, but without a payment on record, so counted as still to buy: control boards for the machines ($260), motors ($120), the loading lift ($290), and three more occupancy detectors that were released for purchase ($72).
+- **Not final:** the US order for the command stations and isolators is before shipping, duty and tax. $781 of the acquired money is ordered and not delivered.
+- **BEER-01's locomotive** is counted as acquired, but has not been tested since the fault.
+- The two decoders share their invoice line with a rerailer and figures; the line cannot be split.
 - Where one invoice held several things, it was shared in proportion to today's prices.
 - **No turnout controller, computer, fridge, 12 V or 24 V supply is acquired.** They are approved at most.
 - The motor shield in hand is counted for Phase 3. Its type must be read on the part; if it is another one, add $58.
@@ -747,10 +769,12 @@ Anchors in the concrete are inside the price of the supports. Source codes are e
 
 ## 10. Weak points
 
-- **Supports and shelves:** the steel and hung supports come from a draft that nobody has approved.
-- **Hatches:** the light curtains ($120 to $700 each) are the widest guess. It is not proven that one this small exists.
+- **Supports and shelves:** the steel and hung supports come from a draft that nobody has approved. It gives no parts list for the double hangers of Phase 3.
+- **Hatches:** the light curtains ($250 to $1,000 each) are the widest guess. It is not proven that one this small exists.
 - **Safety relays, brakes, guards, 24 V supplies, fridge:** no type is chosen, so all are estimates.
-- **Cable lengths** are estimates from the drawing.
+- **Cable lengths** are estimates from the drawing. They are the widest doubt in the price of a siding.
+- **Passenger cars:** 13 of 16 have no price in the records, and none of those types was found in stock.
+- **Power for the trains:** the building drawings contain the circuit. No record says who pays for it.
 - **Prices in US dollars** use 1.4347 from the records.
 - **Beer times** are simulated with single orders, never tried on real track.
 

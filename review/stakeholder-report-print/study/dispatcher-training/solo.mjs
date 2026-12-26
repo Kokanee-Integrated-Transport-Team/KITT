@@ -1,0 +1,3 @@
+// solo.mjs: one beer train alone, eight orders at once in a fixed sequence: time from one delivery to the next = the bare round trip
+import {run} from './h.mjs';const L=process.argv[2]||'drawn',out={};
+for(const [n,seq] of [['b after b','bbbbb'],['d after d','ddddd'],['b and d in turn','bdbdb']])for(const d of '><'){const C={id:'solo',layout:L,phase:3,demand:'four',mix:d+d+'>>',seed:1,act:'bd',orders:[...seq].map((to,i)=>({t:0,to})),warm:400,place:12345,win:100},r=run(C,{alone:'solo',par:{beamo:400,work:1e9}});const T=r.b.map(b=>b[2]);console.log(L,n,d,'delivered at',T.join(' '),'gaps',T.slice(1).map((t,i)=>r.b[i+1][0]+':'+(t-T[i])).join(' '),r.dead,r.red+r.touch)}

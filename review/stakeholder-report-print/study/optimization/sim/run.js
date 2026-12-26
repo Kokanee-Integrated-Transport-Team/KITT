@@ -3,7 +3,8 @@
 // A run that takes longer than its time limit is stopped, counted in <results>.timeouts and tried again (up to 4 times, each time with twice the limit); nothing is left out in silence: what is still missing is printed.
 import {Worker} from 'worker_threads';import fs from 'fs';import os from 'os';import crypto from 'crypto';import {pathToFileURL} from 'url';import path from 'path';
 const A=process.argv.slice(2),opt={workers:'auto',max:16,seconds:0,only:''};for(let i=0;i<A.length;i++)if(A[i].startsWith('--')){opt[A[i].slice(2)]=A[i+1];A.splice(i--,2)}
-const [LF,RF]=A,L=JSON.parse(fs.readFileSync(LF)),D=new URL('./',import.meta.url),md5=crypto.createHash('md5');const FILES=['core.js','core_track.js','core_next.js','h.js','dom.js','geom.json','worker.js','package.json'];for(const f of FILES)md5.update(fs.readFileSync(new URL(f,D)));const code=md5.digest('hex').slice(0,8);
+const [LF,RF]=A,L=JSON.parse(fs.readFileSync(LF)),D=new URL('./',import.meta.url),md5=crypto.createHash('md5');const FILES=['core.js','core_track.js','core_next.js','h.js','dom.js','geom.json','worker.js','package.json'];const NX=Object.values(L.setups).some(s=>s.show==='next');for(const f of FILES)if(f!=='core_next.js'||NX)md5.update(fs.readFileSync(new URL(f,D)));   // map-next's rules count only where they are used
+const code=md5.digest('hex').slice(0,8);
 // the workers run from a copy, so the simulator may be changed while a long run is going on
 const CD=path.join(path.dirname(path.resolve(RF)),'.sim-'+code);if(!fs.existsSync(CD)){fs.mkdirSync(CD+'.new',{recursive:true});for(const f of FILES)fs.copyFileSync(new URL(f,D),path.join(CD+'.new',f));fs.renameSync(CD+'.new',CD)}const WF=pathToFileURL(path.join(CD,'worker.js'));
 // results of another version of the simulator are never mixed in

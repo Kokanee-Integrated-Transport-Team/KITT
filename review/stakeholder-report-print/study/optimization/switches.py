@@ -8,6 +8,7 @@
  aa:    second loading elevator at A, on the bypass (WQ), same fridge
  can:   'all' = every beer train that stands by at loading holds a loaded can (all phases); otherwise PAR.pre rules (page: one loaded can waits at D)
  preCR: a can may be loaded ahead at Creston too (the page loads ahead only at A)
+ fix:   1 = cure for a fault of the page's planner: its list of states already seen left out which train has loaded or delivered, so good plans were thrown away as doubles
  queue: how many orders may wait (page: 5) }
 With OPT empty every replaced text gives the same result as before (self-test: proof_node.js)."""
 import re
@@ -24,7 +25,7 @@ def add(c,show=''):
     sub("(b.job.st===0&&i>i1?DWELL/1000:0)","(b.job.st===0&&i>i1?DWL/1000:0)"); sub("(i===i2?DWELL/1000:0)","(i===i2?DWU/1000:0)"); sub("t.wait=j?DWELL:20000","t.wait=j?k===0?DWL:DWU:20000")
     # cans loaded ahead
     sub("(PAR.pre===1||PAR.pre===2&&!portT)&&w==='WT'&&!t.can?DWELL/1000:0","(OPT.can==='all'||PAR.pre===1||PAR.pre===2&&!portT)&&(w==='WT'||(OPT.preCR||OPT.can==='all')&&LPS().includes(w))&&!t.can?DWL/1000:0")
-    sub("if((PAR.pre===1||PAR.pre===2&&!portT)&&mix&&av('d')&&s==='WT'&&!t.can&&!t.ld&&!t.cr){t.ld=1;t.at=0;t.wait=DWELL;dirty=1}","if((OPT.can==='all'||(PAR.pre===1||PAR.pre===2&&!portT)&&mix&&av('d'))&&(s==='WT'||(OPT.preCR||OPT.can==='all')&&LPS().includes(s))&&!t.can&&!t.ld&&!t.cr){t.ld=1;t.at=0;t.wait=DWL;dirty=1}")
+    sub("if((PAR.pre===1||PAR.pre===2&&!portT)&&mix&&av('d')&&s==='WT'&&!t.can&&!t.ld&&!t.cr){t.ld=1;t.at=0;t.wait=DWELL;dirty=1}","if((OPT.can==='all'||(PAR.pre===1||PAR.pre===2&&!portT)&&mix&&av('d'))&&(s==='WT'||(OPT.preCR||OPT.can==='all')&&LPS().includes(s))&&!t.can&&!t.ld&&(!t.cr||opp&&OPT.can==='all')){t.ld=1;t.at=0;t.wait=DWL;dirty=1}")
     # a train that holds a can already goes straight to the place: its distance counts from where it stands
     sub("const d=trip(t,w,j.to)+(claim(t,w)?400:0)","const d=t.can&&(MODE||OPT.can==='all')?tripU(t,j.to):trip(t,w,j.to)+(claim(t,w)?400:0)")
     sub("const assign=(t,j)=>","const tripU=(t,to)=>{const c={job:{st:2,lp:LPS()[0],to},opt:new Set,loop:'kitchen'};let e=t.path[t.path.length-1],d=len[e[0]]-t.h;if(e[0]===U[to]&&t.h<=(e[1]?UX(to):len[e[0]]-UX(to))+t.L/2+.1)return 0;for(let i=0;i<30;i++){e=nxt(e,c);if(e[0]===U[to])break;d+=len[e[0]]}return d};\nconst assign=(t,j)=>")
@@ -53,6 +54,7 @@ function control(){""")
     sub("o:j?D:t.loop==='whole'&&!queue(t)","o:j?D:(t.loop==='whole'||!!MODE&&ld==='SM')&&!queue(t)")
     # without the dispatcher nobody plans for the others when a train is put on the track or turns back at Creston
     sub("t.on=true;force=1;const ok=dispatch();","t.on=true;force=1;const ok=MODE?!!adopt(crew(),[],coreOf().adj):dispatch();"); sub("force=1;ok=dispatch();force=0;if(!ok)ok=!!adopt","force=1;ok=MODE?false:dispatch();force=0;if(!ok)ok=!!adopt")
+    sub("depth:PAR.depth};","depth:PAR.depth,fix:OPT.fix};")
     # number of beer trains, length of the queue
     sub("function power(t,on){","function power(t,on){if(on&&OPT.beers&&t.id[0]==='b'&&+t.id[1]>OPT.beers)return;"); sub("if(wait.length>4)return","if(wait.length>(OPT.queue||4))return")
     sub("window.kittTest={","window.kittTest={OPT,no:()=>no,waiting:()=>wait.map(j=>j.n),DWL,DWU,orders,Can:()=>trains.filter(t=>t.can).map(t=>t.id),draws:()=>GD,berthOf:t=>berthOf(t),")
@@ -60,8 +62,12 @@ function control(){""")
     sub("{av:Float64Array.from(N.av),who:Int8Array.from(N.who)}","{av:N.av.slice(),who:N.who.slice()}")
     sub("let dl=0;for(let q=0;q<p.g.length;q++){const g=p.g[q];let need=-INF;for(const r of g.r){let v=N.av[r];for(let j=0;","let dl=0;for(let q=0;q<p.g.length;q++){const g=p.g[q];let need=-INF;for(const r of g.r){let v=N.av[r];if(r<31?OL&1<<r:OH&1<<r-31)for(let j=0;")
     sub("let b=INF,b0=INF;const lk=","let b=INF,b0=INF,OL=0,OH=0;for(let j=0;j<T.length;j++)if(j!==i){OL|=N.tr[j].hl;OH|=N.tr[j].hh}const lk=")
+    sub("const first={};for(const q of trains)if(q!==t&&q.on&&!q.crOn){const A=ahead(q,1e9);if(!A.F){const m=new Map;for(const c of A)for(const r of c.r)if(!(m.get(r)<=c.n))m.set(r,c.n);A.F=[...m]}for(const [r,n] of A.F)if(!(first[r]<=n))first[r]=n}","const before=(r,n)=>{for(const q of trains)if(q!==t&&q.on&&!q.crOn){const A=ahead(q,1e9);let m=A.M;if(!m){m=A.M=new Map;for(const c of A)for(const r of c.r)if(!(m.get(r)<=c.n))m.set(r,c.n)}if(m.get(r)<n)return true}return false};")
+    sub("!own[r]&&(MODE==='random0'||!(first[r]<c.n))","!own[r]&&(MODE==='random0'||!before(r,c.n))")
+    sub("for(let q=0;q<n;q++){const p=Math.min(cv.length-1,Math.round((h0-i0)/st)+q);let u=1;for(let w=Math.max(0,p-W);w<=p;w++)if(cv[w][0]<u)u=cv[w][0];","let mi=-1,u=1,pp=-1;for(let q=0;q<n;q++){const p=Math.min(cv.length-1,Math.round((h0-i0)/st)+q),lo=Math.max(0,p-W);let w=pp+1;if(pp<0||mi>=0&&mi<lo){mi=-1;u=1;w=lo}for(;w<=p;w++){const v=cv[w][0];if(v<1&&v<=u){u=v;mi=w}}pp=p;")
     sub("I.far=(i,P,D)=>i===g&&D.join()===D0?Math.min(30,(d=>d===undefined?30:d)(toGo(T,g,z).get(keyOf(P)))):0","let M1=null;I.far=(i,P,D)=>i===g&&D.join()===D0?Math.min(30,(d=>d===undefined?30:d)((M1||(M1=toGo(T,g,z))).get(keyOf(P)))):0")
-    sub("const y=N.tr.map((s,j)=>j===i?m.to+m.d:s.s+s.d).join()+Math.round(N.tr[i].rdy/4);","let y=0;const yt=Math.round(N.tr[i].rdy/4);if(yt>=0&&yt<32768&&T.length<6&&SX.size<56){for(let j=0;j<T.length;j++){const s=N.tr[j];y=y*128+(j===i?num(SX,m.to)*2+(m.d?1:0):num(SX,s.s)*2+(s.d?1:0))}y=y*32768+yt}else y=N.tr.map((s,j)=>j===i?m.to+m.d:s.s+s.d).join()+yt;")
+    if show!='next':   # map-next has its own cure in its key
+        sub("const y=N.tr.map((s,j)=>j===i?m.to+m.d:s.s+s.d).join()+Math.round(N.tr[i].rdy/4);","let y=0;const yt=Math.round(N.tr[i].rdy/4);if(I.fix){y=N.tr.map((s,j)=>(j===i?m.to+m.d:s.s+s.d)+s.gi).join()+yt}else if(yt>=0&&yt<32768&&T.length<6&&SX.size<56){for(let j=0;j<T.length;j++){const s=N.tr[j];y=y*128+(j===i?num(SX,m.to)*2+(m.d?1:0):num(SX,s.s)*2+(s.d?1:0))}y=y*32768+yt}else y=N.tr.map((s,j)=>j===i?m.to+m.d:s.s+s.d).join()+yt;")
     m=re.search(r"KP=\(\)=>(\[[^;]*?crA\(\)\])\.join\(\);",c); assert m,'KP'
     sub(m.group(0),"KPC=new Map,KP=()=>{const k=phase*64+(avA()?1:0)+(av('a2')?2:0)+(av('n')?4:0)+(act.c?8:0)+(crA()?16:0)+(typeof LTURN==='number'&&LTURN?32:0);let v=KPC.get(k);if(v===undefined)KPC.set(k,v="+m.group(1)+".join());return v};")
     return c

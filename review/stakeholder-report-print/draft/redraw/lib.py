@@ -1,14 +1,14 @@
-"""Shared look of the redrawn pages: question as title, answer in one bold sentence, one picture or one table, grey notes at the foot.
+"""Shared look of the redrawn pages: section and question as title, answer in one bold sentence, one picture or one table, grey notes at the foot.
 Page = 960 x 686 px (10 x 7.15 in). Used by d_pages.py and new-pages/73-dispatcher_draw.py."""
 import io, os, re
 INK, GR, LINE, BLUE, RED = '#2f3034', '#6c6d6f', '#d9dade', '#0000dd', '#c8102e'
-CSS = '''<style>.rq{position:relative;width:960px;height:686px;font-size:17px;line-height:1.35;color:#2f3034}.rq .eb{position:absolute;left:0;top:-2px;font-size:15px;color:#6c6d6f}
-.rq .q{position:absolute;left:0;top:19px;font-size:26px;line-height:1.1;color:#6c6d6f;text-transform:uppercase;white-space:nowrap}.rq .a{position:absolute;left:0;top:54px;width:960px;font-size:19.5px;line-height:1.3;font-weight:600}
-.rq .bd{position:absolute;left:0;top:104px;width:960px}.rq .ft{position:absolute;left:0;bottom:0;width:960px;font-size:15.5px;line-height:1.38;color:#6c6d6f}.rq svg{display:block;overflow:visible}
+CSS = '''<style>.rq{position:relative;width:960px;height:686px;font-size:17px;line-height:1.35;color:#2f3034}
+.rq .q{position:absolute;left:0;top:2px;font-size:26px;line-height:1.1;color:#6c6d6f;text-transform:uppercase;white-space:nowrap}.rq .a{position:absolute;left:0;top:41px;width:960px;font-size:19.5px;line-height:1.3;font-weight:600}
+.rq .bd{position:absolute;left:0;top:98px;width:960px}.rq .ft{position:absolute;left:0;bottom:0;width:960px;font-size:15.5px;line-height:1.38;color:#6c6d6f}.rq svg{display:block;overflow:visible}
 .rq table{margin:0;font-size:17px;line-height:1.32}.rq td{padding:11px 22px 11px 0;border-top:1px solid #d9dade}.rq th{padding:0 22px 8px 0;font-size:16px;font-weight:400;color:#6c6d6f}.rq td:first-child{font-weight:600}.rq b{font-weight:600}
 .rq ul{margin:0;padding-left:20px}.rq li{margin:0 0 9px}.rq .bl{color:#0000dd;font-weight:600}.rq .rd{color:#c8102e;font-weight:600}</style>'''
 def page(sec, q, a, body, foot=()):
-    return ('<section class="wide" style="height:7.15in">' + CSS + f'<div class="rq"><div class="eb">{sec}</div><div class="q">{q}</div><div class="a">{a}</div><div class="bd">{body}</div>'
+    return ('<section class="wide" style="height:7.15in">' + CSS + f'<div class="rq"><div class="q">{sec}: {q}</div><div class="a">{a}</div><div class="bd">{body}</div>'
             f'<div class="ft">{"<br>".join(foot)}</div></div></section>\n')
 def T(x, y, s, fs=17, b=0, c=INK, a='start'): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{600 if b else 400}" fill="{c}" text-anchor="{a}">{s}</text>'
 def R(x, y, w, h, f='#fff', st='none', sw=1.5, r=0, x2=''): return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r}" fill="{f}" stroke="{st}" stroke-width="{sw}" {x2}/>'

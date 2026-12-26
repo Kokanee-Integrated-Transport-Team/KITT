@@ -1,0 +1,7 @@
+"""geom.py: lets the browser (Edge, once) measure every track path in sim/paths_new.json: length, and the points at 0, 1, 2 ... units, exactly as the page asks for them. Writes sim/geom.json."""
+import json,os,re,html,subprocess,tempfile,shutil
+D=os.path.dirname(os.path.abspath(__file__)).replace('\\','/')+'/'; EDGE='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'
+P=json.load(open(D+'sim/paths_new.json')); t=tempfile.mkdtemp(prefix='kitt-geo-')
+open(t+'/g.html','w').write('<!DOCTYPE html><body><svg viewBox="0 0 1000 600"><g id=t></g></svg><script>const o={};for(const d of %s){const e=document.createElementNS("http://www.w3.org/2000/svg","path");e.setAttribute("d",d);document.getElementById("t").append(e);const L=e.getTotalLength(),p=[];for(let i=0;i<=Math.ceil(L);i++){const q=e.getPointAtLength(Math.min(i,L));if(i<=L)p.push([q.x,q.y])}const q=e.getPointAtLength(L);o[d]={L,p,e:[q.x,q.y]}}document.body.innerHTML="<pre id=R>"+JSON.stringify(o)+"</pre>"</script></body>'%json.dumps(P))
+o=subprocess.run([EDGE,'--headless=new','--user-data-dir='+t+'/u','--no-first-run','--disable-gpu','--virtual-time-budget=2000','--dump-dom','file:///'+t.replace('\\','/')+'/g.html'],capture_output=True,timeout=80).stdout.decode('utf-8','replace')
+g=json.loads(html.unescape(re.search(r'<pre id="?R"?>(.*?)</pre>',o,re.S).group(1))); old=json.load(open(D+'sim/geom.json')); old.update(g); json.dump(old,open(D+'sim/geom.json','w'),separators=(',',':')); shutil.rmtree(t,ignore_errors=True); print(len(g),'paths measured')

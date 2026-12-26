@@ -1,0 +1,142 @@
+1. WIRES. All 512 combinations of orders, 7 cart positions
+  no fault: nothing bad possible
+  S-CLR1 stuck closed              -
+  S-WAIT contact 1 stuck closed    -
+  S-CLR2 stuck closed              -
+  Z2 chain contact stuck closed    -
+  Z2 cam lost, both contacts       -
+  Z1 stuck closed                  -
+  S1 and S2 joined                 -
+  S1 on 12 V                       -
+  S2 on 12 V                       -
+  T1 shorted                       -
+  T2 shorted                       -
+  K-H pole 1 welded                -
+  K-H pole 2 welded                -
+  K-R1 welded                      -
+  K-R2 welded                      -
+  RD wires shorted                 B track live, lift has motor power
+  CS photorelay shorted            C cart in the path has power without "car in place"
+  HOME A stuck closed              C cart in the path has power without "car in place"
+  K-P welded                       -
+  K-RUN welded                     -
+  UP 1 stuck closed                -
+  UP 2 stuck closed                -
+  timer dead                       -
+
+2. ONE VISIT WITH ONE FAULT: first step with a wrong reading
+  S-CLR1 stuck closed              step 3 of 33, cart rises in the shaft: S1
+  S-WAIT contact 1 stuck closed    step 3 of 33, cart rises in the shaft: S1
+  S-CLR2 stuck closed              step 16 of 33, above Z2: S2
+  Z2 chain contact stuck closed    step 16 of 33, above Z2: P5
+  Z2 cam lost, both contacts       step 16 of 33, above Z2: S2, P5
+  Z1 stuck closed                  step 17 of 33, above Z1: P4
+  S1 and S2 joined                 step 3 of 33, cart rises in the shaft: S1
+  S1 on 12 V                       step 3 of 33, cart rises in the shaft: S1
+  S2 on 12 V                       step 6 of 33, train comes: relay 1 alone: S2, U2, live, rest2
+  T1 shorted                       step 7 of 33, train comes: both off: S1, U1, rest1, RDS, P4, P5, timer
+  T2 shorted                       step 6 of 33, train comes: relay 1 alone: S2, U2, live, rest2
+  K-H pole 1 welded                step 5 of 33, asleep, arms up: rest1, RDS, P4, P5, timer
+  K-H pole 2 welded                step 5 of 33, asleep, arms up: rest2, RDS, P4, P5, timer
+  K-R1 welded                      step 1 of 33, rest, cart at the bottom, arms down: rest1, RDS, P4, P5, timer
+  K-R2 welded                      step 1 of 33, rest, cart at the bottom, arms down: rest2, RDS, P4, P5, timer
+  RD wires shorted                 step 6 of 33, train comes: relay 1 alone: RDS, P4, P5
+  CS photorelay shorted            step 1 of 33, rest, cart at the bottom, arms down: CSS
+  HOME A stuck closed              step 19 of 33, top, CS pause: feed, KPrest
+  K-P welded                       step 1 of 33, rest, cart at the bottom, arms down: KPrest
+  K-RUN welded                     step 1 of 33, rest, cart at the bottom, arms down: feed, KPrest
+  UP 1 stuck closed                step 1 of 33, rest, cart at the bottom, arms down: U1
+  UP 2 stuck closed                step 1 of 33, rest, cart at the bottom, arms down: U2
+  timer dead                       step 6 of 33, train comes: relay 1 alone: timer
+
+1b. PAIRS that let the track live with the cart in the path (A), or give the lift power on live track (B)
+  A: 22 of 253
+     S-CLR1 stuck closed + S-CLR2 stuck closed
+     S-CLR1 stuck closed + Z2 cam lost, both contacts
+     S-CLR1 stuck closed + S1 and S2 joined
+     S-CLR1 stuck closed + S2 on 12 V
+     S-CLR1 stuck closed + K-R2 welded
+     S-WAIT contact 1 stuck closed + S-CLR2 stuck closed
+     S-WAIT contact 1 stuck closed + Z2 cam lost, both contacts
+     S-WAIT contact 1 stuck closed + S1 and S2 joined
+     S-WAIT contact 1 stuck closed + S2 on 12 V
+     S-WAIT contact 1 stuck closed + K-R2 welded
+     S-CLR2 stuck closed + S1 and S2 joined
+     S-CLR2 stuck closed + S1 on 12 V
+     S-CLR2 stuck closed + K-R1 welded
+     Z2 cam lost, both contacts + S1 and S2 joined
+     Z2 cam lost, both contacts + S1 on 12 V
+     Z2 cam lost, both contacts + K-R1 welded
+     S1 and S2 joined + S1 on 12 V
+     S1 and S2 joined + S2 on 12 V
+     S1 on 12 V + S2 on 12 V
+     S1 on 12 V + K-R2 welded
+     S2 on 12 V + K-R1 welded
+     K-R1 welded + K-R2 welded
+  B: 1 of 253
+     K-P welded + K-RUN welded
+
+3. THE CAN
+  rule as proposed:
+     stays on the cart | none | "can on train" comes on falsely after GO (fault, or a train on the second track): LEAVES WITHOUT THE CAN
+     stuck half way | opening beam shows light all the time | none: LEAVES, CAN IN ITS PATH
+     stuck half way | the same, from the moment the can has passed | none: LEAVES, CAN IN ITS PATH
+     stuck half way | cut wire, sensor type of the first price ($7.95) | none: LEAVES, CAN IN ITS PATH
+     stuck half way | bent into the shaft | none: LEAVES, CAN IN ITS PATH
+     stuck half way | bent upward, over the can | none: LEAVES, CAN IN ITS PATH
+     rolls back half way as the cart leaves | opening beam shows light all the time | none: LEAVES, CAN IN ITS PATH
+     rolls back half way as the cart leaves | the same, from the moment the can has passed | none: LEAVES, CAN IN ITS PATH
+     rolls back half way as the cart leaves | cut wire, sensor type of the first price ($7.95) | none: LEAVES, CAN IN ITS PATH
+     rolls back half way as the cart leaves | bent into the shaft | none: LEAVES, CAN IN ITS PATH
+     rolls back half way as the cart leaves | bent upward, over the can | none: LEAVES, CAN IN ITS PATH
+     falls beside the beams | none | "can on train" comes on falsely after GO (fault, or a train on the second track): LEAVES, CAN IN ITS PATH
+     12 bad cases with at most two things wrong; normal visit: leaves, right
+  rule new:
+     falls beside the beams | none | "can on train" comes on falsely after GO (fault, or a train on the second track): LEAVES, CAN IN ITS PATH
+     1 bad cases with at most two things wrong; normal visit: leaves, right
+  new rule, any number of faults:
+     ('falls beside the beams', 'none', '"can on train" comes on falsely after GO (fault, or a train on the second track)')
+
+4. PLACE OF THE BEAM. Rest positions between ramp and car, car up to 5 mm high or low, up to 3 mm nearer or farther
+  31 of 77 positions hold the can; from 1 mm car too high; centre x -29 to -14, z 51 to 53
+  a can stopped anywhere on the ramp or the lip reaches the train outline (22.5 + 2) if its centre is beyond x = -58
+  car too high by, mm: centre x of the can at rest: 1: -14 to -14; 2: -21 to -17; 3: -24 to -20; 4: -26 to -22; 5: -29 to -24
+  lip of the ramp 2 mm or more above the car edge: the can can stop only on the ramp
+    beam 54 mm from the track centre: sees every position at heights none; 18 mm free to a can on the car
+    beam 52 mm from the track centre: sees every position at heights [50, 55]; 16 mm free to a can on the car
+    beam 50 mm from the track centre: sees every position at heights [45, 50, 55, 60]; 14 mm free to a can on the car
+    beam 48 mm from the track centre: sees every position at heights [40, 45, 50, 55, 60, 65]; 12 mm free to a can on the car
+    beam 46 mm from the track centre: sees every position at heights [35, 40, 45, 50, 55, 60, 65, 70]; 10 mm free to a can on the car
+    beam 44 mm from the track centre: sees every position at heights [35, 40, 45, 50, 55, 60, 65, 70]; 8 mm free to a can on the car
+    beam 42 mm from the track centre: sees every position at heights [35, 40, 45, 50, 55, 60, 65, 70]; 6 mm free to a can on the car
+    beam 40 mm from the track centre: sees every position at heights [35, 40, 45, 50, 55, 60, 65, 70]; 4 mm free to a can on the car
+    beam 38 mm from the track centre: sees every position at heights [35, 40, 45, 50, 55, 60, 65, 70]; 2 mm free to a can on the car
+  car up to 5 mm too high as well
+    beam 54 mm from the track centre: sees every position at heights none; 18 mm free to a can on the car
+    beam 52 mm from the track centre: sees every position at heights none; 16 mm free to a can on the car
+    beam 50 mm from the track centre: sees every position at heights none; 14 mm free to a can on the car
+    beam 48 mm from the track centre: sees every position at heights none; 12 mm free to a can on the car
+    beam 46 mm from the track centre: sees every position at heights none; 10 mm free to a can on the car
+    beam 44 mm from the track centre: sees every position at heights [50]; 8 mm free to a can on the car
+    beam 42 mm from the track centre: sees every position at heights [40, 45, 50, 55, 60]; 6 mm free to a can on the car
+    beam 40 mm from the track centre: sees every position at heights [40, 45, 50, 55, 60, 65]; 4 mm free to a can on the car
+    beam 38 mm from the track centre: sees every position at heights [35, 40, 45, 50, 55, 60, 65, 70]; 2 mm free to a can on the car
+  can lying askew by up to 40 degrees, beam at 44 mm, 50 mm high: missed 0 of 100000
+
+5. TIME AT A, s (speeds of the lift program; the rest are allowances of waiting-with-can.md section 10)
+    2.0  picture, relays, still in place, messages
+    2.5  wake the lift
+    6.0  cart rises 174 mm
+   14.0  floor tips, can rolls, seen on the car (assumed)
+   14.7  CS pause; opening seen blocked, then clear
+   14.9  brake off
+   18.4  cart goes down 174 mm
+   18.8  to the middle of the window
+   19.0  brake on
+   19.6  clear lines and beam read, CS off, RELEASE
+   20.1  relay test
+  sum 20.1 s, with 3 s reserve 23 s; machine clear at 19.0 s
+  arms, fast: down at 10.5, up at 16.5 s; machine clear +2.5 s later
+  arms, slow: down at 11.5, up at 18.5 s; machine clear +0.5 s later
+  shortest stop the arms allow: 19.6 s, however fast the can rolls; an arm that needs its second try: 27.6 s
+  can roll takes 4 s: 19.6 s; 12 s: 24.1 s; 30 s are reached at a roll of 17.9 s, or 14.9 s with the reserve

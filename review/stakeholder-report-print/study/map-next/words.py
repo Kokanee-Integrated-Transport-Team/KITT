@@ -19,7 +19,7 @@ sub(m.group(0),"$('turn').classList.toggle('held',!!cur.turn);$('turn').setAttri
 m=re.search(r"say\(`\$\{t\.nm\} turns at the Fort Langley wye.*?`\)\}\)",h); assert m,'turn text'
 sub(m.group(0),"say(`${t.nm} turns as soon as the way is clear, ${phase===3&&t.dir!==false?'at the Fort Langley wye or ':''}over the new leg TB in the lounge. The other trains make room, which can take a few minutes.`)})")
 sub("return'Turns at Fort Langley as soon as the way is clear'","return'Turns round as soon as the way is clear'")
-sub("t.cr=false;t.turn=1;t.asked=1;","t.cr=false;if(!beer(t)&&!LTURN)return say('A long train turns only with the two reversing districts. Switch that on under Trains first.');t.turn=1;t.asked=1;")
+sub("t.cr=false;t.turn=1;t.asked=1;","t.cr=false;if(!beer(t)&&(!LTURN||phase<3))return say(phase<3?'A long train can turn only in Phase 3.':'A long train turns only with the two reversing districts. Switch that on under Trains first.');t.turn=1;t.asked=1;")
 sub("On the real layout they are turned by hand for this in Phases 1 and 2.","On the real layout FREIGHT-01 is turned by hand for this.")
 sub("if(cur.on&&sel&&cur.turn)q.push('WYE');","if(cur.on&&sel&&cur.turn)q.push(...(phase===3?['WYE','TB']:['TB']));")
 # the rule in the cards
@@ -48,4 +48,4 @@ sub("CM:'b',CR:'b',NW:'b',NL:'b'};","...(ONTB?{}:{CM:'b'}),CR:'b',NW:'b',NL:'b'}
 # laps or rest: a button, because it is the host's choice
 sub('<button type="button" id="ltb"','<button type="button" id="rst" aria-pressed="true">Long trains rest between two laps</button><button type="button" id="ltb"')
 sub("$('ltb').addEventListener('click',()=>setLT(!LTURN));","$('ltb').addEventListener('click',()=>setLT(!LTURN));let RS0=[PAR.slot,PAR.slot2];$('rst').setAttribute('aria-pressed',PAR.slot+PAR.slot2>0);$('rst').addEventListener('click',()=>{const on=PAR.slot+PAR.slot2>0;if(on)RS0=[PAR.slot,PAR.slot2];[PAR.slot,PAR.slot2]=on?[0,0]:RS0;dirty=1;$('rst').setAttribute('aria-pressed',!on);show();say(on?'The long trains start the next lap at once. More laps, but more beers have to wait.':'A long train rests after each full lap, so the way to B is free more often.')});")
-sub("$('ltb').hidden=!mix;","$('ltb').hidden=!mix;$('rst').hidden=!mix;")
+sub("$('ltb').hidden=!mix;","$('ltb').hidden=phase!==3;$('rst').hidden=!mix;")

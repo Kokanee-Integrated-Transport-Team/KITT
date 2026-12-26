@@ -48,7 +48,7 @@ Needed from the lift centre = arm 0.48 m + that distance + run-on 0.05 m + margi
 | Stopped by the dead rails alone | **yes,** front 0.16 m (6 in) before the arm | not proven: the rear locomotive is still on live rail and pushes the dead front one on in 17 % of the draws | no: 1.25 m (4 ft) past the arm, through the machine |
 | Stopped by the guard beams | yes | yes | yes |
 | **Wired stops at B that hold it** | **two** | one | one |
-| Parts elsewhere | the triangle, its tail and one self-reversing output, all in TD already | guard beams at A as well (they take its last free pin): a wrong point leads the train into the siding, and there too the rear locomotive pushes | the same |
+| Parts elsewhere | the triangle, its tail and one self-reversing output, all in TD already | guard beams at A as well (**no pin is left for them:** the last one now reads the beam "opening empty" of the lift): a wrong point leads the train into the siding, and there too the rear locomotive pushes | the same |
 | Coupling | the pair stays together, nothing is recoupled | 688 moved to the tail by hand, once; two speeds must match, up to 1.2 N between them (E) | none |
 | A coupler opens | cars stay behind; resistor wheels show them | each part keeps a locomotive, both keep moving | the cars ahead roll on, 54 mm (2.1 in) at Slow |
 | Time to change direction | 1.5 to 2.5 min in Phase 1 (E) | seconds | seconds |
@@ -243,7 +243,7 @@ Dead rails stop the locomotive, not the car in front of it. **Where the car's fr
 - Cars first, or a locomotive at each end, are not stopped by the dead rails at A. That needs a wrong point and a wrong record together; the fallback of 2.5 needs guard beams there.
 - **Does it fit?** Between the hatch walls TD reads 5.2 m (17 ft) from the map, TA 5.9 m (19 ft 5 in). TA needs 5.6 m (18 ft 4 in) for 2.00 m at A and 2.20 m at B. So it fits by 0.3 m or not at all: scale drawing first (question 4).
 - **All dead sections must be level** (T9). A slope of 1 in 100 cancels the drag assumed here: the car would not stop by itself.
-- No room: 0.825 m on each side, 1.65 m (65 in) together. All four cases still work. **It is not a full fallback:** a pushed car always bends the lowered arm and nominally stops 21 cm before the machine, but in the worst case it reaches it. So with 0.825 m guard beams are needed at A too (not designed; they take its last free pin), or T9 must show a run-on of 0.2 m (8 in) at most.
+- No room: 0.825 m on each side, 1.65 m (65 in) together. All four cases still work. **It is not a full fallback:** a pushed car always bends the lowered arm and nominally stops 21 cm before the machine, but in the worst case it reaches it. So with 0.825 m guard beams are needed at A too (not designed; zone controller A has no free pin left since the lift's beam "opening empty"), or T9 must show a run-on of 0.2 m (8 in) at most.
 - With a 3 s keep-alive and 1.65 m a pushed car reaches the machine. Such locomotives stay barred.
 
 ### 5.2 Every train running at B when it should not
@@ -394,7 +394,7 @@ With the arms, node A has 1 free pin and node B 2; one more pair wired as today 
 - **Directions:** b1 and b3 shine one way, b2 and b4 the other. So neighbours shine against each other, and so do the two beams of one line.
 - One beam is lit at a time, 2 ms each. The other line must stay "blocked", else FAULT. Light of b1 that strays into receiver b3, over the empty deck, shows on the other line and is caught.
 - A dark slot ends every scan of about 10 ms (12 ms at B).
-- **New pins for these beams: 0.** The guard beams take D16 at B. Free afterwards: A 1, B 1.
+- **New pins for these beams: 0.** The guard beams take D16 at B. Free afterwards: A 1, B 1. The one at A has since gone to the beam "opening empty" of the lift (waiting-with-can.md 10.1).
 - Two receivers can share a line (T4). Add 22 kilohm to 5 V on each line, so a cut wire reads "blocked", and pull-downs on D10, D25 and D26, at B also on D27.
 - New per place: 1 decoder, 2 senders, 2 receivers, 2 transistors (hut types).
 - "Stop expected" and "pass" need one more rail address per place.

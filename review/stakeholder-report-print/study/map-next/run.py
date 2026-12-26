@@ -25,10 +25,10 @@ def one():
     P.sort(key=lambda L:L[0]['s']//4); c0=cnt[0]
     def go(L):
         left=LIM-(time.time()-T)
-        if left<22: return
+        if left<53: return
         with LK: go.k+=1; k=go.k
         x=L[0]; h=page(x['page']); cut=h.index('<body')
-        drv='<script>window.KITT_VAR=%s;window.T00=Date.now();window.LIMIT=%d;window.JOBS=%s;window.WARM=%s;window.PARS=%s;window.requestAnimationFrame=()=>0;</script>'%(json.dumps(x['var']),max(3,min(left-20,60))*1000,json.dumps([y['j'] for y in L]),json.dumps(x.get('warm',[1500,1800])),json.dumps(x['par']))
+        drv='<script>window.KITT_VAR=%s;window.T00=Date.now();window.LIMIT=%d;window.JOBS=%s;window.WARM=%s;window.PARS=%s;window.requestAnimationFrame=()=>0;</script>'%(json.dumps(x['var']),max(3,min(left-50,32))*1000,json.dumps([y['j'] for y in L]),json.dumps(x.get('warm',[1500,1800])),json.dumps(x['par']))
         f=tmp+'/p%d.html'%k; pd=tmp+'/u%d'%k; io.open(f,'w',encoding='utf-8').write(h[:cut]+drv+h[cut:].replace('</body>','<script>'+js+'</script></body>'))
         p=subprocess.Popen([EDGE,'--headless=new','--user-data-dir='+pd,'--no-first-run','--disable-gpu','--virtual-time-budget=2000','--dump-dom','file:///'+f.replace('\\','/')],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
         try: o=p.communicate(timeout=max(4,LIM-2-(time.time()-T)))[0].decode('utf-8','replace')

@@ -1,0 +1,25 @@
+<section class="page tight">
+<h1>Basis of Design</h1>
+<p class="lead">The following criteria apply to all phases. They are design requirements, most of which are not yet implemented.</p>
+<table><tr><th style="width:53%">Criterion</th><th>Justification</th></tr>
+<tr><td><b>One can per trip,</b> from the fridge to the recipient</td><td>the presence of a single can is simple to verify</td></tr>
+<tr><td><b>Provision for expansion:</b> trains, track, lifts, order stations</td><td>each phase extends the preceding one</td></tr>
+<tr><td><b>Prototypical speed,</b> at most 48 km/h (30 mph) at full size, approximately 0.15 m/s (6 in/s) at 1:87</td><td>realistic appearance; the model speed is calculated from the scale</td></tr>
+<tr><td><b>Rail approximately 2.3 m (7 ft 6 in) above the floor,</b> can pickup at approximately 1.05 m (3 ft 6 in)</td><td>trains pass overhead and the can is within easy reach; subject to field verification</td></tr>
+<tr><td><b>HO scale, 1:87, minimum curve radius 560 mm</b> (22 in)</td><td>long cars can derail in tighter curves</td></tr>
+<tr><td><b>Track and signals for both directions.</b> Each locomotive runs in reverse only after its own recorded test</td><td>avoids later reconstruction; reverse running is unproven</td></tr>
+<tr><td><b>Command station as sole authority for train movement.</b> It feeds the track and drives the trains</td><td>one point at which every train can be stopped</td></tr>
+<tr><td><b>Unconfirmed condition results in a stop.</b> Track counts as occupied until proven clear</td><td>a failed sensor must not lead to a collision</td></tr>
+<tr><td><b>Elapsed time is not a confirmation.</b> A sensor or an operator must confirm each step</td><td>a train can be late or stuck</td></tr>
+<tr><td><b>Hardwired emergency stop within reach of each machine, and a master stop</b> for all trains and machines</td><td>remains effective if the computer fails</td></tr>
+<tr><td><b>Passive safe state</b> of every de&#8209;energized machine</td><td>a power failure must not drop a can or trap a hand</td></tr>
+<tr><td><b>Ground-fault (GFCI) protection for the entire layout</b></td><td>trips on a small leakage current to ground, which reduces the shock hazard</td></tr>
+<tr><td><b>Catch below track above desks, kitchen island, lounge and pool table,</b> and at can transfer points</td><td>a derailed car or a can must not fall on people</td></tr>
+<tr><td><b>Doors, exits and sprinklers unobstructed</b></td><td>egress and fire protection must be maintained</td></tr>
+<tr><td><b>Layout controllers wired, radios disabled</b></td><td>prevents wireless access from outside</td></tr>
+<tr><td><b>Attended testing and commissioning.</b> Normal operation is intended to be unattended after acceptance</td><td>safety functions must be proven before they are relied on without an operator</td></tr></table>
+<h2>Exclusions from the Current Scope</h2>
+<ul><li>Ordering by phone or web, which can be added later.</li>
+<li>Remote operation of trains from outside the office, and a lift for complete trains.</li></ul>
+<p class="note">No operating speed has been approved for the locomotives. The test track must remain de-energized: in December 2026 a 120&nbsp;V vacuum cleaner contacted a rail, and the computer and the command station were lost.</p>
+</section>

@@ -1,0 +1,2 @@
+import fs from 'fs';import core from './core.js';import track from './core_track.js';import next from './core_next.js';import {run} from './h.js';
+const env={core,track,next,geom:JSON.parse(fs.readFileSync(new URL('geom.json',import.meta.url))),SH:{}};const [S,J]=JSON.parse(process.argv[2]);for(const m of [J.mix].flat())for(let s=0;s<(J.reps||1);s++){const a=performance.now(),r=run(S,{...J,mix:m,seed:J.seed+s,id:m+s},env);console.log(Math.round(performance.now()-a)+' ms',JSON.stringify(r).slice(0,+process.argv[3]||500))}

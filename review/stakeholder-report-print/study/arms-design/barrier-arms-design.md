@@ -54,9 +54,9 @@ So a crossing arm across a **track** is real parts in an unusual place. The hone
 |---|---|---|
 | Arms | A-1, A-2 | B-1, B-2 |
 | Distance from the can's place | 0.45 m (18 in) | 0.48 m (19 in) |
-| Dead rail in front of the arm | 0.375 m (15 in) | 0.62 m (24 in), **if** the section grows from 1.97 to 2.20 m (87 in) |
-| Needed without keep-alive (E) | beer train 0.34 m | FREIGHT-01, pulled, 0.56 m |
-| Margin (E), UNVERIFIED (T10) | 0.035 m (1.4 in) | 0.06 m (2.4 in) |
+| Dead rail in front of the arm | 0.55 m (22 in), **if** the section grows from 1.65 to 2.00 m (79 in), as all times in section 4 assume. At 1.65 m only 0.375 m (15 in) | 0.62 m (24 in), **if** the section grows from 1.97 to 2.20 m (87 in) |
+| Needed without keep-alive (E) | beer train, locomotive first 0.34 m; car first 0.49 to 0.52 m (BD 5.1) | FREIGHT-01, pulled, 0.56 m |
+| Margin (E), UNVERIFIED (T10) | locomotive first 0.21 m (8 in); car first 0.03 to 0.06 m (1.2 to 2.4 in), in the worst case the arm is bent aside (BD 5.1) | 0.06 m (2.4 in) |
 | At rest | down, rails dead | up, rails live |
 
 A locomotive with a 3 s keep-alive (stored power) would touch the arm but stop before the machine (E). Such locomotives stay barred until measured.
@@ -111,7 +111,7 @@ Lift stop 45 s, train pulled. Pushed: the car is in place 2.3 s later, everythin
 | 54.2 | 52.2 | car in place | speed 0 | same | 5 |
 | 54.5 | 52.5 | HOLD, red over red, blue on, amber flashes; **arms start down** | **dead rails; the drive locks by itself; level track** | same | 6 to 9 |
 | 67.5 to 68.5 | 62.5 to 63.5 | both down | same | works; brake and wired permission | 10, 11 |
-| | **88.2** | **arms rise.** S1 and S2 were seen open before | dead rails: K-H open, S1 or S2 open | can is on the car; the cart goes down | 12, 13 |
+| | **88.2** | **arms rise.** S1 and S2 were both seen open **after HOLD** | dead rails: K-H open, S1 or S2 open | can is on the car; the cart goes down | 12, 13 |
 | | 94.2 to 95.2 | both up, lamps flash on | same | cart still on its way down | 13 |
 | 99.2 | 97.2 | machine clear, amber off | same, by K-H | bottom, brake | 14 |
 | 99.2 to 105.7 | | (first timing: arms rise only now) | same | same | |
@@ -120,7 +120,9 @@ Lift stop 45 s, train pulled. Pushed: the car is in place 2.3 s later, everythin
 | | 117.8 | HOLD, arms down in 10 s | gone | same | 17 |
 
 - **10.5 s sooner at A:** 2 s on the way in, 8.5 s on the way out.
-- **With the shorter lift stop of 20 s:** HOLD 0.5, arms down at 10.5 to 11.5, up again at 16.5 to 18.5, machine clear at 18.5 at the earliest. It fits, but the arms are fully down for less than 2 s.
+- **With the 30 s stop now assumed for simulations:** arms down at 10.5 to 11.5 after the car is in place, raised from 19.5, up at 25.5 to 26.5, machine clear at 28.5 at the earliest. It fits.
+- **Can already waiting below the track (S-WAIT):** the same times. The arms do not depend on the cart.
+- **With the shorter lift stop of 20 s:** HOLD 0.5, arms down at 10.5 to 11.5, up again at 16.5 to 18.5, machine clear at 18.5 at the earliest. It fits, but the arms are fully down for less than 2 s. **This stop is now decided** (sum 20.1 s, plan 23 s): machine clear at 19.0 s, arms up at 18.5 s at the latest. They set the shortest possible stop, about 19.6 s.
 
 ### 4.3 Unloading at B and at D
 
@@ -130,7 +132,7 @@ Lift stop 45 s, train pulled. Pushed: the car is in place 2.3 s later, everythin
 | 0 | 0 | car in place, speed 0 | speed 0 | same | 3 |
 | 0.5 | 0.5 | HOLD, blue on, amber flashes; **arms start down** (first timing: 3 s later) | **dead rails, locked drive, level track** | same | 3 |
 | 13.5 to 14.5 | 10.5 to 11.5 | both down | same | plates closed, wired permission | 4 to 7 |
-| | **36** (17 with a stop of 26 s) | **arms rise.** S1 and S2 were seen open before | dead rails: K-H open, both plate switches open | works, or plates opening by spring | 7, 8 |
+| | **36** (17 with a stop of 26 s) | **arms rise.** S1 and S2 were both seen open **after HOLD** | dead rails: K-H open, both plate switches open | works, or plates opening by spring | 7, 8 |
 | | 42 to 43 (23 to 24) | both up, lamps flash on | same | same | 8 |
 | 45 | 45 (26) | plates open, permission off, amber off | same, by K-H | spring | 8, 9 |
 | **53.5** | **45** (26) | RELEASE, relay test, blue off, lamps dark | leaves | same | 9, 10 |
@@ -142,8 +144,8 @@ Lift stop 45 s, train pulled. Pushed: the car is in place 2.3 s later, everythin
 ### 4.4 Why this is safe
 
 1. **The wires have not changed.** Rails live = both arms up **and** both clear switches closed **and** K-H closed. An arm can move only while both rail relays are at rest. An early arm opens nothing.
-2. **The early raise needs a proof.** S1 and S2 must both have been seen open in this visit. So in those 9 s the rails are kept dead by two clear switches that have just worked, and by K-H.
-3. **What is given up, honestly:** in the last seconds the open UP switches no longer add one more gap to the same two lines. In the first 2.5 s after HOLD that gap was always missing too, and without arms it does not exist at all. Any single fault still leaves the rails dead.
+2. **The early raise needs a proof.** S1 and S2 must both have been seen open **after HOLD**. Before HOLD does not count: a cart that rises to its waiting place (S-WAIT, decided since) opens S1 once before the train comes. So in those 9 s the rails are kept dead by two clear switches that have just worked, and by K-H.
+3. **What is given up, honestly:** in the last seconds the open UP switches no longer add one more gap to the same two lines. In the first 2.5 s after HOLD that gap was always missing too, and without arms it does not exist at all. **While the machine is in the path, any single fault still leaves the rails dead.** Checked with a model of the wires and a program that gives random orders (`check/interlock_result.txt`). One single fault is not covered by wire, early raise or not: an UP switch stuck closed lets the rails go live with that arm down, if the program misses it (section 7).
 4. **The arm never was what stops a train.** It bends when hit. Dead rails stop the locomotive; the guard beams at B stop everything else.
 5. **The arm must not promise too much.** While it is raised over dead rails, its red lamps flash, the signal is red over red, blue stays on until RELEASE and amber until the machine is proven clear. Lamps dark and signal red over yellow come only with live rails.
 6. **Fingers:** the forces and the shield are the same (section 6). The arms already moved while the machine works. The arm stands 0.45 m (18 in) from the lift centre.
@@ -187,8 +189,8 @@ An arm comes down only while its own light beam is clear; otherwise it stops, an
 | RELEASE at A | 4 s before the clear point: 0.5 s relay test, up to 3 s until the signal shows proceed (UNVERIFIED, T15) | route set and locked for this train, both UP, timer at zero, node "stop expected" |
 | Arm lamps | with the order to creep | |
 | HOLD, then ARMS DOWN | car in place, speed 0; arms down as soon as the rails are proven dead | arm beams clear |
-| ARMS UP before the departure | 9 s before the earliest "machine clear". The lift's board gives the event: at A "can on train", with the shorter stop "cart at the top"; at B and D a step count before the plates open | S1 and S2 seen open in this visit |
-| RELEASE to leave | machine clear | **next block reserved for the whole train,** so that it never stands in the section with live rails |
+| ARMS UP before the departure | 9 s before the earliest "machine clear". The lift's board gives the event: at A "can on train", with the shorter stop "cart at the top"; at B and D a step count before the plates open | S1 and S2 both seen open after HOLD |
+| RELEASE to leave | machine clear; at A: the cart at the waiting place (S-WAIT), opening seen empty, **timer back at zero** | **next block reserved for the whole train,** so that it never stands in the section with live rails |
 | ARMS DOWN at A | section empty for 3 s; or forecast withdrawn | |
 
 - **In the plan:** two beer trains at A at least 25 s apart, counted from "section empty" to the clear point; 7 s more for a train that is to leave a closed section.
@@ -247,7 +249,7 @@ At A the four coils draw 144 mA through the 0.25 A fuse of the clear lines. Term
 | Blue; sounder; amber | A15; D14; D15 | 3 |
 | A only: entry reader; timer; HUT | D16, D17; D24, D27, D33; D36 | 6 |
 
-**A: 37 + 27 = 64, 1 spare (A6). B: 42 + 21 = 63, 2 spare (D16, D17).** It fits, but is full. Two more lamp chips (TBD62083APG, 8 channels each), 11 channels used.
+**A: 37 + 27 = 64, and A6 now reads the beam "opening empty" (decided early departure, `../lift-design/waiting-with-can.md` 10.1): 65 of 65, none spare. B: 42 + 21 = 63, 2 spare (D16, D17).** It fits, but is full. The sender of that beam hangs on D46 with the arm beams. Two more lamp chips (TBD62083APG, 8 channels each), 11 channels used.
 
 **Power:** node 0.75 A at 12 V, 1.7 A with both servos stalled (E; stall current unknown). Fuse 2 A.
 
@@ -312,7 +314,7 @@ The 204 mN·m come from a seller's 196 mN·m at 4.8 V, raised in step with the v
 | **Power cut, stop or restart while the arms at B are down** | arms stay down across the main track; the loop stands. A person looks and presses RESET B; the arms rise on a new order | dead |
 | Timer runs out (A): rails live for 44.5 to 49.5 s, train too slow or stalled | a person looks, moves the train by hand if it stands under an arm, then RESET A (section 5) | dead until RESET |
 | Blue or amber lamp dark | not sensed; the label says "press the stop first" | no effect |
-| **Arms raised early, clear switch S1 or S2 stuck closed** | the early raise is ordered only after S1 and S2 were both seen open in this visit. One still closed: arms stay down, FAULT | dead: K-H open, the other clear switch open |
+| **Arms raised early, clear switch S1 or S2 stuck closed** | the early raise is ordered only after S1 and S2 were both seen open after HOLD. One still closed: arms stay down, FAULT | dead: K-H open, the other clear switch open |
 | **Arms raised early, then the machine jams in the train's path** | 15 s after the arms are up and the machine still not clear: arms go down again, FAULT, operator called | dead by both clear switches |
 | **Stop pressed while the arms rise and the machine still works** | arms and machine stay where they are. RESET moves no arm. Before the machine moves again on an order, RONALD first has the arms lowered | dead by the stop relay, both clear switches and K-H |
 | Forecast wrong, arms up too early | arms wait up, rails dead, signal red. No count on the timer | dead until RELEASE |
@@ -363,7 +365,7 @@ Only after the emergency stop is finished and the power ban lifted.
 | # | Question | Recommendation |
 |---|---|---|
 | 1 | May B's arms rest up, without the 60 s limit? | **Yes.** The wired "arms up and machine clear" stays. The price of arms at B: after a power cut, stop or restart during an unloading, the loop stands until a person presses RESET B |
-| 2 | Lengthen B's dead rails to 2.20 m (87 in)? | **Yes**, before track is laid |
+| 2 | Lengthen the dead rails: B to 2.20 m (87 in), A to 2.00 m (79 in)? | **Yes, both**, before track is laid. At A it needs a scale drawing first. With 1.65 m at A a pushed car can reach the machine, so guard beams are needed there (BD 5.1) |
 | 3 | Signal beside the arm (as decided) or at the rail cut? | **At the cut**; a train must see it before dead rail |
 | 4 | Crossbuck? | **No.** Blue "train held", amber "hands out", and a yellow sign "STOP. DEAD RAIL" |
 | 5 | Bell? | **Fit it, switched off** |
@@ -422,4 +424,15 @@ Reason: the host, on "18 to 20 seconds per lift stop": no train should have to w
 
 **Simulated** (map page with arms, `sim/result.md`): 256 single beers with the same start: first timing +4.2 s per beer, **new timing 0.0 s, all 256 in the same second as without arms**. Lift stop 54.1 s before, 45.6 s now, 45.6 s without arms. With lift stops of 20 and 26 s: also 0.0 s (128 beers). Six orders spread out: +1.7 s (± 1.8). Four orders at once: +0.7 s (± 2.1) in place of +18.5 s; one beer in 9 waits about 15 s behind another beer train at A
 
-**Still open:** the timer circuit with a clock gate is not drawn; stroke times of the servo are estimates (T3); the time from RELEASE to a signal that shows proceed is not measured (T15); the lift boards must give the event 9 s before "clear"; no second person has checked this version yet.
+**Still open:** the timer circuit with a clock gate is not drawn; stroke times of the servo are estimates (T3); the time from RELEASE to a signal that shows proceed is not measured (T15); the lift boards must give the event 9 s before "clear".
+
+## 13. Second check of the third version
+
+A second checker, 2026-12-25. Files: `check/`. Paper and simulation only.
+
+- **Interlock:** the program was replaced by random orders, also a dead one. In 60 runs of 400 s for each place and each of 11 cases (no fault, or one fault) the rails were never live with the machine in the path. The model has no relay delays and does not cover the servo relay K-ARM or joined wires.
+- **Not covered by wire, as stated before:** an UP switch stuck closed. Rails live with that arm down, if the program misses it.
+- **Added time, stops of 30 s, new starts:** 128 single beers, first timing +4.2 s, **new timing 0.0 s, all in the same second as without arms.** Four orders at once, 128 beers: +0.7 s, one beer +90 s.
+- **Own monitor in 46 of these runs:** no train moved under an arm that was not up, none during loading or unloading, none on dead rails.
+- **The 0.0 s rest on a punctual notice from the lift.** With the raise ordered 6 s instead of 9 s before "clear": +0.2 s per beer on average, 1 s at most.
+- **Corrected:** dead rail in front of the arm at A (0.375 m belonged to the old section length); "seen open in this visit" is now "after HOLD"; the sentence on single faults.

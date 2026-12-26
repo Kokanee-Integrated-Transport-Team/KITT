@@ -11,7 +11,7 @@ def L(d, c=GR, w=1.5, e='', f='none'): o.append(f'<path d="{d}" fill="{f}" strok
 def C(x, y, r, f, s, w=2, e=''): o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{f}" stroke="{s}" stroke-width="{w}" {e}/>')
 K = 1.42; X = lambda mm: K*(mm - 95) + 14; Y = lambda mm: 236 - K*mm           # x: mm from the wall, y: mm above the rail
 T(0, 25, 'A CAN WAITS BELOW THE TRACK', 26, 0, GR)
-T(0, 50, 'Loading lift at A, the same at Creston. Decided: the can may wait. Heights and switches: proposal on paper, not built or tested.', 16)
+T(0, 50, 'Loading lift at A, the same at Creston. Decided: the can may wait, and the train may leave early. On paper, not built or tested.', 16)
 T(0, 80, 'Cut Through the Lift, Seen Along the Track', 17, 1)
 S0, S1 = X(248), X(358)
 R(S0, Y(100), S1 - S0, Y(-205) - Y(100), LG, 'none', 0)
@@ -57,8 +57,8 @@ def bar(y, h1, h2, parts, tot, tc):
         o.append(f'<text x="{x+v*k/2-.7:.1f}" y="{y+45.5}" font-size="15" font-weight="600" fill="{INK if f in ("#fff", ORG) else "#fff"}" text-anchor="middle">{v}</text>'); x += v*k
     T(x + 7, y + 47, tot, 20, 1, tc)
 bar(110, 'Before', 'The cart starts at the bottom', (2, 17, 9, 19), '47 s', INK)
-bar(188, 'Can waits below the track', 'The cart still returns to the bottom', (2, 4, 9, 19), '34 s', INK)
-bar(266, 'Further proposal, not decided', 'The empty cart stops at the waiting switch; one more sensor', (2, 4, 9, 5), '20 s, plan 23 s', BLUE)
+bar(188, 'Can waits, cart returns to the bottom', 'Until the new light beam is fitted and tested', (2, 4, 9, 19), '34 s', INK)
+bar(266, 'Decided: the train leaves early', 'The empty cart stops at the waiting switch', (2, 4, 9, 5), '20 s, plan 23 s', BLUE)
 yy = 345; x = c0
 for f, t, w in (('#fff', 'check', 58), ('#8f95a8', 'cart up', 68), (BLUE, 'can onto car', 100), (ORG, 'cart down, tests', 80)):
     R(x, yy - 11, 12, 12, f, INK if f == '#fff' else f, 1); T(x + 17, yy, t, 14); x += w
@@ -66,14 +66,14 @@ for f, t, w in (('#fff', 'check', 58), ('#8f95a8', 'cart up', 68), (BLUE, 'can o
 T(c0, 385, 'Counted From the Order', 17, 1)
 T(c0, 407, 'The times above start when the car is at its mark.', 15)
 T(c0, 427, 'If the train already stands at A when the beer is', 15); T(c0, 446, 'ordered, the fridge and the whole way up count too:', 15)
-T(c0, 469, 'approx. 57 s, or 44 s with the further proposal', 15, 1); T(c0, 488, '(estimated, not in the simulations)', 14, 0, GR)
+T(c0, 469, 'approx. 44 s with the early departure', 15, 1); T(c0, 488, '(estimated, not in the simulations)', 14, 0, GR)
 def box(x, w, t, c, items):
     R(x, 566, w, 124, LG, c, 1.8, 5); T(x + 13, 590, t, 17, 1); y = 615
     for a, b in items:
         o.append(f'<circle cx="{x+16}" cy="{y-5}" r="3" fill="{BLUE}"/><text x="{x+26}" y="{y}" font-size="15" fill="{INK}"><tspan font-weight="600">{a}</tspan> {b}</text>'); y += 22
 box(1, 322, 'If Something Is Not Right', GR, [('Power fails:', 'brake holds the can'), ('Emergency stop:', 'the same, until a reset'), ('Wrong train:', 'the cart stays down'), ('Train is late:', 'the can waits, 10 min at most')])
 box(333, 330, 'After 10 Minutes', GR, [('Can is at about', '7 °C (45 °F), estimated'), ('Cart goes down,', 'a person takes the can out'), ('Until then', 'the next order may have it'), ('It cannot go back', 'into the fridge by itself')])
-box(673, 326, 'Before It May Run', BLUE, [('Emergency stop', 'built and tested'), ('Brake', 'chosen, 1 hour with a full can'), ('Guard', 'opens only with the cart down'), ('Upper opening', 'guarded against hands')])
+box(673, 326, 'Before It May Run', BLUE, [('Emergency stop', 'built and tested'), ('Brake', 'chosen, 1 hour with a full can'), ('Guard', 'opens only with the cart down'), ('Upper opening', 'beam against a stuck can, hood')])
 defs = f'<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{BLUE}"/></marker></defs>'
 svg = f'<svg viewBox="0 0 1000 696" width="1000" height="696" xmlns="http://www.w3.org/2000/svg" font-family="{F}" fill="{INK}"><title>A CAN WAITS BELOW THE TRACK</title>{defs}<rect width="1000" height="696" fill="#fff"/>\n' + '\n'.join(o) + '\n</svg>\n'
 io.open(os.path.join(D, 'waiting-with-can.svg'), 'w', encoding='utf-8', newline='\n').write(svg)

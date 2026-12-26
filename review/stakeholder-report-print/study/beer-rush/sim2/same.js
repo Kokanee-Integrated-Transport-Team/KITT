@@ -1,0 +1,4 @@
+// ideas off: is the new core equal to the first version, run by run
+import fs from 'fs';import neu from './core.js';import old from '../sim/core_v1.js';import {run} from './h2.js';
+const geom=JSON.parse(fs.readFileSync(new URL('geom.json',import.meta.url)));let n=0,bad=0;
+for(const [s,mix] of [[{phase:3,beers:2,cars:3,siteA:'S',lifts:'dump'},'><<>'],[{phase:3,beers:2,cars:6,siteA:'W',lifts:'real'},'>><>'],[{phase:3,beers:3,cars:4,siteA:'W',lifts:'dump'},'<><>>'],[{phase:3,beers:2,cars:1,lifts:'map'},'><<>'],[{phase:2,beers:2,cars:3,siteA:'S',lifts:'dump'},'>'],[{phase:1,cars:4,siteA:'W',lifts:'dump'},'<']]){const J={id:'x',mix,seed:7,demand:{kind:'burst',n:12,mixed:s.phase===3},to:s.phase===3?'':'b'},a=JSON.stringify(run(s,J,{core:old,geom,SH:{}})),b=JSON.stringify(run(s,J,{core:neu,geom,SH:{}}));n++;if(a!==b){bad++;console.log('DIFFERENT',JSON.stringify(s),a.slice(0,400),'\n',b.slice(0,400))}console.log(n,bad)}

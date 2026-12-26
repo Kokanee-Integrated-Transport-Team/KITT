@@ -1,0 +1,24 @@
+== f21 one (256 starts)
+plan                        256 beers | 52.7 % (47-59) [b 53] | <=60 s 85.9 % longest 104 s mean 23.1 | 2.7 / 2.6 / 3.7 / 4.5 min | laps 7.4/0.0 around 0.0/0.0 m/h 260/0 two+two 0% plan 0/0 ms bad [0, 0, 0, 0, 0] stand 164
+new without TB              256 beers | 93.8 % (90-96) [b 94] | <=60 s 98.4 % longest 71 s mean 2.7 | 2.1 / 2.2 / 2.7 / 3.2 min | laps 2.4/0.0 around 0.0/0.0 m/h 82/0 two+two 0% plan 1/52 ms bad [0, 0, 0, 0, 0] stand 1513
+new                         256 beers | 93.4 % (90-96) [b 93] | <=60 s 98.4 % longest 115 s mean 3.1 | 2.0 / 2.2 / 2.8 / 3.7 min | laps 2.4/0.0 around 0.5/0.0 m/h 88/0 two+two 0% plan 2/45 ms bad [0, 0, 0, 0, 0] stand 1428
+new goes around, no rest    256 beers | 85.2 % (80-89) [b 85] | <=60 s 98.4 % longest 87 s mean 5.3 | 1.9 / 2.1 / 2.8 / 3.5 min | laps 2.4/0.0 around 10.7/0.0 m/h 358/0 two+two 0% plan 2/41 ms bad [0, 0, 0, 0, 0] stand 171
+new never rests             256 beers | 66.4 % (60-72) [b 66] | <=60 s 90.2 % longest 101 s mean 15.6 | 2.0 / 2.2 / 2.9 / 3.4 min | laps 10.1/0.0 around 0.3/0.0 m/h 352/0 two+two 0% plan 2/48 ms bad [0, 0, 0, 0, 0] stand 171
+      new without TB minus plan: points +41.0 (+34.8 to +47.3) | delivery s -27.8 (-32.2 to -23.6) | wait s -20.4 (-24.2 to -16.9)
+      new minus plan: points +40.6 (+34.4 to +47.3) | delivery s -25.6 (-29.9 to -21.4) | wait s -20.0 (-24.0 to -16.0)
+      new goes around, no rest minus plan: points +32.4 (+24.6 to +39.5) | delivery s -30.5 (-37.2 to -24.3) | wait s -17.8 (-22.0 to -13.9)
+      new never rests minus plan: points +13.7 (+4.7 to +21.9) | delivery s -27.0 (-32.4 to -20.9) | wait s -7.5 (-12.6 to -2.3)
+== f31 one (512 starts)
+plan                        512 beers | 98.0 % (96-99) [b 96 d 100] | <=60 s 100.0 % longest 23 s mean 0.2 | 1.6 / 1.2 / 1.8 / 5.8 min | laps 2.4/2.1 around 0.0/0.0 m/h 146/128 two+two 32% plan 4/262 ms bad [0, 0, 0, 0, 0] stand 1468
+new                         512 beers | 97.5 % (96-99) [b 95 d 100] | <=60 s 99.8 % longest 79 s mean 0.6 | 1.6 / 1.2 / 1.8 / 5.0 min | laps 2.4/2.1 around 0.0/0.0 m/h 147/126 two+two 29% plan 4/142 ms bad [0, 0, 0, 0, 0] stand 1440
+new without TB              512 beers | 98.0 % (96-99) [b 96 d 100] | <=60 s 100.0 % longest 45 s mean 0.3 | 1.6 / 1.2 / 1.8 / 5.0 min | laps 2.4/2.1 around 0.0/0.0 m/h 146/128 two+two 31% plan 4/206 ms bad [0, 0, 0, 0, 0] stand 1499
+      new minus plan: points -0.6 (-2.0 to +0.8) | delivery s +0.6 (-1.2 to +2.8) | wait s +0.3 (-0.0 to +0.7)
+      new without TB minus plan: points +0.0 (-0.8 to +0.8) | delivery s -0.9 (-2.0 to -0.0) | wait s +0.1 (-0.1 to +0.3)
+== f34 four (128 starts)
+plan                        512 beers | 87.3 % (84-90) [b 87 d 88] | <=60 s 97.5 % longest 156 s mean 5.0 | 5.6 / 5.9 / 12.4 / 18.8 min | laps 2.3/2.1 around 0.0/0.0 m/h 141/133 two+two 15% plan 13/218 ms bad [0, 0, 0, 0, 0] stand 1716
+new                         512 beers | 85.7 % (83-88) [b 89 d 82] | <=60 s 95.3 % longest 163 s mean 6.8 | 5.5 / 5.8 / 12.1 / 23.8 min | laps 2.1/1.9 around 0.3/0.3 m/h 146/132 two+two 22% plan 17/313 ms bad [0, 0, 0, 0, 0] stand 1694
+new never rests             512 beers | 77.9 % (74-82) [b 81 d 75] | <=60 s 93.8 % longest 304 s mean 12.0 | 5.7 / 6.1 / 12.4 / 24.5 min | laps 3.3/3.2 around 0.5/0.5 m/h 225/220 two+two 24% plan 20/288 ms bad [0, 0, 0, 0, 0] stand 1387
+new without TB              512 beers | 86.1 % (83-89) [b 85 d 87] | <=60 s 95.3 % longest 270 s mean 7.1 | 5.6 / 5.8 / 12.4 / 21.2 min | laps 2.3/2.1 around 0.0/0.0 m/h 139/131 two+two 18% plan 14/248 ms bad [0, 0, 0, 0, 0] stand 1716
+      new minus plan: points -1.6 (-5.1 to +2.0) | delivery s -5.6 (-16.1 to +3.7) | wait s +1.7 (-0.3 to +4.1)
+      new never rests minus plan: points -9.4 (-13.5 to -4.5) | delivery s +9.3 (-3.3 to +22.4) | wait s +7.0 (+3.0 to +10.8)
+      new without TB minus plan: points -1.2 (-3.9 to +1.6) | delivery s -4.5 (-10.3 to +1.9) | wait s +2.0 (+0.2 to +3.9)

@@ -2,9 +2,9 @@
  "about": "All numbers of the pages. Made by make_numbers.py; draw.py reads only this file. By hand: only the block by_hand.",
  "pieces": {
   "passing_A": {
-   "price": {
-    "value": 900,
-    "source": "result.md line 170"
+   "to_buy": {
+    "value": 343,
+    "source": "cost-book-options.csv, column known price part, less the parts acquired; parts without a price on record are not in it"
    },
    "longer_s": {
     "value": [
@@ -17,9 +17,9 @@
    }
   },
   "north_office": {
-   "price": {
-    "value": 1070,
-    "source": "result.md line 171"
+   "to_buy": {
+    "value": 576,
+    "source": "cost-book-options.csv, column known price part, less the parts acquired; parts without a price on record are not in it"
    },
    "longer_s": {
     "value": [
@@ -32,9 +32,9 @@
    }
   },
   "south_office": {
-   "price": {
-    "value": 1060,
-    "source": "result.md line 172"
+   "to_buy": {
+    "value": 571,
+    "source": "cost-book-options.csv, column known price part, less the parts acquired; parts without a price on record are not in it"
    },
    "longer_s": {
     "value": [
@@ -47,9 +47,9 @@
    }
   },
   "siding_C": {
-   "price": {
-    "value": 920,
-    "source": "result.md line 175"
+   "to_buy": {
+    "value": 501,
+    "source": "cost-book-options.csv, column known price part, less the parts acquired; parts without a price on record are not in it"
    },
    "longer_s": {
     "value": [
@@ -64,10 +64,6 @@
  },
  "extras": {
   "short_leg": {
-   "price": {
-    "value": 910,
-    "source": "result.md line 178"
-   },
    "length_m": {
     "value": 1.7,
     "source": "prices.md line 19"
@@ -78,36 +74,32 @@
    }
   },
   "long_shortcut": {
-   "price": {
-    "value": 1070,
-    "source": "result.md line 176"
+   "length_m": {
+    "value": 8.26,
+    "source": "cost-book-pieces.csv, track m"
    }
   },
   "south_kitchen": {
-   "price": {
-    "value": 1100,
-    "source": "result.md line 177"
+   "length_m": {
+    "value": 9.34,
+    "source": "cost-book-pieces.csv, track m"
    }
   },
   "creston": {
-   "price": {
-    "value": 920,
-    "source": "result.md line 173"
+   "length_m": {
+    "value": 2.0,
+    "source": "cost-book-pieces.csv, track m"
    }
   },
   "nelson": {
-   "price": {
-    "value": 920,
-    "source": "result.md line 174"
+   "length_m": {
+    "value": 2.0,
+    "source": "cost-book-pieces.csv, track m"
    }
   }
  },
  "layouts": {
   "p1": {
-   "price": {
-    "value": 9520,
-    "source": "pareto.json line 23"
-   },
    "never_wait": {
     "value": 64.6,
     "source": "pareto.json line 27"
@@ -127,10 +119,6 @@
    }
   },
   "p1_no_passing_A": {
-   "price": {
-    "value": 8746,
-    "source": "pareto.json line 76"
-   },
    "never_wait": {
     "value": 95.8,
     "source": "pareto.json line 80"
@@ -150,10 +138,6 @@
    }
   },
   "p2": {
-   "price": {
-    "value": 13311,
-    "source": "pareto.json line 183"
-   },
    "never_wait": {
     "value": 62.5,
     "source": "pareto.json line 187"
@@ -173,10 +157,6 @@
    }
   },
   "p2_with_C": {
-   "price": {
-    "value": 14235,
-    "source": "pareto.json line 129"
-   },
    "never_wait": {
     "value": 64.6,
     "source": "pareto.json line 133"
@@ -196,10 +176,6 @@
    }
   },
   "p2_leg": {
-   "price": {
-    "value": 14219,
-    "source": "pareto.json line 507"
-   },
    "never_wait": {
     "value": 89.6,
     "source": "pareto.json line 511"
@@ -219,10 +195,6 @@
    }
   },
   "p2_shortcut": {
-   "price": {
-    "value": 14379,
-    "source": "pareto.json line 561"
-   },
    "never_wait": {
     "value": 100.0,
     "source": "pareto.json line 565"
@@ -242,10 +214,6 @@
    }
   },
   "p3": {
-   "price": {
-    "value": 19386,
-    "source": "pareto.json line 2269"
-   },
    "never_wait": {
     "value": 95.8,
     "source": "pareto.json line 2273"
@@ -265,10 +233,6 @@
    }
   },
   "p3_with_C": {
-   "price": {
-    "value": 20310,
-    "source": "pareto.json line 2211"
-   },
    "never_wait": {
     "value": 97.5,
     "source": "pareto.json line 2215"
@@ -288,10 +252,6 @@
    }
   },
   "p3_no_C_no_south": {
-   "price": {
-    "value": 18328,
-    "source": "pareto.json line 2327"
-   },
    "never_wait": {
     "value": 100.0,
     "source": "pareto.json line 2331"
@@ -311,10 +271,6 @@
    }
   },
   "p3_with_C_leg": {
-   "price": {
-    "value": 21217,
-    "source": "pareto.json line 2609"
-   },
    "never_wait": {
     "value": 100.0,
     "source": "pareto.json line 2613"
@@ -334,10 +290,6 @@
    }
   },
   "p3_run": {
-   "price": {
-    "value": 19386,
-    "source": "pareto.json line 3131"
-   },
    "never_wait": {
     "value": 88.3,
     "source": "pareto.json line 3135"
@@ -357,10 +309,6 @@
    }
   },
   "p3_with_C_run": {
-   "price": {
-    "value": 20310,
-    "source": "pareto.json line 3073"
-   },
    "never_wait": {
     "value": 97.5,
     "source": "pareto.json line 3077"
@@ -545,20 +493,11 @@
   },
   "sentences_to_check_after_a_repeat": {
    "page 2 note, page 9 answer: siding at C helps only if both long trains always run": "result.md, Phase 3 table, never rest: 88 % without, 97.5 % with",
-   "page 2 note: siding prices under revision and expected to drop": "decisions.md D-801; remove when the cost book prices are in",
-   "page 4 notes: $4,920 already spent; Phase 2 slower because of the longer freight train (average wait 17 s against 8 s); loaded train waits at D": "82-buying.html; 20-layout.html, train table; result.md",
    "page 5: long shortcut no measurable gain in Phase 3; siding along the kitchen 5 s at best": "pareto.json, base plus CO, rest in turn: +8.1 s (-15 to 43); result.md, Which pieces are worth it",
    "pages 5, 6 and 8: short link being simulated": "by_hand, both_ways: fill in the three Phase 2 values; then change the answer and label of page 5 in draw.py",
    "page 6 note: with beer to C as well, always around is slower in Phase 2": "pareto.json, plan with C, no WB plus TB: +28.8 s (13.3 to 43.0)",
    "page 8 and 9 notes: which results are the same within chance": "result.md, bullet under the Phase 3 table",
-   "page 11 lists": "prices.md, Not priced; 05-summary.html; 20-layout.html"
-  },
-  "p3_range": {
-   "value": [
-    16680,
-    22090
-   ],
-   "source": "result.md, Recommendation, Phase 3 (low to high)"
+   "page 4 notes: Phase 2 slower because of the longer freight train (average wait 17 s against 8 s); loaded train waits at D": "20-layout.html, train table; result.md"
   }
  }
 }

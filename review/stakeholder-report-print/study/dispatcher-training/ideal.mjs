@@ -1,0 +1,14 @@
+// ideal.mjs <results.jsonl> <out.jsonl>: the same orders by paper and pencil: two beer trains that never meet anybody, with the round trips measured in solo.mjs. No planner in it.
+// one long-standing rule: orders are taken either oldest first or nearest first; at once cases: the best of all ways to share them out. This is an estimate of the best possible, not a promise
+import fs from 'fs';import {load} from './score.mjs';import {make} from './cases.mjs';
+const AB=68,AD=269,LOAD=31,BA=45,DA=217;  // fridge to B or D incl. unloading, loading, way back empty (better of the two directions)
+// a train: {t: free from, at: 'A' | 'B' | 'D', can}. Time to deliver to x from there
+const need=(k,x)=>k.can&&k.at==='D'?(x==='d'?31:DA+AB):k.can?(x==='b'?AB:AD):(k.at==='A'?0:k.at==='B'?BA:DA)+LOAD+(x==='b'?AB:AD);
+const start=()=>[{t:0,at:'D',can:1},{t:0,at:'A',can:0}];
+// a train that has had nothing to do since time k.t goes back to the fridge; if no loaded train waits at D it loads and goes there
+const rest=(k,o,now)=>{const w=now-k.t;if(k.can||w<=0)return k;const home=k.at==='A'?0:k.at==='B'?BA:DA;if(!(o.can&&o.at==='D')&&w>=home+LOAD+AD-30)return{t:now,at:'D',can:1};if(w>=home+LOAD&&!(o.can))return{t:now,at:'A',can:1};if(w>=home)return{t:now,at:'A',can:0};return{...k,late:home-w}};
+const go=(k,x,now)=>{const d=k.late!==undefined?k.late+LOAD+(x==='b'?AB:AD):need(k,x);return{T:now+d,k:{t:now+d,at:x==='b'?'B':'D',can:0}}};
+function burst(O){let best=null;(function f(K,left,done){if(!left.length){const m=done.reduce((a,d)=>a+d[1],0);if(!best||m<best.m)best={m,done};return}for(let i=0;i<left.length;i++)for(let j=0;j<2;j++){const g=go(K[j],O[left[i]].to,K[j].t);const N=[...K];N[j]=g.k;f(N,left.filter((_,q)=>q!==i),[...done,[left[i],g.T]])}})(start(),O.map((_,i)=>i),[]);return best.done.sort((a,b)=>a[0]-b[0]).map(d=>d[1])}
+function rate(O,near){let K=start();const T=[],W=[];let now=0,i=0;while(i<O.length||W.length){if(!W.length)now=Math.max(now,O[i].t);while(i<O.length&&O[i].t<=now)W.push(i++);const F=[0,1].filter(j=>K[j].t<=now);if(!F.length){now=Math.min(K[0].t,K[1].t,...(i<O.length?[Math.max(now+.01,O[i].t)]:[]));continue}
+  const R=K.map((k,j)=>k.t<=now?rest(k,K[1-j],now):k);let b=null;for(const w of near?W:[W[0]])for(const j of F){const g=go(R[j],O[w].to,now),v=(g.T-now)-(near?.35*(now-O[w].t):0);if(!b||v<b.v)b={v,w,j,g}}T[b.w]=Math.round(b.g.T-O[b.w].t);K[b.j]=b.g.k;W.splice(W.indexOf(b.w),1)}return T}
+const R=load(process.argv[2]),out=[];for(const id in R){const C=make(id);if(C.phase!==3||!C.orders.length||C.act!=='bd')continue;const O=C.orders;let T;if(C.orders.every(o=>o.t===0))T=burst(O);else{const a=rate(O,false),b=rate(O,true),m=x=>x.reduce((p,q)=>p+q)/x.length;T=m(a)<m(b)?a:b}out.push(JSON.stringify({id,s:'ideal',b:O.map((o,i)=>[o.to,o.t,Math.round(T[i]),0]),W:3600,full:{fr:0,pa:0},lap:{fr:0,pa:0},km:{fr:0,pa:0},miss:0,dead:''}))}fs.writeFileSync(process.argv[3],out.join('\n')+'\n');console.log(out.length);

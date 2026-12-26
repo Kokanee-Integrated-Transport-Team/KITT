@@ -16,6 +16,6 @@ os.makedirs(os.path.join(D, 'previews'), exist_ok=True); p = os.path.join(D, '_p
 io.open(p, 'w', encoding='utf-8').write(f'<!DOCTYPE html><html><head><meta charset="utf-8"><style>{css}{extra}</style></head><body>{"".join(out)}{js}</body></html>')
 edge = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'; u = 'file:///' + p.replace('\\', '/'); png = os.path.join(D, 'previews', n.replace('.html', '.png'))
 base = [edge, '--headless=new', '--hide-scrollbars', '--virtual-time-budget=15000', '--user-data-dir=' + os.path.join(tempfile.gettempdir(), 'kitt-pv-' + n)]
-subprocess.run(base + ['--force-device-scale-factor=1.4', f'--window-size=1056,{H}', '--screenshot=' + png, u], timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+subprocess.run(base + [f'--force-device-scale-factor={min(1.4, 15000 / H):.3f}', f'--window-size=1056,{H}', '--screenshot=' + png, u], timeout=60, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 d = subprocess.run(base + ['--dump-dom', u], timeout=60, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL).stdout.decode('utf-8', 'replace')
 print(re.search(r'<title>(.*?)</title>', d)[1]); print('picture:', png); os.remove(p)

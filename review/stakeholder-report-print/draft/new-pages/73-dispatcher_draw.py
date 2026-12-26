@@ -1,121 +1,74 @@
-"""Redraws 73-dispatcher.html. Numbers: change only the VALUES block at the top of 73-dispatcher.html, then run
-python -I 73-dispatcher_draw.py
-PATHS: one simulated case, the same start on both pages of the map (base.html before, index.html after, folder map-95), run again on the final page on 2026-12-25:
-all four trains stand; BEER-01 at loading A, BEER-02 on the bypass at A, FREIGHT-01 in the arrival block S1, all three clockwise;
-PASS-01 in siding NM, counter-clockwise; one beer to D, no loaded train waiting there. Fronts of the trains: [min after the order, m along the loop from the wye].
-No red signal passed in either run. BEER-02 is not drawn.
-Siding 1 = SM and SS (south, at D by the offices), siding 2 = NM and NS (north, by the workstations). A favourable case, chosen to show the principle."""
-import io, json, os, re
-F = os.path.join(os.path.dirname(os.path.abspath(__file__)), '73-dispatcher.html')
-START, END = '<!-- ===== VALUES', '===== END OF VALUES ===== -->'
-old = io.open(F, encoding='utf-8').read(); head = old[old.index(START):old.index(END) + len(END)]; V = json.loads(head[head.index('{'):head.rindex('}') + 1])
-PATHS = json.loads("""{"before":{"delivered":16.71,"b1":[[[0.01,10.11],[12.04,10.22],[12.18,10.83],[12.42,12.4],[13.16,19.26],[13.44,21.12],[14.25,28.63],[14.9,32.9],[15.1,34.74],[15.41,36.89],[15.78,40.28],[15.88,40.8],[15.95,40.93],[16.7,40.93]]],"fr":[[[0.01,27.67],[0.45,28.16],[0.86,29.38],[2.45,36.26],[4.26,43.69],[5.62,49.55],[6.53,54.28],[6.7,54.84],[6.87,55.03],[15.48,55.03],[15.82,55.35],[16.16,56.17],[16.5,57.53],[16.7,58.6]]],"pa":[[[0.01,49.17],[0.45,48.68],[0.86,47.45],[1.2,45.86],[2.62,38.38],[2.79,37.71],[3.0,37.4],[4.26,37.31],[4.6,36.79],[4.94,35.73],[7.83,23.29],[8.4,20.26],[9.87,13.96],[10.44,11.1],[11.06,8.79],[13.06,0.14]],[[13.1,60.03],[13.61,57.82],[14.08,55.3],[15.48,49.54],[16.7,44.29]]]},"after":{"delivered":5.76,"b1":[[[0.01,10.11],[1.06,10.17],[1.2,10.58],[1.47,12.36],[2.25,19.52],[2.56,21.68],[3.3,28.59],[3.92,32.63],[4.15,34.7],[4.43,36.56],[4.83,40.24],[4.9,40.65],[5.0,40.93],[5.75,40.93]]],"fr":[[[0.01,27.67],[0.28,27.85],[0.52,28.27],[0.79,29.06],[1.03,30.04],[1.37,31.88],[2.11,36.71],[2.79,40.91],[2.96,41.93],[3.13,42.65],[3.37,43.05],[5.75,43.05]]],"pa":[[[0.01,49.17],[5.75,49.17]]]}}""")
-INK, GR, LG, BL, FR, PA, OR, RD = '#2f3034', '#6c6d6f', '#d9dade', '#0000dd', '#a85a00', '#8E24AA', '#B45309', '#e01f2d'
-o = []; add = o.append
-def n(x): return ('%.1f' % x).rstrip('0').rstrip('.')
-def esc(s): return s.replace('&', '&amp;').replace('<', '&lt;')
-def rich(s): return ''.join('<tspan font-weight="600">%s</tspan>' % esc(p) if i % 2 else esc(p) for i, p in enumerate(s.split('**')))
-def t(x, y, s, size=13, fill=INK, w=400, a='start', extra=''): add(f'<text x="{n(x)}" y="{n(y)}" font-size="{size}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{extra}>{rich(s)}</text>')
-def halo(x, y, s, fill, a='start', w=600): t(x, y, s, 13, fill, w, a, ' stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke"')
-def rect(x, y, w, h, fill='#fff', st='none', sw=1, rx=0, ex=''): add(f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}" rx="{rx}" fill="{fill}" stroke="{st}" stroke-width="{sw}"{ex}/>')
-def path(d, st, sw=1, ex=''): add(f'<path d="{d}" fill="none" stroke="{st}" stroke-width="{sw}"{ex}/>')
-def num(x, y, k, fill=BL): add(f'<circle cx="{n(x)}" cy="{n(y)}" r="9" fill="{fill}" stroke="#fff" stroke-width="1.5"/>'); t(x, y + 4.6, str(k), 13, '#fff', 600, 'middle')
-def bullets(x, y, rows, dy=17, gap=2.5):
-    for r in rows:
-        add(f'<circle cx="{n(x + 3)}" cy="{n(y - 4.4)}" r="2.6" fill="{BL}"/>')
-        for l in r.split('|'): t(x + 11, y, l); y += dy
-        y += gap
-    return y
-f1 = lambda v: '%.1f' % v
-one, four = V['one_order'], V['four_at_once']
-
-t(0, 24, 'DISPATCHER: ALL TRAINS PLANNED AHEAD', 26, GR)
-rect(.5, 34.5, 999, 21, '#fdf3e7', OR, 1, 3)
-add(f'<text x="10" y="49.8" font-size="14" fill="{INK}"><tspan font-weight="600" fill="{OR}">Status:</tspan> simulated on the map page, not constructed. The control program holds an earlier version, as a dry run. Times exclude exact stopping and right-of-way rules.</text>')
-
-# ---- time and distance diagram
-t(0, 79, 'The Same Order, Before and After', 16, INK, 600)
-t(256, 79, 'One simulated case, same start, A to D, no loaded train waiting at D.', 13, GR)
-X0, K, Y0, Y1, M0, M1 = 98, 25.2, 105, 321, 4.2, 58.2
-XB = X0 + 17.0 * K; XC = XB + 20; XE = XC + 6.6 * K
-fy = lambda m: Y1 - (m - M0) / (M1 - M0) * (Y1 - Y0)
-B1, A1 = f1(PATHS['before']['delivered']), f1(PATHS['after']['delivered'])
-t(X0, 98, f'**Before:** each train decides one move at a time', 13); t(XC, 98, '**After:** planned ahead', 13)
-add(f'<defs><clipPath id="c73a"><rect x="{n(X0)}" y="{Y0}" width="{n(XB - X0)}" height="{Y1 - Y0}"/></clipPath><clipPath id="c73b"><rect x="{n(XC)}" y="{Y0}" width="{n(XE - XC)}" height="{Y1 - Y0}"/></clipPath><marker id="m73" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="{GR}"/></marker></defs>')
-for key, xa, xb, cl in (('before', X0, XB, 'c73a'), ('after', XC, XE, 'c73b')):
-    fx = lambda m: xa + m * K
-    rect(xa, Y0, xb - xa, Y1 - Y0, '#fff')
-    for a, b in ((8.97, 10.74), (36.52, 44.05), (48.18, 56.02)): rect(xa, fy(b), xb - xa, fy(a) - fy(b), '#e9ebf1')
-    for m in range(0, 18, 5):
-        if fx(m) <= xb: path(f'M{n(fx(m))} {Y0}V{Y1 + 4}', LG); t(fx(m), Y1 + 16, str(m), 13, GR, a='middle')
-    rect(xa, Y0, xb - xa, Y1 - Y0, 'none', GR, 1)
-    add(f'<g clip-path="url(#{cl})">')
-    for tr, col, sw, ds in (('pa', PA, 2.4, ' stroke-dasharray="9 4"'), ('fr', FR, 2.4, ' stroke-dasharray="3 3"'), ('b1', BL, 3.6, '')):
-        for s in PATHS[key][tr]: path('M' + 'L'.join(f'{n(fx(x))} {n(fy(y))}' for x, y in s), col, sw, ' stroke-linejoin="round"' + ds)
-    add('</g>')
-    x, y = PATHS[key]['b1'][0][-1]; add(f'<circle cx="{n(fx(PATHS[key]["delivered"]))}" cy="{n(fy(y))}" r="5" fill="{BL}" stroke="#fff" stroke-width="1.5"/>')
-t(X0 + 7.5 * K, Y1 + 16, 'min from order', 13, GR, a='middle'); t(XC + 2.5 * K, Y1 + 16, 'min', 13, GR, a='middle')
-for m, l1, l2 in ((52.1, 'Siding 2', 'workstations'), (40.3, 'Siding 1', '**D** unloading'), (9.85, '**A** loading', '')):
-    if l2: t(X0 - 8, fy(m) - 2, l1, 13, INK, 600, 'end'); t(X0 - 8, fy(m) + 13, l2, 13, INK, 400, 'end')
-    else: t(X0 - 8, fy(m) + 4.5, l1, 13, INK, 400, 'end')
-yb = fy(19.5); path(f'M{X0 - 14} {n(fy(13.5))}V{n(fy(33.5))}', GR, 1.2, ' marker-end="url(#m73)"'); t(X0 - 20, fy(25) - 2, 'distance', 13, GR, a='end'); t(X0 - 20, fy(25) + 13, 'along loop', 13, GR, a='end')
-fx = lambda m: X0 + m * K; gx = lambda m: XC + m * K
-wait = PATHS['before']['b1'][0][1][0] - .85
-halo(fx(1.05), fy(9.9) - 9, f'BEER-01, loaded, stands {round(wait)} min', BL)
-halo(fx(8.1), fy(24.4), 'PASS-01', PA); halo(fx(13.45), fy(29.5), 'BEER-01', BL, 'end'); halo(fx(8.2), fy(55) + 14, 'FREIGHT-01 stands', FR)
-halo(fx(15.35), fy(40.93) + 4.5, f'delivered {B1} min', BL, 'end')
-halo(gx(3.0), fy(45.2), 'FREIGHT-01', FR); halo(gx(1.5), fy(51.2), 'PASS-01 stands', PA)
-halo(gx(3.35), fy(23.5), 'BEER-01', BL); halo(gx(3.35), fy(23.5) + 15, 'does not stop', BL, w=400); halo(gx(6.5), fy(36.6), f'{A1} min', BL, 'end')
-num(fx(8.6), fy(10.1), 1); num(fx(9.0), fy(18.0), 2, PA); num(gx(1.75), fy(34.3), 3, FR); num(gx(.95), fy(49.17), 4, PA); num(gx(2.62), fy(22.3), 5)
-t(0, 354, '**Flat line:** train stands. **Shaded:** two tracks, trains can pass. **Before / after:** map page without / with the dispatcher.', 13, GR)
-t(0, 370, 'Loop approx. 60 m (200 ft); a line that leaves at the bottom returns at the top. Case chosen to show the principle; BEER-02 not drawn.', 13, GR)
-for k, c, x, y, s, u in ((1, BL, 0, 389, 'Beer loaded, held at A', ''), (2, PA, 0, 409, 'PASS-01 goes first, head on', ''), (3, FR, 206, 389, 'FREIGHT-01 runs on into siding 1', ''), (4, PA, 206, 409, 'PASS-01 rests in siding 2', ''), (5, BL, 452, 389, 'BEER-01 runs through to D, on', 'the other track of siding 1')):
-    num(x + 9, y, k, c); t(x + 23, y + 4.6, s)
-    if u: t(x + 23, y + 22, u)
-
-# ---- bar chart
-CX = 716
-CX = max(CX, XE + 18)
-t(CX, 79, 'Time per Beer, Phase 3, in Minutes', 16, INK, 600)
-rect(CX, 89, 12, 11, '#b9bbc1', GR); t(CX + 17, 99, 'before'); rect(CX + 66, 89, 12, 11, BL); t(CX + 83, 99, 'after'); t(1000, 99, 'typical: median', 13, GR, a='end')
-S = (1000 - 38 - CX) / max(four['before'][2], four['after'][2]); y = 114
-B2, D2 = V['typical_to_B'], V['typical_to_D']
-for name, p in (('**One order to B,** typical', B2), ('**One order to D,** typical', D2), ('**One order,** worst', (one['before'][2], one['after'][2])), ('**Four at once,** typical', (four['before'][0], four['after'][0])), ('**Four at once,** worst', (four['before'][2], four['after'][2]))):
-    t(CX, y, name); y += 4
-    for v, fill, st, w in ((p[0], '#b9bbc1', GR, 400), (p[1], BL, BL, 600)):
-        L = v * S; rect(CX, y, L, 8.5, fill, st, .8); t(CX + L + 5, y + 9, f1(v), 13, BL if w == 600 else INK, w); y += 10.5
-    y += 14.5
-y = 311; c1, c2 = 938, 1000
-t(c1, y, 'before', 13, GR, a='end'); t(c2, y, 'after', 13, BL, 600, 'end')
-p0 = lambda v: '%.0f %%' % v
-for a, b, c in (('One order, median of B and D', f1(one['before'][0]), f1(one['after'][0])), ('One order, 90 % under', f1(one['before'][1]), f1(one['after'][1])),
-                ('**No wait** for long train, one order', p0(V['no_wait_one'][0]), p0(V['no_wait_one'][1])), ('**No wait** for long train, four', p0(V['no_wait_four'][0]), p0(V['no_wait_four'][1])),
-                ('**Laps per hour,** freight, one order', f1(V['laps_freight'][0]), f1(V['laps_freight'][1])), ('**Laps per hour,** passenger', f1(V['laps_passenger'][0]), f1(V['laps_passenger'][1]))):
-    path(f'M{n(CX)} {n(y + 4)}H1000', LG); y += 15.6; t(CX, y, a); t(c1, y, b, a='end'); t(c2, y, c, 13, BL, 600, 'end')
-path(f'M{n(CX)} {n(y + 4)}H1000', LG)
-t(CX, y + 17, f"Beers: one order {V['beers_one'][0]} / {V['beers_one'][1]}, four {V['beers_four'][0]} / {V['beers_four'][1]}", 13, GR)
-
-# ---- order of control
-Y = 432
-t(0, Y + 7, 'Order of Control on the Real Layout', 16, INK, 600); t(286, Y + 7, 'Step 2 can refuse: the train then holds and a new plan is made. Emergency stop and hand control come before any plan.', 13, GR)
-W, G, H, y = 214, 48, 56, Y + 15
-for i, (h, a, b, c) in enumerate((('Traffic Planner', 'plans all trains ahead', 'earlier version, dry run', BL), ('Right of Way', 'may this train go now?', 'written, rule changes proposed', GR), ('Command Gate', 'checks, then releases', 'written, dry run', GR), ('Command Station', 'power and commands to the track', 'existing unit', GR))):
-    x = i * (W + G); rect(x + 1, y, W - 2 + (0), H, '#f6f6f9', c, 2, 4)
-    num(x + 16, y + 15, i + 1, c); t(x + 31, y + 19.5, h, 14, INK, 600); t(x + 11, y + 35.5, a); t(x + 11, y + 50, b, 13, OR)
-    if i < 3:
-        q = x + W + 2; path(f'M{q} {y + 27}H{q + G - 5}', GR, 1.8, ' marker-end="url(#m73)"' + (' stroke-dasharray="5 4"' if i else ''))
-        t(q + G / 2 - 2, y + 17, ('asks', 'not', 'dry')[i], 13, GR if not i else OR, a='middle'); 
-        t(q + G / 2 - 2, y + 43, ('', 'linked', 'run')[i], 13, OR, a='middle')
-
-# ---- boxes
-Y = 514; BW = 242; BG = (1000 - 4 * BW) / 3
-nc, lw = V['no_can'], V['longest_wait_s']; got = lambda v: 'reached' if v >= V['goal_percent'] else 'not reached'
-for i, (h, c, rows) in enumerate((
-    ('How Beer Goes First', GR, ('**Best train per order,** and a wider|search while an order is open', '**Either way out:** a beer train leaves a|lift locomotive first or car first', '**Long trains take turns:** one laps,|one rests in a siding', '**No new lap** while an order is open,|unless one blocks or stood 25 min')),
-    ('Goal and Price', OR, (f"**Goal:** {V['goal_percent']} % of beers without a wait|of 3 s or more for a long train", f"**One order: {got(V['no_wait_one'][1])}** in simulation,|{V['no_wait_one'][1]} %, longest wait {lw['one']} s", f"**Four at once: {got(V['no_wait_four'][1])},**|{V['no_wait_four'][1]} %, longest wait {lw['four']} s", f"**Price:** {f1(V['laps_freight'][1])} and {f1(V['laps_passenger'][1])} laps per hour;|{f1(V['laps_earlier'][0])} and {f1(V['laps_earlier'][1])} with the earlier version", f"**Long trains** may stand up to {V['longest_stand_long_train_min']} min")),
-    ('Decisions Required', BL, (f"**Loaded train at D:** {f1(V['typical_to_D'][1])} min to D; if|not, {f1(nc['typical_to_D'])} min, approx. {nc['no_wait']} % no wait", f"**Its can warms** by approx. {V['warm_can'].split(' in ')[0]}|in {V['warm_can'].split(' in ')[1]} (estimate); its return to|the fridge is not designed", '**Car first with a can:** only after each|locomotive passes a reversing test', f"**Laps or beer:** approx. {V['full_laps'][0]} laps per hour|gives {V['full_laps'][1]} % no wait, below the goal")),
-    ('Needed Before Real Use', BL, (f"**Automatic stop** at each block end;|without it, {V['unsafe_runs']} runs were unsafe|at {V['unsafe_speed_error_percent']} % speed error", '**Detector in every block;** infrared|beam, position report at turnouts', '**Measured** lengths and speeds', f"**Not in the times:** exact stopping,|{V['stop_extra_s']} s per lift stop; right-of-way|rules, {V['rules_extra_min']} min (barrier arms: none)")))):
-    x = i * (BW + BG); rect(x + 1, Y, BW - 2, 199, '#f6f6f9', c, 2, 4); t(x + 11, Y + 20, h, 15, INK, 600); bullets(x + 11, Y + 40, rows, 16.4, 3)
-body = '\n'.join(o)
-io.open(F, 'w', encoding='utf-8', newline='\n').write(head + '\n<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,\'Segoe UI\',sans-serif" fill="#2f3034"><title>DISPATCHER: ALL TRAINS PLANNED AHEAD</title>\n<rect width="1000" height="715" fill="#fff"/>\n' + body + '\n</svg></section>\n')
-print('written', F)
+"""Draws the five dispatcher pages: new-pages/73-dispatcher.html and its copy chapters/72d-dispatcher.html.
+CHANGE NUMBERS ONLY IN V, then run: python -I 73-dispatcher_draw.py
+Sources: map-95/result.md, "Independent check" (before = map page without the dispatcher, after = final version; Phase 3, all 16 mixes of directions, 45 s per stop, 109/502 and 128/512 beers).
+typical_30: decision of 2026-12-25 on 30 s stops, 128 beers. unsafe, rules: map-dispatch/control-program.md. To be renewed from out-2026-12-24/optimization.
+P1 = Phase 1, both trains the same way against trains against each other: map-p1-opposing/notes.md, final table, and check/r2.jsonl (tab.py); 30 s stops, 512 beers per case, layout map version 42. Status of the train planner: approved on 2026-12-25, waiting to be merged."""
+P1 = dict(free=((60, 47), (72, 80)), wait=((63, 68), (49, 36)), typ=((1.8, 3.0), (1.7, 1.7)), laps=((17, 19), (17, 17)), beers=512, stop=30, many_min=45)
+V = dict(
+    to_B=(6.8, 2.1), to_D=(14.8, 0.8), four=(22.6, 5.0),      # minutes per beer, typical (median): without, with dispatcher
+    one=(11.4, 1.5),                                          # one order, both places together
+    worst_one=(28.7, 4.9), worst_four=(56.3, 16.1),
+    stop_s=45, typical_30=1.1, new_stop=30,                                # stop at a lift in these runs; typical time of one order with 30 s
+    no_wait_one=98, no_wait_four=85, goal=95,                 # beers of 100 that never wait 3 s or more for a long train
+    laps=((3.3, 3.1), (2.4, 2.3)),                            # laps per hour, freight and passenger: without, with
+    to_D_no_can=5.5, warm='3 °C (5 °F) in 20 min', full_laps=(4, 93),
+    unsafe=('7 of 8', 30), rules_min='1 to 2', stop_extra='12 to 15', ahead_min=10)
+import io, os, shutil, sys
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(D, '..', 'redraw'))
+from lib import *
+S = 'Dispatcher'
+def train(x, y, n, l, c, loco): return ''.join(R(x + i * (l + 3), y - 6, l, 12, c, r=2) for i in range(n)) + R(x + n * (l + 3), y - 6, l + 2, 12, loco, r=4)
+def beer(x, y): return train(x, y, 1, 15, '#7d7dec', BLUE)
+arrow = lambda x, y, c=BLUE: f'<path d="M{x} {y-6}L{x+11} {y}L{x} {y+6}z" fill="{c}"/>'
+w, gap = 176, 20; X = lambda i: i * (w + gap)
+pic = [R(68, 22, 40, 66, '#fff', INK, 2.5, 7) + P('M68 36H108M68 74H108', INK, 2) + T(88, 61, 'beer', 16, 1, BLUE, 'middle'),
+       P('M0 60H176', '#b4b6bb', 3) + beer(4, 60) + ''.join(R(x, 54, 35, 12, '#fff', BLUE, 1.6, 4, 'stroke-dasharray="4 3"') for x in (62, 112)) + P('M12 34H146', BLUE, 1.6) + arrow(146, 34),
+       P('M0 74H176M18 74L42 42H134L158 74', '#b4b6bb', 3) + train(46, 42, 4, 13, '#85878c', INK) + beer(52, 74) + P('M94 74H112', BLUE, 3) + arrow(112, 74),
+       f'<circle cx="88" cy="56" r="33" fill="none" stroke="{BLUE}" stroke-width="3"/>' + P('M72 57L84 69L106 43', BLUE, 5),
+       P('M88 23A33 33 0 1 1 57 45', BLUE, 3) + f'<path d="M51 51L55 35L66 46z" fill="{BLUE}"/>']
+txt = [('An order arrives', 'The dispatcher picks the beer train that can deliver soonest.'), ('It looks ahead', f'It calculates how all trains will move in the next {V["ahead_min"]} minutes, approximately.'),
+       ('It clears the way', 'Long trains enter a siding before the beer train comes.'), ('It checks the plan', 'No two trains may block each other. The safety rules can still refuse.'), ('It plans again', 'After every delay or refusal, and with every new order.')]
+b = svg(120, ''.join(f'<g transform="translate({X(i)} 0)">{p}</g>' for i, p in enumerate(pic)))
+b += ''.join(f'<div style="position:absolute;left:{X(i)}px;top:142px;width:{w}px"><div style="font-size:34px;line-height:1;color:{BLUE};font-weight:600">{i+1}</div><div style="font-size:19px;font-weight:600;margin:10px 0 6px">{h}</div>{t}</div>' for i, (h, t) in enumerate(txt))
+a = page(S, 'How does it work?', 'It is a program that plans all trains together, so that the track is clear before the beer needs it.', f'<div style="position:relative;margin-top:36px">{b}</div>',
+    ('Siding: a second track beside the main track, where one train waits while another passes.', 'The two long trains (freight and passenger) take turns: one runs a lap while the other rests in a siding.', 'Simulated for Phase 3. Not used on real track yet.'))
+k = 24; o = T(300, 18, 'Without dispatcher', 17, 1, GR) + T(470, 18, 'With dispatcher', 17, 1, BLUE) + T(300, 42, 'Minutes from the order until the can is delivered, typical', 16, 0, GR)
+for i, (n, s, (p, q)) in enumerate((('One order', 'to the wellness room', V['to_B']), ('One order', 'to the offices', V['to_D']), ('Four orders at once', 'to both places', V['four']))):
+    y = 62 + i * 82; o += T(282, y + 23, n, 18, 1, INK, 'end') + T(282, y + 45, s, 17, 0, INK, 'end') + R(300, y, p * k, 27, '#b4b8c4') + R(300, y + 29, q * k, 27, BLUE) + T(309 + p * k, y + 20, f'{p}', 18) + T(309 + q * k, y + 49, f'{q}', 18, 1, BLUE)
+L = V['laps']
+a += page(S, 'How much faster is the beer?', f'A typical beer reaches the wellness room in {V["to_B"][1]} min instead of {V["to_B"][0]}, and the offices in {V["to_D"][1]} instead of {V["to_D"][0]}.', svg(310, o) +
+    f'<ul style="margin-top:22px"><li><b>Longest time:</b> {V["worst_one"][1]} min for a single beer, {V["worst_four"][1]} min for four ordered at once.</li>'
+    f'<li><b>Never held up by a long train:</b> {V["no_wait_one"]} of 100 single beers (goal: {V["goal"]}), but only {V["no_wait_four"]} of 100 if four are ordered at once.</li>'
+    f'<li><b>Real times will be longer:</b> stopping exactly at a lift adds {V["stop_extra"]} s per stop, and today&rsquo;s right-of-way rules add {V["rules_min"]} min per beer or more.</li></ul>',
+    (f'Simulated, Phase 3, {V["stop_s"]} s per stop at a lift, a loaded train waiting at the offices. To be repeated with the {V["new_stop"]} s now assumed.',
+     f'The price: each long train runs approximately {L[1][0]} laps per hour, not {L[0][0]}. Right-of-way rules: see Decisions Required.'))
+# Phase 1, trains against each other
+o = P('M40 60H300A34 34 0 0 1 334 94V256A34 34 0 0 1 300 290H74A34 34 0 0 1 40 256V94A34 34 0 0 1 74 60', '#b4b6bb', 4) + P('M110 60L134 98H226L250 60', '#b4b6bb', 4)
+o = o.replace('M40 60H300', 'M74 60H300')
+o += P('M264 60H300A34 34 0 0 1 334 94V200', BLUE, 7) + train(140, 60, 1, 24, '#7d7dec', BLUE) + '<g transform="translate(360 0) scale(-1 1)">' + train(136, 98, 4, 14, '#85878c', INK) + '</g>'
+o += R(168, 14, 24, 24, '#fff', INK, 1.6, 3) + T(180, 32, 'A', 17, 1, INK, 'middle') + R(352, 168, 24, 24, '#fff', INK, 1.6, 3) + T(364, 186, 'B', 17, 1, INK, 'middle') + f'<circle cx="334" cy="180" r="6" fill="{BLUE}"/>'
+o += T(180, 128, 'freight train passes', 17, 0, GR, 'middle') + T(180, 176, 'Blue: for one train', 17, 1, BLUE, 'middle') + T(180, 198, 'at a time', 17, 1, BLUE, 'middle')
+o += P('M122 312H212', GR, 2.4) + f'<path d="M224 312l-13 -6v12z" fill="{GR}"/>' + T(166, 338, 'freight train: lap after lap', 17, 0, GR, 'middle')
+o += P('M300 104V150', BLUE, 2.4) + f'<path d="M300 162l-6 -13h12zM300 92l-6 13h12z" fill="{BLUE}"/>'
+two = lambda q, u='': f'{q[0]} and {q[1]}{u}'
+b = f'<div style="display:flex;gap:34px;margin-top:22px"><div style="width:390px">{svg(350, o, 390)}</div><div style="width:536px">' + table(['', 'Same way round', 'Against each other'], [
+    ('Beers of 100 that never wait for the freight train', two(P1['free'][0]), '<b>' + two(P1['free'][1]) + '</b>'), ('Longest wait', two(P1['wait'][0], ' s'), '<b>' + two(P1['wait'][1], ' s') + '</b>'),
+    ('Beer delivery time, typical', two(P1['typ'][0], ' min'), '<b>' + two(P1['typ'][1], ' min') + '</b>'), ('Laps of the freight train, per hour', two(P1['laps'][0]), '<b>' + two(P1['laps'][1]) + '</b>')], [230, 146, 160]) + '</div></div>'
+b += '<ul style="margin-top:14px"><li><b>They pass only at A.</b> From there to B and back, the track belongs to one train at a time.</li><li><b>Needed on the real layout:</b> one train is turned by hand first, and the beer locomotive passes a reversing test.</li><li><b>20 orders at once:</b> the freight train stands until nearly all are delivered, up to ' + str(P1['many_min']) + ' min in the simulation.</li></ul>'
+a += page(S, 'Can the trains run against each other in Phase 1?', 'Yes. The freight train runs laps without resting, while BEER-01 goes from A to B and backs up.', b,
+    (f'Simulated on the layout as drawn: {P1["beers"]} beers per value, {P1["stop"]} s per stop, single orders. First value: BEER-01 clockwise; second: the other way.',
+     'Not included: exact stopping, right-of-way rules, and the longer lift cycle when the train already stands at A (approximately 44 to 57 s, calculated).'))
+B = [('Dispatcher', ['plans all trains', 'ahead'], ['approved, being added', 'to the main program'], BLUE), ('Right-of-way rules', ['may this train', 'go now?'], ['written, changes', 'proposed'], RED), ('Command check', ['is this command', 'allowed?'], ['written'], RED), ('Command station', ['powers the rails,', 'drives the trains'], ['replacement not', 'installed'], GR)]
+o = ''
+for i, (h, t, s, c) in enumerate(B):
+    x = i * 254; o += R(x, 20, 198, 118, '#fff', c, 2.2, 6) + T(x + 99, 54, h, 19, 1, INK, 'middle') + ''.join(T(x + 99, 84 + 22 * j, l, 17, 0, INK, 'middle') for j, l in enumerate(t)) + ''.join(T(x + 99, 194 + 22 * j, l, 17, 0, GR, 'middle') for j, l in enumerate(s))
+    if i < 3: o += P(f'M{x+204} 79H{x+238}', GR, 2.5) + arrow(x + 238, 79, GR)
+o += T(0, 169, 'Today', 16, 1, GR) + P('M0 176H960', LINE, 1) + T(353, 8, 'can refuse', 17, 1, RED, 'middle') + T(607, 8, 'can refuse', 17, 1, RED, 'middle')
+a += page(S, 'Who has the last word?', 'The safety rules, not the dispatcher. If they refuse, the train waits and a new plan is made.', '<div style="margin-top:22px">' + svg(225, o) + '</div><ul style="margin-top:34px"><li><b>Always first:</b> the emergency stop, then an operator who drives by hand.</li><li><b>Unknown means occupied:</b> no train is sent into track that is not proven clear.</li><li><b>A detector reports something that no train explains:</b> all trains stop.</li></ul>',
+    ('Dispatcher: in the main program it is called the train planner. It is approved as a dry run only.', 'Dry run: a program prints its decisions and sends nothing to a train. Today the four parts are not connected.'))
+a += page(S, 'What is needed before real use?', 'Three things must be fitted or measured, first on the test table.', table(['Needed', 'Why'], [
+    ('An automatic stop at the end of every track section', f'Without it, {V["unsafe"][0]} simulated runs became unsafe when the trains ran {V["unsafe"][1]} % faster or slower than planned'),
+    ('A train detector in every section, and a light beam and position switches at every turnout', 'The dispatcher must know where each train is and how each turnout stands'),
+    ('The length and the real speed of every train', 'The plan is calculated from them')], [420, 540]),
+    ('For the owners: the right-of-way rules, a loaded train that waits at the offices, the beer car ahead of its locomotive, and the number of laps.', 'See Decisions Required. Simulated only; nothing has been tried on real track.'))
+io.open(os.path.join(D, '73-dispatcher.html'), 'w', encoding='utf-8', newline='\n').write(a); shutil.copy2(os.path.join(D, '73-dispatcher.html'), os.path.join(D, '..', 'chapters', '72d-dispatcher.html')); print('5 pages')

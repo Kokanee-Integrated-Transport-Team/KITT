@@ -1,0 +1,564 @@
+{
+ "about": "All numbers of the pages. Made by make_numbers.py; draw.py reads only this file. By hand: only the block by_hand.",
+ "pieces": {
+  "passing_A": {
+   "price": {
+    "value": 900,
+    "source": "result.md line 170"
+   },
+   "longer_s": {
+    "value": [
+     79.2,
+     70.5,
+     86.6
+    ],
+    "source": "pareto.json line 5195",
+    "note": "[seconds longer than with all four pieces, low, high]; mean over all loading and unloading places studied, 252 beers"
+   }
+  },
+  "north_office": {
+   "price": {
+    "value": 1070,
+    "source": "result.md line 171"
+   },
+   "longer_s": {
+    "value": [
+     89.7,
+     65.9,
+     109.8
+    ],
+    "source": "pareto.json line 5311",
+    "note": "[seconds longer than with all four pieces, low, high]; mean over all loading and unloading places studied, 252 beers"
+   }
+  },
+  "south_office": {
+   "price": {
+    "value": 1060,
+    "source": "result.md line 172"
+   },
+   "longer_s": {
+    "value": [
+     34.3,
+     9.1,
+     64.7
+    ],
+    "source": "pareto.json line 5369",
+    "note": "[seconds longer than with all four pieces, low, high]; mean over all loading and unloading places studied, 252 beers"
+   }
+  },
+  "siding_C": {
+   "price": {
+    "value": 920,
+    "source": "result.md line 175"
+   },
+   "longer_s": {
+    "value": [
+     5.8,
+     -2.4,
+     17.5
+    ],
+    "source": "pareto.json line 5253",
+    "note": "[seconds longer than with all four pieces, low, high]; mean over all loading and unloading places studied, 252 beers"
+   }
+  }
+ },
+ "extras": {
+  "short_leg": {
+   "price": {
+    "value": 910,
+    "source": "result.md line 178"
+   },
+   "length_m": {
+    "value": 1.7,
+    "source": "prices.md line 19"
+   },
+   "length_ft": {
+    "value": 6,
+    "source": "prices.md line 19"
+   }
+  },
+  "long_shortcut": {
+   "price": {
+    "value": 1070,
+    "source": "result.md line 176"
+   }
+  },
+  "south_kitchen": {
+   "price": {
+    "value": 1100,
+    "source": "result.md line 177"
+   }
+  },
+  "creston": {
+   "price": {
+    "value": 920,
+    "source": "result.md line 173"
+   }
+  },
+  "nelson": {
+   "price": {
+    "value": 920,
+    "source": "result.md line 174"
+   }
+  }
+ },
+ "layouts": {
+  "p1": {
+   "price": {
+    "value": 9520,
+    "source": "pareto.json line 23"
+   },
+   "never_wait": {
+    "value": 64.6,
+    "source": "pareto.json line 27"
+   },
+   "average_min": {
+    "value": 2.9,
+    "source": "pareto.json line 32"
+   },
+   "beers": {
+    "value": 96,
+    "source": "pareto.json line 20"
+   },
+   "laps": {
+    "value": 16.2,
+    "source": "pareto.json line 35",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p1_no_passing_A": {
+   "price": {
+    "value": 8746,
+    "source": "pareto.json line 76"
+   },
+   "never_wait": {
+    "value": 95.8,
+    "source": "pareto.json line 80"
+   },
+   "average_min": {
+    "value": 3.33,
+    "source": "pareto.json line 85"
+   },
+   "beers": {
+    "value": 96,
+    "source": "pareto.json line 73"
+   },
+   "laps": {
+    "value": 10.3,
+    "source": "pareto.json line 88",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p2": {
+   "price": {
+    "value": 13311,
+    "source": "pareto.json line 183"
+   },
+   "never_wait": {
+    "value": 62.5,
+    "source": "pareto.json line 187"
+   },
+   "average_min": {
+    "value": 3.1,
+    "source": "pareto.json line 192"
+   },
+   "beers": {
+    "value": 48,
+    "source": "pareto.json line 180"
+   },
+   "laps": {
+    "value": 6.0,
+    "source": "pareto.json line 195",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p2_with_C": {
+   "price": {
+    "value": 14235,
+    "source": "pareto.json line 129"
+   },
+   "never_wait": {
+    "value": 64.6,
+    "source": "pareto.json line 133"
+   },
+   "average_min": {
+    "value": 3.11,
+    "source": "pareto.json line 138"
+   },
+   "beers": {
+    "value": 48,
+    "source": "pareto.json line 126"
+   },
+   "laps": {
+    "value": 6.0,
+    "source": "pareto.json line 141",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p2_leg": {
+   "price": {
+    "value": 14219,
+    "source": "pareto.json line 507"
+   },
+   "never_wait": {
+    "value": 89.6,
+    "source": "pareto.json line 511"
+   },
+   "average_min": {
+    "value": 2.86,
+    "source": "pareto.json line 516"
+   },
+   "beers": {
+    "value": 48,
+    "source": "pareto.json line 504"
+   },
+   "laps": {
+    "value": 0.1,
+    "source": "pareto.json line 519",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p2_shortcut": {
+   "price": {
+    "value": 14379,
+    "source": "pareto.json line 561"
+   },
+   "never_wait": {
+    "value": 100.0,
+    "source": "pareto.json line 565"
+   },
+   "average_min": {
+    "value": 2.68,
+    "source": "pareto.json line 570"
+   },
+   "beers": {
+    "value": 48,
+    "source": "pareto.json line 558"
+   },
+   "laps": {
+    "value": 0.0,
+    "source": "pareto.json line 573",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p3": {
+   "price": {
+    "value": 19386,
+    "source": "pareto.json line 2269"
+   },
+   "never_wait": {
+    "value": 95.8,
+    "source": "pareto.json line 2273"
+   },
+   "average_min": {
+    "value": 1.64,
+    "source": "pareto.json line 2278"
+   },
+   "beers": {
+    "value": 120,
+    "source": "pareto.json line 2266"
+   },
+   "laps": {
+    "value": 4.9,
+    "source": "pareto.json line 2281",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p3_with_C": {
+   "price": {
+    "value": 20310,
+    "source": "pareto.json line 2211"
+   },
+   "never_wait": {
+    "value": 97.5,
+    "source": "pareto.json line 2215"
+   },
+   "average_min": {
+    "value": 1.62,
+    "source": "pareto.json line 2220"
+   },
+   "beers": {
+    "value": 120,
+    "source": "pareto.json line 2208"
+   },
+   "laps": {
+    "value": 4.6,
+    "source": "pareto.json line 2223",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p3_no_C_no_south": {
+   "price": {
+    "value": 18328,
+    "source": "pareto.json line 2327"
+   },
+   "never_wait": {
+    "value": 100.0,
+    "source": "pareto.json line 2331"
+   },
+   "average_min": {
+    "value": 2.63,
+    "source": "pareto.json line 2336"
+   },
+   "beers": {
+    "value": 120,
+    "source": "pareto.json line 2324"
+   },
+   "laps": {
+    "value": 4.5,
+    "source": "pareto.json line 2339",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p3_with_C_leg": {
+   "price": {
+    "value": 21217,
+    "source": "pareto.json line 2609"
+   },
+   "never_wait": {
+    "value": 100.0,
+    "source": "pareto.json line 2613"
+   },
+   "average_min": {
+    "value": 1.58,
+    "source": "pareto.json line 2618"
+   },
+   "beers": {
+    "value": 120,
+    "source": "pareto.json line 2606"
+   },
+   "laps": {
+    "value": 0.0,
+    "source": "pareto.json line 2621",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p3_run": {
+   "price": {
+    "value": 19386,
+    "source": "pareto.json line 3131"
+   },
+   "never_wait": {
+    "value": 88.3,
+    "source": "pareto.json line 3135"
+   },
+   "average_min": {
+    "value": 1.79,
+    "source": "pareto.json line 3140"
+   },
+   "beers": {
+    "value": 120,
+    "source": "pareto.json line 3128"
+   },
+   "laps": {
+    "value": 7.3,
+    "source": "pareto.json line 3143",
+    "note": "freight train and passenger train together"
+   }
+  },
+  "p3_with_C_run": {
+   "price": {
+    "value": 20310,
+    "source": "pareto.json line 3073"
+   },
+   "never_wait": {
+    "value": 97.5,
+    "source": "pareto.json line 3077"
+   },
+   "average_min": {
+    "value": 1.81,
+    "source": "pareto.json line 3082"
+   },
+   "beers": {
+    "value": 120,
+    "source": "pareto.json line 3070"
+   },
+   "laps": {
+    "value": 7.2,
+    "source": "pareto.json line 3085",
+    "note": "freight train and passenger train together"
+   }
+  }
+ },
+ "by_place": {
+  "p3_to_B_min": {
+   "value": 2.31,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_to_B_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_to_B_never_wait": {
+   "value": 91.7,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_to_D_min": {
+   "value": 0.98,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_to_D_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_to_D_never_wait": {
+   "value": 100.0,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_to_B_min": {
+   "value": 2.34,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_to_B_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_to_B_never_wait": {
+   "value": 95.0,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_to_D_min": {
+   "value": 0.91,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_to_D_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_to_D_never_wait": {
+   "value": 100.0,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_run_to_B_min": {
+   "value": 2.6,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_run_to_B_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_run_to_B_never_wait": {
+   "value": 76.7,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_run_to_D_min": {
+   "value": 0.98,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_run_to_D_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_run_to_D_never_wait": {
+   "value": 100.0,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_run_to_B_min": {
+   "value": 2.42,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_run_to_B_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_run_to_B_never_wait": {
+   "value": 95.0,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_run_to_D_min": {
+   "value": 1.19,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_run_to_D_beers": {
+   "value": 60,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p3_with_C_run_to_D_never_wait": {
+   "value": 100.0,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p1_loaded_after_s": {
+   "value": 46,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  },
+  "p1_no_passing_A_loaded_after_s": {
+   "value": 84.6,
+   "source": "by_place.json (by_place.py, from results.jsonl)"
+  }
+ },
+ "waits": {
+  "p1": {
+   "value": 8.2,
+   "source": "pareto.json, mean_wait_s"
+  },
+  "p2": {
+   "value": 18.0,
+   "source": "pareto.json, mean_wait_s"
+  }
+ },
+ "all_places_min": {
+  "value": 2.92,
+  "source": "pareto.json line 5106"
+ },
+ "study": {
+  "beers_per_piece": {
+   "value": 252,
+   "source": "pareto.json line 5210"
+  },
+  "runs": {
+   "value": 40905,
+   "source": "results.jsonl, lines counted"
+  }
+ },
+ "by_hand": {
+  "both_ways": {
+   "never_wait_phase_2": null,
+   "never_wait_phase_3": null,
+   "source": "fill in from ../../map-next/result.md when it is finished; null prints \"being simulated\"; then change state too",
+   "state": "selected, subject to simulation",
+   "average_min_phase_2": null,
+   "laps_phase_2": null
+  },
+  "stop_study_s": {
+   "value": 45,
+   "source": "notes.md line 15 (45 + 45 s dwell)"
+  },
+  "stop_now_s": {
+   "value": 30,
+   "source": "KITT-coordination/decisions.md, D-794"
+  },
+  "wait_counts_from_s": {
+   "value": 3,
+   "source": "result.md, How to read the numbers"
+  },
+  "within_chance": {
+   "value": [
+    96,
+    100
+   ],
+   "source": "result.md, bullet under the Phase 3 table"
+  },
+  "not_in_times": {
+   "stopping_s": "12 to 15",
+   "rules_min": "1 to 2",
+   "source": "report/draft/chapters/20-layout.html, note under the first table; barrier arms: result.md, Limits"
+  },
+  "sentences_to_check_after_a_repeat": {
+   "page 2 note, page 9 answer: siding at C helps only if both long trains always run": "result.md, Phase 3 table, never rest: 88 % without, 97.5 % with",
+   "page 2 note: siding prices under revision and expected to drop": "decisions.md D-801; remove when the cost book prices are in",
+   "page 4 notes: $4,920 already spent; Phase 2 slower because of the longer freight train (average wait 17 s against 8 s); loaded train waits at D": "82-buying.html; 20-layout.html, train table; result.md",
+   "page 5: long shortcut no measurable gain in Phase 3; siding along the kitchen 5 s at best": "pareto.json, base plus CO, rest in turn: +8.1 s (-15 to 43); result.md, Which pieces are worth it",
+   "pages 5, 6 and 8: short link being simulated": "by_hand, both_ways: fill in the three Phase 2 values; then change the answer and label of page 5 in draw.py",
+   "page 6 note: with beer to C as well, always around is slower in Phase 2": "pareto.json, plan with C, no WB plus TB: +28.8 s (13.3 to 43.0)",
+   "page 8 and 9 notes: which results are the same within chance": "result.md, bullet under the Phase 3 table",
+   "page 11 lists": "prices.md, Not priced; 05-summary.html; 20-layout.html"
+  },
+  "p3_range": {
+   "value": [
+    16680,
+    22090
+   ],
+   "source": "result.md, Recommendation, Phase 3 (low to high)"
+  }
+ }
+}

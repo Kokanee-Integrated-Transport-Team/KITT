@@ -1,0 +1,27 @@
+
+A, with the 47 s timer (49.5 s at most) | 60 runs of 400 s per line, random orders about every 4 s
+  none                             track live   3368 s, machine moving   3051 s, longest live  49.5 s | no violation
+  S1 stuck closed                  track live   2034 s, machine moving   2863 s, longest live  49.5 s | no violation
+  S2 stuck closed                  track live   2035 s, machine moving   2825 s, longest live  49.5 s | no violation
+  K-H welded                       track live   4015 s, machine moving   2908 s, longest live  49.5 s | no violation
+  K-R1 welded                      track live      0 s, machine moving      0 s, longest live   0.0 s | no violation
+  K-R2 welded                      track live      0 s, machine moving      0 s, longest live   0.0 s | no violation
+  UP1 stuck closed                 track live   2290 s, machine moving   2863 s, longest live  49.5 s | an arm below 75 degrees, track live: 245 s
+  UP2 stuck closed                 track live   2273 s, machine moving   2863 s, longest live  49.5 s | an arm below 75 degrees, track live: 228 s
+  DOWN1 stuck closed               track live   3509 s, machine moving   3018 s, longest live  49.5 s | no violation
+  timer dead                       track live   6535 s, machine moving   2661 s, longest live 216.2 s | no violation
+  program dead (all outputs off)   track live   1346 s, machine moving   1001 s, longest live  49.5 s | no violation
+
+B, without a timer | 60 runs of 400 s per line, random orders about every 4 s
+  none                             track live   8703 s, machine moving   2467 s, longest live 216.2 s | no violation
+  S1 stuck closed                  track live  10387 s, machine moving   2160 s, longest live 216.2 s | no violation
+  S2 stuck closed                  track live  10588 s, machine moving   2150 s, longest live 216.2 s | no violation
+  K-H welded                       track live  24000 s, machine moving      0 s, longest live 400.0 s | no violation
+  K-R1 welded                      track live  13868 s, machine moving      0 s, longest live 216.2 s | no violation
+  K-R2 welded                      track live  13868 s, machine moving      0 s, longest live 216.2 s | no violation
+  UP1 stuck closed                 track live   7428 s, machine moving   2275 s, longest live 216.2 s | an arm below 75 degrees, track live: 671 s
+  UP2 stuck closed                 track live   7260 s, machine moving   2275 s, longest live 216.2 s | an arm below 75 degrees, track live: 503 s
+  DOWN1 stuck closed               track live   8703 s, machine moving   2467 s, longest live 216.2 s | no violation
+  timer dead                       track live   8703 s, machine moving   2467 s, longest live 216.2 s | no violation
+  program dead (all outputs off)   track live   3049 s, machine moving    785 s, longest live 216.2 s | no violation
+25 s

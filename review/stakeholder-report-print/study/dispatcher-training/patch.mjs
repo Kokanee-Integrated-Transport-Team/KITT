@@ -28,7 +28,12 @@ r('const T=crew();if(!T.length)return false;const a0=performance.now(),{C,adj,G,
 // the short cut is taken only if every input of the search is the same
 r('let flips=0;function dispatch()','let LASTP=null,LASTI=null,KEEPP=null,KEEPI=null;const sameT=(a,b)=>{for(const k in b){const x=a[k],y=b[k];if(x===y)continue;if(x&&y&&typeof x==="object"&&JSON.stringify(k==="held"?[...x].sort():x)===JSON.stringify(k==="held"?[...y].sort():y))continue;return false}return true};const sameI=(a,b)=>a.trains.length===b.trains.length&&a.zone===b.zone&&a.open===b.open&&a.beam===b.beam&&a.gap===b.gap&&!a.far===!b.far&&a.other.length===b.other.length&&a.trains.every((t,i)=>sameT(t,b.trains[i]));\nlet flips=0;function dispatch()');
 // hook 3 for the harness: the waiting list
-r('window.kittTest={turns,','window.kittTest={waitList:()=>wait,berthOf,setWait:v=>{wait=v},turns,');
+r('window.kittTest={turns,','window.kittTest={waitList:()=>wait,resetClock:()=>{T0=1e6;turnT=T0;trains.forEach(t=>{t.rmT=undefined;t.tr=undefined})},berthOf,setWait:v=>{wait=v},turns,');
 r('C.sort((a,b)=>a[0]-b[0]);const nx=[];for(const [,N,i,m] of C){if(nx.length>=','const nx=[],HP=heap(C);let hn=C.length;while(hn>0){const [,N,i,m]=C[HP[0]];hn=pop(HP,hn,C);if(nx.length>=');
 r('const KittDispatch=(()=>{const INF=1e9;','const KittDispatch=(()=>{const INF=1e9;const lessH=(C,a,b)=>C[a][0]<C[b][0]||C[a][0]===C[b][0]&&a<b,down=(H,n,C,i)=>{const x=H[i];for(;;){let k=2*i+1;if(k>=n)break;if(k+1<n&&lessH(C,H[k+1],H[k]))k++;if(!lessH(C,H[k],x))break;H[i]=H[k];i=k}H[i]=x},heap=C=>{const n=C.length,H=new Int32Array(n||1);for(let i=0;i<n;i++)H[i]=i;for(let i=(n>>1)-1;i>=0;i--)down(H,n,C,i);return H},pop=(H,n,C)=>{n--;if(n>0){H[0]=H[n];down(H,n,C,0)}return n};');
+// correction found by the map-next helper, off by default: two steps are the same only if as many goals are done in both (otherwise two empty beer trains can circle past the fridge for ever)
+r('flst:30,relc:650,ord:1}','flst:30,relc:650,ord:1,gik:0}');
+r("s.s+s.d).join()+Math.round(N.tr[i].rdy/4);","s.s+s.d).join()+Math.round(N.tr[i].rdy/4)+(I.P.gik?'g'+N.tr.map((s,j)=>j===i?g9:s.gi+(s.td?'t':'')).join():'');");
+r("const [,N,i,m]=C[HP[0]];hn=pop(HP,hn,C);","const [,N,i,m,g9]=C[HP[0]];hn=pop(HP,hn,C);");
+r("(T[i].goals.length>N.tr[i].gi?.5:1),N,i,m])}","(T[i].goals.length>N.tr[i].gi?.5:1),N,i,m,I.P.gik?r.S.gi+(r.S.td?'t':''):0])}");
 fs.writeFileSync(new URL(process.argv[2]||'./core.js',import.meta.url),c);console.log('core.js',c.length);

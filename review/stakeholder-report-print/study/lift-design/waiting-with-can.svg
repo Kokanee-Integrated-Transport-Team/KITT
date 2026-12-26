@@ -1,6 +1,6 @@
 <svg viewBox="0 0 1000 696" width="1000" height="696" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>A CAN WAITS BELOW THE TRACK</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0000dd"/></marker></defs><rect width="1000" height="696" fill="#fff"/>
 <text x="0.0" y="25.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">A CAN WAITS BELOW THE TRACK</text>
-<text x="0.0" y="50.0" font-size="16" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Loading lift at A, the same at Creston. Decided: the can may wait. Heights and switches: proposal on paper, not built or tested.</text>
+<text x="0.0" y="50.0" font-size="16" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Loading lift at A, the same at Creston. Decided: the can may wait, and the train may leave early. On paper, not built or tested.</text>
 <text x="0.0" y="80.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Cut Through the Lift, Seen Along the Track</text>
 <rect x="231.3" y="94.0" width="156.2" height="433.1" rx="0" fill="#f6f6f9" stroke="none" stroke-width="0" />
 <path d="M387.5 94.0V527.1M231.3 230.3V527.1M231.3 94.0V105.4" fill="none" stroke="#6c6d6f" stroke-width="3.5" />
@@ -60,8 +60,8 @@
 <rect x="813.0" y="137.0" width="112.5" height="26.0" rx="0" fill="#f0871a" stroke="#f0871a" stroke-width="1.2" />
 <text x="869.3" y="155.5" font-size="15" font-weight="600" fill="#2f3034" text-anchor="middle">19</text>
 <text x="934.0" y="157.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">47 s</text>
-<text x="645.0" y="188.0" font-size="16" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Can waits below the track</text>
-<text x="645.0" y="206.0" font-size="14" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">The cart still returns to the bottom</text>
+<text x="645.0" y="188.0" font-size="16" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Can waits, cart returns to the bottom</text>
+<text x="645.0" y="206.0" font-size="14" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Until the new light beam is fitted and tested</text>
 <rect x="645.0" y="215.0" width="10.5" height="26.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.2" />
 <text x="650.3" y="233.5" font-size="15" font-weight="600" fill="#2f3034" text-anchor="middle">2</text>
 <rect x="657.0" y="215.0" width="22.5" height="26.0" rx="0" fill="#8f95a8" stroke="#8f95a8" stroke-width="1.2" />
@@ -71,8 +71,8 @@
 <rect x="735.0" y="215.0" width="112.5" height="26.0" rx="0" fill="#f0871a" stroke="#f0871a" stroke-width="1.2" />
 <text x="791.3" y="233.5" font-size="15" font-weight="600" fill="#2f3034" text-anchor="middle">19</text>
 <text x="856.0" y="235.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">34 s</text>
-<text x="645.0" y="266.0" font-size="16" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Further proposal, not decided</text>
-<text x="645.0" y="284.0" font-size="14" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">The empty cart stops at the waiting switch; one more sensor</text>
+<text x="645.0" y="266.0" font-size="16" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">Decided: the train leaves early</text>
+<text x="645.0" y="284.0" font-size="14" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">The empty cart stops at the waiting switch</text>
 <rect x="645.0" y="293.0" width="10.5" height="26.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.2" />
 <text x="650.3" y="311.5" font-size="15" font-weight="600" fill="#2f3034" text-anchor="middle">2</text>
 <rect x="657.0" y="293.0" width="22.5" height="26.0" rx="0" fill="#8f95a8" stroke="#8f95a8" stroke-width="1.2" />
@@ -94,7 +94,7 @@
 <text x="645.0" y="407.0" font-size="15" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">The times above start when the car is at its mark.</text>
 <text x="645.0" y="427.0" font-size="15" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">If the train already stands at A when the beer is</text>
 <text x="645.0" y="446.0" font-size="15" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">ordered, the fridge and the whole way up count too:</text>
-<text x="645.0" y="469.0" font-size="15" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">approx. 57 s, or 44 s with the further proposal</text>
+<text x="645.0" y="469.0" font-size="15" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">approx. 44 s with the early departure</text>
 <text x="645.0" y="488.0" font-size="14" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">(estimated, not in the simulations)</text>
 <rect x="1.0" y="566.0" width="322.0" height="124.0" rx="5" fill="#f6f6f9" stroke="#6c6d6f" stroke-width="1.8" />
 <text x="14.0" y="590.0" font-size="17" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">If Something Is Not Right</text>
@@ -113,5 +113,5 @@
 <circle cx="689" cy="610" r="3" fill="#0000dd"/><text x="699" y="615" font-size="15" fill="#2f3034"><tspan font-weight="600">Emergency stop</tspan> built and tested</text>
 <circle cx="689" cy="632" r="3" fill="#0000dd"/><text x="699" y="637" font-size="15" fill="#2f3034"><tspan font-weight="600">Brake</tspan> chosen, 1 hour with a full can</text>
 <circle cx="689" cy="654" r="3" fill="#0000dd"/><text x="699" y="659" font-size="15" fill="#2f3034"><tspan font-weight="600">Guard</tspan> opens only with the cart down</text>
-<circle cx="689" cy="676" r="3" fill="#0000dd"/><text x="699" y="681" font-size="15" fill="#2f3034"><tspan font-weight="600">Upper opening</tspan> guarded against hands</text>
+<circle cx="689" cy="676" r="3" fill="#0000dd"/><text x="699" y="681" font-size="15" fill="#2f3034"><tspan font-weight="600">Upper opening</tspan> beam against a stuck can, hood</text>
 </svg>

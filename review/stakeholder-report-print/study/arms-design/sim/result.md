@@ -1,6 +1,6 @@
 # Barrier arms on the map page: do trains wait for them?
 
-2026-12-25. Page: `index.html`, a copy of `map-95/index.html` with the arms (`arms.js`, `show.py`, `build.py`). Not published. Everything is **simulated**; nothing was tried on real track. No second person has checked it yet.
+2026-12-25. Page: `index.html`, a copy of `map-95/index.html` with the arms (`arms.js`, `show.py`, `build.py`). Not published. Everything is **simulated**; nothing was tried on real track. A second checker repeated it with stops of 30 s and new starts (rows "second check", `../check/`).
 
 **Answer: no, with the new timing.** 256 of 256 single beers arrive in the same second as without arms.
 
@@ -15,6 +15,8 @@
 | One order, BEER-01 held by hand for 2 min | 128 | not run | **0.0 s** | 100 % | 0 |
 | Six orders, 2 to 10 min apart | 384 | not run | +1.7 s (± 1.8) | 95 % | 8, for 17 s each |
 | Four orders at once | 256 | +18.5 s (± 7.9) | +0.7 s (± 2.1) | 84 % | 28, for 15 s each |
+| **One order, lift stop 30 s, second check** | 128 | +4.2 s | **0.0 s** | 100 % | not counted |
+| Four orders at once, lift stop 30 s, second check | 128 | not run | +0.7 s, one beer +90 s | 90 % | not counted |
 | Phases 1 and 2, both ways round | 384 | -0.2 s (± 7.0), middle value +8 s | -0.4 s (± 1.4) | 92 % | 18, for 3 s each |
 | One order, arms also during the hour before | 256 | +3.8 s (± 1.3) | -0.2 s (± 0.4) | nearly all | 0 |
 

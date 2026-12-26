@@ -29,7 +29,7 @@ const act=()=>{const c=cat[R(cat.length)];if(c==='order'){const o=['b','c','n','
  else if(c==='tour'){press('tour',$('tour'));TOUR=$('tour').getAttribute('aria-pressed')==='true'}
  else if(c==='free')sel(),press('free',$('m-'+['free','wait'][R(2)]));else if(c==='deliver')sel(),press('del',$('m-del'));else if(c==='ltb')press('ltb',$('ltb'))};
 const sel=()=>{const A=on().filter(t=>!$('r-'+t.id).hidden);if(!A.length)return;const t=A[R(A.length)],b=$('p-'+t.id);if(b.getAttribute('aria-pressed')!=='true'){b.click();H.push('sel '+t.id);K.setRun(false)}};
-window.onerror=m=>{r.err=m};if(OPT.start===3){$('ph3').click();K.setRun(false);for(let i=0;i<4000;i++)step();T.forEach(t=>{if(!t.on){$('t-'+t.id).click();K.setRun(false)}})}
+window.onerror=m=>{r.err=m};if(OPT.start===2){$('ph2').click();K.setRun(false);for(let i=0;i<3000;i++)step()}if(OPT.start===3){$('ph3').click();K.setRun(false);for(let i=0;i<4000;i++)step();T.forEach(t=>{if(!t.on){$('t-'+t.id).click();K.setRun(false)}})}
 const t0=Q();while((Q()-t0)/1000<(OPT.sim||7200)&&Date.now()-window.T00<window.LIMIT){act();const w=(OPT.gap||[5,240]);const n=(w[0]+R(w[1]))*1000/(DT*SP);for(let i=0;i<n;i++)step();if(r.dead)break}
 // afterwards: no more presses. All open orders must be delivered
 if(OPT.end!==0&&!r.dead){if(TOUR){$('tour').click();K.setRun(false);TOUR=false}const a=Q();if(!T.slice(0,2).some(t=>t.on)){$('t-b1').click();K.setRun(false)}while((K.state().wait||T.some(t=>t.job))&&Q()-a<7.2e6&&Date.now()-window.T00<window.LIMIT+8000)step();r.endS=Math.round((Q()-a)/1000);if(K.state().wait||T.some(t=>t.job)){r.stuckBeer=S()+' wait '+K.state().wait;L('UNDELIVERED')}}

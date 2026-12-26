@@ -20,40 +20,44 @@ PLAN = 'Proposed design, not constructed or tested.'
 
 # ---------- 38: emergency stops
 def restart():
-    y = [126, 176, 226, 276, 326, 558]; o = ''
-    S = [('Read the reason on the screen,', 'then look at the machine.'), ('Press the stop button at that machine.', 'Unplug it before reaching in.'), ('Remove the cause.', 'Find every can.'),
-         ('Release the stop buttons, plug in again.', 'Set every throttle to zero.'), ('Press the reset buttons in this order:', ''), ('Confirm where every train and can is.', 'Then give three commands: clear stop, power on, start run.')]
+    y = [126, 176, 226, 276, 326, 566]; o = ''
+    S = [('Read the reason on the screen,', 'then look at the machine.'), ('Press the stop button at that machine.', 'Unplug the machine before reaching in.'), ('Remove the cause.', 'Check that no can is missing.'),
+         ('Release the stop buttons and plug in again.', 'Set the speed of every train to zero.'), ('Press the four reset buttons, in this order:', ''), ('Confirm on the screen where every train is.', 'Then give three commands: clear stop, power on, start run.')]
     for i, (a, b) in enumerate(S): o += num(17, y[i] - 6, i + 1) + f'<text x="48" y="{y[i]}" font-size="20"><tspan font-weight="600">{a}</tspan> {b}</text>\n'
-    B = [('Master', 'Machines have power|and stand still'), ('Hatches', 'Accepted only if the|hatch is proven open'), ('Track', 'Command station starts,|track still off'), ('A and B', 'Track at the lifts|still off')]
+    B = [('Master', 'Machines have power|and stand still'), ('Hatches', 'Accepted only if the|hatch is proven open'), ('Track', 'Command station starts,|track still off'), ('Lifts at A and B', 'Lifts ready,|track there still off')]
     for i, (a, b) in enumerate(B):
         x = 48 + i * 240; o += R(x, 354, 196, 58, PALE, BLUE, 2) + T(x + 98, 390, a, 21, 1, BLUE, 'middle') + TT(x + 98, 441, b, 17, 0, INK, 'middle')
         if i < 3: o += arrow(x + 200, 383, x + 236)
-    o += bul(0, 616, 'No message, web page or program', 'can reset KITT. After a power cut or a computer restart it waits for the operator.', 18, RED)
-    return page('How is KITT restarted after a stop?', 'Only by an operator on the spot, in six steps. Releasing a stop button starts nothing.', o,
+    o += T(48, 510, 'The track stays off until the command &#8220;power on&#8221; in step 6.', 18, 0, GR)
+    o += bul(0, 622, 'No message, web page or program', 'can reset the railway. After a power cut or a computer restart it waits for the operator.', 18, RED)
+    return page('How is the railway restarted after a stop?', 'Only by an operator on the spot, in six steps. Releasing a stop button starts nothing.', o,
         (PLAN + ' That the trains stand still until the last command relies partly on untested software.', 'Shown for a master stop. After another stop, only the parts it switched off are reset, for example a hatch and then the track.'))
 def matrix():
     X = [330, 497, 664, 831]; W = 160; o = ''
-    for x, h in zip(X, ('Track', 'Fridge dispenser|and loading lift, A', 'Unloader and|wall lift, B', 'Wall|hatches')): 
+    for x, h in zip(X, ('Track', 'Fridge and|loading lift, A', 'Unloader and|wall lift, B', 'Wall|hatches')):
         l = h.split('|'); o += TT(x + W / 2, 122 - 21 * (len(l) - 1), h, 17, 0, GR, 'middle', 21)
-    rows = [('Master stop', '4 buttons', 'all off', 'off', 'off', 'off'), ('Track stop', '1 button', 'all off', 'on', 'on', 'on'), ('Stop at A', '1 button', 'off at A only *', 'off', 'on', 'on'), ('Stop at B', '2 buttons', 'off at B only *', 'on', 'off', 'on'), ('Hatch stop', '1 button at each hatch', 'all off *', 'on', 'on', 'off at that hatch')]
+    rows = [('Master stop', '4 buttons', 'all off', 'off', 'off', 'off'), ('Track stop', '1 button', 'all off', 'on', 'on', 'on'), ('Stop at A', '1 button', 'off at A *', 'off', 'on', 'on'), ('Stop at B', '2 buttons', 'off at B *', 'on', 'off', 'on'), ('Hatch stop', '1 button at each hatch', 'all off *', 'on', 'on', 'that hatch off')]
     for i, r in enumerate(rows):
         y = 138 + i * 62; o += T(0, y + 25, r[0], 20, 1) + T(0, y + 46, r[1], 17, 0, GR)
         for x, s in zip(X, r[2:]):
-            off = s != 'on'; o += f'<rect x="{x}" y="{y}" width="{W}" height="54" rx="4" fill="{RED if off else PALE}"/>' + T(x + W / 2, y + 34, s, 20 if len(s) < 8 else 18, off, '#fff' if off else GR, 'middle')
-    o += bul(0, 486, 'Machine off:', 'motors stop, brakes hold the lifts, a spring opens the unloader. Barrier arms stay where they are.')
-    o += bul(0, 518, 'Hatch off:', 'a spring opens the panel. *')
-    o += bul(0, 550, 'All track also turns off by itself', 'if a hatch is not proven open or a track supply fails.')
-    o += bul(0, 582, 'The stop on the screen is not an emergency stop:', 'it needs a working computer and stops trains only.', 18, RED)
+            off = s != 'on'; opn = '*' in s
+            o += (f'<rect x="{x+1.5}" y="{y+1.5}" width="{W-3}" height="51" rx="4" fill="#fff" stroke="{RED}" stroke-width="2.5" stroke-dasharray="7 5"/>' if opn else f'<rect x="{x}" y="{y}" width="{W}" height="54" rx="4" fill="{RED if off else PALE}"/>')
+            o += T(x + W / 2, y + 34, s, 20 if len(s) < 8 else 18, off, RED if opn else '#fff' if off else GR, 'middle')
+    o += T(0, 478, '* Red outline: recommended, not decided', 18, 1, RED)
+    o += bul(0, 518, 'Machine off:', 'motors stop, brakes hold the lifts, a spring opens the unloader.')
+    o += bul(0, 550, 'Hatch off:', 'a spring slides the panel open. *')
+    o += bul(0, 582, 'Without a button:', 'all track also turns off if a hatch is not proven open or a track supply fails.')
+    o += bul(0, 614, 'The stop on the screen is not an emergency stop:', 'it needs a working computer and stops trains only.', 18, RED)
     return page('What does each stop button turn off?', 'The master stop turns off all track and all machines. Each other stop turns off only a part.', o,
-        (PLAN + ' All ten buttons are wired directly: no stop passes through a computer.', '* Recommended, to be decided by the owners.'))
+        (PLAN + ' All ten buttons are wired directly: no stop passes through a computer.', 'Hatch: a sliding panel that closes a track opening in the wall. The compressor of the fridge stays on in every case.'))
 def live():
-    o = R(0, 100, 1000, 74, '#fff', RED, 3) + T(500, 146, 'Unplug the equipment before reaching in', 30, 1, RED, 'middle')
-    o += T(0, 226, 'Still live after every stop', 20, 1) + T(540, 226, 'What a stop does not do', 20, 1)
-    for i, s in enumerate(('Fridge, 120 V', 'Supplies inside the control enclosure', 'Main computer and screen', 'Turnout controllers and signals *', 'Controllers at A and B', 'Stop circuit, 24 V', 'Operator alarm, 12 V battery')): o += C(5, 258 + i * 36, 4, RED) + T(22, 264 + i * 36, s, 19)
-    for i, (a, b) in enumerate((('It does not free a trapped hand.', 'It cuts the motor, but the brake may still|hold the lift in place.'), ('It holds no load without a brake.', 'Brakes are required at both lifts, but|none is selected yet.'), ('It does not turn off the rest.', 'Except after a master stop, other machines|can still move. After a track or hatch stop,|only software holds the barrier arms still.'))):
-        o += T(540, 264 + i * 92, a, 19, 1) + TT(540, 288 + i * 92, b, 18)
+    o = R(0, 96, 1000, 92, '#fff', RED, 3) + T(500, 136, 'Unplug the equipment before reaching in', 28, 1, RED, 'middle') + T(500, 168, 'the 24 V supply of that machine, and at A also the fridge', 19, 0, INK, 'middle')
+    o += T(0, 236, 'Still live after every stop', 20, 1) + T(480, 236, 'What a stop does not do', 20, 1)
+    for i, s in enumerate(('Fridge, 120 V', 'Supplies in the control enclosure, 120 V', 'Main computer and screen', 'Turnout huts and signals, 12 V *', 'Controllers at A and B', 'Stop circuit, 24 V', 'Operator alarm, 12 V battery')): o += C(5, 268 + i * 36, 4, RED) + T(22, 274 + i * 36, s, 19)
+    for i, (a, b) in enumerate((('It does not free a trapped hand.', 'The motor is off, but the brake may still hold the lift in place.|Hand protection must be proven before unattended operation.'), ('It does not hold a load by itself.', 'Both lifts need a brake for that; none is selected yet.'), ('It does not catch a can.', 'The unloader opens without power. The catch below is not designed yet.'), ('It does not stop everything.', 'Except after a master stop, other machines can still move.|A turnout can move after any stop. *'))):
+        y = (274, 364, 430, 496)[i]; o += T(480, y, a, 19, 1) + TT(480, y + 24, b, 17.5)
     return page('Is a stopped machine safe to touch?', 'No. A stop button turns motors and track off, but other parts stay live.', o,
-        (PLAN, '* After a master stop: recommended, to be decided by the owners.'))
+        ('Barrier arms stay where they are. After a track or hatch stop, only software keeps them from moving.', PLAN, '* Also after a master stop: recommended, so that the turnouts keep reporting. The owners decide.'))
 def where():
     k = 1.32; X = lambda x: 340 + (x - 743.4) * k; Y = lambda y: 126 + (y - 104.2) * k; o = ''
     o += f'<rect x="{X(743.4):.1f}" y="{Y(104.2):.1f}" width="{230.3*k:.1f}" height="{330.3*k:.1f}" fill="#fff" stroke="#b4b6bb" stroke-width="6"/>\n'
@@ -63,7 +67,7 @@ def where():
     o += P(f'M{q(756.1,161.9)}C{q(774.1,161.9,770.1,188.9,790.1,188.9)}H{X(859.7):.1f}C{q(879.7,188.9,875.7,161.9,893.7,161.9)}', '#b4b6bb', 3)
     def box(x, y, w, h, s, b=0): return R(round(X(x), 1), round(Y(y), 1), round(w * k, 1), round(h * k, 1), PALE, '#9a9ca1') + T(X(x + w / 2), Y(y + h / 2) + 6, s, 17, b, INK, 'middle')
     o += box(796, 114, 30, 26, 'A', 1) + box(838, 114, 60, 26, 'fridge') + box(886, 280, 28, 28, 'B', 1) + box(752, 352, 92, 60, '') + TT(X(808), Y(380), 'control|enclosure', 17, 0, INK, 'middle', 20)
-    o += T(X(842), Y(245), 'Wellness room', 18, 0, GR, 'middle') + T(X(700), Y(300), 'Lounge', 18, 0, GR, 'middle') + T(X(840.4), Y(437.5) + 2, 'door', 17, 0, GR, 'middle')
+    o += T(X(842), Y(245), 'Wellness room', 18, 0, GR, 'middle') + T(X(700), Y(300), 'Lounge', 18, 0, GR, 'middle') + T(X(664), Y(462), 'track', 17, 0, GR) + T(X(840.4), Y(437.5) + 2, 'door', 17, 0, GR, 'middle')
     def dot(x, y): return C(round(X(x), 1), round(Y(y), 1), 9, RED, '#fff', 2)
     def lab(tx, ty, a, b, x, y, an='start'):
         ex = tx - 8 if an == 'start' else tx + 8
@@ -72,9 +76,9 @@ def where():
     o += lab(172, 126, 'Stop at A', 'fridge and loading lift', 785, 127, 'end') + lab(710, 304, 'Stop at B', 'unloader', 893, 268) + lab(710, 366, 'Stop at B', 'wall lift, where the beer is taken', 921, 316)
     o += lab(710, 476, 'Master stop', 'inside the room, by the door', 883.4, 420.5) + lab(710, 532, 'Hatch 2 stop', 'at the opening', 961.7, 424.5) + lab(710, 590, 'Master stop', 'outside the room, by the door', 840.4, 456)
     for x, y in ((727, 149), (768, 362), (768, 402), (785, 127), (893, 268), (921, 316), (883.4, 420.5), (961.7, 424.5), (840.4, 456)): o += dot(x, y)
-    o += C(702, 223, 9, '#fff', RED, 2.5, 'stroke-dasharray="4 3"') + T(720, 229, 'Master stop', 19, 1) + T(720, 251, 'order station, place to be decided', 17, 0, GR)
-    return page('Where are the ten stop buttons?', 'At the machines, the hatches and the control enclosure, and on both sides of the door.', o,
-        (PLAN + ' Plan not to scale, positions approximate.', 'The place of the control enclosure is recommended, not decided.'))
+    o += C(702, 223, 9, '#fff', RED, 2.5, 'stroke-dasharray="4 3"') + T(720, 229, 'Master stop, the tenth', 19, 1) + T(720, 251, 'order station, place to be decided', 17, 0, GR)
+    return page('Where are the ten stop buttons?', 'Nine are shown: at the machines, the hatches, the control enclosure and the door. The tenth is at the order station.', o,
+        (PLAN + ' Plan not to scale, positions approximate. The place of the control enclosure is not decided.', 'A: fridge and loading lift. B: unloader and wall lift. Hatch: a sliding panel that closes a track opening in the wall.'))
 def channels():
     o = '<g transform="translate(0 -70)">' + R(20, 220, 150, 130, PALE) + C(95, 270, 27, RED) + T(95, 330, 'stop button', 18, 0, INK, 'middle')
     o += R(390, 220, 170, 130, PALE) + T(475, 279, 'safety relay', 20, 1, INK, 'middle') + T(475, 304, 'compares both', 17, 0, GR, 'middle')
@@ -82,12 +86,12 @@ def channels():
     o += P('M590 420H650M700 420H760M810 420H850', INK, 3) + P('M650 420L697 394M760 420L807 394', RED, 4) + ''.join(C(x, 420, 5, INK) for x in (650, 700, 760, 810))
     o += P('M560 248H784V400', BLUE, 2, 'stroke-dasharray="7 5"') + P('M560 322H674V400', BLUE, 2, 'stroke-dasharray="7 5"')
     o += T(584, 426, 'supply', 18, 0, INK, 'end') + R(850, 390, 130, 60, PALE) + T(915, 427, 'motor', 20, 1, INK, 'middle')
-    o += T(674, 452, 'contact 2', 18, 0, INK, 'middle') + T(784, 452, 'contact 1', 18, 0, INK, 'middle') + T(800, 300, 'Either open contact', 18, 1, RED) + T(800, 323, 'stops the motor', 18, 1, RED)
+    o += T(674, 452, 'contact', 18, 0, INK, 'middle') + T(784, 452, 'contact', 18, 0, INK, 'middle') + T(800, 300, 'Stopped: either open', 18, 1, RED) + T(800, 323, 'contact is enough', 18, 1, RED)
     o += '</g>'
-    o += bul(0, 464, 'A wire breaks:', 'the machine stops at once.') + bul(0, 500, 'A contact sticks closed:', 'the other contact still stops the machine.') + bul(0, 536, 'Either way', 'the next reset is refused until the fault is repaired.')
-    o += bul(0, 572, 'Not covered: a jammed button.', 'It is found only when it is pressed. Each run start tests two of the ten buttons, in turn.', 18, RED)
+    o += bul(0, 454, 'A wire breaks:', 'the machine stops at once.') + bul(0, 490, 'A contact sticks closed:', 'the other contact still stops the machine.') + bul(0, 526, 'Either way', 'the next reset is refused until the fault is repaired.')
+    o += bul(0, 562, 'Not covered: a jammed button.', 'It is found only when it is pressed, so an operator presses two of the ten', 18, RED) + T(22, 585, 'at the start of every run, in turn.', 18)
     return page('What if a wire or contact in a stop fails?', 'The machine still stops: every stop has two separate paths, like a dual-circuit brake.', o,
-        (PLAN + ' Shown for one machine; the track and master stops work the same way.',))
+        ('Safety relay: a switching unit that opens both contacts and refuses a reset if its two wires disagree.', PLAN + ' Shown for one machine; the track and master stops work the same way.', 'To be measured: motors off in 0.1 s, all track off in 0.25 s (estimates). Not selected yet: safety relay, stop buttons, brakes.'))
 def table(cols, rows, y, h, fs=18, dy=22):
     o = ''.join(T(x, y, t, 17, 0, GR) for x, t in cols); y += 14
     for r in rows:
@@ -113,27 +117,27 @@ def undecided():
 def after():
     X = [70, 245, 420, 595, 770, 940]; o = f'<rect x="{X[0]}" y="130" width="{X[5]-X[0]}" height="52" fill="{RED}"/>' + T((X[0] + X[5]) / 2, 163, 'Trains held, the stopped machine has its motors off and its brakes on', 20, 1, '#fff', 'middle')
     o += P(f'M{X[0]} 260H{X[5]}', BLUE, 3)
-    E = [('At once', 'Reason on screen.|Message to the|operator on duty.'), ('5 s', 'Lamps flash in the|wellness room and|the lounge. Sounder|for 30 s.'), ('5 min', 'Second message|to the operator.'), ('10 min', 'Message also to a|second operator.'), ('Every 30 min', 'Again to both, until|one confirms at the|KITT keyboard.'), ('Reset', 'By an operator|on the spot.|Lamps go out.')]
-    for x, (a, b) in zip(X, E): o += C(x, 260, 9, BLUE, '#fff', 2) + T(x, 237, a, 20, 1, BLUE, 'middle') + TT(x, 298, b, 17, 0, INK, 'middle')
-    o += R(0, 420, 1000, 70, PALE, 'none', 0) + T(20, 462, 'On the screen, for example:', 18, 0, GR) + T(250, 462, '&#8220;Wall lift: hand beam blocked. Look at the platform, keep hands out.&#8221;', 19, 1)
-    o += bul(0, 540, 'The call is not a safety function.', 'The stops and interlocks protect people. The call only shortens the wait.')
-    o += bul(0, 574, 'Message route, to be decided:', 'Microsoft Teams (recommended, if the company approves) or a text message modem.')
-    o += bul(0, 608, 'Planned end of a run:', 'no alarm.')
+    E = [('At once', 'Reason on screen.|Message to the|operator on duty.'), ('After 5 s', 'Lamps flash in the|wellness room and|the lounge. Sounder|for 30 s.'), ('After 5 min', 'Second message|to the operator.'), ('After 10 min', 'Message also to a|second operator.'), ('Then every 30 min', 'Again to both, until|one confirms.'), ('Reset', 'By an operator|on the spot.|Lamps go out.')]
+    for x, (a, b) in zip(X, E): o += C(x, 260, 9, BLUE, '#fff', 2) + T(x, 237, a, 19, 1, BLUE, 'middle') + TT(x, 298, b, 17, 0, INK, 'middle')
+    o += bul(0, 446, 'Confirm:', 'an operator types at the control computer that the call has arrived. Only the messages end.', 19)
+    o += bul(0, 486, 'Reset:', 'an operator clears the fault at the machine and follows the six steps of the restart.', 19)
+    o += bul(0, 526, 'The call is not a safety function.', 'The stops and interlocks protect people. The call only shortens the wait.', 19)
+    o += bul(0, 566, 'No alarm', 'when the operator ends a run as planned.', 19)
     return page('What happens after a stop?', 'The trains stay held, and KITT calls an operator until one comes.', o,
-        (PLAN + ' Times are design values, not to scale.', 'An operator starts every run. Orders then run unattended, once the system is accepted.'))
+        (PLAN + ' Times are design values, not to scale.', 'An operator starts every run. Orders then run unattended, once the system is accepted.', 'How the message is sent is to be decided: see Decisions Required.'))
 def dead():
     X = [455, 605, 755, 905]; o = ''
-    for x, h in zip(X, ('Lamps and|sounder', 'Screen', 'Message', 'Watch|outside KITT')): l = h.split('|'); o += TT(x, 142 - 22 * (len(l) - 1), h, 18, 1, INK, 'middle', 22)
+    for x, h in zip(X, ('Lamps and|sounder', 'Screen', 'Message', 'Outside|monitor')): l = h.split('|'); o += TT(x, 142 - 22 * (len(l) - 1), h, 18, 1, INK, 'middle', 22)
     for i, (n, r) in enumerate((('A stop or a fault', '111-'), ('Main computer dead', '1001'), ('Power failure', '1001'), ('A stop while the office Wi-Fi is down', '1101'), ('Power failure and alarm battery flat', '0001'))):
         y = 160 + i * 56; o += P(f'M0 {y}H1000', LINE, 1.2) + T(0, y + 35, n, 19)
         for x, v in zip(X, r): o += f'<rect x="{x-50}" y="{y+10}" width="100" height="36" rx="18" fill="{BLUE}"/>' + T(x, y + 35, 'calls', 18, 1, '#fff', 'middle') if v == '1' else T(x, y + 35, 'silent' if v == '0' else 'not needed', 18, 0, GR, 'middle')
     o += P('M0 440H1000', LINE, 1.2)
-    o += bul(0, 494, 'Watch outside KITT:', 'during a run KITT reports to it every 2 min. After 6 min without a report, the watch sends') + T(22, 518, 'its own message: &#8220;KITT silent, may be Wi-Fi&#8221;.', 18)
-    o += bul(0, 556, 'Tests:', 'the call at every run start, the alarm battery every six months by an operator.')
-    return page('Who calls the operator if KITT itself fails?', 'The lamps, on their own battery, and a watch outside KITT that notices the silence.', o,
-        (PLAN + ' Times are design values.', 'The outside watch works only during a run. Between runs, only the lamps report a dead computer or a power failure.'))
+    o += bul(0, 490, 'Outside monitor:', 'a small online service that expects a report from KITT every 2 min during a run.', 19) + T(22, 515, 'After 6 min of silence it sends its own message: &#8220;KITT silent, may be Wi-Fi&#8221;.', 19)
+    o += bul(0, 556, 'Between runs', 'the monitor rests. Only the lamps then report a dead computer or a power failure.', 19)
+    return page('Who calls the operator if KITT itself fails?', 'Lamps with their own battery, and an outside monitor that notices the silence.', o,
+        (PLAN + ' Times are design values.', 'Tested: the call at every run start, the alarm battery every six months, both by an operator.', 'Where the monitor runs depends on how the message is sent: see Decisions Required.'))
 def lamps():
-    o = R(0, 130, 190, 76, PALE) + T(95, 175, 'main computer', 19, 0, INK, 'middle') + arrow(190, 168, 290) + R(290, 130, 190, 76, PALE) + T(385, 175, 'status board', 19, 0, INK, 'middle') + arrow(480, 168, 610) + T(541, 153, 'pulse', 18, 1, BLUE, 'middle') + R(610, 130, 190, 76, '#fff', BLUE, 2.5) + T(705, 175, 'alarm relay', 20, 1, INK, 'middle')
+    o = R(0, 130, 190, 76, PALE) + T(95, 175, 'main computer', 19, 0, INK, 'middle') + arrow(190, 168, 290) + R(290, 130, 190, 76, PALE) + T(385, 164, 'status board', 19, 0, INK, 'middle') + T(385, 187, 'small controller', 17, 0, GR, 'middle') + arrow(480, 168, 610) + T(541, 153, 'pulse', 18, 1, BLUE, 'middle') + R(610, 130, 190, 76, '#fff', BLUE, 2.5) + T(705, 175, 'alarm relay', 20, 1, INK, 'middle')
     o += P('M705 206V346', BLUE, 2.5, 'stroke-dasharray="7 5"') + R(0, 332, 170, 76, PALE) + T(85, 366, 'alarm battery', 19, 1, INK, 'middle') + T(85, 390, '12 V', 18, 0, INK, 'middle')
     o += P('M170 370H225M285 370H400M455 370H680M735 370H860', INK, 3) + R(225, 358, 60, 24, '#fff', INK, 2.5, 2) + P('M225 370H285', INK, 1.5) + P('M400 370L455 367', INK, 4) + P('M680 370L729 344', BLUE, 5) + ''.join(C(x, 370, 5, INK) for x in (400, 455, 680, 735))
     o += T(255, 410, 'fuse', 18, 0, GR, 'middle') + T(428, 410, 'key switch', 18, 0, GR, 'middle') + T(705, 410, 'contact, held open', 18, 0, BLUE, 'middle')
@@ -162,37 +166,36 @@ def stuck():
         ('Relay: an electrically operated switch. The coil moves the contacts.', PLAN))
 def during():
     x = 330; o = P(f'M{x} 118V552', BLUE, 4) + T(x + 40, 100, 'What is checked', 17, 0, GR) + T(960, 100, 'Added time', 17, 0, GR, 'end')
-    E = [(0, 'Order placed'), (1, 'Loading lift: relays and brake', '0 s'), (1, 'Track at A: relays and controller', '0.8 s'), (0, 'Train arrives at A'), (1, 'Loading lift at the top: limit switches', '0.7 s'), (1, 'Brake, then track relays at A', '0.7 s'), (0, 'Train leaves A with the can'), (1, 'Unloader and wall lift: relays', '0 s'), (0, 'Train at B, can on the wall lift'), (1, 'Track at B: relays and controller', '0.8 s, train only'), (0, 'Train leaves B')]
+    E = [(0, 'Order placed'), (1, 'Loading lift: relays and brake', 'none'), (1, 'Track at A: relays and controller', '0.8 s'), (0, 'Train arrives at A'), (1, 'Loading lift, at the top: position switches', '0.7 s'), (1, 'Loading lift: brake. Track at A: relays', '0.7 s'), (0, 'Train leaves A with the can'), (1, 'Unloader and wall lift: relays', 'none'), (0, 'Train at B, can on the wall lift'), (1, 'Track at B: relays and controller', 'none *'), (0, 'Train leaves B')]
     for i, e in enumerate(E):
         y = 126 + i * 42
-        if e[0]: o += f'<rect x="{x+26}" y="{y-20}" width="{644}" height="36" rx="4" fill="{PALE}"/>' + C(x, y - 2, 6, BLUE) + T(x + 40, y + 4, e[1], 19) + T(960, y + 4, e[2], 19, 1, INK, 'end')
+        if e[0]: o += f'<rect x="{x+26}" y="{y-20}" width="{644}" height="36" rx="4" fill="{PALE}"/>' + C(x, y - 2, 6, BLUE) + T(x + 40, y + 4, e[1], 19) + T(960, y + 4, e[2], 19, 1, INK if 's' in e[2] else GR, 'end')
         else: o += C(x, y - 2, 9, '#fff', BLUE, 3) + T(x - 24, y + 4, e[1], 19, 1, INK, 'end')
-    o += R(0, 580, 1000, 62, '#fff', RED, 2.5) + T(20, 606, 'If a check fails or is missing:', 19, 1, RED) + T(262, 606, 'motors off, brakes on, train held, operator called.', 19) + T(20, 630, 'The next movement stays blocked until an operator has reset the system.', 18)
-    return page('When are the relays checked?', 'Six times in every delivery. Together the checks delay the can by approximately 2.2 s.', o,
-        ('A hand in the wall lift is not a fault: the check waits, and after 2 min the operator is called.', PLAN + ' Times are calculated. The relays of the stop buttons are checked at every run start.'))
+    o += R(0, 576, 1000, 62, '#fff', RED, 2.5) + T(20, 602, 'If a check fails or does not take place:', 19, 1, RED) + T(340, 602, 'motors off, brakes on, train held, operator called.', 19) + T(20, 626, 'Nothing moves again until an operator has reset the system.', 18)
+    return page('When are the safety parts checked?', 'At six points of every delivery. Together the checks delay the can by approximately 2.2 s.', o,
+        ('None: the check runs while the train is still under way. * The train leaves B 0.8 s later, but the can is already on the lift.', PLAN + ' Times are calculated. The relays of the stop buttons are checked at every run start.'))
 def blocks():
     w, s = ('wiring', BLUE), ('software only', RED)
     o = table([(0, 'Fault'), (500, 'Found'), (770, 'Next movement blocked by')], [
-        ('Permission relay or track relay stuck', 'in every delivery', w),
-        ('Relay of a stop button stuck', 'at the next run start', w),
-        ('Second motor relay: one contact stuck', 'at the next run start', w),
-        ('Second motor relay: all contacts stuck', 'before the next order', ('software, then wiring|at the next reset', INK)),
-        ('Two signal wires touching', 'in every delivery', s),
-        ('Position switch moved, 4 mm (0.16 in) or more', 'in every delivery', s)], 126, 52, 19)
-    o += bul(0, 522, 'Until a stuck relay is found,', 'its partner still stops the motor or the track.')
-    o += bul(0, 556, 'Moved switches:', 'KITT compares each switch with the steps of the motor. From 2 mm (0.08 in) it gives a notice.')
-    o += bul(0, 590, 'Because software can be wrong,', 'each of these faults is inserted by hand at acceptance, to prove that it is found.')
-    return page('What blocks a machine after a fault?', 'Wiring, for most stuck relays. Only software, if wires touch or a switch has moved.', o,
-        ('Permission relay: lets a motor run only while its movement is allowed. The second motor relay lets go if the program hangs.', PLAN))
+        ('Stuck relay of the track, or of the|permission for a motor to run', 'in every delivery', w),
+        ('Stuck relay of a stop button', 'at the next run start', w),
+        ('Stuck second relay of a motor', 'before the next order or run', ('wiring *', BLUE)),
+        ('Two signal wires touch', 'in every delivery', s),
+        ('A position switch of a lift has moved', 'in every delivery', s)], 112, 52, 19)
+    o += bul(0, 476, 'Until a stuck relay is found,', 'a second relay still stops the motor or the track.')
+    o += bul(0, 510, 'A moved switch:', 'reported from 2 mm (0.08 in), and the lift stops from 4 mm (0.16 in).')
+    o += bul(0, 544, 'Software can be wrong,', 'so every fault in this table is made on purpose at acceptance, to prove that it is found.')
+    o += bul(0, 578, 'A hand in the wall lift is not a fault:', 'the check waits, and after 2 min an operator is called.')
+    return page('What if a safety part has failed?', 'Nothing moves again. A stuck relay is blocked by the wiring, two other faults only by software.', o,
+        ('Stuck: the contact has fused shut, so the relay no longer switches off.', '* If all contacts of the second relay stick, software blocks first, and wiring only from the next reset on.', PLAN))
 def tests():
-    o = table([(0, 'When'), (210, 'What the operator does'), (760, 'Why')], [
-        ('Every run start', 'Press the stop button named on the screen, then a master stop.|Reset. Confirm that the lamps and the sounder work.', 'Proves the stops|and the call'),
-        ('Every month', 'Cover the hand sensor while the wall lift goes down.|Open each guard. Unseat each link of the unloader plates.|Test each hatch and its stop button.|Hold the homing button of the loading lift: it must not go up.', 'Only a hand can|change these'),
-        ('Every six months', 'Measure the turnout relays and the diodes|(one-way valves for current).|Test the alarm battery under load.|Inspect springs, cams and trays.', 'Hidden faults|and wear'),
-        ('After any work|on a machine', 'Repeat the acceptance tests of that machine.', 'Settings may|have moved')], 116, 54, 18, 24)
-    return page('What must an operator still test?', 'Four sets of tests. If one is overdue, KITT refuses to start a run.', o, ('The screen names a different stop button and master stop at each run start, so that all ten are tested in turn.', PLAN + ' Intervals are estimates.'))
-
-S38 = [restart, matrix, live, where, channels, undecided]; S44 = [after, dead, lamps, stuck, during, blocks, tests]
+    o = table([(0, 'When'), (190, 'What the operator does'), (700, 'What it proves')], [
+        ('Every run start', 'Press the stop button named on the screen, then a master stop|Look and listen: lamps and sounder', 'The stops work|The call works'),
+        ('Every month', 'Cover the hand sensor while the wall lift goes down|Open each guard|Pull each plate of the unloader off its magnetic link|Close each hatch and press its stop button|Order the loading lift up while its set-up button is held', 'The lift stops for a hand|The machine stops|The unloader gets no power|The hatch opens, the track goes off|The lift refuses'),
+        ('Every six months', 'Test the alarm battery with the lamps on|Measure the relays at the turnouts and the diodes in the lifts|Look at springs, cams and catch trays', 'It lasts through a power failure|No hidden first fault|No wear'),
+        ('After any work', 'Repeat the acceptance tests of that machine', 'The settings are still right')], 116, 50, 18, 25)
+    return page('What must an operator still test?', 'Four short lists. If one is overdue, KITT refuses to start a run.', o, ('The screen names other buttons at each run start, so that all ten are tested in turn. Diode: a one-way valve for current.', PLAN + ' Intervals are estimates.'))
+S38 = [matrix, where, live, channels, restart]; S44 = [after, dead, lamps, stuck, during, blocks, tests]
 def build():
     old = io.open(os.path.join(CH, '38-failsafes.html'), encoding='utf-8', newline='').read()      # read right before writing: page 1 and the failure page stay as they are
     a = old.index('</section>') + len('</section>'); z = old.index('<section class="page tight">\n<h1>Failure Modes'); assert 0 < a < z

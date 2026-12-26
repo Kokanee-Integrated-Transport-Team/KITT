@@ -7,7 +7,7 @@ def boot(x,f,B=1000):
     random.seed(1); n=len(x); v=sorted(f([x[random.randrange(n)] for _ in range(n)]) for _ in range(B)); return v[int(.025*B)],v[int(.975*B)]
 def load(name):
     g=collections.OrderedDict()
-    for l in open('r_%s.jsonl'%name,encoding='utf-8'):
+    for l in open(('n_%s.jsonl' if __import__('os').path.exists('n_%s.jsonl'%name) else 'r_%s.jsonl')%name,encoding='utf-8'):
         try: r=json.loads(l)
         except ValueError: continue
         i=r['id'].split('|'); r['B']=r.get('bb') or ([r['b']] if 'b' in r else []); g.setdefault(i[1],{}).setdefault(i[0],{})['|'.join(i[2:])]=r

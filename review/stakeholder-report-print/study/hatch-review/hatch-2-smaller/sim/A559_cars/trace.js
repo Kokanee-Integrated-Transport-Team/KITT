@@ -1,0 +1,3 @@
+import fs from 'fs';import core from './core.js';import {run} from './h2.js';
+const geom=JSON.parse(fs.readFileSync(new URL('geom.json',import.meta.url))),[s,j,ev]=process.argv.slice(2,4).map(x=>JSON.parse(x));let K2;const c2=(...a)=>K2=core(...a);const r=run(s,{id:'t',seed:3,to:'',...j},{core:c2,geom,SH:{},dbg:process.argv[5]?(()=>{const [a,b,d]=process.argv[5].split(',').map(Number);let z=null,n=0;return(T,pic)=>{if(z===null)z=T;const x=T-z;if(x>=a&&x<=b&&x>=n){n=x+d;console.log(Math.round(x),pic())}}})():null});const t0=K2.EV[0][2];
+for(const e of K2.EV)if(/load|go|done/.test(e[0]))console.log(Math.round(e[2]-t0),e[3],e[0],e[1]||'',e[4]||'');console.log(r.red,r.touch,r.own,r.dead)

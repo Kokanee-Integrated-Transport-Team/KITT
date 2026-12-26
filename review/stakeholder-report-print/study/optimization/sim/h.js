@@ -1,14 +1,14 @@
 // h.js: one run of one set-up. run(setup, job, env) -> result (plain object).
 // setup = {phase:1|2|3, beers:1|2|3, load:'A'|'AA'|'Creston'|'both'|'AA+Creston', act:'bcdn' letters in use, gone:[..], add:[..], show:''|'track'|'next' (map-next: leg TB, around the room while a beer needs it, planner in Phase 2),
-//          mode:''|'set'|'random'|'random0', rest:1|0 (long trains rest in turn | never), can:'D'|'no'|'all', loadS:30, unloadS:30, pars:{planner settings}, asPage:1 (cans loaded ahead only at A, as on the page)}
-// job   = {mix:'>' or '<' (Phases 1, 2; Phase 1 also '><' and '<>': BEER-01 against FREIGHT-01) | b1 b2 fr pa (b3), e.g. '><<>', seed, demand:{kind:'one',n,gap:[a,b]} | {kind:'burst',n,rep,gap} | {kind:'rate',perH,hours} | {kind:'full',open,hours} | {kind:'idle',hours}, to: fixed place or '' = drawn evenly from act}
+//          mode:''|'set'|'random'|'random0', rest:1|0 (long trains rest in turn | never), can:'D'|'no'|'all', loadS:30, unloadS:30, pars:{planner settings}, fix: 1 = cure for the fault in the page's planner (circling beer trains), asPage:1 (cans loaded ahead only at A, as on the page)}
+// job   = {mix:'>' or '<' (Phases 1, 2; Phase 1 also '><' and '<>': BEER-01 against FREIGHT-01) | b1 b2 fr pa (b3), e.g. '><<>', seed, demand:{kind:'one',n,gap:[a,b]} | {kind:'burst',n,rep,gap} | {kind:'rate',perH,hours} | {kind:'full',open,hours} | {kind:'sb',n,m} n singles then m at once | {kind:'idle',hours}, to: fixed place or '' = drawn evenly from act}
 // signals, touching, track held twice: the same checks as in the layout study's m3.js
 import {boot} from './dom.js';
 const M=36.1,NEVER={slot:0,pre:2,beamo:40,vw:4};
 export function run(S,J,env){
  const phase=S.phase,beers=Math.min(S.beers||(phase===1?1:2),phase===1?1:phase===2?2:3),mode=S.mode||'',pars={...(S.rest===0?NEVER:{}),...(S.can==='no'?{pre:0}:{}),...(mode?{flip:0,pick:0}:{}),...(S.pars||{})};
  {let a=J.seed*48271%2147483646+1;Math.random=()=>{a=a*16807%2147483647;return a/2147483647}}   // the page draws at its start too
- const o=boot(S.show?env[S.show]:env.core,env.geom,{KITT_VAR:{gone:S.gone||[],add:S.add||[]},KITT_BEER3:beers>2,SH:env.SH,OPT:{mode,load:S.loadS||30,unload:S.unloadS||30,beers,aa:/AA/.test(S.load),can:S.can==='all'?'all':'',preCR:!S.asPage&&S.can!=='no'&&/Creston|both/.test(S.load||'A'),queue:200}}),K=o.K,$=i=>o.document.getElementById(i);
+ const o=boot(S.show?env[S.show]:env.core,env.geom,{KITT_VAR:{gone:S.gone||[],add:S.add||[]},KITT_BEER3:beers>2,SH:env.SH,OPT:{mode,load:S.loadS||30,unload:S.unloadS||30,beers,aa:/AA/.test(S.load),can:S.can==='all'?'all':'',preCR:!S.asPage&&S.can!=='no'&&/Creston|both/.test(S.load||'A'),queue:200,fix:S.fix||0}}),K=o.K,$=i=>o.document.getElementById(i);
  if(env.sabotage)env.sabotage(K);
  const DT=34,Q=.34,r={id:J.id,red:0,touch:0,own:0,dead:'',log:[]};let seed=1;const R=n=>{seed=(seed*1103515245+12345)%2147483648;return(seed>>8)%n},U=()=>(R(1<<20)+.5)/(1<<20);
  K.setRun(false);$('speed').value=10;$('speed').dispatchEvent(new Event('input'));Object.assign(K.PAR,pars);
@@ -34,18 +34,21 @@ export function run(S,J,env){
    if(LG(t)&&e2!==e&&t.rev===rv){const z=e2[0];if(z==='UT'){x.vo=1;if(meas)x.o++}else if(/^S[12]$/.test(z)||z==='S3'){x.vk=1;if(meas)x.k++}else if(/^W[CB]$/.test(z)){if(meas)x.c++}else if(z==='WX'){if(meas){x.w++;if((phase<3||x.vo)&&(phase<2||x.vk))x.full++}x.vo=x.vk=0}}
    if(chk&&t.rev===rv&&(e2!==e||t.h>g.o)&&!v){r.red++;if(r.log.length<4)r.log.push('RED '+t.id+' '+g.s+(g.f?'>':'<')+' | '+pic())}}
   if(ns%10===5){const own=K.own();for(const t of on())if(K.ahead(t,0).some(c=>c.body&&c.r.some(x=>own[x]&&own[x]!==t.id))){r.own++;if(r.log.length<6)r.log.push('OWN '+t.id+' '+pic())}}if(++ns%10===0&&near()){r.touch++;if(r.log.length<6)r.log.push('TOUCH '+pic())}quiet=any?0:quiet+Q;T+=Q};
- const W=J.warm||(phase===3?[700,900]:P2?[1500,3600]:[300,420]),warm=W[0]+R(W[1]);for(let x=0;x<warm;x+=Q)step();
+ // kind 'sb': places, pauses and warm-up come from a counter of their own, so every set-up gets the same orders; each place comes once before any comes twice
+ let gz=(J.seed*104729+7)%2147483648;const G=n=>{gz=(gz*1103515245+12345)%2147483648;return(gz>>8)%n};for(let i=0;i<5;i++)G(9);let bag=[];const pick=()=>{if(!bag.length){bag=[...(S.act||(phase===3?'bd':'b'))];for(let i=bag.length-1;i>0;i--){const j=G(i+1);[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
+ const SB=J.demand.kind==='sb',W=J.warm||(phase===3?[700,900]:P2?[1500,3600]:[300,420]),warm=W[0]+(SB?G:R)(W[1]);for(let x=0;x<warm;x+=Q)step();
  // ---- orders
  meas=1;for(const t of on())tk(t).run=0;const A=T,O={},open=new Set,prev={};let nDone=0,lastDone=T,by={};
  const order=to=>{$('or-'+to).click();K.setRun(false);const n=K.no();O[n]={n,to,t0:T,s:0,ls:0,l:0,st:0,ta:null,tl:null,x1:0,x2:0};open.add(n)},dest=()=>J.to||act[R(act.length)];
  const track=()=>{for(const t of on()){const p=prev[t.id],n=t.job?t.job.n:0;if(p&&p!==n&&!K.waiting().includes(p)&&!on().some(q=>q!==t&&q.job&&q.job.n===p)){const b=O[p];b.total=+(T-b.t0).toFixed(1);b.by=t.id;open.delete(p);nDone++;lastDone=T}prev[t.id]=n;if(!n)continue;const b=O[n];if(b.ta===null)b.ta=+(T-b.t0).toFixed(1);if(t.job.st>=2&&b.tl===null)b.tl=+(T-b.t0).toFixed(1);
    if(t.wait>0||t._m>0){b.x1=b.x2=0}else{b.st+=Q;b.x1+=Q;b.l=Math.max(b.l,b.x1);const w=root(t);by[w]=(by[w]||0)+Q;if(/^(fr|pa|plan)$/.test(w)||w.startsWith('plan')){b.s+=Q;b.x2+=Q;b.ls=Math.max(b.ls,b.x2)}}}};
- const X=J.demand,CAP=3600,stuck=()=>{if(open.size&&quiet>600||quiet>1700){r.dead='all still: '+pic();return true}for(const n of open)if(T-O[n].t0>(X.kind==='one'?CAP:2*CAP)){r.late=1;return true}return false};
+ const X=J.demand,CAP=3600,stuck=()=>{if(open.size&&quiet>600||quiet>1700){r.dead='all still: '+pic();return true}for(const n of open)if(T-O[n].t0>(X.limit||(X.kind==='one'?CAP:2*CAP))){r.late=1;return true}return false};
  const wait=s=>{const a=T;while(T-a<s){step();track();if(stuck())return false}return true},clear=()=>{while(open.size){step();track();if(stuck())return false}return true};const gap=()=>{const g=X.gap||[480,600];return g[0]+R(g[1])};let wEnd=0,cnt=0;
  if(X.kind==='one'){for(let i=0;i<X.n;i++){order(dest());if(!clear())break;if(!wait(i<X.n-1?gap():60))break}}
  else if(X.kind==='burst'){for(let i=0;i<(X.rep||1);i++){for(let k=0;k<X.n;k++)order(dest());if(!clear())break;if(!wait(i<(X.rep||1)-1?gap():60))break}}
  else if(X.kind==='rate'){const end=T+X.hours*3600;let nx=T+-Math.log(U())*3600/X.perH;while(T<end){while(nx<=T){order(dest());nx+=-Math.log(U())*3600/X.perH}step();track();if(stuck())break}cnt=nDone;wEnd=T-A;const keep=JSON.stringify(tr);if(!r.dead&&!r.late)clear();Object.assign(tr,JSON.parse(keep))}
  else if(X.kind==='full'){const s=T+600,end=s+X.hours*3600;let c0=null;while(T<end){while(open.size<X.open)order(dest());step();track();if(c0===null&&T>=s)c0=nDone;if(stuck())break}cnt=nDone-(c0||0);wEnd=T-A;r.perH=+(cnt/Math.max(1,T-s)*3600).toFixed(2)}
+ else if(X.kind==='sb'){let ok=true;for(let i=0;i<X.n&&ok;i++){order(pick());ok=clear()&&wait(480+G(600))}if(ok&&X.m){bag=[];for(let k=0;k<X.m;k++)order(pick());if(clear())wait(60)}}   // n single orders, then m at once (both measured in one run)
  else if(X.kind==='idle'){wait(X.hours*3600)}
  r.T=Math.round(wEnd||T-A);if(X.kind==='rate')r.perH=+(cnt/r.T*3600).toFixed(2);
  // ---- result: b = [place, order to delivered s, stood behind a long train or without a plan s, longest such stop, longest stop of any kind, standing in all, wait for a train s, loaded after s, train]

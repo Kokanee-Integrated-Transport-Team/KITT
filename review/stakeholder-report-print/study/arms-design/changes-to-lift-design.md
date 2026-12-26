@@ -6,7 +6,7 @@
 
 **Names:** the arm relays are K-TMR (timer, counts the time with live rails) and K-ARM (servo power). The first arms paper called them K-T and K-V, which now belong to the stop circuit.
 
-**Not decided yet:** AD questions 1 (arms at B rest up, no time limit), 8 (timer at A counts live rails, 47 s; marked ‡), 2 (section at B 2.20 m) and 3 (signal at the rail cut). Rows marked † hold only if the answer is yes.
+**Not decided yet:** AD questions 1 (arms at B rest up, no time limit), 8 (timer at A counts live rails, 47 s; marked ‡), 2 (sections: B 2.20 m, A 2.00 m) and 3 (signal at the rail cut). Rows marked † hold only if the answer is yes.
 
 ## Part 1. Lift design
 
@@ -26,7 +26,7 @@ Also: LH line 3 ("the barrier arms are not yet") and the rows in section 10 that
 | 5.1, 3 | Add "both arms up, hut contact closed (points), timer at zero, route locked". RELEASE 4 s before the clear point, so that the signal shows proceed before the train has to look at it. Arm lamps dark only with live rails |
 | 5.1, 5 | Can car at its place within 44 s of live rails, else run-out ‡. Planned 36 s pulled, 38 s pushed. Arm lamps flash with the order to creep |
 | 5.1, 6 | Add: blue on, amber flashes, signal red over red. Arms down in 10 to 11 s from the moment the rails are proven dead, **while** steps 7 to 13 go on. The machine does not wait for the arms |
-| 5.1, 12 | Add: **arms rise 9 s before the earliest "machine clear"**, only if S1 and S2 were both seen open in this visit; rails stay dead. If the arms are still coming down, they first reach "down" (the timer needs it) |
+| 5.1, 12 | Add: **arms rise 9 s before the earliest "machine clear"**, only if S1 and S2 were both seen open **after HOLD** (a cart that rises to S-WAIT before the train comes does not count); rails stay dead. If the arms are still coming down, they first reach "down" (the timer needs it) |
 | 5.1, 14 | Add: amber off once CS is off and S1 and S2 are closed. Arms not up yet: wait. Machine not clear 15 s after the arms are up: arms down again, FAULT |
 | 5.1, 15 | RELEASE at once, as the arms are already up, and only if the next block is reserved for the whole train; blue off |
 | 5.1, 17 | Arm lamps flash while the section is seen empty for 3 s; after HOLD arms down in 10 to 11 s. Rest state of A: HELD, arms down |
@@ -52,7 +52,7 @@ Also: LH line 3 ("the barrier arms are not yet") and the rows in section 10 that
 | Blue; sounder; amber | A15; D14; D15 | 3 | 3 |
 | Entry reader; timer; HUT | D16, D17; D24, D27, D33; D36 | 6 | none |
 | **Added** | | **27** | **21** |
-| **New sum, of 65 usable** (D0, D1, D13 left free) | | **64**, spare A6 | **63**, spare D16, D17 |
+| **New sum, of 65 usable** (D0, D1, D13 left free) | | **64**; A6 since then taken by the beam "opening empty" (WC 10.1): 65, none spare | **63**, spare D16, D17 |
 
 - D24, D27, D33 and D36 have one use at A and another at B (LH: ready test and beam 3). Mark both in the table.
 - 3.1: "A: 37 of 68. B: 42 of 68" becomes "A: 64 of 65. B: 63 of 65". 7.1: 64 and 63. §A9 row: 37 becomes 64, 42 becomes 63.
@@ -72,7 +72,7 @@ Also: LH line 3 ("the barrier arms are not yet") and the rows in section 10 that
 - U1 or U2 lit with that arm's DOWN closed: FAULT, no RELEASE. This is the only cover for a stuck UP switch.
 - **K-TMR counts only while clear line 1 or 2 is energized behind K-H** (one diode from each line, clock gate, 47 s, runs out between 44.5 and 49.5 s) ‡. Back to zero only with both arms down and both lines dark. Its rate pin is checked at every RELEASE, line by line in the test of §A3.
 - RESET (D22) at A also goes to the timer, which accepts it only with both arms down.
-- LH question 18 (b), the wired latch, not drawn yet: its contacts go behind UP, K-TMR and HUT, so that a returning arm does not bring back the rails. **Two limits for it:** node A has one free pin left (A6), node B two. The clear lines at A already draw 144 mA from their 0.25 A fuse; two more coils of 30 mA make 204 mA.
+- LH question 18 (b), the wired latch, not drawn yet: its contacts go behind UP, K-TMR and HUT, so that a returning arm does not bring back the rails. **Two limits for it:** node A has no free pin left (A6 went to the beam "opening empty"), node B two. The clear lines at A already draw 144 mA from their 0.25 A fuse; two more coils of 30 mA make 204 mA.
 - §A3: T1 now also drops K-ARM for 0.1 s in the one-by-one test; no servo has power then. T1 and SR-3 carry 72 mA, T2 and SR-4 42 mA.
 
 ### 1.5 Parts (LH section 2)
@@ -137,7 +137,7 @@ Numbers start at W91, because LH and ES end at W90.
 | D-653, D-662 | The dead section is the lift section. Wired: arm, machine, time (A), points (A). "Right train" stays a rule in two controllers at A and in one at B |
 | D-646 (new) | Kept: 0.39 N down and 4.5 N up at the nearest point that can be touched, 45 mm from the pivot (E, T2) |
 | D-648 (new) | Kept at A. How a hand driver asks for the route is not designed |
-| D-649 (new) | Each arm has its own signal, but at the rail cut, 0.375 m (A) or 0.62 m (B) ahead of the arm †. The owners must agree |
+| D-649 (new) | Each arm has its own signal, but at the rail cut, 0.55 m (A, with 2.00 m of dead rail) or 0.62 m (B, with 2.20 m) ahead of the arm †. The owners must agree |
 | D-656 (new) | **Changed at A ‡:** the hardware timer counts the time with live rails, 47 s, not the time an arm is up. Rails live for 49.5 s at most, before 50 s. Still independent of the program, still a person after a run-out. The owners must agree. **Not at B** †: the arms rest up there. The owners must agree |
 | D-652 | Unchanged; node B now also runs two arms |
 

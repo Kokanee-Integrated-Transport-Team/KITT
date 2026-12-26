@@ -4,8 +4,8 @@
 <table style="font-size:9.4pt;line-height:1.16"><tr><th style="width:4%"></th><th style="width:39%">Step and responsible component</th><th style="width:29%">Confirmation</th><th>Response if not confirmed</th></tr>
 <tr><td><b>1</b></td><td><b>Order.</b> The recipient taps a card at the order station or orders on the screen</td><td>order stored and acknowledged</td><td>red light, order to be repeated</td></tr>
 <tr><td><b>2</b></td><td><b>Pre-run check.</b> R.O.N.A.L.D. (Railway Operations Network for Automated Lager Delivery, the control system) checks track and lifts. An operator starts every run</td><td>all checks passed</td><td>order remains in the queue</td></tr>
-<tr><td><b>3</b></td><td><b>Train at A.</b> The beer train is waiting at A or is driven there</td><td>contactless (RFID) car tag, infrared (IR) beams, stationary</td><td>lift stays down, operator inspects</td></tr>
-<tr><td><b>4</b></td><td><b>Can release.</b> The fridge releases one can onto the loading lift; this may precede step 3</td><td>can switch on the lift</td><td>no automatic retry, operator decides</td></tr>
+<tr><td><b>3</b></td><td><b>Train at A.</b> The beer train is waiting at A or is driven there</td><td>contactless (RFID) car tag, infrared (IR) beams, stationary</td><td>lift stays below track, operator inspects</td></tr>
+<tr><td><b>4</b></td><td><b>Can release.</b> The fridge releases one can onto the lift, which may wait just below the track</td><td>can switch on the lift</td><td>no automatic retry, operator decides</td></tr>
 <tr><td><b>5</b></td><td><b>Loading.</b> The lift places the can on the car and descends</td><td>can and lift position switches</td><td>train held, track de&#8209;energized</td></tr>
 <tr><td><b>6</b></td><td><b>Travel to B.</b> The command station drives the train</td><td>as step 3, at B</td><td>train stopped at a time limit, operator inspects</td></tr>
 <tr><td><b>7</b></td><td><b>Unloading.</b> The unloader transfers the can to the wall lift</td><td>switches: wall lift at top and empty, then unloader clear</td><td>unloader retains the can, train held</td></tr>
@@ -147,12 +147,12 @@
 <rect x="202.5" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
 <path d="M217.5 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
 <text x="222.5" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">b</text>
-<text x="240.5" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before the lift rises</text>
+<text x="240.5" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before the last lift travel</text>
 <text x="212.5" y="574" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Correct car at the correct</text>
 <text x="212.5" y="592" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">position, stationary. Track</text>
 <text x="212.5" y="610" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">at the lift de-energized.</text>
 <text x="212.5" y="640" font-size="13.5" text-anchor="start" font-weight="600" fill="#e01f2d">If not:</text>
-<text x="256.5" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">lift stays down.</text>
+<text x="256.5" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">lift stays below track.</text>
 <rect x="404.0" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
 <path d="M419.0 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
 <text x="424.0" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">c</text>

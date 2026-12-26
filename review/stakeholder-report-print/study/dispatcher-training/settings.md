@@ -1,6 +1,6 @@
 # Settings of the present dispatcher
 
-- 56 settings may be tuned. They only change which plan is proposed. They act in Phase 3 only: Phases 1 and 2 use older rules without a planner.
+- 57 settings may be tuned. They only change which plan is proposed. They act in Phase 3 only: Phases 1 and 2 use older rules without a planner.
 - Checked by program: every value below is the one in the code, and no setting of the code is missing.
 
 ## Fixed, never tuned and never learned
@@ -40,6 +40,7 @@
 | cg | 9 | 5 to 20 | Movements looked at per step for a train with an order |
 | cl | 7 | 4 to 14 | The same for a train without an order |
 | det | 60 | 20 to 300 | Longest detour, in seconds, that is still looked at for a beer |
+| gik | 0 | 0 to 1 | CORRECTION from map-next: a step counts as seen before only if as many goals are done. 1 = correction on |
 | wid | 3 | 2 to 6 | Movements worked out in full, times the plans kept |
 
 ## Weights of the plan score

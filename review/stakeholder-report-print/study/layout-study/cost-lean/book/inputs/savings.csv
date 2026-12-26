@@ -1,0 +1,13 @@
+﻿saving,Phase 1 middle (CAD),Phase 2 middle (CAD),Phase 3 middle (CAD),all phases middle (CAD),verdict,what must be accepted or confirmed,by whom
+"Four turnout controllers bought in Phase 3, not in Phase 1",1173,48,-1234,-13,likely,"A later payment, not a saving. The two controllers left and the nodes at A and B must read all 5 detectors and readers of Phase 1",Coordinator
+Guards with a clear front and plywood sides,225,0,150,375,likely,"Lift designer agrees that plywood sides are enough; closed on all sides, door switch and lower latch stay",Lift designer
+Tested light beams in place of four light curtains,1832,0,0,1832,only if,"Owners accept, after a second safety check, that a finger or a flat hand is no longer seen","Hatch designer, second safety check, owners"
+"One safety relay module for each station, stop buttons with two contacts",362,0,188,550,only if,"Owners accept, after a second safety check, that one failed module stops both machines and that motor and brake share a contact","Stop circuit designer, second safety check, owners"
+One concrete scan for all three phases,-300,600,600,900,only if,"Owners fix the layout of all three phases, and the track support designer every hole, before Phase 1 is constructed","Owners, track support designer, second engineer"
+Fridge on the circuit of the trains,270,0,0,270,only if,Owners change their no to receptacle changes and accept that the fridge can stop the trains,"Owners, fit-out"
+Computer with 8 GB in place of 16 GB,244,0,0,244,only if,The owner who approved the 16 GB board accepts 8 GB after the memory use is measured,Owner
+Force gauge and bench supply borrowed,160,0,0,160,only if,"The firm has a gauge to 50 N (11 lbf) and a bench supply that limits the current, and lends both",Host
+Fridge parts already paid are used,70,0,0,70,only if,The lift designer says what the $155 covers and that it fits,Lift designer
+Filament already paid is used,91,0,0,91,only if,About 3 kg (6.6 lb) is left on the spools: weigh them,Host
+Cable by the roll,0,0,0,0,taken back: about $720 was not real,The book already uses prices by the roll. A lower price needs a real quotation,Coordinator
+No hatch controllers,0,0,0,0,taken back: $377 would cost safety functions,They test the stop button poles and release the magnet if the program freezes. The motor board has no free input,Hatch designer

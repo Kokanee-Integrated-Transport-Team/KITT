@@ -1,0 +1,5051 @@
+{
+ "single straight track": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    18
+   ],
+   "room face": [
+    -18,
+    18
+   ],
+   "far face": [
+    -18,
+    18
+   ],
+   "far trim": [
+    -18,
+    18
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 105,
+   "far face": 105,
+   "far trim": 105
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    67
+   ],
+   "far trim": [
+    -67,
+    67
+   ]
+  },
+  "rough": [
+   -89,
+   89
+  ],
+  "rough_w": 178,
+  "leg": null,
+  "xc": null
+ },
+ "map today, toe -368 R1007": {
+  "can": {
+   "panel": [
+    -33,
+    73
+   ],
+   "room face": [
+    -33,
+    79
+   ],
+   "far face": [
+    -33,
+    120
+   ],
+   "far trim": [
+    -33,
+    129
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    61
+   ],
+   "room face": [
+    -18,
+    66
+   ],
+   "far face": [
+    -18,
+    107
+   ],
+   "far trim": [
+    -18,
+    115
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    73
+   ],
+   "room face": [
+    -33,
+    79
+   ],
+   "far face": [
+    -33,
+    120
+   ],
+   "far trim": [
+    -33,
+    129
+   ]
+  },
+  "finished": {
+   "panel": 174,
+   "room face": 180,
+   "far face": 221,
+   "far trim": 230
+  },
+  "finished_can": {
+   "panel": 174,
+   "room face": 180,
+   "far face": 221,
+   "far trim": 230
+  },
+  "finished_85": {
+   "panel": 147,
+   "room face": 153,
+   "far face": 193,
+   "far trim": 202
+  },
+  "edges": {
+   "panel": [
+    -67,
+    107
+   ],
+   "room face": [
+    -67,
+    113
+   ],
+   "far face": [
+    -67,
+    154
+   ],
+   "far trim": [
+    -67,
+    163
+   ]
+  },
+  "rough": [
+   -89,
+   176
+  ],
+  "rough_w": 265,
+  "leg": 688,
+  "xc": 1014
+ },
+ "today moved, toe -588 R900": {
+  "can": {
+   "panel": [
+    -33,
+    166
+   ],
+   "room face": [
+    -33,
+    178
+   ],
+   "far face": [
+    -33,
+    266
+   ],
+   "far trim": [
+    -33,
+    285
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    152
+   ],
+   "room face": [
+    -18,
+    164
+   ],
+   "far face": [
+    -18,
+    250
+   ],
+   "far trim": [
+    -18,
+    268
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    166
+   ],
+   "room face": [
+    -33,
+    178
+   ],
+   "far face": [
+    -33,
+    266
+   ],
+   "far trim": [
+    -33,
+    285
+   ]
+  },
+  "finished": {
+   "panel": 267,
+   "room face": 279,
+   "far face": 367,
+   "far trim": 386
+  },
+  "finished_can": {
+   "panel": 267,
+   "room face": 279,
+   "far face": 367,
+   "far trim": 386
+  },
+  "finished_85": {
+   "panel": 238,
+   "room face": 250,
+   "far face": 337,
+   "far trim": 355
+  },
+  "edges": {
+   "panel": [
+    -67,
+    200
+   ],
+   "room face": [
+    -67,
+    212
+   ],
+   "far face": [
+    -67,
+    300
+   ],
+   "far trim": [
+    -67,
+    319
+   ]
+  },
+  "rough": [
+   -89,
+   322
+  ],
+  "rough_w": 411,
+  "leg": 383,
+  "xc": 910
+ },
+ "today moved, toe -538 R900": {
+  "can": {
+   "panel": [
+    -33,
+    138
+   ],
+   "room face": [
+    -33,
+    149
+   ],
+   "far face": [
+    -33,
+    225
+   ],
+   "far trim": [
+    -33,
+    240
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    125
+   ],
+   "room face": [
+    -18,
+    135
+   ],
+   "far face": [
+    -18,
+    210
+   ],
+   "far trim": [
+    -18,
+    225
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    138
+   ],
+   "room face": [
+    -33,
+    149
+   ],
+   "far face": [
+    -33,
+    225
+   ],
+   "far trim": [
+    -33,
+    240
+   ]
+  },
+  "finished": {
+   "panel": 239,
+   "room face": 250,
+   "far face": 326,
+   "far trim": 341
+  },
+  "finished_can": {
+   "panel": 239,
+   "room face": 250,
+   "far face": 326,
+   "far trim": 341
+  },
+  "finished_85": {
+   "panel": 212,
+   "room face": 222,
+   "far face": 296,
+   "far trim": 312
+  },
+  "edges": {
+   "panel": [
+    -67,
+    172
+   ],
+   "room face": [
+    -67,
+    183
+   ],
+   "far face": [
+    -67,
+    259
+   ],
+   "far trim": [
+    -67,
+    274
+   ]
+  },
+  "rough": [
+   -89,
+   281
+  ],
+  "rough_w": 370,
+  "leg": 433,
+  "xc": 910
+ },
+ "today moved, toe -488 R900": {
+  "can": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    124
+   ],
+   "far face": [
+    -33,
+    189
+   ],
+   "far trim": [
+    -33,
+    203
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    102
+   ],
+   "room face": [
+    -18,
+    111
+   ],
+   "far face": [
+    -18,
+    175
+   ],
+   "far trim": [
+    -18,
+    188
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    124
+   ],
+   "far face": [
+    -33,
+    189
+   ],
+   "far trim": [
+    -33,
+    203
+   ]
+  },
+  "finished": {
+   "panel": 216,
+   "room face": 225,
+   "far face": 290,
+   "far trim": 304
+  },
+  "finished_can": {
+   "panel": 216,
+   "room face": 225,
+   "far face": 290,
+   "far trim": 304
+  },
+  "finished_85": {
+   "panel": 189,
+   "room face": 197,
+   "far face": 261,
+   "far trim": 275
+  },
+  "edges": {
+   "panel": [
+    -67,
+    149
+   ],
+   "room face": [
+    -67,
+    158
+   ],
+   "far face": [
+    -67,
+    223
+   ],
+   "far trim": [
+    -67,
+    237
+   ]
+  },
+  "rough": [
+   -89,
+   245
+  ],
+  "rough_w": 334,
+  "leg": 483,
+  "xc": 910
+ },
+ "today moved, toe -538 R559": {
+  "can": {
+   "panel": [
+    -33,
+    164
+   ],
+   "room face": [
+    -33,
+    180
+   ],
+   "far face": [
+    -33,
+    323
+   ],
+   "far trim": [
+    -33,
+    363
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    151
+   ],
+   "room face": [
+    -18,
+    167
+   ],
+   "far face": [
+    -18,
+    303
+   ],
+   "far trim": [
+    -18,
+    339
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    164
+   ],
+   "room face": [
+    -33,
+    180
+   ],
+   "far face": [
+    -33,
+    323
+   ],
+   "far trim": [
+    -33,
+    363
+   ]
+  },
+  "finished": {
+   "panel": 265,
+   "room face": 281,
+   "far face": 424,
+   "far trim": 464
+  },
+  "finished_can": {
+   "panel": 265,
+   "room face": 281,
+   "far face": 424,
+   "far trim": 464
+  },
+  "finished_85": {
+   "panel": 237,
+   "room face": 253,
+   "far face": 389,
+   "far trim": 426
+  },
+  "edges": {
+   "panel": [
+    -67,
+    198
+   ],
+   "room face": [
+    -67,
+    214
+   ],
+   "far face": [
+    -67,
+    357
+   ],
+   "far trim": [
+    -67,
+    397
+   ]
+  },
+  "rough": [
+   -89,
+   379
+  ],
+  "rough_w": 468,
+  "leg": 163,
+  "xc": 576
+ },
+ "today moved, toe -538 R700": {
+  "can": {
+   "panel": [
+    -33,
+    149
+   ],
+   "room face": [
+    -33,
+    162
+   ],
+   "far face": [
+    -33,
+    262
+   ],
+   "far trim": [
+    -33,
+    284
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    136
+   ],
+   "room face": [
+    -18,
+    149
+   ],
+   "far face": [
+    -18,
+    246
+   ],
+   "far trim": [
+    -18,
+    267
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    149
+   ],
+   "room face": [
+    -33,
+    162
+   ],
+   "far face": [
+    -33,
+    262
+   ],
+   "far trim": [
+    -33,
+    284
+   ]
+  },
+  "finished": {
+   "panel": 250,
+   "room face": 263,
+   "far face": 363,
+   "far trim": 385
+  },
+  "finished_can": {
+   "panel": 250,
+   "room face": 263,
+   "far face": 363,
+   "far trim": 385
+  },
+  "finished_85": {
+   "panel": 223,
+   "room face": 235,
+   "far face": 332,
+   "far trim": 354
+  },
+  "edges": {
+   "panel": [
+    -67,
+    183
+   ],
+   "room face": [
+    -67,
+    196
+   ],
+   "far face": [
+    -67,
+    296
+   ],
+   "far trim": [
+    -67,
+    318
+   ]
+  },
+  "rough": [
+   -89,
+   318
+  ],
+  "rough_w": 407,
+  "leg": 274,
+  "xc": 714
+ },
+ "A toe -59 R900": {
+  "can": {
+   "panel": [
+    -33,
+    34
+   ],
+   "room face": [
+    -33,
+    35
+   ],
+   "far face": [
+    -33,
+    42
+   ],
+   "far trim": [
+    -33,
+    44
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -23,
+    21
+   ],
+   "room face": [
+    -23,
+    21
+   ],
+   "far face": [
+    -18,
+    29
+   ],
+   "far trim": [
+    -18,
+    32
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    34
+   ],
+   "room face": [
+    -33,
+    35
+   ],
+   "far face": [
+    -33,
+    42
+   ],
+   "far trim": [
+    -33,
+    44
+   ]
+  },
+  "finished": {
+   "panel": 135,
+   "room face": 136,
+   "far face": 143,
+   "far trim": 145
+  },
+  "finished_can": {
+   "panel": 135,
+   "room face": 136,
+   "far face": 143,
+   "far trim": 145
+  },
+  "finished_85": {
+   "panel": 112,
+   "room face": 112,
+   "far face": 116,
+   "far trim": 118
+  },
+  "edges": {
+   "panel": [
+    -67,
+    68
+   ],
+   "room face": [
+    -67,
+    69
+   ],
+   "far face": [
+    -67,
+    76
+   ],
+   "far trim": [
+    -67,
+    78
+   ]
+  },
+  "rough": [
+   -89,
+   98
+  ],
+  "rough_w": 187,
+  "leg": 912,
+  "xc": 910
+ },
+ "A toe +0 R900": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    37
+   ],
+   "far trim": [
+    -33,
+    38
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -21,
+    19
+   ],
+   "room face": [
+    -22,
+    20
+   ],
+   "far face": [
+    -21,
+    25
+   ],
+   "far trim": [
+    -20,
+    26
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    37
+   ],
+   "far trim": [
+    -33,
+    38
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 138,
+   "far trim": 139
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 138,
+   "far trim": 139
+  },
+  "finished_85": {
+   "panel": 108,
+   "room face": 109,
+   "far face": 114,
+   "far trim": 114
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    71
+   ],
+   "far trim": [
+    -67,
+    72
+   ]
+  },
+  "rough": [
+   -89,
+   93
+  ],
+  "rough_w": 182,
+  "leg": 971,
+  "xc": 910
+ },
+ "A toe +50 R900": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    35
+   ],
+   "far trim": [
+    -33,
+    36
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -20,
+    19
+   ],
+   "room face": [
+    -20,
+    19
+   ],
+   "far face": [
+    -23,
+    22
+   ],
+   "far trim": [
+    -23,
+    23
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    35
+   ],
+   "far trim": [
+    -33,
+    36
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 136,
+   "far trim": 137
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 136,
+   "far trim": 137
+  },
+  "finished_85": {
+   "panel": 107,
+   "room face": 107,
+   "far face": 113,
+   "far trim": 114
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    69
+   ],
+   "far trim": [
+    -67,
+    70
+   ]
+  },
+  "rough": [
+   -89,
+   91
+  ],
+  "rough_w": 180,
+  "leg": 1021,
+  "xc": 910
+ },
+ "A toe +50 R700": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    35
+   ],
+   "far trim": [
+    -33,
+    36
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -20,
+    19
+   ],
+   "room face": [
+    -20,
+    19
+   ],
+   "far face": [
+    -23,
+    22
+   ],
+   "far trim": [
+    -23,
+    23
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    35
+   ],
+   "far trim": [
+    -33,
+    36
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 136,
+   "far trim": 137
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 136,
+   "far trim": 137
+  },
+  "finished_85": {
+   "panel": 107,
+   "room face": 107,
+   "far face": 113,
+   "far trim": 114
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    69
+   ],
+   "far trim": [
+    -67,
+    70
+   ]
+  },
+  "rough": [
+   -89,
+   91
+  ],
+  "rough_w": 180,
+  "leg": 862,
+  "xc": 714
+ },
+ "A toe +50 R559": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    35
+   ],
+   "far trim": [
+    -33,
+    36
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -20,
+    19
+   ],
+   "room face": [
+    -20,
+    19
+   ],
+   "far face": [
+    -23,
+    22
+   ],
+   "far trim": [
+    -23,
+    23
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    35
+   ],
+   "far trim": [
+    -33,
+    36
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 136,
+   "far trim": 137
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 136,
+   "far trim": 137
+  },
+  "finished_85": {
+   "panel": 107,
+   "room face": 107,
+   "far face": 113,
+   "far trim": 114
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    69
+   ],
+   "far trim": [
+    -67,
+    70
+   ]
+  },
+  "rough": [
+   -89,
+   91
+  ],
+  "rough_w": 180,
+  "leg": 751,
+  "xc": 576
+ },
+ "A toe +79 R900": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    35
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    19
+   ],
+   "room face": [
+    -20,
+    19
+   ],
+   "far face": [
+    -23,
+    21
+   ],
+   "far trim": [
+    -23,
+    21
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    35
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 136
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 136
+  },
+  "finished_85": {
+   "panel": 106,
+   "room face": 106,
+   "far face": 112,
+   "far trim": 113
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    68
+   ],
+   "far trim": [
+    -67,
+    69
+   ]
+  },
+  "rough": [
+   -89,
+   90
+  ],
+  "rough_w": 179,
+  "leg": 1050,
+  "xc": 910
+ },
+ "A toe +100 R900": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    34
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    19
+   ],
+   "room face": [
+    -19,
+    19
+   ],
+   "far face": [
+    -22,
+    20
+   ],
+   "far trim": [
+    -23,
+    21
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    34
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 106,
+   "far face": 110,
+   "far trim": 112
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    68
+   ],
+   "far trim": [
+    -67,
+    68
+   ]
+  },
+  "rough": [
+   -89,
+   90
+  ],
+  "rough_w": 179,
+  "leg": 1071,
+  "xc": 910
+ },
+ "A toe +100 R700": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    34
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    19
+   ],
+   "room face": [
+    -19,
+    19
+   ],
+   "far face": [
+    -22,
+    20
+   ],
+   "far trim": [
+    -23,
+    21
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    34
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 106,
+   "far face": 110,
+   "far trim": 112
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    68
+   ],
+   "far trim": [
+    -67,
+    68
+   ]
+  },
+  "rough": [
+   -89,
+   90
+  ],
+  "rough_w": 179,
+  "leg": 912,
+  "xc": 714
+ },
+ "A toe +100 R559": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    34
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    19
+   ],
+   "room face": [
+    -19,
+    19
+   ],
+   "far face": [
+    -22,
+    20
+   ],
+   "far trim": [
+    -23,
+    21
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    34
+   ],
+   "far trim": [
+    -33,
+    34
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 106,
+   "far face": 110,
+   "far trim": 112
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    68
+   ],
+   "far trim": [
+    -67,
+    68
+   ]
+  },
+  "rough": [
+   -89,
+   90
+  ],
+  "rough_w": 179,
+  "leg": 801,
+  "xc": 576
+ },
+ "A toe +150 R900": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    18
+   ],
+   "room face": [
+    -19,
+    18
+   ],
+   "far face": [
+    -21,
+    19
+   ],
+   "far trim": [
+    -21,
+    19
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 105,
+   "far face": 108,
+   "far trim": 109
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    67
+   ],
+   "far trim": [
+    -67,
+    67
+   ]
+  },
+  "rough": [
+   -89,
+   89
+  ],
+  "rough_w": 178,
+  "leg": 1121,
+  "xc": 910
+ },
+ "A toe +150 R700": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    18
+   ],
+   "room face": [
+    -19,
+    18
+   ],
+   "far face": [
+    -21,
+    19
+   ],
+   "far trim": [
+    -21,
+    19
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 105,
+   "far face": 108,
+   "far trim": 109
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    67
+   ],
+   "far trim": [
+    -67,
+    67
+   ]
+  },
+  "rough": [
+   -89,
+   89
+  ],
+  "rough_w": 178,
+  "leg": 962,
+  "xc": 714
+ },
+ "A toe +150 R559": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    18
+   ],
+   "room face": [
+    -19,
+    18
+   ],
+   "far face": [
+    -21,
+    19
+   ],
+   "far trim": [
+    -21,
+    19
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -33,
+    33
+   ],
+   "far trim": [
+    -33,
+    33
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 105,
+   "far face": 108,
+   "far trim": 109
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -67,
+    67
+   ],
+   "far trim": [
+    -67,
+    67
+   ]
+  },
+  "rough": [
+   -89,
+   89
+  ],
+  "rough_w": 178,
+  "leg": 851,
+  "xc": 576
+ },
+ "B spacing 50 curve from -79 (par -150)": {
+  "can": {
+   "panel": [
+    -33,
+    85
+   ],
+   "room face": [
+    -33,
+    86
+   ],
+   "far face": [
+    -33,
+    97
+   ],
+   "far trim": [
+    -33,
+    101
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    72
+   ],
+   "room face": [
+    -18,
+    73
+   ],
+   "far face": [
+    -18,
+    85
+   ],
+   "far trim": [
+    -18,
+    89
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    85
+   ],
+   "room face": [
+    -33,
+    86
+   ],
+   "far face": [
+    -33,
+    97
+   ],
+   "far trim": [
+    -33,
+    101
+   ]
+  },
+  "finished": {
+   "panel": 186,
+   "room face": 187,
+   "far face": 198,
+   "far trim": 202
+  },
+  "finished_can": {
+   "panel": 186,
+   "room face": 187,
+   "far face": 198,
+   "far trim": 202
+  },
+  "finished_85": {
+   "panel": 159,
+   "room face": 160,
+   "far face": 172,
+   "far trim": 175
+  },
+  "edges": {
+   "panel": [
+    -67,
+    119
+   ],
+   "room face": [
+    -67,
+    120
+   ],
+   "far face": [
+    -67,
+    131
+   ],
+   "far trim": [
+    -67,
+    135
+   ]
+  },
+  "rough": [
+   -89,
+   153
+  ],
+  "rough_w": 242,
+  "leg": 821,
+  "xc": 950
+ },
+ "B spacing 50 curve from +0 (par -150)": {
+  "can": {
+   "panel": [
+    -33,
+    83
+   ],
+   "room face": [
+    -33,
+    83
+   ],
+   "far face": [
+    -33,
+    88
+   ],
+   "far trim": [
+    -33,
+    90
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    72
+   ],
+   "room face": [
+    -18,
+    71
+   ],
+   "far face": [
+    -18,
+    76
+   ],
+   "far trim": [
+    -18,
+    78
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    83
+   ],
+   "room face": [
+    -33,
+    83
+   ],
+   "far face": [
+    -33,
+    88
+   ],
+   "far trim": [
+    -33,
+    90
+   ]
+  },
+  "finished": {
+   "panel": 184,
+   "room face": 184,
+   "far face": 189,
+   "far trim": 191
+  },
+  "finished_can": {
+   "panel": 184,
+   "room face": 184,
+   "far face": 189,
+   "far trim": 191
+  },
+  "finished_85": {
+   "panel": 159,
+   "room face": 158,
+   "far face": 163,
+   "far trim": 165
+  },
+  "edges": {
+   "panel": [
+    -67,
+    117
+   ],
+   "room face": [
+    -67,
+    117
+   ],
+   "far face": [
+    -67,
+    122
+   ],
+   "far trim": [
+    -67,
+    124
+   ]
+  },
+  "rough": [
+   -89,
+   144
+  ],
+  "rough_w": 233,
+  "leg": 900,
+  "xc": 950
+ },
+ "B spacing 50 curve from +100 (par -150)": {
+  "can": {
+   "panel": [
+    -33,
+    83
+   ],
+   "room face": [
+    -33,
+    83
+   ],
+   "far face": [
+    -33,
+    84
+   ],
+   "far trim": [
+    -33,
+    84
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    72
+   ],
+   "room face": [
+    -18,
+    71
+   ],
+   "far face": [
+    -18,
+    70
+   ],
+   "far trim": [
+    -18,
+    71
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    83
+   ],
+   "room face": [
+    -33,
+    83
+   ],
+   "far face": [
+    -33,
+    84
+   ],
+   "far trim": [
+    -33,
+    84
+   ]
+  },
+  "finished": {
+   "panel": 184,
+   "room face": 184,
+   "far face": 185,
+   "far trim": 185
+  },
+  "finished_can": {
+   "panel": 184,
+   "room face": 184,
+   "far face": 185,
+   "far trim": 185
+  },
+  "finished_85": {
+   "panel": 159,
+   "room face": 158,
+   "far face": 157,
+   "far trim": 158
+  },
+  "edges": {
+   "panel": [
+    -67,
+    117
+   ],
+   "room face": [
+    -67,
+    117
+   ],
+   "far face": [
+    -67,
+    118
+   ],
+   "far trim": [
+    -67,
+    118
+   ]
+  },
+  "rough": [
+   -89,
+   140
+  ],
+  "rough_w": 229,
+  "leg": 1000,
+  "xc": 950
+ },
+ "B spacing 61 curve from -79 (par -98)": {
+  "can": {
+   "panel": [
+    -33,
+    96
+   ],
+   "room face": [
+    -33,
+    97
+   ],
+   "far face": [
+    -33,
+    108
+   ],
+   "far trim": [
+    -33,
+    112
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    85
+   ],
+   "room face": [
+    -18,
+    84
+   ],
+   "far face": [
+    -18,
+    96
+   ],
+   "far trim": [
+    -18,
+    100
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    96
+   ],
+   "room face": [
+    -33,
+    97
+   ],
+   "far face": [
+    -33,
+    108
+   ],
+   "far trim": [
+    -33,
+    112
+   ]
+  },
+  "finished": {
+   "panel": 197,
+   "room face": 198,
+   "far face": 209,
+   "far trim": 213
+  },
+  "finished_can": {
+   "panel": 197,
+   "room face": 198,
+   "far face": 209,
+   "far trim": 213
+  },
+  "finished_85": {
+   "panel": 171,
+   "room face": 171,
+   "far face": 183,
+   "far trim": 186
+  },
+  "edges": {
+   "panel": [
+    -67,
+    130
+   ],
+   "room face": [
+    -67,
+    131
+   ],
+   "far face": [
+    -67,
+    142
+   ],
+   "far trim": [
+    -67,
+    146
+   ]
+  },
+  "rough": [
+   -89,
+   164
+  ],
+  "rough_w": 253,
+  "leg": 821,
+  "xc": 961
+ },
+ "B spacing 61 curve from +0 (par -98)": {
+  "can": {
+   "panel": [
+    -33,
+    94
+   ],
+   "room face": [
+    -33,
+    94
+   ],
+   "far face": [
+    -33,
+    99
+   ],
+   "far trim": [
+    -33,
+    101
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    85
+   ],
+   "room face": [
+    -18,
+    84
+   ],
+   "far face": [
+    -18,
+    87
+   ],
+   "far trim": [
+    -18,
+    89
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    94
+   ],
+   "room face": [
+    -33,
+    94
+   ],
+   "far face": [
+    -33,
+    99
+   ],
+   "far trim": [
+    -33,
+    101
+   ]
+  },
+  "finished": {
+   "panel": 195,
+   "room face": 195,
+   "far face": 200,
+   "far trim": 202
+  },
+  "finished_can": {
+   "panel": 195,
+   "room face": 195,
+   "far face": 200,
+   "far trim": 202
+  },
+  "finished_85": {
+   "panel": 171,
+   "room face": 171,
+   "far face": 174,
+   "far trim": 176
+  },
+  "edges": {
+   "panel": [
+    -67,
+    128
+   ],
+   "room face": [
+    -67,
+    128
+   ],
+   "far face": [
+    -67,
+    133
+   ],
+   "far trim": [
+    -67,
+    135
+   ]
+  },
+  "rough": [
+   -89,
+   155
+  ],
+  "rough_w": 244,
+  "leg": 900,
+  "xc": 961
+ },
+ "B spacing 61 curve from +100 (par -98)": {
+  "can": {
+   "panel": [
+    -33,
+    94
+   ],
+   "room face": [
+    -33,
+    94
+   ],
+   "far face": [
+    -33,
+    95
+   ],
+   "far trim": [
+    -33,
+    95
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    85
+   ],
+   "room face": [
+    -18,
+    84
+   ],
+   "far face": [
+    -18,
+    81
+   ],
+   "far trim": [
+    -18,
+    82
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    94
+   ],
+   "room face": [
+    -33,
+    94
+   ],
+   "far face": [
+    -33,
+    95
+   ],
+   "far trim": [
+    -33,
+    95
+   ]
+  },
+  "finished": {
+   "panel": 195,
+   "room face": 195,
+   "far face": 196,
+   "far trim": 196
+  },
+  "finished_can": {
+   "panel": 195,
+   "room face": 195,
+   "far face": 196,
+   "far trim": 196
+  },
+  "finished_85": {
+   "panel": 171,
+   "room face": 171,
+   "far face": 168,
+   "far trim": 169
+  },
+  "edges": {
+   "panel": [
+    -67,
+    128
+   ],
+   "room face": [
+    -67,
+    128
+   ],
+   "far face": [
+    -67,
+    129
+   ],
+   "far trim": [
+    -67,
+    129
+   ]
+  },
+  "rough": [
+   -89,
+   151
+  ],
+  "rough_w": 240,
+  "leg": 1000,
+  "xc": 961
+ },
+ "B spacing 90 curve from -79 (par 38)": {
+  "can": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    117
+   ],
+   "far face": [
+    -33,
+    126
+   ],
+   "far trim": [
+    -33,
+    127
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    104
+   ],
+   "room face": [
+    -18,
+    107
+   ],
+   "far face": [
+    -18,
+    114
+   ],
+   "far trim": [
+    -18,
+    114
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    117
+   ],
+   "far face": [
+    -33,
+    126
+   ],
+   "far trim": [
+    -33,
+    127
+   ]
+  },
+  "finished": {
+   "panel": 216,
+   "room face": 218,
+   "far face": 227,
+   "far trim": 228
+  },
+  "finished_can": {
+   "panel": 216,
+   "room face": 218,
+   "far face": 227,
+   "far trim": 228
+  },
+  "finished_85": {
+   "panel": 190,
+   "room face": 193,
+   "far face": 201,
+   "far trim": 201
+  },
+  "edges": {
+   "panel": [
+    -67,
+    149
+   ],
+   "room face": [
+    -67,
+    151
+   ],
+   "far face": [
+    -67,
+    160
+   ],
+   "far trim": [
+    -67,
+    161
+   ]
+  },
+  "rough": [
+   -89,
+   182
+  ],
+  "rough_w": 271,
+  "leg": 938,
+  "xc": 990
+ },
+ "B spacing 90 curve from +0 (par 38)": {
+  "can": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    117
+   ],
+   "far face": [
+    -33,
+    126
+   ],
+   "far trim": [
+    -33,
+    127
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    104
+   ],
+   "room face": [
+    -18,
+    107
+   ],
+   "far face": [
+    -18,
+    114
+   ],
+   "far trim": [
+    -18,
+    114
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    117
+   ],
+   "far face": [
+    -33,
+    126
+   ],
+   "far trim": [
+    -33,
+    127
+   ]
+  },
+  "finished": {
+   "panel": 216,
+   "room face": 218,
+   "far face": 227,
+   "far trim": 228
+  },
+  "finished_can": {
+   "panel": 216,
+   "room face": 218,
+   "far face": 227,
+   "far trim": 228
+  },
+  "finished_85": {
+   "panel": 190,
+   "room face": 193,
+   "far face": 201,
+   "far trim": 201
+  },
+  "edges": {
+   "panel": [
+    -67,
+    149
+   ],
+   "room face": [
+    -67,
+    151
+   ],
+   "far face": [
+    -67,
+    160
+   ],
+   "far trim": [
+    -67,
+    161
+   ]
+  },
+  "rough": [
+   -89,
+   182
+  ],
+  "rough_w": 271,
+  "leg": 938,
+  "xc": 990
+ },
+ "B spacing 90 curve from +100 (par 38)": {
+  "can": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    117
+   ],
+   "far face": [
+    -33,
+    124
+   ],
+   "far trim": [
+    -33,
+    124
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    104
+   ],
+   "room face": [
+    -18,
+    107
+   ],
+   "far face": [
+    -18,
+    114
+   ],
+   "far trim": [
+    -18,
+    113
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    115
+   ],
+   "room face": [
+    -33,
+    117
+   ],
+   "far face": [
+    -33,
+    124
+   ],
+   "far trim": [
+    -33,
+    124
+   ]
+  },
+  "finished": {
+   "panel": 216,
+   "room face": 218,
+   "far face": 225,
+   "far trim": 225
+  },
+  "finished_can": {
+   "panel": 216,
+   "room face": 218,
+   "far face": 225,
+   "far trim": 225
+  },
+  "finished_85": {
+   "panel": 191,
+   "room face": 193,
+   "far face": 201,
+   "far trim": 200
+  },
+  "edges": {
+   "panel": [
+    -67,
+    149
+   ],
+   "room face": [
+    -67,
+    151
+   ],
+   "far face": [
+    -67,
+    158
+   ],
+   "far trim": [
+    -67,
+    158
+   ]
+  },
+  "rough": [
+   -89,
+   180
+  ],
+  "rough_w": 269,
+  "leg": 1000,
+  "xc": 990
+ },
+ "C angle 6 R900 start 6 off -2": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -31,
+    37
+   ],
+   "far trim": [
+    -30,
+    39
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -21,
+    19
+   ],
+   "room face": [
+    -22,
+    20
+   ],
+   "far face": [
+    -18,
+    24
+   ],
+   "far trim": [
+    -18,
+    26
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -31,
+    37
+   ],
+   "far trim": [
+    -30,
+    39
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 137,
+   "far trim": 137
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 137,
+   "far trim": 137
+  },
+  "finished_85": {
+   "panel": 108,
+   "room face": 109,
+   "far face": 111,
+   "far trim": 112
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -65,
+    71
+   ],
+   "far trim": [
+    -64,
+    73
+   ]
+  },
+  "rough": [
+   -89,
+   93
+  ],
+  "rough_w": 182,
+  "leg": 1163,
+  "xc": 927
+ },
+ "C angle 12 R900 start -87 off 45": {
+  "can": {
+   "panel": [
+    -33,
+    35
+   ],
+   "room face": [
+    -32,
+    36
+   ],
+   "far face": [
+    -21,
+    48
+   ],
+   "far trim": [
+    -18,
+    52
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -24,
+    23
+   ],
+   "room face": [
+    -23,
+    24
+   ],
+   "far face": [
+    -12,
+    36
+   ],
+   "far trim": [
+    -9,
+    39
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    35
+   ],
+   "room face": [
+    -32,
+    36
+   ],
+   "far face": [
+    -21,
+    48
+   ],
+   "far trim": [
+    -18,
+    52
+   ]
+  },
+  "finished": {
+   "panel": 136,
+   "room face": 137,
+   "far face": 138,
+   "far trim": 138
+  },
+  "finished_can": {
+   "panel": 136,
+   "room face": 137,
+   "far face": 138,
+   "far trim": 138
+  },
+  "finished_85": {
+   "panel": 114,
+   "room face": 115,
+   "far face": 115,
+   "far trim": 115
+  },
+  "edges": {
+   "panel": [
+    -67,
+    69
+   ],
+   "room face": [
+    -66,
+    70
+   ],
+   "far face": [
+    -55,
+    82
+   ],
+   "far trim": [
+    -52,
+    86
+   ]
+  },
+  "rough": [
+   -88,
+   104
+  ],
+  "rough_w": 193,
+  "leg": 1065,
+  "xc": 954
+ },
+ "C angle 18 R900 start -178 off 101": {
+  "can": {
+   "panel": [
+    -27,
+    42
+   ],
+   "room face": [
+    -25,
+    45
+   ],
+   "far face": [
+    -2,
+    69
+   ],
+   "far trim": [
+    3,
+    74
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    30
+   ],
+   "room face": [
+    -16,
+    33
+   ],
+   "far face": [
+    7,
+    56
+   ],
+   "far trim": [
+    12,
+    61
+   ]
+  },
+  "all": {
+   "panel": [
+    -27,
+    42
+   ],
+   "room face": [
+    -25,
+    45
+   ],
+   "far face": [
+    -2,
+    69
+   ],
+   "far trim": [
+    3,
+    74
+   ]
+  },
+  "finished": {
+   "panel": 137,
+   "room face": 137,
+   "far face": 139,
+   "far trim": 139
+  },
+  "finished_can": {
+   "panel": 137,
+   "room face": 137,
+   "far face": 139,
+   "far trim": 139
+  },
+  "finished_85": {
+   "panel": 117,
+   "room face": 117,
+   "far face": 118,
+   "far trim": 118
+  },
+  "edges": {
+   "panel": [
+    -61,
+    76
+   ],
+   "room face": [
+    -59,
+    79
+   ],
+   "far face": [
+    -36,
+    103
+   ],
+   "far trim": [
+    -31,
+    108
+   ]
+  },
+  "rough": [
+   -81,
+   125
+  ],
+  "rough_w": 206,
+  "leg": 967,
+  "xc": 980
+ },
+ "C angle 24 R900 start -266 off 176": {
+  "can": {
+   "panel": [
+    -13,
+    57
+   ],
+   "room face": [
+    -9,
+    62
+   ],
+   "far face": [
+    26,
+    99
+   ],
+   "far trim": [
+    33,
+    107
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -5,
+    45
+   ],
+   "room face": [
+    -1,
+    49
+   ],
+   "far face": [
+    35,
+    86
+   ],
+   "far trim": [
+    42,
+    94
+   ]
+  },
+  "all": {
+   "panel": [
+    -13,
+    57
+   ],
+   "room face": [
+    -9,
+    62
+   ],
+   "far face": [
+    26,
+    99
+   ],
+   "far trim": [
+    33,
+    107
+   ]
+  },
+  "finished": {
+   "panel": 138,
+   "room face": 139,
+   "far face": 142,
+   "far trim": 142
+  },
+  "finished_can": {
+   "panel": 138,
+   "room face": 139,
+   "far face": 142,
+   "far trim": 142
+  },
+  "finished_85": {
+   "panel": 118,
+   "room face": 118,
+   "far face": 119,
+   "far trim": 120
+  },
+  "edges": {
+   "panel": [
+    -47,
+    91
+   ],
+   "room face": [
+    -43,
+    96
+   ],
+   "far face": [
+    -8,
+    133
+   ],
+   "far trim": [
+    -1,
+    141
+   ]
+  },
+  "rough": [
+   -65,
+   155
+  ],
+  "rough_w": 220,
+  "leg": 870,
+  "xc": 1005
+ },
+ "C angle 30 R900 start -350 off 268": {
+  "can": {
+   "panel": [
+    8,
+    80
+   ],
+   "room face": [
+    14,
+    87
+   ],
+   "far face": [
+    62,
+    139
+   ],
+   "far trim": [
+    72,
+    149
+   ]
+  },
+  "85ft": {
+   "panel": [
+    16,
+    68
+   ],
+   "room face": [
+    23,
+    74
+   ],
+   "far face": [
+    71,
+    125
+   ],
+   "far trim": [
+    81,
+    135
+   ]
+  },
+  "all": {
+   "panel": [
+    8,
+    80
+   ],
+   "room face": [
+    14,
+    87
+   ],
+   "far face": [
+    62,
+    139
+   ],
+   "far trim": [
+    72,
+    149
+   ]
+  },
+  "finished": {
+   "panel": 140,
+   "room face": 141,
+   "far face": 145,
+   "far trim": 145
+  },
+  "finished_can": {
+   "panel": 140,
+   "room face": 141,
+   "far face": 145,
+   "far trim": 145
+  },
+  "finished_85": {
+   "panel": 119,
+   "room face": 120,
+   "far face": 122,
+   "far trim": 122
+  },
+  "edges": {
+   "panel": [
+    -26,
+    114
+   ],
+   "room face": [
+    -20,
+    121
+   ],
+   "far face": [
+    28,
+    173
+   ],
+   "far trim": [
+    38,
+    183
+   ]
+  },
+  "rough": [
+   -42,
+   195
+  ],
+  "rough_w": 236,
+  "leg": 773,
+  "xc": 1029
+ },
+ "C angle 36 R900 start -429 off 378": {
+  "can": {
+   "panel": [
+    36,
+    111
+   ],
+   "room face": [
+    44,
+    120
+   ],
+   "far face": [
+    105,
+    187
+   ],
+   "far trim": [
+    118,
+    200
+   ]
+  },
+  "85ft": {
+   "panel": [
+    45,
+    98
+   ],
+   "room face": [
+    53,
+    107
+   ],
+   "far face": [
+    115,
+    172
+   ],
+   "far trim": [
+    127,
+    185
+   ]
+  },
+  "all": {
+   "panel": [
+    36,
+    111
+   ],
+   "room face": [
+    44,
+    120
+   ],
+   "far face": [
+    105,
+    187
+   ],
+   "far trim": [
+    118,
+    200
+   ]
+  },
+  "finished": {
+   "panel": 143,
+   "room face": 143,
+   "far face": 149,
+   "far trim": 150
+  },
+  "finished_can": {
+   "panel": 143,
+   "room face": 143,
+   "far face": 149,
+   "far trim": 150
+  },
+  "finished_85": {
+   "panel": 121,
+   "room face": 122,
+   "far face": 125,
+   "far trim": 126
+  },
+  "edges": {
+   "panel": [
+    2,
+    145
+   ],
+   "room face": [
+    10,
+    154
+   ],
+   "far face": [
+    71,
+    221
+   ],
+   "far trim": [
+    84,
+    234
+   ]
+  },
+  "rough": [
+   -12,
+   243
+  ],
+  "rough_w": 254,
+  "leg": 680,
+  "xc": 1052
+ },
+ "C angle 6 R700 start 27 off -2": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -32,
+    37
+   ],
+   "far trim": [
+    -31,
+    38
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -21,
+    19
+   ],
+   "room face": [
+    -21,
+    19
+   ],
+   "far face": [
+    -19,
+    24
+   ],
+   "far trim": [
+    -18,
+    25
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -32,
+    37
+   ],
+   "far trim": [
+    -31,
+    38
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 137,
+   "far trim": 137
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 137,
+   "far trim": 137
+  },
+  "finished_85": {
+   "panel": 108,
+   "room face": 109,
+   "far face": 111,
+   "far trim": 111
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -66,
+    71
+   ],
+   "far trim": [
+    -65,
+    72
+   ]
+  },
+  "rough": [
+   -89,
+   93
+  ],
+  "rough_w": 182,
+  "leg": 983,
+  "xc": 727
+ },
+ "C angle 12 R700 start -46 off 40": {
+  "can": {
+   "panel": [
+    -33,
+    34
+   ],
+   "room face": [
+    -33,
+    35
+   ],
+   "far face": [
+    -25,
+    45
+   ],
+   "far trim": [
+    -22,
+    48
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -25,
+    21
+   ],
+   "room face": [
+    -25,
+    22
+   ],
+   "far face": [
+    -15,
+    33
+   ],
+   "far trim": [
+    -13,
+    36
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    34
+   ],
+   "room face": [
+    -33,
+    35
+   ],
+   "far face": [
+    -25,
+    45
+   ],
+   "far trim": [
+    -22,
+    48
+   ]
+  },
+  "finished": {
+   "panel": 135,
+   "room face": 136,
+   "far face": 138,
+   "far trim": 138
+  },
+  "finished_can": {
+   "panel": 135,
+   "room face": 136,
+   "far face": 138,
+   "far trim": 138
+  },
+  "finished_85": {
+   "panel": 114,
+   "room face": 115,
+   "far face": 116,
+   "far trim": 117
+  },
+  "edges": {
+   "panel": [
+    -67,
+    68
+   ],
+   "room face": [
+    -67,
+    69
+   ],
+   "far face": [
+    -59,
+    79
+   ],
+   "far trim": [
+    -56,
+    82
+   ]
+  },
+  "rough": [
+   -89,
+   101
+  ],
+  "rough_w": 190,
+  "leg": 907,
+  "xc": 754
+ },
+ "C angle 18 R700 start -116 off 90": {
+  "can": {
+   "panel": [
+    -32,
+    38
+   ],
+   "room face": [
+    -30,
+    40
+   ],
+   "far face": [
+    -11,
+    60
+   ],
+   "far trim": [
+    -6,
+    65
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -24,
+    26
+   ],
+   "room face": [
+    -23,
+    28
+   ],
+   "far face": [
+    -4,
+    48
+   ],
+   "far trim": [
+    1,
+    53
+   ]
+  },
+  "all": {
+   "panel": [
+    -32,
+    38
+   ],
+   "room face": [
+    -30,
+    40
+   ],
+   "far face": [
+    -11,
+    60
+   ],
+   "far trim": [
+    -6,
+    65
+   ]
+  },
+  "finished": {
+   "panel": 138,
+   "room face": 138,
+   "far face": 140,
+   "far trim": 140
+  },
+  "finished_can": {
+   "panel": 138,
+   "room face": 138,
+   "far face": 140,
+   "far trim": 140
+  },
+  "finished_85": {
+   "panel": 119,
+   "room face": 119,
+   "far face": 120,
+   "far trim": 120
+  },
+  "edges": {
+   "panel": [
+    -66,
+    72
+   ],
+   "room face": [
+    -64,
+    74
+   ],
+   "far face": [
+    -45,
+    94
+   ],
+   "far trim": [
+    -40,
+    99
+   ]
+  },
+  "rough": [
+   -86,
+   116
+  ],
+  "rough_w": 202,
+  "leg": 829,
+  "xc": 780
+ },
+ "C angle 24 R700 start -185 off 154": {
+  "can": {
+   "panel": [
+    -24,
+    46
+   ],
+   "room face": [
+    -21,
+    49
+   ],
+   "far face": [
+    9,
+    83
+   ],
+   "far trim": [
+    16,
+    90
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -18,
+    35
+   ],
+   "room face": [
+    -14,
+    38
+   ],
+   "far face": [
+    16,
+    70
+   ],
+   "far trim": [
+    23,
+    77
+   ]
+  },
+  "all": {
+   "panel": [
+    -24,
+    46
+   ],
+   "room face": [
+    -21,
+    49
+   ],
+   "far face": [
+    9,
+    83
+   ],
+   "far trim": [
+    16,
+    90
+   ]
+  },
+  "finished": {
+   "panel": 138,
+   "room face": 138,
+   "far face": 142,
+   "far trim": 142
+  },
+  "finished_can": {
+   "panel": 138,
+   "room face": 138,
+   "far face": 142,
+   "far trim": 142
+  },
+  "finished_85": {
+   "panel": 120,
+   "room face": 120,
+   "far face": 122,
+   "far trim": 122
+  },
+  "edges": {
+   "panel": [
+    -58,
+    80
+   ],
+   "room face": [
+    -55,
+    83
+   ],
+   "far face": [
+    -25,
+    117
+   ],
+   "far trim": [
+    -18,
+    124
+   ]
+  },
+  "rough": [
+   -77,
+   139
+  ],
+  "rough_w": 216,
+  "leg": 751,
+  "xc": 805
+ },
+ "C angle 30 R700 start -250 off 232": {
+  "can": {
+   "panel": [
+    -12,
+    60
+   ],
+   "room face": [
+    -6,
+    66
+   ],
+   "far face": [
+    36,
+    113
+   ],
+   "far trim": [
+    45,
+    123
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -5,
+    48
+   ],
+   "room face": [
+    0,
+    54
+   ],
+   "far face": [
+    43,
+    100
+   ],
+   "far trim": [
+    53,
+    109
+   ]
+  },
+  "all": {
+   "panel": [
+    -12,
+    60
+   ],
+   "room face": [
+    -6,
+    66
+   ],
+   "far face": [
+    36,
+    113
+   ],
+   "far trim": [
+    45,
+    123
+   ]
+  },
+  "finished": {
+   "panel": 139,
+   "room face": 140,
+   "far face": 145,
+   "far trim": 146
+  },
+  "finished_can": {
+   "panel": 139,
+   "room face": 140,
+   "far face": 145,
+   "far trim": 146
+  },
+  "finished_85": {
+   "panel": 122,
+   "room face": 122,
+   "far face": 125,
+   "far trim": 124
+  },
+  "edges": {
+   "panel": [
+    -46,
+    94
+   ],
+   "room face": [
+    -40,
+    100
+   ],
+   "far face": [
+    2,
+    147
+   ],
+   "far trim": [
+    11,
+    157
+   ]
+  },
+  "rough": [
+   -62,
+   169
+  ],
+  "rough_w": 231,
+  "leg": 673,
+  "xc": 829
+ },
+ "C angle 36 R700 start -311 off 322": {
+  "can": {
+   "panel": [
+    6,
+    80
+   ],
+   "room face": [
+    13,
+    87
+   ],
+   "far face": [
+    68,
+    149
+   ],
+   "far trim": [
+    80,
+    162
+   ]
+  },
+  "85ft": {
+   "panel": [
+    13,
+    68
+   ],
+   "room face": [
+    19,
+    75
+   ],
+   "far face": [
+    76,
+    135
+   ],
+   "far trim": [
+    88,
+    148
+   ]
+  },
+  "all": {
+   "panel": [
+    6,
+    80
+   ],
+   "room face": [
+    13,
+    87
+   ],
+   "far face": [
+    68,
+    149
+   ],
+   "far trim": [
+    80,
+    162
+   ]
+  },
+  "finished": {
+   "panel": 141,
+   "room face": 142,
+   "far face": 149,
+   "far trim": 150
+  },
+  "finished_can": {
+   "panel": 141,
+   "room face": 142,
+   "far face": 149,
+   "far trim": 150
+  },
+  "finished_85": {
+   "panel": 123,
+   "room face": 124,
+   "far face": 128,
+   "far trim": 128
+  },
+  "edges": {
+   "panel": [
+    -28,
+    114
+   ],
+   "room face": [
+    -21,
+    121
+   ],
+   "far face": [
+    34,
+    183
+   ],
+   "far trim": [
+    46,
+    196
+   ]
+  },
+  "rough": [
+   -43,
+   205
+  ],
+  "rough_w": 248,
+  "leg": 597,
+  "xc": 852
+ },
+ "C angle 6 R559 start 42 off -2": {
+  "can": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -32,
+    37
+   ],
+   "far trim": [
+    -32,
+    38
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -21,
+    19
+   ],
+   "room face": [
+    -21,
+    19
+   ],
+   "far face": [
+    -20,
+    23
+   ],
+   "far trim": [
+    -18,
+    24
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    33
+   ],
+   "room face": [
+    -33,
+    33
+   ],
+   "far face": [
+    -32,
+    37
+   ],
+   "far trim": [
+    -32,
+    38
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 137,
+   "far trim": 137
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 137,
+   "far trim": 137
+  },
+  "finished_85": {
+   "panel": 108,
+   "room face": 108,
+   "far face": 111,
+   "far trim": 111
+  },
+  "edges": {
+   "panel": [
+    -67,
+    67
+   ],
+   "room face": [
+    -67,
+    67
+   ],
+   "far face": [
+    -66,
+    71
+   ],
+   "far trim": [
+    -66,
+    72
+   ]
+  },
+  "rough": [
+   -89,
+   93
+  ],
+  "rough_w": 182,
+  "leg": 857,
+  "xc": 586
+ },
+ "C angle 12 R559 start -16 off 37": {
+  "can": {
+   "panel": [
+    -33,
+    34
+   ],
+   "room face": [
+    -33,
+    34
+   ],
+   "far face": [
+    -28,
+    43
+   ],
+   "far trim": [
+    -25,
+    46
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -24,
+    21
+   ],
+   "room face": [
+    -25,
+    21
+   ],
+   "far face": [
+    -17,
+    31
+   ],
+   "far trim": [
+    -16,
+    34
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    34
+   ],
+   "room face": [
+    -33,
+    34
+   ],
+   "far face": [
+    -28,
+    43
+   ],
+   "far trim": [
+    -25,
+    46
+   ]
+  },
+  "finished": {
+   "panel": 135,
+   "room face": 135,
+   "far face": 139,
+   "far trim": 139
+  },
+  "finished_can": {
+   "panel": 135,
+   "room face": 135,
+   "far face": 139,
+   "far trim": 139
+  },
+  "finished_85": {
+   "panel": 112,
+   "room face": 114,
+   "far face": 117,
+   "far trim": 118
+  },
+  "edges": {
+   "panel": [
+    -67,
+    68
+   ],
+   "room face": [
+    -67,
+    68
+   ],
+   "far face": [
+    -62,
+    77
+   ],
+   "far trim": [
+    -59,
+    80
+   ]
+  },
+  "rough": [
+   -89,
+   99
+  ],
+  "rough_w": 188,
+  "leg": 795,
+  "xc": 613
+ },
+ "C angle 18 R559 start -73 off 82": {
+  "can": {
+   "panel": [
+    -33,
+    36
+   ],
+   "room face": [
+    -33,
+    37
+   ],
+   "far face": [
+    -18,
+    55
+   ],
+   "far trim": [
+    -13,
+    59
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -27,
+    24
+   ],
+   "room face": [
+    -26,
+    26
+   ],
+   "far face": [
+    -10,
+    43
+   ],
+   "far trim": [
+    -6,
+    47
+   ]
+  },
+  "all": {
+   "panel": [
+    -33,
+    36
+   ],
+   "room face": [
+    -33,
+    37
+   ],
+   "far face": [
+    -18,
+    55
+   ],
+   "far trim": [
+    -13,
+    59
+   ]
+  },
+  "finished": {
+   "panel": 137,
+   "room face": 138,
+   "far face": 140,
+   "far trim": 140
+  },
+  "finished_can": {
+   "panel": 137,
+   "room face": 138,
+   "far face": 140,
+   "far trim": 140
+  },
+  "finished_85": {
+   "panel": 119,
+   "room face": 120,
+   "far face": 121,
+   "far trim": 121
+  },
+  "edges": {
+   "panel": [
+    -67,
+    70
+   ],
+   "room face": [
+    -67,
+    71
+   ],
+   "far face": [
+    -52,
+    89
+   ],
+   "far trim": [
+    -47,
+    93
+   ]
+  },
+  "rough": [
+   -89,
+   111
+  ],
+  "rough_w": 199,
+  "leg": 732,
+  "xc": 639
+ },
+ "C angle 24 R559 start -127 off 139": {
+  "can": {
+   "panel": [
+    -30,
+    41
+   ],
+   "room face": [
+    -28,
+    43
+   ],
+   "far face": [
+    -2,
+    72
+   ],
+   "far trim": [
+    4,
+    79
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -25,
+    30
+   ],
+   "room face": [
+    -23,
+    32
+   ],
+   "far face": [
+    3,
+    60
+   ],
+   "far trim": [
+    10,
+    67
+   ]
+  },
+  "all": {
+   "panel": [
+    -30,
+    41
+   ],
+   "room face": [
+    -28,
+    43
+   ],
+   "far face": [
+    -2,
+    72
+   ],
+   "far trim": [
+    4,
+    79
+   ]
+  },
+  "finished": {
+   "panel": 139,
+   "room face": 139,
+   "far face": 142,
+   "far trim": 143
+  },
+  "finished_can": {
+   "panel": 139,
+   "room face": 139,
+   "far face": 142,
+   "far trim": 143
+  },
+  "finished_85": {
+   "panel": 123,
+   "room face": 123,
+   "far face": 125,
+   "far trim": 125
+  },
+  "edges": {
+   "panel": [
+    -64,
+    75
+   ],
+   "room face": [
+    -62,
+    77
+   ],
+   "far face": [
+    -36,
+    106
+   ],
+   "far trim": [
+    -30,
+    113
+   ]
+  },
+  "rough": [
+   -84,
+   128
+  ],
+  "rough_w": 212,
+  "leg": 667,
+  "xc": 664
+ },
+ "C angle 30 R559 start -179 off 206": {
+  "can": {
+   "panel": [
+    -23,
+    48
+   ],
+   "room face": [
+    -19,
+    53
+   ],
+   "far face": [
+    18,
+    95
+   ],
+   "far trim": [
+    27,
+    105
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -19,
+    38
+   ],
+   "room face": [
+    -14,
+    42
+   ],
+   "far face": [
+    23,
+    83
+   ],
+   "far trim": [
+    32,
+    92
+   ]
+  },
+  "all": {
+   "panel": [
+    -23,
+    48
+   ],
+   "room face": [
+    -19,
+    53
+   ],
+   "far face": [
+    18,
+    95
+   ],
+   "far trim": [
+    27,
+    105
+   ]
+  },
+  "finished": {
+   "panel": 139,
+   "room face": 140,
+   "far face": 145,
+   "far trim": 146
+  },
+  "finished_can": {
+   "panel": 139,
+   "room face": 140,
+   "far face": 145,
+   "far trim": 146
+  },
+  "finished_85": {
+   "panel": 125,
+   "room face": 124,
+   "far face": 128,
+   "far trim": 127
+  },
+  "edges": {
+   "panel": [
+    -57,
+    82
+   ],
+   "room face": [
+    -53,
+    87
+   ],
+   "far face": [
+    -16,
+    129
+   ],
+   "far trim": [
+    -7,
+    139
+   ]
+  },
+  "rough": [
+   -75,
+   151
+  ],
+  "rough_w": 226,
+  "leg": 603,
+  "xc": 688
+ },
+ "C angle 36 R559 start -229 off 283": {
+  "can": {
+   "panel": [
+    -12,
+    60
+   ],
+   "room face": [
+    -7,
+    67
+   ],
+   "far face": [
+    42,
+    124
+   ],
+   "far trim": [
+    54,
+    136
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -8,
+    50
+   ],
+   "room face": [
+    -2,
+    56
+   ],
+   "far face": [
+    48,
+    111
+   ],
+   "far trim": [
+    59,
+    122
+   ]
+  },
+  "all": {
+   "panel": [
+    -12,
+    60
+   ],
+   "room face": [
+    -7,
+    67
+   ],
+   "far face": [
+    42,
+    124
+   ],
+   "far trim": [
+    54,
+    136
+   ]
+  },
+  "finished": {
+   "panel": 141,
+   "room face": 142,
+   "far face": 149,
+   "far trim": 150
+  },
+  "finished_can": {
+   "panel": 141,
+   "room face": 142,
+   "far face": 149,
+   "far trim": 150
+  },
+  "finished_85": {
+   "panel": 126,
+   "room face": 126,
+   "far face": 131,
+   "far trim": 131
+  },
+  "edges": {
+   "panel": [
+    -46,
+    94
+   ],
+   "room face": [
+    -41,
+    101
+   ],
+   "far face": [
+    8,
+    158
+   ],
+   "far trim": [
+    20,
+    170
+   ]
+  },
+  "rough": [
+   -63,
+   180
+  ],
+  "rough_w": 243,
+  "leg": 539,
+  "xc": 711
+ },
+ "D one straight track at 5 deg": {
+  "can": {
+   "panel": [
+    -40,
+    26
+   ],
+   "room face": [
+    -38,
+    28
+   ],
+   "far face": [
+    -28,
+    38
+   ],
+   "far trim": [
+    -26,
+    40
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -25,
+    12
+   ],
+   "room face": [
+    -24,
+    13
+   ],
+   "far face": [
+    -13,
+    24
+   ],
+   "far trim": [
+    -12,
+    25
+   ]
+  },
+  "all": {
+   "panel": [
+    -40,
+    26
+   ],
+   "room face": [
+    -38,
+    28
+   ],
+   "far face": [
+    -28,
+    38
+   ],
+   "far trim": [
+    -26,
+    40
+   ]
+  },
+  "finished": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_can": {
+   "panel": 134,
+   "room face": 134,
+   "far face": 134,
+   "far trim": 134
+  },
+  "finished_85": {
+   "panel": 105,
+   "room face": 105,
+   "far face": 105,
+   "far trim": 105
+  },
+  "edges": {
+   "panel": [
+    -74,
+    60
+   ],
+   "room face": [
+    -72,
+    62
+   ],
+   "far face": [
+    -62,
+    72
+   ],
+   "far trim": [
+    -60,
+    74
+   ]
+  },
+  "rough": [
+   -94,
+   94
+  ],
+  "rough_w": 189,
+  "leg": null,
+  "xc": null
+ },
+ "D one straight track at 10 deg": {
+  "can": {
+   "panel": [
+    -47,
+    20
+   ],
+   "room face": [
+    -44,
+    23
+   ],
+   "far face": [
+    -23,
+    44
+   ],
+   "far trim": [
+    -20,
+    47
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -33,
+    5
+   ],
+   "room face": [
+    -29,
+    8
+   ],
+   "far face": [
+    -8,
+    29
+   ],
+   "far trim": [
+    -5,
+    33
+   ]
+  },
+  "all": {
+   "panel": [
+    -47,
+    20
+   ],
+   "room face": [
+    -44,
+    23
+   ],
+   "far face": [
+    -23,
+    44
+   ],
+   "far trim": [
+    -20,
+    47
+   ]
+  },
+  "finished": {
+   "panel": 135,
+   "room face": 135,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_can": {
+   "panel": 135,
+   "room face": 135,
+   "far face": 135,
+   "far trim": 135
+  },
+  "finished_85": {
+   "panel": 106,
+   "room face": 106,
+   "far face": 106,
+   "far trim": 106
+  },
+  "edges": {
+   "panel": [
+    -81,
+    54
+   ],
+   "room face": [
+    -78,
+    57
+   ],
+   "far face": [
+    -57,
+    78
+   ],
+   "far trim": [
+    -54,
+    81
+   ]
+  },
+  "rough": [
+   -100,
+   100
+  ],
+  "rough_w": 200,
+  "leg": null,
+  "xc": null
+ },
+ "D one straight track at 15 deg": {
+  "can": {
+   "panel": [
+    -55,
+    13
+   ],
+   "room face": [
+    -50,
+    18
+   ],
+   "far face": [
+    -18,
+    50
+   ],
+   "far trim": [
+    -13,
+    55
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -40,
+    -2
+   ],
+   "room face": [
+    -35,
+    3
+   ],
+   "far face": [
+    -3,
+    35
+   ],
+   "far trim": [
+    2,
+    40
+   ]
+  },
+  "all": {
+   "panel": [
+    -55,
+    13
+   ],
+   "room face": [
+    -50,
+    18
+   ],
+   "far face": [
+    -18,
+    50
+   ],
+   "far trim": [
+    -13,
+    55
+   ]
+  },
+  "finished": {
+   "panel": 136,
+   "room face": 136,
+   "far face": 136,
+   "far trim": 136
+  },
+  "finished_can": {
+   "panel": 136,
+   "room face": 136,
+   "far face": 136,
+   "far trim": 136
+  },
+  "finished_85": {
+   "panel": 106,
+   "room face": 106,
+   "far face": 106,
+   "far trim": 106
+  },
+  "edges": {
+   "panel": [
+    -89,
+    47
+   ],
+   "room face": [
+    -84,
+    52
+   ],
+   "far face": [
+    -52,
+    84
+   ],
+   "far trim": [
+    -47,
+    89
+   ]
+  },
+  "rough": [
+   -106,
+   106
+  ],
+  "rough_w": 212,
+  "leg": null,
+  "xc": null
+ },
+ "D one straight track at 20 deg": {
+  "can": {
+   "panel": [
+    -64,
+    6
+   ],
+   "room face": [
+    -57,
+    14
+   ],
+   "far face": [
+    -14,
+    57
+   ],
+   "far trim": [
+    -6,
+    64
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -48,
+    -9
+   ],
+   "room face": [
+    -41,
+    -2
+   ],
+   "far face": [
+    2,
+    41
+   ],
+   "far trim": [
+    9,
+    48
+   ]
+  },
+  "all": {
+   "panel": [
+    -64,
+    6
+   ],
+   "room face": [
+    -57,
+    14
+   ],
+   "far face": [
+    -14,
+    57
+   ],
+   "far trim": [
+    -6,
+    64
+   ]
+  },
+  "finished": {
+   "panel": 138,
+   "room face": 138,
+   "far face": 138,
+   "far trim": 138
+  },
+  "finished_can": {
+   "panel": 138,
+   "room face": 138,
+   "far face": 138,
+   "far trim": 138
+  },
+  "finished_85": {
+   "panel": 107,
+   "room face": 107,
+   "far face": 107,
+   "far trim": 107
+  },
+  "edges": {
+   "panel": [
+    -98,
+    40
+   ],
+   "room face": [
+    -91,
+    48
+   ],
+   "far face": [
+    -48,
+    91
+   ],
+   "far trim": [
+    -40,
+    98
+   ]
+  },
+  "rough": [
+   -113,
+   113
+  ],
+  "rough_w": 225,
+  "leg": null,
+  "xc": null
+ },
+ "D one straight track at 30 deg": {
+  "can": {
+   "panel": [
+    -84,
+    -7
+   ],
+   "room face": [
+    -72,
+    4
+   ],
+   "far face": [
+    -4,
+    72
+   ],
+   "far trim": [
+    7,
+    84
+   ]
+  },
+  "85ft": {
+   "panel": [
+    -67,
+    -24
+   ],
+   "room face": [
+    -55,
+    -13
+   ],
+   "far face": [
+    13,
+    55
+   ],
+   "far trim": [
+    24,
+    67
+   ]
+  },
+  "all": {
+   "panel": [
+    -84,
+    -7
+   ],
+   "room face": [
+    -72,
+    4
+   ],
+   "far face": [
+    -4,
+    72
+   ],
+   "far trim": [
+    7,
+    84
+   ]
+  },
+  "finished": {
+   "panel": 144,
+   "room face": 144,
+   "far face": 144,
+   "far trim": 144
+  },
+  "finished_can": {
+   "panel": 144,
+   "room face": 144,
+   "far face": 144,
+   "far trim": 144
+  },
+  "finished_85": {
+   "panel": 111,
+   "room face": 111,
+   "far face": 111,
+   "far trim": 111
+  },
+  "edges": {
+   "panel": [
+    -118,
+    27
+   ],
+   "room face": [
+    -106,
+    38
+   ],
+   "far face": [
+    -38,
+    106
+   ],
+   "far trim": [
+    -27,
+    118
+   ]
+  },
+  "rough": [
+   -128,
+   128
+  ],
+  "rough_w": 256,
+  "leg": null,
+  "xc": null
+ }
+}

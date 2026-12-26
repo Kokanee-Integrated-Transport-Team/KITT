@@ -1,3 +1,4 @@
-// repeats finished runs in a fresh program and compares: a run must not depend on what ran before it
-import fs from 'fs';import {run} from './h.mjs';const L=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(JSON.parse).filter(r=>!/h[23]0/.test(r.id)),n=+process.argv[3]||6,st=Math.floor(L.length/n);let same=0;const T=Date.now();const strip=r=>{const q={...r};for(const k of['ms','pms','pmax','s'])delete q[k];return JSON.stringify(q)};let k=0;
-for(let i=n-1;i>=0;i--){if(Date.now()-T>75e3)break;const a=L[i*st+3%st],b=run(a.id);k++;if(strip(a)===strip(b))same++;else console.log('DIFFERENT',strip(a).slice(0,300),'\n',strip(b).slice(0,300))}console.log(same,'of',k,'identical');
+// repeat.mjs <case ids>: each case alone in a fresh simulator, then again after other cases: must be the same to the last digit
+import {Worker,isMainThread,parentPort,workerData} from 'worker_threads';import os from 'os';os.setPriority(19);const strip=r=>{const q={...r};for(const k of['ms','pms','pmax'])delete q[k];return JSON.stringify(q)};
+if(!isMainThread){const {run}=await import('./h.mjs');parentPort.postMessage(workerData.map(id=>strip(run(id))))}
+else{const ids=process.argv.slice(2),go=l=>new Promise(f=>new Worker(new URL(import.meta.url),{workerData:l}).on('message',f)),A=await Promise.all([go(ids),go([...ids].reverse()),...ids.map(i=>go([i]))]);let ok=0;ids.forEach((id,i)=>{const s=A[0][i]===A[1][ids.length-1-i]&&A[0][i]===A[2+i][0];ok+=s;if(!s)console.log('DIFFERENT',id)});console.log(ok,'of',ids.length,'the same in three different orders')}

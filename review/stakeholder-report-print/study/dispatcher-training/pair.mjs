@@ -1,0 +1,3 @@
+// pair.mjs <ref> <x>: beer cost cell by cell, same cases only, and mean time per beer
+import {load,group,cell} from './score.mjs';const [,,a,b]=process.argv,A=load(a),B=load(b),ids=Object.keys(A).filter(i=>B[i]&&A[i].b.length),GA=group(A,ids),GB=group(B,ids);const m=R=>{const T=R.flatMap(r=>r.b.map(b=>b[2]<0?3600:b[2]));return Math.round(T.reduce((x,y)=>x+y,0)/T.length)};
+for(const c of Object.keys(GA).sort()){const x=cell(GA[c]),y=cell(GB[c]);console.log(c.padEnd(16),'runs',String(x.runs).padStart(3),'| mean',m(GA[c]),'->',m(GB[c]),'| typical',Math.round(x.typ),'->',Math.round(y.typ),'| slow tenth',Math.round(x.slow),'->',Math.round(y.slow),'| held %',(100*x.held).toFixed(0),'->',(100*y.held).toFixed(0),'| cost',(100*y.cost/x.cost).toFixed(0)+' %')}

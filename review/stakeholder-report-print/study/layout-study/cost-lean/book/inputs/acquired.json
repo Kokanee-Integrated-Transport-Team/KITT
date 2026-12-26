@@ -1,0 +1,1278 @@
+{
+ "title": "What is already acquired",
+ "currency": "CAD",
+ "as_of": "2026-12-25",
+ "made_by": "build_acquired.py",
+ "rule": "ACQUIRED only with proof: a paid invoice line or an order confirmation. An approval to buy is not a purchase. Unclear is marked for the host to confirm. No seller was asked and no price was looked up.",
+ "states": {
+  "in_hand": "paid and received",
+  "ordered": "paid or ordered with proof, not delivered on 25 December 2026",
+  "destroyed": "paid, lost in the December fault"
+ },
+ "total_paid": 4921.5,
+ "by_group": {
+  "rolling stock": 1586.65,
+  "track": 841.21,
+  "computer and control": 1978.78,
+  "fridge": 154.98,
+  "tools and consumables": 359.88
+ },
+ "by_state": {
+  "in_hand": 3326.86,
+  "destroyed": 784.25,
+  "ordered": 810.39
+ },
+ "by_use": {
+  "layout": 2842.96,
+  "destroyed": 784.25,
+  "ordered": 810.39,
+  "unclear": 118.27,
+  "superseded": 68.85,
+  "tools": 296.78
+ },
+ "lines": [
+  {
+   "id": "ROLL-1",
+   "item": "Flat cars, 53 ft type",
+   "group": "rolling stock",
+   "paid_cad": 102.94,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "flat car 53 ft",
+     "quantity": 2,
+     "phase_1": 1,
+     "phase_2": 1,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Can cars: BEER-01 (Phase 1), BEER-02 (Phase 2)",
+   "spare": "0",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "ROLL-2",
+   "item": "Flat car, 60 ft type, and one 0.91 m (3 ft) length of flex track",
+   "group": "rolling stock",
+   "paid_cad": 67.18,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "flat car 60 ft",
+     "quantity": 1,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 1
+    },
+    {
+     "what": "flex track, m",
+     "quantity": 0.91,
+     "phase_1": 0.91,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "No train assigned to the car. Track: with TRK-1",
+   "spare": "1 flat car",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "ROLL-3",
+   "item": "Locomotives: 6313, 3176, and the pair 645 with 688",
+   "group": "rolling stock",
+   "paid_cad": 1035.74,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "locomotive",
+     "quantity": 4,
+     "phase_1": 3,
+     "phase_2": 1,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "6313 pulls BEER-01, 645 and 688 pull FREIGHT-01 (Phase 1); 3176 pulls BEER-02 (Phase 2). PASS-01 has no locomotive",
+   "spare": "0",
+   "note": "",
+   "to_confirm": [
+    "6313 was on the track during the fault and has not been tested since"
+   ]
+  },
+  {
+   "id": "ROLL-4",
+   "item": "Box cars, BC Rail",
+   "group": "rolling stock",
+   "paid_cad": 288.45,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "box car",
+     "quantity": 6,
+     "phase_1": 6,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "FREIGHT-01, Phase 1. Phase 2 plans 20 cars, 14 more to buy",
+   "spare": "0",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "ROLL-5",
+   "item": "More rolling stock, and rail cutters",
+   "group": "rolling stock",
+   "paid_cad": 92.34,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "cars, type and number not recorded",
+     "quantity": null,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    },
+    {
+     "what": "rail cutter",
+     "quantity": 1,
+     "phase_1": 1,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Cars: no train assigned",
+   "spare": "not recorded",
+   "note": "",
+   "to_confirm": [
+    "Which cars, and how many"
+   ]
+  },
+  {
+   "id": "TRK-1",
+   "item": "Flex track, 75 ft (22.9 m), and rail joiners",
+   "group": "track",
+   "paid_cad": 267.62,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "flex track, m",
+     "quantity": 22.86,
+     "phase_1": 18.89,
+     "phase_2": 3.97,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "metal rail joiners",
+     "quantity": null,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Test table approximately 10 m, approximately 14 m loose (estimate, not counted). The phase split assumes that the test table is taken apart",
+   "spare": "approximately 4 m beyond Phase 1, if every used piece can be laid again",
+   "note": "At most $10.70 per 0.91 m (3 ft) length paid, tax and joiners included",
+   "to_confirm": [
+    "Count the loose lengths",
+    "Rail code 100 to be read on the table",
+    "Whether any insulated joiners are in hand"
+   ]
+  },
+  {
+   "id": "TRK-2",
+   "item": "2 large turnouts, 2 decoders, rail joiners, feeders, rerailer, figures",
+   "group": "track",
+   "paid_cad": 291.7,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "large turnout",
+     "quantity": 2,
+     "phase_1": 2,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "decoder, LokPilot 5",
+     "quantity": 2,
+     "phase_1": 2,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Turnouts: see the turnout count. Decoders: locomotives 645 and 688",
+   "spare": "rerailer and figures",
+   "note": "",
+   "to_confirm": [
+    "Left or right hand of the 2 loose turnouts"
+   ]
+  },
+  {
+   "id": "TRK-3",
+   "item": "4 large turnouts, 4 occupancy detectors (BD20), 4 buffer stops",
+   "group": "track",
+   "paid_cad": 281.89,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "large turnout",
+     "quantity": 4,
+     "phase_1": 4,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "occupancy detector BD20",
+     "quantity": 4,
+     "phase_1": 4,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "buffer stop",
+     "quantity": 4,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "4 of the 6 turnouts lie on the test table today. Detectors: Phase 1 needs 5 blocks",
+   "spare": "0 turnouts, 0 detectors",
+   "note": "",
+   "to_confirm": [
+    "4 detectors are paid for; an earlier count by the host says 3 in hand",
+    "Model under each turnout: SL-E88 (right) or SL-E89 (left)"
+   ]
+  },
+  {
+   "id": "CMP-1",
+   "item": "First main computer, Raspberry Pi 5 kit",
+   "group": "computer and control",
+   "paid_cad": 621.5,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "destroyed",
+   "use_class": "destroyed",
+   "contents": [
+    {
+     "what": "computer kit",
+     "quantity": 1,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "None. Destroyed in the December fault",
+   "spare": "0",
+   "note": "The solid-state drive, fan, case and 5 V supply from the old set may survive: not checked, not counted",
+   "to_confirm": [
+    "Condition of the drive, the fan and the 5 V supply"
+   ]
+  },
+  {
+   "id": "CMP-2",
+   "item": "First command station (EX-CSB1)",
+   "group": "computer and control",
+   "paid_cad": 162.75,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "destroyed",
+   "use_class": "destroyed",
+   "contents": [
+    {
+     "what": "command station",
+     "quantity": 1,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "None. Destroyed in the December fault",
+   "spare": "0",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "CMP-3",
+   "item": "2 replacement command stations, each with a 15 V 5 A supply",
+   "group": "computer and control",
+   "paid_cad": 407.38,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md F-1: order confirmation, $388.00 plus $19.38 tax, shipping $0.00",
+   "state": "ordered",
+   "use_class": "ordered",
+   "contents": [
+    {
+     "what": "command station",
+     "quantity": 2,
+     "phase_1": 2,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "15 V 5 A supply",
+     "quantity": 2,
+     "phase_1": 2,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Phase 1: one command station, one booster. The report adds a third in Phase 3; the hardware check says that the two reversing sections may need it earlier",
+   "spare": "0",
+   "note": "Due in the first half of January (supplier estimate)",
+   "to_confirm": []
+  },
+  {
+   "id": "CMP-4",
+   "item": "4 USB isolators, 4 USB cables, 1 clock module",
+   "group": "computer and control",
+   "paid_cad": 242.61,
+   "tax_basis": "169.10 USD x 1.4347, BEFORE shipping, duty and tax: final total not on record",
+   "proof": "finances.md F-12: ordered, item list from the host",
+   "state": "ordered",
+   "use_class": "ordered",
+   "contents": [
+    {
+     "what": "USB isolator",
+     "quantity": 4,
+     "phase_1": 4,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "USB-A to Micro-USB cable, 1 m",
+     "quantity": 4,
+     "phase_1": 4,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "clock module DS3231",
+     "quantity": 1,
+     "phase_1": 1,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Isolators in Phase 1: command station, turnout network, hut 0, and the order station or a spare",
+   "spare": "0",
+   "note": "Shares: isolators $200.57, cables $16.93, clock $25.11",
+   "to_confirm": [
+    "Final total with shipping, duty and tax"
+   ]
+  },
+  {
+   "id": "CMP-5",
+   "item": "15 RFID readers (PN532 V3)",
+   "group": "computer and control",
+   "paid_cad": 132.18,
+   "tax_basis": "two 5-packs $88.12 on an order total, third 5-pack $44.06 computed as half of that, not read on an invoice",
+   "proof": "finances.md F-14: order image for 10; the third pack on the word of the host",
+   "state": "ordered",
+   "use_class": "ordered",
+   "contents": [
+    {
+     "what": "RFID reader",
+     "quantity": 15,
+     "phase_1": 5,
+     "phase_2": 5,
+     "phase_3": 5,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "One per block: 5, 10 and 16 blocks after Phases 1, 2 and 3",
+   "spare": "0; 1 short in Phase 3. If the test table stays: 12 go there, 3 are left",
+   "note": "",
+   "to_confirm": [
+    "Amount of the third pack"
+   ]
+  },
+  {
+   "id": "CMP-6",
+   "item": "50 RFID tags, 25 mm (1 in)",
+   "group": "computer and control",
+   "paid_cad": 28.22,
+   "tax_basis": "order total, currency taken as CAD",
+   "proof": "finances.md F-13: order image",
+   "state": "ordered",
+   "use_class": "ordered",
+   "contents": [
+    {
+     "what": "RFID tag",
+     "quantity": 50,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "1 per vehicle: 10 in Phase 1, 26 after Phase 2, 43 after Phase 3",
+   "spare": "7 after Phase 3",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "CMP-7",
+   "item": "8 servos, 16 microswitches, tags, servo controller, wire",
+   "group": "computer and control",
+   "paid_cad": 244.24,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "servo (turnout motor)",
+     "quantity": 8,
+     "phase_1": 6,
+     "phase_2": 2,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "microswitch",
+     "quantity": 16,
+     "phase_1": 12,
+     "phase_2": 4,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    },
+    {
+     "what": "servo controller",
+     "quantity": 1,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 1
+    },
+    {
+     "what": "tags, type not recorded",
+     "quantity": null,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "1 servo and 2 microswitches per turnout: enough for 8 turnouts. The 4 proposed barrier arms of Phase 1 use the same servo and 2 switches each: with them, 2 servos and 4 switches are short in Phase 1",
+   "spare": "Servo controller: spare, bench tool. Tags: probably the older type, no use",
+   "note": "No separate prices on record. The lifts and hatches need approximately 43 more switch contacts; none are left for them. The phase split leaves out the barrier arms",
+   "to_confirm": [
+    "The microswitches must pass a bench test before use at turnouts",
+    "Servo stall current is not published",
+    "Servo controller: probably the Pololu Mini Maestro 12 of the inventory"
+   ]
+  },
+  {
+   "id": "CMP-8",
+   "item": "Infrared beam sensors",
+   "group": "computer and control",
+   "paid_cad": 55.17,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "unclear",
+   "contents": [
+    {
+     "what": "beam sensor pair",
+     "quantity": null,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Unclear. The turnouts need the 38 kHz type, which reads \"occupied\" when a wire breaks",
+   "spare": "all, until the type is read",
+   "note": "",
+   "to_confirm": [
+    "Type and number of the beam sensors"
+   ]
+  },
+  {
+   "id": "CMP-9",
+   "item": "Motor shield (EX-MotorShield8874)",
+   "group": "computer and control",
+   "paid_cad": 56.54,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "superseded",
+   "contents": [
+    {
+     "what": "motor shield",
+     "quantity": 1,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 1
+    }
+   ],
+   "used_where": "None in the present design. One possible source of the extra track output for the reversing sections",
+   "spare": "1",
+   "note": "",
+   "to_confirm": [
+    "Fit on the command station, and condition after the fault"
+   ]
+  },
+  {
+   "id": "CMP-10",
+   "item": "USB cable, computer to command station",
+   "group": "computer and control",
+   "paid_cad": 12.31,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "superseded",
+   "contents": [
+    {
+     "what": "USB-A to USB-C cable",
+     "quantity": 1,
+     "phase_1": 0,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 1
+    }
+   ],
+   "used_where": "None: it carries 5 V, which must not reach the command station behind its isolator",
+   "spare": "1, bench only",
+   "note": "",
+   "to_confirm": [
+    "It lay in the fault path: check before any use"
+   ]
+  },
+  {
+   "id": "CMP-11",
+   "item": "Piano wire for the turnout servos",
+   "group": "computer and control",
+   "paid_cad": 15.88,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "piano wire, lot",
+     "quantity": 1,
+     "phase_1": 1,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Links from servo to turnout, all phases",
+   "spare": "length and diameter not recorded",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "FRG-1",
+   "item": "Fridge controls and hardware",
+   "group": "fridge",
+   "paid_cad": 154.98,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "layout",
+   "contents": [
+    {
+     "what": "controls and hardware, lot",
+     "quantity": 1,
+     "phase_1": 1,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Fridge at A, Phase 1",
+   "spare": "not recorded",
+   "note": "The fridge itself is not bought",
+   "to_confirm": [
+    "What the lot holds"
+   ]
+  },
+  {
+   "id": "TLS-1",
+   "item": "Power cord for the command station",
+   "group": "tools and consumables",
+   "paid_cad": 63.1,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "unclear",
+   "contents": [
+    {
+     "what": "cord or supply",
+     "quantity": 1,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Unclear. The amount suggests the old 12 V supply. The new command stations come with their own 15 V supplies",
+   "spare": "1",
+   "note": "",
+   "to_confirm": [
+    "Read the label: cord or 12 V supply, and its rating"
+   ]
+  },
+  {
+   "id": "TLS-2",
+   "item": "3D printing filament",
+   "group": "tools and consumables",
+   "paid_cad": 151.36,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "filament, lot",
+     "quantity": 1,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Printed parts, all phases",
+   "spare": "quantity left not recorded",
+   "note": "",
+   "to_confirm": [
+    "Spools left"
+   ]
+  },
+  {
+   "id": "TLS-3",
+   "item": "Solder",
+   "group": "tools and consumables",
+   "paid_cad": 55.35,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "solder, lot",
+     "quantity": 1,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "All phases",
+   "spare": "not recorded",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "TLS-4",
+   "item": "Wire, 0.52 mm2 (20 AWG)",
+   "group": "tools and consumables",
+   "paid_cad": 24.62,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "wire, lot",
+     "quantity": 1,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Track feeders, Phase 1 needs approximately 11 pairs. Too thin for the main track cable",
+   "spare": "length not recorded",
+   "note": "",
+   "to_confirm": [
+    "Length left, and the insulation rating"
+   ]
+  },
+  {
+   "id": "TLS-5",
+   "item": "Multimeter",
+   "group": "tools and consumables",
+   "paid_cad": 23.99,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "multimeter",
+     "quantity": 1,
+     "phase_1": 1,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Commissioning",
+   "spare": "0",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "TLS-6",
+   "item": "Wire cutter",
+   "group": "tools and consumables",
+   "paid_cad": 15.67,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "wire cutter",
+     "quantity": 1,
+     "phase_1": 1,
+     "phase_2": 0,
+     "phase_3": 0,
+     "spare_after_phase_3": 0
+    }
+   ],
+   "used_where": "Construction",
+   "spare": "0",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "TLS-7",
+   "item": "Glue",
+   "group": "tools and consumables",
+   "paid_cad": 14.52,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "glue, lot",
+     "quantity": 1,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Construction",
+   "spare": "not recorded",
+   "note": "",
+   "to_confirm": []
+  },
+  {
+   "id": "TLS-8",
+   "item": "Wire connectors",
+   "group": "tools and consumables",
+   "paid_cad": 11.27,
+   "tax_basis": "as invoiced, tax and shipping included",
+   "proof": "finances.md section 4 (paid, from the invoices)",
+   "state": "in_hand",
+   "use_class": "tools",
+   "contents": [
+    {
+     "what": "connectors, lot",
+     "quantity": 1,
+     "phase_1": null,
+     "phase_2": null,
+     "phase_3": null,
+     "spare_after_phase_3": null
+    }
+   ],
+   "used_where": "Unclear: rating for the main track cable not recorded",
+   "spare": "not recorded",
+   "note": "",
+   "to_confirm": [
+    "Type and rating"
+   ]
+  }
+ ],
+ "reconciliation": {
+  "report": 4920.0,
+  "exact": 4921.5,
+  "difference": 1.5,
+  "note": "The five groups printed on the cost page are rounded and add up to $4,925.",
+  "from_paid_to_usable": [
+   {
+    "step": "Destroyed in the fault",
+    "amount": -784.25,
+    "why": "first computer kit $621.50, first command station $162.75"
+   },
+   {
+    "step": "Ordered, not delivered",
+    "amount": -810.39,
+    "why": "command stations $407.38, isolators, cables and clock $242.61, readers $132.18, tags $28.22"
+   },
+   {
+    "step": "Tools and consumables",
+    "amount": -296.78,
+    "why": "filament, solder, wire, meter, cutter, glue, connectors"
+   },
+   {
+    "step": "In hand, no use in the present design",
+    "amount": -68.85,
+    "why": "motor shield $56.54, USB cable $12.31"
+   },
+   {
+    "step": "In hand, use unclear",
+    "amount": -118.27,
+    "why": "beam sensors $55.17, \"power cord\" $63.10"
+   }
+  ],
+  "left_for_the_layout_in_hand": 2842.96,
+  "paid_but_not_in_the_total": [
+   {
+    "what": "Shipping, duty and tax of the US order",
+    "low": 30,
+    "high": 90,
+    "price_class": "ESTIMATE",
+    "how": "5 to 12 % tax on $242.61 ($12 to $29) plus $18 to $61 for shipping and handling"
+   },
+   {
+    "what": "10 control boards for the lifts, reported ordered",
+    "low": 140.0,
+    "high": 280.0,
+    "price_class": "ESTIMATE",
+    "how": "quotation for 5 boards 97.19 USD x 1.4347; low: 10 cost the same as 5; high: twice; shipping not included"
+   }
+  ]
+ },
+ "owned_or_reported_without_a_price": [
+  {
+   "item": "Arduino Mega 2560 with sensor shield (hut 0)",
+   "quantity": "1",
+   "state": "in hand, pin test passed except one pin",
+   "used_where": "Track-power lamp and beer row at hut 0. Not one of the turnout controllers",
+   "price_note": "The records price a new set at $47.75"
+  },
+  {
+   "item": "RFID reader, 125 kHz",
+   "quantity": "1",
+   "state": "in hand",
+   "used_where": "No use: it cannot read the tags that are ordered",
+   "price_note": "probably part of an amount above"
+  },
+  {
+   "item": "Solid-state drive 512 GB, fan, case",
+   "quantity": "1 each",
+   "state": "in hand, not checked since the fault",
+   "used_where": "Replacement computer, Phase 1, only after the check",
+   "price_note": "probably part of the first computer kit"
+  },
+  {
+   "item": "Display, wireless keyboard and mouse, HDMI cable",
+   "quantity": "1 each",
+   "state": "in hand, not checked since the fault",
+   "used_where": "Computer, Phase 1",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "USB hubs, 4 ports",
+   "quantity": "2",
+   "state": "in hand, not checked since the fault",
+   "used_where": "None: Phase 1 needs a hub with its own supply",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "LED kit",
+   "quantity": "1",
+   "state": "in hand, size and colours not recorded",
+   "used_where": "Lamps; unclear whether they fit the signals",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "Test table, 1.2 x 2.4 m (4 x 8 ft)",
+   "quantity": "1",
+   "state": "in hand",
+   "used_where": "Test track",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "Stepper motors NEMA 17",
+   "quantity": "not recorded",
+   "state": "in hand, reported by the lift designer",
+   "used_where": "Fridge, lifts, unloader, hatches: 6 needed in Phase 1",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "Beer order station, hand-wired board with reader and light ring",
+   "quantity": "1",
+   "state": "constructed, works on the bench",
+   "used_where": "Phase 1",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "Lever microswitches, gantry cart, LED strip, 40 mm fan, small filament stock",
+   "quantity": "not recorded",
+   "state": "in hand, reported by the lift designer",
+   "used_where": "Lifts and unloader, Phase 1",
+   "price_note": "not on the expense list"
+  },
+  {
+   "item": "Lift control boards (Rev H), 10 assembled",
+   "quantity": "10",
+   "state": "REPORTED ORDERED by the lift designer; no invoice or amount on record",
+   "used_where": "Fridge, 2 lifts, unloader, 2 hatches in Phase 1: 6, or up to 9 with second boards",
+   "price_note": "quotation for 5: 97.19 USD before shipping; 10 estimated at $140 to $280"
+  }
+ ],
+ "approved_not_bought": [
+  {
+   "item": "Replacement Raspberry Pi 5 with storage board",
+   "quantity": "1 set",
+   "low": 576.97,
+   "high": 576.97,
+   "price_class": "known",
+   "source": "F-2"
+  },
+  {
+   "item": "Turnout controller parts",
+   "quantity": "5 sets and shared parts",
+   "low": 950.54,
+   "high": 950.54,
+   "price_class": "known, partly estimate",
+   "source": "F-3"
+  },
+  {
+   "item": "Occupancy detectors BD20, next 3",
+   "quantity": "3",
+   "low": 71.97,
+   "high": 71.97,
+   "price_class": "known",
+   "source": "decision D-697, unit price from C-1"
+  },
+  {
+   "item": "Wheel resistors and conductive glue",
+   "quantity": "200 and 1",
+   "low": 26.3,
+   "high": 26.3,
+   "price_class": "known, before some shipping",
+   "source": "F-6"
+  },
+  {
+   "item": "Wall lift parts for B",
+   "quantity": "1 set",
+   "low": 156,
+   "high": 205,
+   "price_class": "known, partly estimate",
+   "source": "F-7"
+  },
+  {
+   "item": "Unloader and light towers for B",
+   "quantity": "1 set",
+   "low": 92.3,
+   "high": 92.3,
+   "price_class": "known, \"or more\"",
+   "source": "F-8, as corrected; the lift parts in it are in F-7"
+  },
+  {
+   "item": "RFID bench test lot",
+   "quantity": "1 lot",
+   "low": 45.4,
+   "high": 45.4,
+   "price_class": "known; possibly replaced by the 15 readers and 50 tags",
+   "source": "F-4"
+  },
+  {
+   "item": "Second 12 V supply for huts",
+   "quantity": "1",
+   "low": 27,
+   "high": 27,
+   "price_class": "known; adapter and cord have no price",
+   "source": "F-11"
+  }
+ ],
+ "phase_1_coverage": [
+  {
+   "part": "Turnouts",
+   "acquired": 6,
+   "phase_1_needs": "6 laid, 2 in use",
+   "need_used_for_the_sum": 6,
+   "test_table_uses": 4,
+   "if_table_taken_apart": "All six covered",
+   "if_table_stays": "2 free, 4 short"
+  },
+  {
+   "part": "Flex track, m",
+   "acquired": 23.8,
+   "phase_1_needs": "approximately 17 to 20",
+   "need_used_for_the_sum": 19.8,
+   "test_table_uses": 10,
+   "if_table_taken_apart": "covered, approximately 4 m left",
+   "if_table_stays": "approximately 14 m free, 3 to 6 m short (estimate)"
+  },
+  {
+   "part": "Servos",
+   "acquired": 8,
+   "phase_1_needs": "6 at turnouts",
+   "need_used_for_the_sum": 6,
+   "test_table_uses": 4,
+   "if_table_taken_apart": "covered, 2 left; with 4 barrier arms 2 short",
+   "if_table_stays": "4 free, 2 short; with 4 barrier arms 6 short"
+  },
+  {
+   "part": "Microswitches",
+   "acquired": 16,
+   "phase_1_needs": "12 at turnouts",
+   "need_used_for_the_sum": 12,
+   "test_table_uses": 8,
+   "if_table_taken_apart": "covered, 4 left; with 4 barrier arms 4 short",
+   "if_table_stays": "8 free, 4 short; with 4 barrier arms 12 short"
+  },
+  {
+   "part": "Turnout controllers",
+   "acquired": 0,
+   "phase_1_needs": 6,
+   "need_used_for_the_sum": 6,
+   "test_table_uses": 4,
+   "if_table_taken_apart": "6 short",
+   "if_table_stays": "10 short"
+  },
+  {
+   "part": "Occupancy detectors",
+   "acquired": 4,
+   "phase_1_needs": "5, plus dead sections",
+   "need_used_for_the_sum": 5,
+   "test_table_uses": 6,
+   "if_table_taken_apart": "1 short",
+   "if_table_stays": "7 short"
+  },
+  {
+   "part": "RFID readers (ordered)",
+   "acquired": 15,
+   "phase_1_needs": 5,
+   "need_used_for_the_sum": 5,
+   "test_table_uses": 12,
+   "if_table_taken_apart": "covered, 10 left",
+   "if_table_stays": "3 free, 2 short"
+  },
+  {
+   "part": "Command stations (ordered)",
+   "acquired": 2,
+   "phase_1_needs": 2,
+   "need_used_for_the_sum": 2,
+   "test_table_uses": 2,
+   "if_table_taken_apart": "covered",
+   "if_table_stays": "2 short"
+  },
+  {
+   "part": "USB isolators (ordered)",
+   "acquired": 4,
+   "phase_1_needs": "at least 5",
+   "need_used_for_the_sum": 5,
+   "test_table_uses": 3,
+   "if_table_taken_apart": "1 short",
+   "if_table_stays": "4 short"
+  },
+  {
+   "part": "Hut supplies, 12 V",
+   "acquired": 0,
+   "phase_1_needs": "1 per two huts: 3",
+   "need_used_for_the_sum": 3,
+   "test_table_uses": 2,
+   "if_table_taken_apart": "3 short",
+   "if_table_stays": "5 short"
+  },
+  {
+   "part": "Lift and hatch supplies, 24 V",
+   "acquired": 0,
+   "phase_1_needs": 6,
+   "need_used_for_the_sum": 6,
+   "test_table_uses": 0,
+   "if_table_taken_apart": "6 short",
+   "if_table_stays": "6 short"
+  },
+  {
+   "part": "Main computer",
+   "acquired": 0,
+   "phase_1_needs": 1,
+   "need_used_for_the_sum": 1,
+   "test_table_uses": 1,
+   "if_table_taken_apart": "1 short",
+   "if_table_stays": "2 short, or shared"
+  },
+  {
+   "part": "Fridge",
+   "acquired": 0,
+   "phase_1_needs": 1,
+   "need_used_for_the_sum": 1,
+   "test_table_uses": 0,
+   "if_table_taken_apart": "1 short",
+   "if_table_stays": "1 short"
+  }
+ ],
+ "one_passing_track": {
+  "already_paid_parts": [
+   {
+    "part": "2 turnouts",
+    "state": "2 of 6 in hand",
+    "low": 79.98,
+    "high": 109.9
+   },
+   {
+    "part": "2.1 m (7 ft) of flex track",
+    "state": "in hand",
+    "low": 20.64,
+    "high": 27.51
+   },
+   {
+    "part": "2 servos",
+    "state": "2 of 8 in hand",
+    "low": 8.3,
+    "high": 8.3
+   },
+   {
+    "part": "4 microswitches",
+    "state": "4 of 16 in hand",
+    "low": 6.92,
+    "high": 6.92
+   },
+   {
+    "part": "1 occupancy detector",
+    "state": "1 of 4 in hand",
+    "low": 23.99,
+    "high": 23.99
+   },
+   {
+    "part": "1 RFID reader",
+    "state": "1 of 15 on order",
+    "low": 8.81,
+    "high": 8.81
+   }
+  ],
+  "value_low": 148.64,
+  "value_high": 185.43,
+  "value_basis": "replacement value at the unit prices of the records, before tax, not the amount paid",
+  "turnout_pairs_acquired": 3,
+  "turnout_pairs_free_if_table_stays": 1,
+  "complete_sidings_covered": 0,
+  "why": "No turnout controller has been bought"
+ },
+ "siding_cover_if_table_taken_apart": [
+  {
+   "piece": "Passing track at A",
+   "phase": 1,
+   "turnouts": "yes",
+   "servos": "yes",
+   "microswitches": "yes",
+   "reader": "yes",
+   "controllers": "no"
+  },
+  {
+   "piece": "Double track at C",
+   "phase": 2,
+   "turnouts": "no",
+   "servos": "2 of 2",
+   "microswitches": "4 of 4",
+   "reader": "yes",
+   "controllers": "no"
+  },
+  {
+   "piece": "North office siding",
+   "phase": 3,
+   "turnouts": "no",
+   "servos": "no",
+   "microswitches": "no",
+   "reader": "yes",
+   "controllers": "no"
+  },
+  {
+   "piece": "South office siding",
+   "phase": 3,
+   "turnouts": "no",
+   "servos": "no",
+   "microswitches": "no",
+   "reader": "yes, 1 short overall",
+   "controllers": "no"
+  },
+  {
+   "piece": "Any added siding or leg (Creston, Nelson, S2, TB, TS, CO)",
+   "phase": "2 or 3",
+   "turnouts": "no",
+   "servos": "no",
+   "microswitches": "no",
+   "reader": "no",
+   "controllers": "no"
+  }
+ ],
+ "controller": {
+  "price_one_more_set": 193.69,
+  "of_which_already_in_hand": 7.61,
+  "to_buy_for_the_first_8_turnouts": 186.08
+ },
+ "faults_found": [
+  "Servos and point switches are counted twice. They are inside each controller set ($4.15 + $3.46 = $7.61), and 8 servos and 16 switches are already paid for. For the first 8 turnouts one more set costs $186.08 in place of $193.69, provided that the switches pass their bench test. Count the 8 servos and 16 switches once only: the 4 proposed barrier arms of Phase 1 would use up what is left.",
+  "A USB isolator of $51 is in the shared part of the controller order. The four isolators on order include one for the same place. If it is used there, the shared part falls from $166.78 to $115.78. Phase 1 needs at least 5 isolators in all, so one more may still be needed elsewhere.",
+  "prices.json credits the passing track at A with $109 to $146 of parts already bought. It leaves out 2 servos, 4 switches and 1 detector, all in hand. With them it is $149 to $185.",
+  "The report reuses the test table in Phase 1, the buying list keeps it. Keeping it costs 4 more turnouts and 6 lengths of flex track ($210 to $290), and also 2 readers, controllers, detectors, a second computer or shared use, and command stations. These are not in the total of any layout.",
+  "RFID readers are priced at $8.81 for every siding. 15 are paid for and Phase 2 needs 10, so with the test table taken apart no reader has to be bought before Phase 3 (1 more there).",
+  "Price check from what was paid: the invoice for 4 turnouts, 4 detectors and 4 buffer stops ($281.89) leaves approximately $36 to $43 before tax per turnout (5 or 12 % tax, detectors at $23.99). The assumed range of $39.99 to $54.95 is probably high at its upper end.",
+  "Forgotten in the expenses: the control boards for the lifts (reported ordered, no amount) and the shipping, duty and tax of the US order.",
+  "The expense list has 24 lines and four orders. The note in build_cost.py says 22 lines; its total is right."
+ ],
+ "questions_for_the_host": [
+  "Has the replacement Raspberry Pi been ordered? No record.",
+  "Have the 3 further occupancy detectors been bought? The decision says \"now\", no receipt is on record.",
+  "Occupancy detectors in hand: 3 or 4?",
+  "Were the control boards for the lifts paid for, by whom, and how much?",
+  "Final amount of the US order (isolators, cables, clock) with shipping, duty and tax.",
+  "Amount paid for the third pack of readers.",
+  "Which cars are in \"more rolling stock\", and what is in \"fridge controls and hardware\"?",
+  "Is the \"power cord\" of $63.10 a 12 V supply?",
+  "Left or right hand of the two loose turnouts.",
+  "Does the test table stay after Phase 1 starts? This decides whether 4 turnouts, approximately 10 m (33 ft) of track, 4 servos, 8 switches and 12 readers are free.",
+  "Does the expense list include parts bought by the lift designer (motors, switches, order station)?"
+ ]
+}

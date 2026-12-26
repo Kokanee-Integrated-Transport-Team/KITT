@@ -15,8 +15,8 @@ MAIN=[k for k in PH1+PH2+PH3 if k not in ('WQ','NS','SS')]
 GREEN,RED,BLUE,INK,GR,LINE,WALL='#12863c','#c8102e','#0000dd','#2f3034','#6c6d6f','#b4b6bb','#dfe0e3'
 FONT="D-DIN,Bahnschrift,'Segoe UI',sans-serif"
 def hu(v,n=0): return str(Decimal(str(v)).quantize(Decimal(1).scaleb(-n),ROUND_HALF_UP))
-def usd(v): return f'${int(Decimal(str(v/10)).quantize(Decimal(1),ROUND_HALF_DOWN))*10:,}'   # half down, so that the difference of two layouts equals the price of the piece
-def price(d): return usd(d['price']['value'])
+def buy(d): return f"${d['to_buy']['value']:,} +"   # price in the records, still to buy; + = plus parts without a price yet
+PLUS='+: plus parts without a price yet (boxes, shelf, cables, small parts), see Cost Status.'; SIM='Simulated with 45 s per lift stop'
 def T(x,y,s,fs=18,b=0,c=INK,a='start'): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{600 if b else 400}" fill="{c}" text-anchor="{a}">{s}</text>\n'
 def track(ks,c,w,x=''): return ''.join(f'<path d="{P[k]}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" {x}/>\n' for k in ks)
 def tag(x,y,s,r=12): return f'<rect x="{x-r:.1f}" y="{y-r:.1f}" width="{2*r}" height="{2*r}" rx="3" fill="#fff" stroke="{INK}" stroke-width="1.6"/>'+T(x,y+r*.5,s,r*1.42,1,INK,'middle')
@@ -44,28 +44,28 @@ def p1():
     x,y=X(100),Y(150); g+=f'<path d="M{x} {y+30}H{x+330}M{x+40} {y+30}l22 34H{x+268}l22 -34" fill="none" stroke="{LINE}" stroke-width="3"/>'
     g+=tr(x+62,y+30,9,16,13,'#85878c',INK)+tr(x+120,y+64,1,16,13,BLUE,BLUE)
     g+=T(x,y+4,'Long train passes',17,0,GR)+T(x+174,y+90,'Beer train waits in the siding',17,1,BLUE,'middle')
-    return page('Why does a beer sometimes have to wait?','The beer train shares one track with two long trains. They can pass each other only at a siding.',g,
-        ('Siding: a second track beside the main track, also called a bypass or passing track.','Long trains: freight, 5.1 m (17 ft), and passenger, 4.9 m (16 ft). One runs while the other rests.'))
+    return page('Why does a beer sometimes have to wait?','The beer trains share one track with two long trains. They can pass each other only at a siding.',g,
+        ('Siding: a second track beside the main track, also called a bypass or passing track.','Long trains: freight, 5.1 m (17 ft), and passenger, 4.9 m (16 ft), from Phase 3. Then one runs while the other rests.'))
 def p2():
     g=plan(OX,OY,K,track(MAIN,LINE,3)+track(['WQ','NS','SS'],GREEN,8)+track(['WB'],RED,8))+rooms(*WELL,KIT,OFF)
     g+=tag(X(836),Y(133),'A')+tag(X(594),Y(412),'C')
-    g+=call(735,150,GREEN,['Siding at A','keep, '+price(PC['passing_A'])],'end',(742,151,816,156))
-    g+=call(321,250,GREEN,['North office siding','keep, '+price(PC['north_office'])],'middle',(321,276,321,308))
-    g+=call(321,432,GREEN,['South office siding','keep, '+price(PC['south_office'])],'middle',(321,416,321,374))
-    g+=call(614,372,RED,['Siding at C','leave out, saves '+price(PC['siding_C'])],'start',(553,367,609,367))
-    return page('Which track can be left out?',f'The siding at C: it costs {price(PC["siding_C"])} and does not make the beer measurably faster.',g,
-        ('This holds as planned: one long train rests while the other runs. Only if both always ran would the siding at C help.','Most of each price is two turnouts (track switches) with their controllers. The siding prices are under revision and expected to drop.'))
+    g+=call(735,150,GREEN,['Siding at A','recommended: keep'],'end',(742,151,816,156))
+    g+=call(321,250,GREEN,['North office siding','recommended: keep'],'middle',(321,276,321,308))
+    g+=call(321,432,GREEN,['South office siding','recommended: keep'],'middle',(321,416,321,374))
+    g+=call(614,372,RED,['Siding at C','can be left out'],'start',(553,367,609,367))
+    return page('Which track can be left out?','The siding at C: without it, the beer is not measurably slower.',g,
+        ('This holds as planned: one long train rests while the other runs. Only if both always ran would the siding at C help.','A siding needs two turnouts with controllers. '+SIM+', to be repeated with 30 s. The layout is not chosen yet.'))
 def p3():
     R=sorted((('Siding at A','passing_A'),('North office siding','north_office'),('South office siding','south_office'),('Siding at C','siding_C')),key=lambda r:-PC[r[1]]['longer_s']['value'][0])
-    x0,k,y0=230,4.2,200; o=T(x0,y0-46,'Extra time per beer if this siding is left out',18,0,GR)+T(980,y0-46,'Price',18,0,GR,'end')
+    x0,k,y0=230,4.2,200; o=T(x0,y0-46,'Extra time per beer if this siding is left out',18,0,GR)+T(980,y0-46,'Still to buy, price in the records',18,0,GR,'end')
     for i,(n,q) in enumerate(R):
-        y=y0+i*88; v,lo,hi=PC[q]['longer_s']['value']; o+=T(x0-18,y+7,n,20,1,INK,'end')+T(980,y+7,price(PC[q]),20,0,INK,'end')
+        y=y0+i*88; v,lo,hi=PC[q]['longer_s']['value']; o+=T(x0-18,y+7,n,20,1,INK,'end')+T(980,y+7,buy(PC[q]),20,0,INK,'end')
         if lo<=0<=hi: o+=T(x0+14,y+7,'no measurable difference',20,1,RED)
         else: o+=f'<rect x="{x0}" y="{y-21}" width="{v*k:.1f}" height="42" fill="{GREEN}"/>'+T(x0+v*k+14,y+7,hu(v)+' s',20,1)+T(x0+v*k+66,y+7,f'({hu(lo)} to {hu(hi)} s)',17,0,GR)
     o+=f'<path d="M{x0} {y0-30}V{y0+3*88+30}" stroke="{INK}" stroke-width="1.5"/>'
     v=[PC[q]['longer_s']['value'][0] for _,q in R[:3]]
     return page('What does each siding do for the beer?',f'Three of them save the average beer {hu(min(v))} to {hu(max(v))} s each. The one at C saves nothing measurable.',o,
-        (f'Complete layout (Phase 3). With all four sidings the average beer takes {hu(N["all_places_min"]["value"],1)} min.',f'Average over every combination of loading and unloading places, optional ones included; {N["study"]["beers_per_piece"]["value"]} simulated beers per siding.','In brackets: 95 % range.'))
+        (f'Complete layout (Phase 3). With all four sidings the average beer takes {hu(N["all_places_min"]["value"],1)} min.',f'Average over every combination of loading and unloading places, optional ones included; {N["study"]["beers_per_piece"]["value"]} simulated beers per siding.','In brackets: 95 % range. '+SIM+'.',PLUS))
 def three(i): return i*345,310
 def mini(x,y,w,inner,tags='AB'):
     k=w/833; o=plan(x,y,k,inner,5)
@@ -73,43 +73,43 @@ def mini(x,y,w,inner,tags='AB'):
         if t in tags: o+=tag((a-74)*k+x,(b-120)*k+y,t,10.5)
     return o
 def p4():
-    o=''; H=[('Phase 1','Wellness room',PH1,[],'p1','AB'),('Phase 2','Kitchen added',PH2,PH1,'p2','AB'),('Phase 3','Offices added',PH3,PH1+PH2,'p3','ABD')]; prev=None
+    o=''; H=[('Phase 1','Wellness room',PH1,[],'p1','AB'),('Phase 2','Kitchen added',PH2,PH1,'p2','AB'),('Phase 3','Offices added',PH3,PH1+PH2,'p3','ABD')]
+    M=[hu(LY['p1']['average_min']['value'],1),hu(LY['p2']['average_min']['value'],1),bp('p3_to_B_min')]
     for i,(a,b,new,old,l,t) in enumerate(H):
         x,w=three(i); L=LY[l]; o+=T(x,130,a,21,1)+T(x+78,130,b,18,0,GR)+mini(x,152,w,track(old,LINE,9)+track(new,GREEN,11),t)
-        o+=T(x,384,price(L),34,1)+T(x,409,'in total' if prev is None else f'in total, {usd(int(price(L)[1:].replace(",",""))-prev)} more',18,0,GR); prev=int(price(L)[1:].replace(',',''))
-        m=hu(L['average_min']['value'],1) if i<2 else bp('p3_to_B_min')
-        o+=T(x,468,m+' min',26,1)+T(x,492,'from order to B, average',18,0,GR)+T(x,551,hu(L['never_wait']['value'])+' of 100',26,1)+T(x,575,'beers never wait for a long train',18,0,GR)
-    return page('What does each phase cost, and how fast is the beer?',f'The complete layout costs {price(LY["p3"])} and brings the beer to the wellness room (B) in {bp("p3_to_B_min")} min.',o,
-        ('Green: new in that phase. Times are simulated. Every total includes approximately $4,920 already spent.','Phase 2 is slightly slower because the freight train grows from 1.8 to 5.1 m (6 to 17 ft).',f'Half of the Phase 3 beers go to the offices (D), in {bp("p3_to_D_min")} min, because a loaded train already waits there.'))
+        o+=T(x,410,M[i]+' min',34,1)+T(x,436,'from order to B, average',18,0,GR)+T(x,505,hu(L['never_wait']['value'])+' of 100',26,1)+T(x,530,'beers never wait for a long train',18,0,GR)
+    return page('How fast is the beer in each phase?',f'The average beer delivery time to the wellness room (B) is {M[0]}, {M[1]} and {M[2]} min in Phases 1, 2 and 3.',o,
+        ('Green: new in that phase, shown without the siding at C. '+SIM+'. The layout is not chosen yet.','From Phase 2 the freight train is longer: 5.1 m (17 ft) instead of 1.8 m (6 ft).',f'Phase 3: half of the beers go to the offices (D), in {bp("p3_to_D_min")} min. The {hu(LY["p3"]["never_wait"]["value"])} of 100 counts B and D together; for B alone it is {hu(BP["p3_to_B_never_wait"]["value"])}.'))
 # right part of the plan, enlarged
 def crop(ox,oy,k,x0,y0,w,h,inner,wall=2.6):
     return f'<svg x="{ox}" y="{oy}" width="{w*k:.1f}" height="{h*k:.1f}" viewBox="{x0} {y0} {w} {h}">'+f'<g fill="none" stroke="{WALL}">{re.sub("stroke(-width)?=.[^ >]*","",W).replace("<path",f"<path stroke-width={chr(34)}{wall}{chr(34)}")}</g>{inner}</svg>\n'
 GAP=''.join(f'<path d="M891.4 {y-8}v16" stroke="#fff" stroke-width="13"/><path d="M891.4 {y-9}v18" stroke="{LINE}" stroke-width="3"/>' for y in (386,440))
+def lm(k): v=EX[k]['length_m']['value']; return '1.7 m (5 ft 7 in)' if k=='short_leg' else f'{hu(v,1)} m ({hu(v/.3048)} ft)'   # the short link: same figure as in Turning Trains and Decisions Required
 def p5():
     k,x0,y0,ox,oy=1.28,540,122,90,100; U=lambda x:(x-x0)*k+ox; V=lambda y:(y-y0)*k+oy
     g=crop(ox,oy,k,x0,y0,375,392,track(MAIN,LINE,2.6)+track(['CO','S2','CR','NL'],'#fff',8)+track(['CO','S2','CR','NL'],RED,4.5)+track(['TB'],'#fff',11)+track(['TB'],BLUE,7)+GAP,2)
     g+=T(U(842),V(215),'Wellness',16,0,'#7b7d82','middle')+T(U(842),V(215)+20,'room',16,0,'#7b7d82','middle')+T(U(720),V(420),'Kitchen',16,0,'#7b7d82','middle')
     def c(x,y,col,l,a,to): return f'<path d="M{to[0]:.1f} {to[1]:.1f}L{to[2]:.1f} {to[3]:.1f}" stroke="{col}" stroke-width="1.5"/>'+''.join(T(x,y+22*i,t,19 if i==0 else 17,i==0,col if i==0 else INK,a) for i,t in enumerate(l))
-    g+=c(620,262,BLUE,['Short link, '+price(EX['short_leg']),'Lets long trains go around the wellness','room. Being simulated: see next page.'],'start',(612,262,U(884),V(304)))
-    g+=c(620,412,RED,['Two kitchen sidings, '+price(EX['creston'])+' each','Needed only if beer is loaded or','unloaded in the kitchen.'],'start',(612,406,U(874),V(400)))
-    g+=c(100,205,RED,['Long shortcut, '+price(EX['long_shortcut']),'Same job as the short link. No','measurable gain in Phase 3.'],'start',(U(668),258,U(668),V(304)))
-    g+=c(200,632,RED,['Siding along the kitchen, '+price(EX['south_kitchen']),'Saves 5 s per beer at best.'],'start',(U(668),612,U(668),V(484)))
-    return page('Could more track help?','One short link might, and it is being simulated. The four red pieces are not proposed.',g,('Space for these pieces has not been measured.',))
+    g+=c(620,262,BLUE,['Short link, '+lm('short_leg'),'Lets long trains go around the wellness','room. Being simulated: see next page.'],'start',(612,262,U(884),V(304)))
+    g+=c(620,412,RED,['Two kitchen sidings, '+lm('creston')+' each','Needed only if beer is loaded or','unloaded in the kitchen.'],'start',(612,406,U(874),V(400)))
+    g+=c(100,205,RED,['Long shortcut, '+lm('long_shortcut'),'Same job as the short link. No','measurable gain in Phase 3.'],'start',(U(668),258,U(668),V(304)))
+    g+=c(200,632,RED,['Siding along the kitchen, '+lm('south_kitchen'),'Saves 5 s per beer at best.'],'start',(U(668),612,U(668),V(484)))
+    return page('Could more track help?','One short link might, and it is being simulated. The four red pieces are not proposed.',g,('Each piece needs two turnouts with controllers. Space and price: not known yet.',))
 ROOM='NM NB NA N1 L1 WW WA WQ WX WE E1 CM E2 NW S1 ARRS SM UT'.split(); RND='NM NB NA N1 L3 N2W TB CMB E2 NW S1 ARRS SM UT'.split()
 def p6():
-    a,c=LY['p2'],LY['p2_leg']; f=lambda q:hu(q['never_wait']['value'])+' of 100'; B=BH['both_ways']; v=B['never_wait_phase_2']; leg=price(EX['short_leg'])+' more'; o=''
+    a,c=LY['p2'],LY['p2_leg']; f=lambda q:hu(q['never_wait']['value'])+' of 100'; B=BH['both_ways']; v=B['never_wait_phase_2']; leg='2 more turnouts'; o=''
     C=[('Through the wellness room',track(ROOM,INK,8),'No new track','Trains visit the room on every lap',f(a)),('Around the wellness room',track(RND,BLUE,8),leg,'Trains never visit the room',f(c)),
        ('Both',track(ROOM,INK,8)+track(['L3','N2W','TB'],'#fff',15)+track(['L3','N2W','TB'],BLUE,8),leg,'Trains visit, unless a beer is on order','being simulated' if v is None else hu(v)+' of 100')]
     k=.79
     for i,(t,s,p,q,r) in enumerate(C):
         x,w=three(i); 
         if i==2: o+=f'<rect x="{x-16}" y="100" width="{w+16}" height="535" rx="8" fill="#f1f2fb"/>'
-        o+=T(x,130,t,21,1)+(T(x+56,130,'selected',17,0,BLUE) if i==2 else '')
+        o+=T(x,130,t,21,1)+(T(x+60,130,'being simulated',17,0,BLUE) if i==2 else '')
         o+=crop(x,150,k,540,122,375,372,track(MAIN,LINE,3)+s,3)+tag(x+(836-540)*k,150+(141-122)*k,'A',11)+tag(x+(864-540)*k,150+(215-122)*k,'B',11)
-        if i: o+=T(x+(842-540)*k,150+(352-122)*k,'short link, '+hu(EX['short_leg']['length_m']['value'],1)+' m',17,0,BLUE,'end')+T(x+(842-540)*k,150+(352-122)*k+21,'('+hu(EX['short_leg']['length_ft']['value'])+' ft)',17,0,BLUE,'end')
+        if i: o+=T(x+(842-540)*k,150+(352-122)*k,'short link, '+hu(EX['short_leg']['length_m']['value'],1)+' m',17,0,BLUE,'end')+T(x+(842-540)*k,150+(352-122)*k+21,'(5 ft 7 in)',17,0,BLUE,'end')
         o+=T(x,488,p,26,1)+T(x,516,q,18)+T(x,574,r,26,1)+T(x,600,'beers never wait in Phase 2',18,0,GR)
-    return page('Which way should the long trains go?','Through the wellness room, but around it while a beer is on order'+(', if the simulation confirms it.' if v is None else '.'),o,
-        (f'In Phase 3, {hu(LY["p3"]["never_wait"]["value"])} of 100 beers never wait even without the short link.','If beer also goes to C in Phase 2, always going around makes the average beer slower.'))
+    return page('Which way should the long trains go?','Recommended: through the wellness room, but around it while a beer is on order'+(', if the simulation confirms it.' if v is None else '.'),o,
+        (f'In Phase 3, {hu(LY["p3"]["never_wait"]["value"])} of 100 beers never wait even without the short link.','If beer also goes to C in Phase 2, always going around makes the average beer slower. '+SIM+'.'))
 def table(cols,G,y):
     o=''
     for x,l in cols: o+=''.join(T(x,y+21*i,t,17,0,GR,'end') for i,t in enumerate(l))
@@ -129,25 +129,24 @@ mi=lambda L:hu(L['average_min']['value'],1)+' min'
 nw=lambda L:hu(L['never_wait']['value']); lp=lambda L:hu(L['laps']['value'])
 def p7():
     a,b=LY['p1'],LY['p1_no_passing_A']; d=PC['passing_A']['longer_s']; s=hu((b['average_min']['value']-a['average_min']['value'])*60)
-    sv=int(price(a)[1:].replace(',',''))-int(price(b)[1:].replace(',',''))
-    return page('Phase 1: is the siding at A worth it?',f'Yes: the average beer arrives {s} s sooner and the freight train runs more laps.',table([(500,('Total','price')),(640,('Average time','per beer')),(800,('Beers of 100','that never wait')),(988,('Laps per hour,','freight train'))],[
-        ('',[(('Recommended: with siding at A',price(a),mi(a),nw(a),lp(a)),1),(('Without siding at A',price(b),mi(b),nw(b),lp(b)),0)])],165)
+    return page('Phase 1: is the siding at A worth it?',f'Yes: the average beer arrives {s} s sooner and the freight train runs more laps.',table([(500,('Siding, still to','buy (records)')),(640,('Average time','per beer')),(800,('Beers of 100','that never wait')),(988,('Laps per hour,','freight train'))],[
+        ('',[(('Recommended: with siding at A',buy(PC['passing_A']),mi(a),nw(a),lp(a)),1),(('Without siding at A','none',mi(b),nw(b),lp(b)),0)])],165)
         +''.join(f'<circle cx="5" cy="{430+i*40-6}" r="4" fill="{INK}"/>'+T(24,430+i*40,t,19) for i,t in enumerate((
           'With it, the beer train waits at the fridge and is loaded at once.',f'Without it, the beer train often has to come from elsewhere: loaded after {hu(BP["p1_no_passing_A_loaded_after_s"]["value"])} s, not {hu(BP["p1_loaded_after_s"]["value"])} s.',f'With it, more beers wait behind the freight train, but only {hu(WT["p1"]["value"])} s on average.'))),
-        (f'Leaving it out saves only {usd(sv)} of its {price(PC["passing_A"])}, because part of it is already bought.',f'Simulated, {a["beers"]["value"]} beers per row. A wait counts from {BH["wait_counts_from_s"]["value"]} s.'))
+        ('Already acquired for it: two turnouts, servos, switches, track, a train detector and a tag reader.',PLUS,f'{SIM}, {a["beers"]["value"]} beers per row. A wait counts from {BH["wait_counts_from_s"]["value"]} s.'))
 def p8():
     a,b,c,d=(LY[k] for k in('p2','p2_with_C','p2_leg','p2_shortcut')); v=BH['both_ways']['never_wait_phase_2']; z='being simulated'
     t=BH['both_ways'].get('average_min_phase_2'); l=BH['both_ways'].get('laps_phase_2')
-    return page('Phase 2: is the siding at C worth it?',f'No: it adds {price(PC["siding_C"])}, and the average beer still takes {mi(b)}.',table([(560,('Total','price')),(685,('Average time','per beer')),(825,('Beers of 100','that never wait')),(988,('Laps per hour','in wellness room'))],[
-        ('',[(('Recommended: without siding at C',price(a),mi(a),nw(a),lp(a)),1),(('With siding at C',price(b),mi(b),nw(b),lp(b)),0)]),
-        ('Recommended layout plus one new piece',[(('Short link, around the room only for a beer',price(c),z if t is None else hu(t,1)+' min','' if v is None else hu(v),'' if l is None else hu(l)),0),(('Short link, always around the room',price(c),mi(c),nw(c),lp(c)),0),(('Long shortcut, always around the room',price(d),mi(d),nw(d),lp(d)),0)])],150),
-        ('0 laps: the freight train never enters the wellness room. That is why always going around is not proposed.',f'Simulated, only {a["beers"]["value"]} beers per row: {nw(a)} and {nw(b)} of 100 are the same result.'))
+    return page('Phase 2: is the siding at C worth it?',f'No: with or without it, the average beer takes {mi(b)}.',table([(560,('Added, to buy','(records)')),(685,('Average time','per beer')),(825,('Beers of 100','that never wait')),(988,('Laps per hour','in wellness room'))],[
+        ('',[(('Recommended: without siding at C','none',mi(a),nw(a),lp(a)),1),(('With siding at C',buy(PC['siding_C']),mi(b),nw(b),lp(b)),0)]),
+        ('Recommended layout plus one new piece',[(('Short link, around the room only for a beer','not known yet',z if t is None else hu(t,1)+' min','' if v is None else hu(v),'' if l is None else hu(l)),0),(('Short link, always around the room','not known yet',mi(c),nw(c),lp(c)),0),(('Long shortcut, always around the room','not known yet',mi(d),nw(d),lp(d)),0)])],150),
+        ('0 laps: the freight train never enters the wellness room. That is why always going around is not proposed.',PLUS,f'{SIM}, only {a["beers"]["value"]} beers per row: {nw(a)} and {nw(b)} of 100 are the same result.'))
 def p9():
-    r=lambda n,k,rec:((n,price(LY[k]),bp(k+'_to_B_min')+' min',bp(k+'_to_D_min')+' min',nw(LY[k]),lp(LY[k])),rec)
-    return page('Phase 3: is the siding at C worth it?','As planned, no. It would spare some beers a wait only if both long trains always ran.',table([(425,('Total','price')),(545,('Average','to B')),(660,('Average','to D')),(815,('Beers of 100','that never wait')),(988,('Laps per hour,','both long trains'))],[
+    r=lambda n,k,rec:((n,buy(PC['siding_C']) if 'with_C' in k else 'none',bp(k+'_to_B_min')+' min',bp(k+'_to_D_min')+' min',nw(LY[k]),lp(LY[k])),rec)
+    return page('Phase 3: is the siding at C worth it?','As planned, no. It would spare some beers a wait only if both long trains always ran.',table([(425,('Added, to buy','(records)')),(545,('Average','to B')),(660,('Average','to D')),(815,('Beers of 100','that never wait')),(988,('Laps per hour,','both long trains'))],[
         ('As planned: one long train rests while the other runs',[r('Recommended: without siding at C','p3',1),r('With siding at C','p3_with_C',0)]),
         ('If both long trains always ran',[r('Without siding at C','p3_run',0),r('With siding at C','p3_with_C_run',0)])],150),
-        ('B is in the wellness room, D is at the offices.',f'Simulated, {LY["p3"]["beers"]["value"]} beers per row: {nw(LY["p3"])} and {nw(LY["p3_with_C"])} of 100 are the same result; {nw(LY["p3_run"])} and {nw(LY["p3_with_C_run"])} are not.'))
+        ('B is in the wellness room, D is at the offices. '+PLUS,f'{SIM}, {LY["p3"]["beers"]["value"]} beers per row: {nw(LY["p3"])} and {nw(LY["p3_with_C"])} of 100 are the same result; {nw(LY["p3_run"])} and {nw(LY["p3_with_C_run"])} are not.'))
 def bul(B,x=215):
     y=170; o=''
     for a,b in B:
@@ -161,9 +160,8 @@ def p10():
         ('To be repeated:',f'the project now assumes {BH["stop_now_s"]["value"]} s per stop. Times will be shorter, and the|comparison of the layouts is to be run again.')]))
 def p11():
     q=BH['not_in_times']
-    return page('What is not in these numbers?','Some delays and some purchases are not counted yet; both add to the figures shown.',bul([('Not in the times:',f'slowing down to stop exactly at a lift, {q["stopping_s"]} s per stop, and the safety rules|for the right of way between trains, {q["rules_min"]} min or more per beer.'),
-        ('Not in the prices:','tax, shipping, fridge, wall openings and hatches, 24 V supplies, cork under|the track, rail joiners, signal masts and the electronics for turning trains.'),
-        ('Tolerance:',f'middle estimates. The complete layout could cost {usd(BH["p3_range"]["value"][0])} to {usd(BH["p3_range"]["value"][1])}.'),('Space:','taken from a scaled plan. All track is subject to field measurement.')]))
+    return page('What is not in these numbers?','Some delays are not counted yet, and many parts have no price yet; both add to the figures shown.',bul([('Not in the times:',f'slowing down to stop exactly at a lift, {q["stopping_s"]} s per stop, and the safety rules|for the right of way between trains, {q["rules_min"]} min or more per beer.'),
+        ('Prices:','only prices in the project records are shown, still to buy. Shelves, hatches, boxes, cables and|small parts have none: see Cost Status.'),('Space:','taken from a scaled plan. All track is subject to field measurement.')]))
 def sec(o,t): return f'<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="{FONT}" fill="{INK}"><title>{t}</title>\n<rect width="1000" height="715" fill="#fff"/>\n{o}</svg></section>\n'
 ALL=[p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11]
 for i,f in enumerate(ALL,1):

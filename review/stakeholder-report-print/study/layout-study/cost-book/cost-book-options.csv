@@ -1,0 +1,595 @@
+﻿piece,in the layout as drawn,group,component,quantity,unit,unit price middle,low,middle,high,known price part,estimate part,in the price
+Passing track at A,yes,Track,"Flex track, code 100",1.2,m,11.47,10.81,13.76,15.72,13.76,0,yes
+Passing track at A,yes,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Passing track at A,yes,Track,"Rail joiner, metal",9,each,0.34,1.98,3.04,4.95,0,3.04,yes
+Passing track at A,yes,Track,"Rail joiner, insulated",4,each,0.75,0,3,5,0,3,yes
+Passing track at A,yes,Track,Cork roadbed,2.2,m,2.8,4.2,6.16,9.2,0,6.16,yes
+Passing track at A,yes,Track,"Track glue, pins and gap filler",2.1,m of track,2,2.1,4.2,7.35,0,4.2,yes
+Passing track at A,yes,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",2,each,1,1,2,3.2,0,2,yes
+Passing track at A,yes,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Passing track at A,yes,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Passing track at A,yes,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Passing track at A,yes,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Passing track at A,yes,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Passing track at A,yes,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Passing track at A,yes,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Passing track at A,yes,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+Passing track at A,yes,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Passing track at A,yes,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Passing track at A,yes,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Passing track at A,yes,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Passing track at A,yes,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",2.2,m,7,9.45,15.4,21.85,0,15.4,yes
+Passing track at A,yes,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Passing track at A,yes,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",24,m,1.5,16.8,36,73.92,0,36,yes
+Passing track at A,yes,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",24,m,0.9,10.08,21.6,47.04,0,21.6,yes
+Passing track at A,yes,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Passing track at A,yes,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Passing track at A,yes,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Passing track at A,yes,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Passing track at A,yes,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+Siding at C,yes,Track,"Flex track, code 100",2.1,m,11.47,19.66,24.09,28.82,24.09,0,yes
+Siding at C,yes,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Siding at C,yes,Track,"Rail joiner, metal",11,each,0.34,2.23,3.71,5.85,0,3.71,yes
+Siding at C,yes,Track,"Rail joiner, insulated",4,each,0.75,0,3,5,0,3,yes
+Siding at C,yes,Track,Cork roadbed,3.1,m,2.8,5.8,8.68,12.8,0,8.68,yes
+Siding at C,yes,Track,"Track glue, pins and gap filler",2.9,m of track,2,2.9,5.8,10.15,0,5.8,yes
+Siding at C,yes,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",2,each,1,1,2,4.8,0,2,yes
+Siding at C,yes,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Siding at C,yes,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Siding at C,yes,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Siding at C,yes,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Siding at C,yes,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Siding at C,yes,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Siding at C,yes,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Siding at C,yes,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+Siding at C,yes,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Siding at C,yes,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Siding at C,yes,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Siding at C,yes,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Siding at C,yes,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",3.1,m,7,13.05,21.7,30.4,0,21.7,yes
+Siding at C,yes,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Siding at C,yes,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+Siding at C,yes,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+Siding at C,yes,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Siding at C,yes,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Siding at C,yes,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Siding at C,yes,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Siding at C,yes,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+North office siding,yes,Track,"Flex track, code 100",7.9,m,11.47,73.72,90.61,107.42,90.61,0,yes
+North office siding,yes,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+North office siding,yes,Track,"Rail joiner, metal",24,each,0.34,4.95,8.1,12.6,0,8.1,yes
+North office siding,yes,Track,"Rail joiner, insulated",4,each,0.75,0,3,5,0,3,yes
+North office siding,yes,Track,Cork roadbed,8.6,m,2.8,16.4,24.08,36,0,24.08,yes
+North office siding,yes,Track,"Track glue, pins and gap filler",8.2,m of track,2,8.2,16.4,28.7,0,16.4,yes
+North office siding,yes,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",6,each,1,2.5,6,11.2,0,6,yes
+North office siding,yes,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+North office siding,yes,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+North office siding,yes,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+North office siding,yes,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+North office siding,yes,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+North office siding,yes,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+North office siding,yes,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+North office siding,yes,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+North office siding,yes,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+North office siding,yes,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+North office siding,yes,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+North office siding,yes,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+North office siding,yes,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",8.6,m,7,36.9,60.2,85.5,0,60.2,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",0,m,1.5,0,0,0,0,0,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",50,m,0.9,21,45,98,0,45,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+North office siding,yes,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+North office siding,yes,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+North office siding,yes,"Cables (metres of cable, all estimates)","12 V feed to the offices, 2 x 1.3 mm² (16 AWG)",50,m,2.2,52.5,110,224,0,110,yes
+South office siding,yes,Track,"Flex track, code 100",7.5,m,11.47,70.78,86.03,103.49,86.03,0,yes
+South office siding,yes,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+South office siding,yes,Track,"Rail joiner, metal",23,each,0.34,4.7,7.76,12.6,0,7.76,yes
+South office siding,yes,Track,"Rail joiner, insulated",4,each,0.75,0,3,5,0,3,yes
+South office siding,yes,Track,Cork roadbed,8.3,m,2.8,15.8,23.24,34.8,0,23.24,yes
+South office siding,yes,Track,"Track glue, pins and gap filler",7.9,m of track,2,7.9,15.8,27.65,0,15.8,yes
+South office siding,yes,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",6,each,1,2,6,11.2,0,6,yes
+South office siding,yes,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+South office siding,yes,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+South office siding,yes,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+South office siding,yes,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+South office siding,yes,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+South office siding,yes,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+South office siding,yes,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+South office siding,yes,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+South office siding,yes,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+South office siding,yes,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+South office siding,yes,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+South office siding,yes,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+South office siding,yes,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",8.3,m,7,35.55,58.1,82.65,0,58.1,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",0,m,1.5,0,0,0,0,0,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",50,m,0.9,21,45,98,0,45,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+South office siding,yes,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+South office siding,yes,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+South office siding,yes,"Cables (metres of cable, all estimates)","12 V feed to the offices, 2 x 1.3 mm² (16 AWG)",50,m,2.2,52.5,110,224,0,110,yes
+Creston siding,no,Track,"Flex track, code 100",1.1,m,11.47,9.83,12.62,14.41,12.62,0,yes
+Creston siding,no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Creston siding,no,Track,"Rail joiner, metal",9,each,0.34,1.73,3.04,4.5,0,3.04,yes
+Creston siding,no,Track,"Rail joiner, insulated",8,each,0.75,2,6,10,0,6,yes
+Creston siding,no,Track,Cork roadbed,2.1,m,2.8,4,5.88,8.8,0,5.88,yes
+Creston siding,no,Track,"Track glue, pins and gap filler",2,m of track,2,2,4,7,0,4,yes
+Creston siding,no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",2,each,1,0.5,2,3.2,0,2,yes
+Creston siding,no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Creston siding,no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Creston siding,no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Creston siding,no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Creston siding,no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Creston siding,no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Creston siding,no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Creston siding,no,Detection,Occupancy detector (BD20),2,each,26.49,25.49,52.98,55.98,47.98,5,yes
+Creston siding,no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Creston siding,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Creston siding,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Creston siding,no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Creston siding,no,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",2.1,m,7,9,14.7,20.9,0,14.7,yes
+Creston siding,no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Creston siding,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+Creston siding,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+Creston siding,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Creston siding,no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Creston siding,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Creston siding,no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Creston siding,no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+Nelson siding,no,Track,"Flex track, code 100",1.1,m,11.47,9.83,12.62,14.41,12.62,0,yes
+Nelson siding,no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Nelson siding,no,Track,"Rail joiner, metal",9,each,0.34,1.73,3.04,4.5,0,3.04,yes
+Nelson siding,no,Track,"Rail joiner, insulated",8,each,0.75,2,6,10,0,6,yes
+Nelson siding,no,Track,Cork roadbed,2.1,m,2.8,4,5.88,8.8,0,5.88,yes
+Nelson siding,no,Track,"Track glue, pins and gap filler",2,m of track,2,2,4,7,0,4,yes
+Nelson siding,no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",2,each,1,0.5,2,3.2,0,2,yes
+Nelson siding,no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Nelson siding,no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Nelson siding,no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Nelson siding,no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Nelson siding,no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Nelson siding,no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Nelson siding,no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Nelson siding,no,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,55.98,23.99,2.5,yes
+Nelson siding,no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Nelson siding,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Nelson siding,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Nelson siding,no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Nelson siding,no,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",2.1,m,7,9,14.7,20.9,0,14.7,yes
+Nelson siding,no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Nelson siding,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+Nelson siding,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+Nelson siding,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Nelson siding,no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Nelson siding,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Nelson siding,no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Nelson siding,no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+Kitchen south siding,no,Track,"Flex track, code 100",9.1,m,11.47,85.52,104.38,124.45,104.38,0,yes
+Kitchen south siding,no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Kitchen south siding,no,Track,"Rail joiner, metal",27,each,0.34,5.45,9.11,14.4,0,9.11,yes
+Kitchen south siding,no,Track,"Rail joiner, insulated",8,each,0.75,2,6,10,0,6,yes
+Kitchen south siding,no,Track,Cork roadbed,9.8,m,2.8,18.6,27.44,41.2,0,27.44,yes
+Kitchen south siding,no,Track,"Track glue, pins and gap filler",9.3,m of track,2,9.3,18.6,32.55,0,18.6,yes
+Kitchen south siding,no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",7,each,1,2.5,7,12.8,0,7,yes
+Kitchen south siding,no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Kitchen south siding,no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Kitchen south siding,no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Kitchen south siding,no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Kitchen south siding,no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Kitchen south siding,no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Kitchen south siding,no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Kitchen south siding,no,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+Kitchen south siding,no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Kitchen south siding,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Kitchen south siding,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Kitchen south siding,no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Kitchen south siding,no,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",9.8,m,7,41.85,68.6,97.85,0,68.6,yes
+Kitchen south siding,no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Kitchen south siding,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+Kitchen south siding,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+Kitchen south siding,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Kitchen south siding,no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Kitchen south siding,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Kitchen south siding,no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Kitchen south siding,no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,"Flex track, code 100",7.9,m,11.47,74.71,90.61,108.73,90.61,0,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,"Rail joiner, metal",24,each,0.34,4.95,8.1,13.05,0,8.1,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,"Rail joiner, insulated",8,each,0.75,2,6,10,0,6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,Cork roadbed,8.7,m,2.8,16.6,24.36,36.4,0,24.36,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,"Track glue, pins and gap filler",8.3,m of track,2,8.3,16.6,29.05,0,16.6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",6,each,1,2.5,6,11.2,0,6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+"Long cut-off past the wellness room, on a wider shelf",no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+"Long cut-off past the wellness room, on a wider shelf",no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",8.7,m,7,37.35,60.9,86.45,0,60.9,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+"Long cut-off past the wellness room, on a wider shelf",no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+"Long cut-off past the wellness room, on a wider shelf",no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,"Flex track, code 100",7.9,m,11.47,74.71,90.61,108.73,90.61,0,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,"Rail joiner, metal",24,each,0.34,4.95,8.1,13.05,0,8.1,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,"Rail joiner, insulated",8,each,0.75,2,6,10,0,6,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,Cork roadbed,8.7,m,2.8,16.6,24.36,36.4,0,24.36,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,"Track glue, pins and gap filler",8.3,m of track,2,8.3,16.6,29.05,0,16.6,yes
+"Long cut-off, on a shelf and steel of its own",no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",6,each,1,2.5,6,11.2,0,6,yes
+"Long cut-off, on a shelf and steel of its own",no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+"Long cut-off, on a shelf and steel of its own",no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+"Long cut-off, on a shelf and steel of its own",no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+"Long cut-off, on a shelf and steel of its own",no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+"Long cut-off, on a shelf and steel of its own",no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+"Long cut-off, on a shelf and steel of its own",no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+"Long cut-off, on a shelf and steel of its own",no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+"Long cut-off, on a shelf and steel of its own",no,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+"Long cut-off, on a shelf and steel of its own",no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+"Long cut-off, on a shelf and steel of its own",no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+"Long cut-off, on a shelf and steel of its own",no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+"Long cut-off, on a shelf and steel of its own",no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,"Shelf board 250 mm (10 in) wide with a 100 mm (4 in) edge on both sides, painted",8.7,m,28,157.7,243.6,345.8,0,243.6,yes
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,Two steel carrier rails under the shelf,8.3,m of shelf,65,390.1,539.5,763.6,0,539.5,yes
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,"Support type R, cross rail between two beams, with brace and 4 anchors",4,each,180,360,720,1350,0,720,yes
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,"Anchor in a concrete beam, hole up to 60 mm (2 3/8 in) deep",13,each,0,0,0,0,0,0,yes
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,Shelf piece with plugs and alignment at its end,6,each,18,50,108,210,0,108,yes
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,Clear plastic edge in place of the wooden one,0,m,6,0,0,165,0,0,"no, for looks only"
+"Long cut-off, on a shelf and steel of its own",no,Shelves and supports,Cable duct or clips under the shelf,8.3,m,2.2,8.3,18.26,41.5,0,18.26,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","Track bus, 2 x 2.1 mm² (14 AWG)",9.1,m,3.2,14.08,29.12,57.15,0,29.12,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+"Long cut-off, on a shelf and steel of its own",no,"Cables (metres of cable, all estimates)",Network cable Cat5e with plugs,9.1,m,1,3.84,9.1,20.32,0,9.1,yes
+"Long cut-off, on a shelf and steel of its own",no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+"Long cut-off, on a shelf and steel of its own",no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+Short leg TB beside the wellness room,no,Track,"Flex track, code 100",0.7,m,11.47,6.88,8.03,10.48,8.03,0,yes
+Short leg TB beside the wellness room,no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Short leg TB beside the wellness room,no,Track,"Rail joiner, metal",8,each,0.34,1.73,2.7,4.5,0,2.7,yes
+Short leg TB beside the wellness room,no,Track,"Rail joiner, insulated",8,each,0.75,2,6,10,0,6,yes
+Short leg TB beside the wellness room,no,Track,Cork roadbed,1.8,m,2.8,3.4,5.04,7.6,0,5.04,yes
+Short leg TB beside the wellness room,no,Track,"Track glue, pins and gap filler",1.7,m of track,2,1.7,3.4,5.95,0,3.4,yes
+Short leg TB beside the wellness room,no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",2,each,1,0.5,2,3.2,0,2,yes
+Short leg TB beside the wellness room,no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Short leg TB beside the wellness room,no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Short leg TB beside the wellness room,no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Short leg TB beside the wellness room,no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Short leg TB beside the wellness room,no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Short leg TB beside the wellness room,no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Short leg TB beside the wellness room,no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Short leg TB beside the wellness room,no,Detection,Occupancy detector (BD20),2,each,26.49,25.49,52.98,55.98,47.98,5,yes
+Short leg TB beside the wellness room,no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Short leg TB beside the wellness room,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Short leg TB beside the wellness room,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Short leg TB beside the wellness room,no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Short leg TB beside the wellness room,no,Shelves and supports,"Shelf board 250 mm (10 in) wide with a 100 mm (4 in) edge on both sides, painted",1.8,m,28,32.3,50.4,72.2,0,50.4,yes
+Short leg TB beside the wellness room,no,Shelves and supports,Two steel carrier rails under the shelf,1.7,m of shelf,65,79.9,110.5,156.4,0,110.5,yes
+Short leg TB beside the wellness room,no,Shelves and supports,"Support type R, cross rail between two beams, with brace and 4 anchors",1,each,180,120,180,270,0,180,yes
+Short leg TB beside the wellness room,no,Shelves and supports,"Anchor in a concrete beam, hole up to 60 mm (2 3/8 in) deep",3,each,0,0,0,0,0,0,yes
+Short leg TB beside the wellness room,no,Shelves and supports,Shelf piece with plugs and alignment at its end,2,each,18,10,36,60,0,36,yes
+Short leg TB beside the wellness room,no,Shelves and supports,Clear plastic edge in place of the wooden one,0,m,6,0,0,34,0,0,"no, for looks only"
+Short leg TB beside the wellness room,no,Shelves and supports,Cable duct or clips under the shelf,1.7,m,2.2,1.7,3.74,8.5,0,3.74,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","Track bus, 2 x 2.1 mm² (14 AWG)",1.9,m,3.2,2.86,6.08,11.7,0,6.08,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",34,m,1.5,23.8,51,104.72,0,51,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",34,m,0.9,14.28,30.6,66.64,0,30.6,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Short leg TB beside the wellness room,no,"Cables (metres of cable, all estimates)",Network cable Cat5e with plugs,1.9,m,1,0.78,1.9,4.16,0,1.9,yes
+Short leg TB beside the wellness room,no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Short leg TB beside the wellness room,no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+Short leg TS at the arrival,no,Track,"Flex track, code 100",0.7,m,11.47,5.9,8.03,9.17,8.03,0,yes
+Short leg TS at the arrival,no,Track,"Large turnout, code 100",2,each,46.99,79.98,93.98,109.9,93.98,0,yes
+Short leg TS at the arrival,no,Track,"Rail joiner, metal",8,each,0.34,1.73,2.7,4.05,0,2.7,yes
+Short leg TS at the arrival,no,Track,"Rail joiner, insulated",10,each,0.75,3,7.5,12.5,0,7.5,yes
+Short leg TS at the arrival,no,Track,Cork roadbed,1.7,m,2.8,3.4,4.76,7.2,0,4.76,yes
+Short leg TS at the arrival,no,Track,"Track glue, pins and gap filler",1.7,m of track,2,1.7,3.4,5.95,0,3.4,yes
+Short leg TS at the arrival,no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",2,each,1,0.5,2,3.2,0,2,yes
+Short leg TS at the arrival,no,Turnout control,Turnout controller,2,set,193.69,351.86,387.38,430.02,309.78,77.6,yes
+Short leg TS at the arrival,no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",2,set,35.2,52.6,70.4,99.2,21.8,48.6,yes
+Short leg TS at the arrival,no,Turnout control,"Turnout box, screws only (plastic is in the filament)",2,each,1,1,2,4,0,2,yes
+Short leg TS at the arrival,no,Turnout control,"Clock module with coin cell, switches the street lamps",2,each,25.11,50.22,50.22,50.22,50.22,0,"no, for looks only"
+Short leg TS at the arrival,no,Turnout control,Street lamp,6,each,4,0,24,64,0,24,"no, for looks only"
+Short leg TS at the arrival,no,Signals,"Turnout signal mast, printed, with foot board",6,each,1.5,4.8,9,15,0,9,yes
+Short leg TS at the arrival,no,Signals,"Block light, printed, 6 lights",1,each,1.5,0.8,1.5,2.5,0,1.5,yes
+Short leg TS at the arrival,no,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+Short leg TS at the arrival,no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+Short leg TS at the arrival,no,Track power and command,"Polarity gap, both rails cut and filled",1,each,2,1,2,4,0,2,yes
+Short leg TS at the arrival,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",4,each,3.8,10,15.2,22,0,15.2,yes
+Short leg TS at the arrival,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Short leg TS at the arrival,no,Supplies and protection,"2 A fuse with holder, 12 V feed",2,each,3,4,6,10,0,6,yes
+Short leg TS at the arrival,no,Shelves and supports,"Shelf board 250 mm (10 in) wide with a 100 mm (4 in) edge on both sides, painted",1.7,m,28,32.3,47.6,68.4,0,47.6,yes
+Short leg TS at the arrival,no,Shelves and supports,Two steel carrier rails under the shelf,1.7,m of shelf,65,79.9,110.5,156.4,0,110.5,yes
+Short leg TS at the arrival,no,Shelves and supports,"Support type R, cross rail between two beams, with brace and 4 anchors",1,each,180,120,180,270,0,180,yes
+Short leg TS at the arrival,no,Shelves and supports,"Anchor in a concrete beam, hole up to 60 mm (2 3/8 in) deep",3,each,0,0,0,0,0,0,yes
+Short leg TS at the arrival,no,Shelves and supports,Shelf piece with plugs and alignment at its end,2,each,18,10,36,60,0,36,yes
+Short leg TS at the arrival,no,Shelves and supports,Clear plastic edge in place of the wooden one,0,m,6,0,0,33,0,0,"no, for looks only"
+Short leg TS at the arrival,no,Shelves and supports,Cable duct or clips under the shelf,1.7,m,2.2,1.7,3.74,8.5,0,3.74,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","Track bus, 2 x 2.1 mm² (14 AWG)",1.8,m,3.2,2.86,5.76,11.25,0,5.76,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",6,m,2.2,6.3,13.2,26.88,0,13.2,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",0,m,1.5,0,0,0,0,0,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",50,m,0.9,21,45,98,0,45,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",6,m,1.1,2.94,6.6,14.28,0,6.6,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",7,m,0.5,1.47,3.5,8.82,0,3.5,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)",Network cable Cat5e with plugs,1.8,m,1,0.78,1.8,4,0,1.8,yes
+Short leg TS at the arrival,no,"Printing, tools and site work",Printing filament,1,kg,30,13.2,30,45.6,0,30,yes
+Short leg TS at the arrival,no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",2,set,3,3,6,10,0,6,yes
+Short leg TS at the arrival,no,"Cables (metres of cable, all estimates)","12 V feed to the offices, 2 x 1.3 mm² (16 AWG)",50,m,2.2,52.5,110,224,0,110,yes
+"Whole New track proposal, wider shelf",no,Track,"Flex track, code 100",26,m,11.47,244.77,298.22,356.32,298.22,0,yes
+"Whole New track proposal, wider shelf",no,Track,"Large turnout, code 100",6,each,46.99,239.94,281.94,329.7,281.94,0,yes
+"Whole New track proposal, wider shelf",no,Track,"Rail joiner, metal",76,each,0.34,15.59,25.65,40.95,0,25.65,yes
+"Whole New track proposal, wider shelf",no,Track,"Rail joiner, insulated",24,each,0.75,6,18,30,0,18,yes
+"Whole New track proposal, wider shelf",no,Track,Cork roadbed,28.1,m,2.8,53.4,78.68,117.6,0,78.68,yes
+"Whole New track proposal, wider shelf",no,Track,"Track glue, pins and gap filler",26.7,m of track,2,26.7,53.4,93.45,0,53.4,yes
+"Whole New track proposal, wider shelf",no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",18,each,1,7,18,35.2,0,18,yes
+"Whole New track proposal, wider shelf",no,Turnout control,Turnout controller,6,set,193.69,1055.58,1162.14,1290.06,929.34,232.8,yes
+"Whole New track proposal, wider shelf",no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",6,set,35.2,157.8,211.2,297.6,65.4,145.8,yes
+"Whole New track proposal, wider shelf",no,Turnout control,"Turnout box, screws only (plastic is in the filament)",6,each,1,3,6,12,0,6,yes
+"Whole New track proposal, wider shelf",no,Turnout control,"Clock module with coin cell, switches the street lamps",6,each,25.11,150.66,150.66,150.66,150.66,0,"no, for looks only"
+"Whole New track proposal, wider shelf",no,Turnout control,Street lamp,18,each,4,0,72,192,0,72,"no, for looks only"
+"Whole New track proposal, wider shelf",no,Signals,"Turnout signal mast, printed, with foot board",18,each,1.5,14.4,27,45,0,27,yes
+"Whole New track proposal, wider shelf",no,Signals,"Block light, printed, 6 lights",3,each,1.5,2.4,4.5,7.5,0,4.5,yes
+"Whole New track proposal, wider shelf",no,Detection,Occupancy detector (BD20),3,each,26.49,76.47,79.47,83.97,71.97,7.5,yes
+"Whole New track proposal, wider shelf",no,Detection,Tag reader (PN532),3,each,10.21,28.83,30.63,33.93,26.43,4.2,yes
+"Whole New track proposal, wider shelf",no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",12,each,3.8,30,45.6,66,0,45.6,yes
+"Whole New track proposal, wider shelf",no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",3,each,35.94,98.82,107.82,125.82,80.82,27,yes
+"Whole New track proposal, wider shelf",no,Supplies and protection,"2 A fuse with holder, 12 V feed",6,each,3,12,18,30,0,18,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,"Shelf board 250 mm (10 in) wide with a 100 mm (4 in) edge on both sides, painted",6.2,m,28,112.1,173.6,247,0,173.6,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",21.9,m,7,93.6,153.3,217.55,0,153.3,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,Two steel carrier rails under the shelf,5.9,m of shelf,65,277.3,383.5,542.8,0,383.5,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,"Support type R, cross rail between two beams, with brace and 4 anchors",3,each,180,240,540,810,0,540,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,"Anchor in a concrete beam, hole up to 60 mm (2 3/8 in) deep",10,each,0,0,0,0,0,0,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,Shelf piece with plugs and alignment at its end,4,each,18,40,72,150,0,72,yes
+"Whole New track proposal, wider shelf",no,Shelves and supports,Clear plastic edge in place of the wooden one,0,m,6,0,0,119,0,0,"no, for looks only"
+"Whole New track proposal, wider shelf",no,Shelves and supports,Cable duct or clips under the shelf,5.9,m,2.2,5.9,12.98,29.5,0,12.98,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","Track bus, 2 x 2.1 mm² (14 AWG)",6.5,m,3.2,10.12,20.8,41.4,0,20.8,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",18,m,2.2,18.9,39.6,80.64,0,39.6,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",68,m,1.5,47.6,102,209.44,0,102,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",118,m,0.9,49.56,106.2,231.28,0,106.2,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",18,m,1.1,8.82,19.8,42.84,0,19.8,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",3,m,1.6,2.1,4.8,10.5,0,4.8,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",21,m,0.5,4.41,10.5,26.46,0,10.5,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)",Network cable Cat5e with plugs,6.5,m,1,2.76,6.5,14.72,0,6.5,yes
+"Whole New track proposal, wider shelf",no,"Printing, tools and site work",Printing filament,2.9,kg,30,39.6,87,140.6,0,87,yes
+"Whole New track proposal, wider shelf",no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",6,set,3,9,18,30,0,18,yes
+"Whole New track proposal, wider shelf",no,"Cables (metres of cable, all estimates)","12 V feed to the offices, 2 x 1.3 mm² (16 AWG)",50,m,2.2,52.5,110,224,0,110,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,"Flex track, code 100",26,m,11.47,244.77,298.22,356.32,298.22,0,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,"Large turnout, code 100",6,each,46.99,239.94,281.94,329.7,281.94,0,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,"Rail joiner, metal",76,each,0.34,15.59,25.65,40.95,0,25.65,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,"Rail joiner, insulated",24,each,0.75,6,18,30,0,18,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,Cork roadbed,28.1,m,2.8,53.4,78.68,117.6,0,78.68,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,"Track glue, pins and gap filler",26.7,m of track,2,26.7,53.4,93.45,0,53.4,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track,"Track feeder, pair, 0.52 mm² (20 AWG)",18,each,1,7,18,35.2,0,18,yes
+"Whole New track proposal, own shelf for the cut-off",no,Turnout control,Turnout controller,6,set,193.69,1055.58,1162.14,1290.06,929.34,232.8,yes
+"Whole New track proposal, own shelf for the cut-off",no,Turnout control,"Turnout controller, parts in no order list (relay, fuses, plugs, track signal inputs)",6,set,35.2,157.8,211.2,297.6,65.4,145.8,yes
+"Whole New track proposal, own shelf for the cut-off",no,Turnout control,"Turnout box, screws only (plastic is in the filament)",6,each,1,3,6,12,0,6,yes
+"Whole New track proposal, own shelf for the cut-off",no,Turnout control,"Clock module with coin cell, switches the street lamps",6,each,25.11,150.66,150.66,150.66,150.66,0,"no, for looks only"
+"Whole New track proposal, own shelf for the cut-off",no,Turnout control,Street lamp,18,each,4,0,72,192,0,72,"no, for looks only"
+"Whole New track proposal, own shelf for the cut-off",no,Signals,"Turnout signal mast, printed, with foot board",18,each,1.5,14.4,27,45,0,27,yes
+"Whole New track proposal, own shelf for the cut-off",no,Signals,"Block light, printed, 6 lights",3,each,1.5,2.4,4.5,7.5,0,4.5,yes
+"Whole New track proposal, own shelf for the cut-off",no,Detection,Occupancy detector (BD20),3,each,26.49,76.47,79.47,83.97,71.97,7.5,yes
+"Whole New track proposal, own shelf for the cut-off",no,Detection,Tag reader (PN532),3,each,10.21,28.83,30.63,33.93,26.43,4.2,yes
+"Whole New track proposal, own shelf for the cut-off",no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",12,each,3.8,30,45.6,66,0,45.6,yes
+"Whole New track proposal, own shelf for the cut-off",no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",3,each,35.94,98.82,107.82,125.82,80.82,27,yes
+"Whole New track proposal, own shelf for the cut-off",no,Supplies and protection,"2 A fuse with holder, 12 V feed",6,each,3,12,18,30,0,18,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,"Shelf board 250 mm (10 in) wide with a 100 mm (4 in) edge on both sides, painted",14.9,m,28,269.8,417.2,592.8,0,417.2,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,"Shelf 100 mm (4 in) wider, for a second track beside the first",13.2,m,7,56.7,92.4,131.1,0,92.4,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,Two steel carrier rails under the shelf,14.2,m of shelf,65,667.4,923,1306.4,0,923,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,"Support type R, cross rail between two beams, with brace and 4 anchors",7,each,180,600,1260,2160,0,1260,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,"Anchor in a concrete beam, hole up to 60 mm (2 3/8 in) deep",23,each,0,0,0,0,0,0,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,Shelf piece with plugs and alignment at its end,10,each,18,90,180,360,0,180,yes
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,Clear plastic edge in place of the wooden one,0,m,6,0,0,284,0,0,"no, for looks only"
+"Whole New track proposal, own shelf for the cut-off",no,Shelves and supports,Cable duct or clips under the shelf,14.2,m,2.2,14.2,31.24,71,0,31.24,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","Track bus, 2 x 2.1 mm² (14 AWG)",15.6,m,3.2,24.2,49.92,98.55,0,49.92,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","Detected block wire, 2 x 1.3 mm² (16 AWG)",18,m,2.2,18.9,39.6,80.64,0,39.6,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",68,m,1.5,47.6,102,209.44,0,102,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",118,m,0.9,49.56,106.2,231.28,0,106.2,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",18,m,1.1,8.82,19.8,42.84,0,19.8,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",3,m,1.6,2.1,4.8,10.5,0,4.8,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",21,m,0.5,4.41,10.5,26.46,0,10.5,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)",Network cable Cat5e with plugs,15.6,m,1,6.6,15.6,35.04,0,15.6,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Printing, tools and site work",Printing filament,2.9,kg,30,39.6,87,140.6,0,87,yes
+"Whole New track proposal, own shelf for the cut-off",no,Turnout control,"Servo link, bracket screws, frog wire and rail bonds",6,set,3,9,18,30,0,18,yes
+"Whole New track proposal, own shelf for the cut-off",no,"Cables (metres of cable, all estimates)","12 V feed to the offices, 2 x 1.3 mm² (16 AWG)",50,m,2.2,52.5,110,224,0,110,yes
+Unloading place C,no,Track,"Rail joiner, insulated",4,each,0.75,2,3,5,0,3,yes
+Unloading place C,no,Track power and command,"Soft start for the rails of a lift section (resistor, bridged after 0.1 s)",1,each,5,2,5,10,0,5,yes
+Unloading place C,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",2,each,3.8,5,7.6,11,0,7.6,yes
+Unloading place C,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Unloading place C,no,Supplies and protection,"2 A fuse with holder, 12 V feed",1,each,3,2,3,5,0,3,yes
+Unloading place C,no,Supplies and protection,"24 V supply, floating, 3.5 to 4.2 A",2,each,71,98,142,210,0,142,yes
+Unloading place C,no,Supplies and protection,"24 V fuse with holder, 1 to 4 A",4,each,5,12,20,32,0,20,yes
+Unloading place C,no,Stops and safety relays,"Emergency stop button, 4 contacts",2,each,32,36,64,110,0,64,yes
+Unloading place C,no,Stops and safety relays,"Push button for reset, home, open and hold",2,each,8,8,16,30,0,16,yes
+Unloading place C,no,Stops and safety relays,"Safety relay module, two channels",2,each,160,180,320,560,0,320,yes
+Unloading place C,no,Stops and safety relays,"Force-guided relay, 6 poles, with socket",2,each,42,54,84,128,0,84,yes
+Unloading place C,no,Stops and safety relays,"Force-guided relay, 4 poles, with socket",15,each,32,300,480,750,0,480,yes
+Unloading place C,no,Barrier arms,"Barrier arm, shields and sign",2,each,5,4,10,18,0,10,yes
+Unloading place C,no,Barrier arms,Barrier arm electronics,2,set,20.42,30.6,40.84,52.84,24.84,16,yes
+Unloading place C,no,Barrier arms,Servo for an arm,2,each,4.15,8.3,8.3,8.3,8.3,0,yes
+Unloading place C,no,Barrier arms,"""Hands out"" lamp, sounder and label",1,set,22,12,22,40,0,22,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Lift place controller,1,each,188.42,166.82,188.42,226.92,121.42,67,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Light beam pair, car position or hatch",5,each,4,12.5,20,35,0,20,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Light beam pair for a can,2,each,7.95,15.9,15.9,15.9,15.9,0,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Light barrier 24 V, with sender test",4,each,60,120,240,480,0,240,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Machine control board (Rev H),2,each,32.09,60.78,64.18,170.92,55.78,8.4,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Modules for one machine board,2,set,32.8,49.6,65.6,171.2,21.6,44,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Machine card, hand-wired",2,each,58.52,76.24,117.04,188.64,17.04,100,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Stepper motor, NEMA 17",2,each,15,12.98,30,48,30,0,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Brake that holds without power, 24 V",1,each,75,40,75,130,0,75,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Position switch, machines and hatches",16,each,1.95,22.24,31.2,31.2,31.2,0,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Wall lift, mechanical parts",1,set,183.45,168,183.45,238.94,163.45,20,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Unloader, mechanical parts",1,set,75.8,63.8,75.8,93.8,48.8,27,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Light strip for the lift towers,1,set,7,4,7,12,0,7,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Floor frame with restraint,1,each,80,40,80,150,0,80,yes
+Unloading place C,no,"Lifts, fridge and unloaders","Shaft or tray guard, clear",2,each,170,180,340,600,0,340,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Catch tray for a falling can,2,each,20,20,40,70,0,40,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","24 V machine feed, 2 x 1.3 mm² (16 AWG) near, 2 x 2.1 mm² (14 AWG) far",30,m,2.2,31.5,66,134.4,0,66,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",15,m,1.5,10.5,22.5,46.2,0,22.5,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",15,m,0.9,6.3,13.5,29.4,0,13.5,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","Stop, reset and motor cable, 2 to 4 x 0.33 mm² (22 AWG)",38,m,1.6,26.6,60.8,127.68,0,60.8,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",75,m,1.1,36.75,82.5,178.5,0,82.5,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",4,m,0.5,0.84,2,5.04,0,2,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)","Brake, magnet and call lamp cable, 2 x 0.52 mm² (20 AWG)",2,m,1.2,1.12,2.4,5.04,0,2.4,yes
+Unloading place C,no,"Cables (metres of cable, all estimates)",Lift cable Cat5e with screw plugs,12.4,m,1,5.22,12.4,27.84,0,12.4,yes
+Unloading place C,no,"Printing, tools and site work",Printing filament,2.9,kg,30,39.6,87,152,0,87,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Cart plate with wheels for a wall lift,1,each,36,25,36,55,0,36,yes
+Unloading place C,no,"Lifts, fridge and unloaders",Box for the machine cards at a lift place,1,each,45,25,45,80,0,45,yes
+Unloading place Nelson,no,Track,"Rail joiner, insulated",4,each,0.75,2,3,5,0,3,yes
+Unloading place Nelson,no,Track power and command,"Soft start for the rails of a lift section (resistor, bridged after 0.1 s)",1,each,5,2,5,10,0,5,yes
+Unloading place Nelson,no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",2,each,3.8,5,7.6,11,0,7.6,yes
+Unloading place Nelson,no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Unloading place Nelson,no,Supplies and protection,"2 A fuse with holder, 12 V feed",1,each,3,2,3,5,0,3,yes
+Unloading place Nelson,no,Supplies and protection,"24 V supply, floating, 3.5 to 4.2 A",2,each,71,98,142,210,0,142,yes
+Unloading place Nelson,no,Supplies and protection,"24 V fuse with holder, 1 to 4 A",4,each,5,12,20,32,0,20,yes
+Unloading place Nelson,no,Stops and safety relays,"Emergency stop button, 4 contacts",2,each,32,36,64,110,0,64,yes
+Unloading place Nelson,no,Stops and safety relays,"Push button for reset, home, open and hold",2,each,8,8,16,30,0,16,yes
+Unloading place Nelson,no,Stops and safety relays,"Safety relay module, two channels",2,each,160,180,320,560,0,320,yes
+Unloading place Nelson,no,Stops and safety relays,"Force-guided relay, 6 poles, with socket",2,each,42,54,84,128,0,84,yes
+Unloading place Nelson,no,Stops and safety relays,"Force-guided relay, 4 poles, with socket",15,each,32,300,480,750,0,480,yes
+Unloading place Nelson,no,Barrier arms,"Barrier arm, shields and sign",2,each,5,4,10,18,0,10,yes
+Unloading place Nelson,no,Barrier arms,Barrier arm electronics,2,set,20.42,30.6,40.84,52.84,24.84,16,yes
+Unloading place Nelson,no,Barrier arms,Servo for an arm,2,each,4.15,8.3,8.3,8.3,8.3,0,yes
+Unloading place Nelson,no,Barrier arms,"""Hands out"" lamp, sounder and label",1,set,22,12,22,40,0,22,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Lift place controller,1,each,188.42,166.82,188.42,226.92,121.42,67,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Light beam pair, car position or hatch",5,each,4,12.5,20,35,0,20,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Light beam pair for a can,2,each,7.95,15.9,15.9,15.9,15.9,0,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Light barrier 24 V, with sender test",4,each,60,120,240,480,0,240,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Machine control board (Rev H),2,each,32.09,60.78,64.18,170.92,55.78,8.4,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Modules for one machine board,2,set,32.8,49.6,65.6,171.2,21.6,44,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Machine card, hand-wired",2,each,58.52,76.24,117.04,188.64,17.04,100,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Stepper motor, NEMA 17",2,each,15,12.98,30,48,30,0,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Brake that holds without power, 24 V",1,each,75,40,75,130,0,75,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Position switch, machines and hatches",16,each,1.95,22.24,31.2,31.2,31.2,0,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Wall lift, mechanical parts",1,set,183.45,168,183.45,238.94,163.45,20,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Unloader, mechanical parts",1,set,75.8,63.8,75.8,93.8,48.8,27,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Light strip for the lift towers,1,set,7,4,7,12,0,7,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Floor frame with restraint,1,each,80,40,80,150,0,80,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders","Shaft or tray guard, clear",2,each,170,180,340,600,0,340,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Catch tray for a falling can,2,each,20,20,40,70,0,40,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","24 V machine feed, 2 x 1.3 mm² (16 AWG) near, 2 x 2.1 mm² (14 AWG) far",30,m,2.2,31.5,66,134.4,0,66,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",15,m,1.5,10.5,22.5,46.2,0,22.5,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",15,m,0.9,6.3,13.5,29.4,0,13.5,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","Stop, reset and motor cable, 2 to 4 x 0.33 mm² (22 AWG)",38,m,1.6,26.6,60.8,127.68,0,60.8,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",75,m,1.1,36.75,82.5,178.5,0,82.5,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",4,m,0.5,0.84,2,5.04,0,2,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)","Brake, magnet and call lamp cable, 2 x 0.52 mm² (20 AWG)",2,m,1.2,1.12,2.4,5.04,0,2.4,yes
+Unloading place Nelson,no,"Cables (metres of cable, all estimates)",Lift cable Cat5e with screw plugs,12.4,m,1,5.22,12.4,27.84,0,12.4,yes
+Unloading place Nelson,no,"Printing, tools and site work",Printing filament,2.9,kg,30,39.6,87,152,0,87,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Cart plate with wheels for a wall lift,1,each,36,25,36,55,0,36,yes
+Unloading place Nelson,no,"Lifts, fridge and unloaders",Box for the machine cards at a lift place,1,each,45,25,45,80,0,45,yes
+Unloading place D,yes,Track,"Rail joiner, insulated",4,each,0.75,2,3,5,0,3,yes
+Unloading place D,yes,Detection,Occupancy detector (BD20),1,each,26.49,25.49,26.49,27.99,23.99,2.5,yes
+Unloading place D,yes,Track power and command,"Soft start for the rails of a lift section (resistor, bridged after 0.1 s)",1,each,5,2,5,10,0,5,yes
+Unloading place D,yes,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",2,each,3.8,5,7.6,11,0,7.6,yes
+Unloading place D,yes,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+Unloading place D,yes,Supplies and protection,"2 A fuse with holder, 12 V feed",1,each,3,2,3,5,0,3,yes
+Unloading place D,yes,Supplies and protection,"24 V supply, floating, 3.5 to 4.2 A",2,each,71,98,142,210,0,142,yes
+Unloading place D,yes,Supplies and protection,"24 V fuse with holder, 1 to 4 A",4,each,5,12,20,32,0,20,yes
+Unloading place D,yes,Stops and safety relays,"Emergency stop button, 4 contacts",2,each,32,36,64,110,0,64,yes
+Unloading place D,yes,Stops and safety relays,"Push button for reset, home, open and hold",2,each,8,8,16,30,0,16,yes
+Unloading place D,yes,Stops and safety relays,"Safety relay module, two channels",2,each,160,180,320,560,0,320,yes
+Unloading place D,yes,Stops and safety relays,"Force-guided relay, 6 poles, with socket",2,each,42,54,84,128,0,84,yes
+Unloading place D,yes,Stops and safety relays,"Force-guided relay, 4 poles, with socket",15,each,32,300,480,750,0,480,yes
+Unloading place D,yes,Barrier arms,"Barrier arm, shields and sign",2,each,5,4,10,18,0,10,yes
+Unloading place D,yes,Barrier arms,Barrier arm electronics,2,set,20.42,30.6,40.84,52.84,24.84,16,yes
+Unloading place D,yes,Barrier arms,Servo for an arm,2,each,4.15,8.3,8.3,8.3,8.3,0,yes
+Unloading place D,yes,Barrier arms,"""Hands out"" lamp, sounder and label",1,set,22,12,22,40,0,22,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Lift place controller,1,each,188.42,166.82,188.42,226.92,121.42,67,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Light beam pair, car position or hatch",5,each,4,12.5,20,35,0,20,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Light beam pair for a can,2,each,7.95,15.9,15.9,15.9,15.9,0,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Light barrier 24 V, with sender test",4,each,60,120,240,480,0,240,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Machine control board (Rev H),2,each,32.09,60.78,64.18,170.92,55.78,8.4,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Modules for one machine board,2,set,32.8,49.6,65.6,171.2,21.6,44,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Machine card, hand-wired",2,each,58.52,76.24,117.04,188.64,17.04,100,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Stepper motor, NEMA 17",2,each,15,12.98,30,48,30,0,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Brake that holds without power, 24 V",1,each,75,40,75,130,0,75,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Position switch, machines and hatches",16,each,1.95,22.24,31.2,31.2,31.2,0,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Wall lift, mechanical parts",1,set,183.45,168,183.45,238.94,163.45,20,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Unloader, mechanical parts",1,set,75.8,63.8,75.8,93.8,48.8,27,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Light strip for the lift towers,1,set,7,4,7,12,0,7,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Floor frame with restraint,1,each,80,40,80,150,0,80,yes
+Unloading place D,yes,"Lifts, fridge and unloaders","Shaft or tray guard, clear",2,each,170,180,340,600,0,340,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Catch tray for a falling can,2,each,20,20,40,70,0,40,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","24 V machine feed, 2 x 1.3 mm² (16 AWG) near, 2 x 2.1 mm² (14 AWG) far",40,m,2.2,42,88,179.2,0,88,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",0,m,1.5,0,0,0,0,0,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",20,m,0.9,8.4,18,39.2,0,18,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","Stop, reset and motor cable, 2 to 4 x 0.33 mm² (22 AWG)",38,m,1.6,26.6,60.8,127.68,0,60.8,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",75,m,1.1,36.75,82.5,178.5,0,82.5,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",4,m,0.5,0.84,2,5.04,0,2,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","Brake, magnet and call lamp cable, 2 x 0.52 mm² (20 AWG)",2,m,1.2,1.12,2.4,5.04,0,2.4,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)",Lift cable Cat5e with screw plugs,16.6,m,1,6.96,16.6,37.12,0,16.6,yes
+Unloading place D,yes,"Printing, tools and site work",Printing filament,2.9,kg,30,39.6,87,152,0,87,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Cart plate with wheels for a wall lift,1,each,36,25,36,55,0,36,yes
+Unloading place D,yes,"Lifts, fridge and unloaders",Box for the machine cards at a lift place,1,each,45,25,45,80,0,45,yes
+Unloading place D,yes,"Cables (metres of cable, all estimates)","12 V feed to the offices, 2 x 1.3 mm² (16 AWG)",20,m,2.2,21,44,89.6,0,44,yes
+"Second loading place at Creston, with fridge and lift",no,Track,"Rail joiner, insulated",4,each,0.75,2,3,5,0,3,yes
+"Second loading place at Creston, with fridge and lift",no,Detection,Tag reader (PN532),1,each,10.21,9.61,10.21,11.31,8.81,1.4,yes
+"Second loading place at Creston, with fridge and lift",no,Track power and command,"Soft start for the rails of a lift section (resistor, bridged after 0.1 s)",1,each,5,2,5,10,0,5,yes
+"Second loading place at Creston, with fridge and lift",no,Track power and command,"DCC tap: two flameproof resistors, small fuse and holder",2,each,3.8,5,7.6,11,0,7.6,yes
+"Second loading place at Creston, with fridge and lift",no,Supplies and protection,"12 V supply 40 W, with mains cord and adapter",1,each,35.94,32.94,35.94,41.94,26.94,9,yes
+"Second loading place at Creston, with fridge and lift",no,Supplies and protection,"2 A fuse with holder, 12 V feed",1,each,3,2,3,5,0,3,yes
+"Second loading place at Creston, with fridge and lift",no,Supplies and protection,"24 V supply, floating, 3.5 to 4.2 A",2,each,71,98,142,210,0,142,yes
+"Second loading place at Creston, with fridge and lift",no,Supplies and protection,"24 V fuse with holder, 1 to 4 A",5,each,5,15,25,40,0,25,yes
+"Second loading place at Creston, with fridge and lift",no,Supplies and protection,GFCI protection (trips on a small leakage current to ground),1,each,36.49,26.99,36.49,45.98,36.49,0,yes
+"Second loading place at Creston, with fridge and lift",no,Supplies and protection,New 120 V receptacle on its own circuit,1,each,450,250,450,900,0,450,yes
+"Second loading place at Creston, with fridge and lift",no,Stops and safety relays,"Emergency stop button, 4 contacts",1,each,32,18,32,55,0,32,yes
+"Second loading place at Creston, with fridge and lift",no,Stops and safety relays,"Push button for reset, home, open and hold",2,each,8,8,16,30,0,16,yes
+"Second loading place at Creston, with fridge and lift",no,Stops and safety relays,"Safety relay module, two channels",2,each,160,180,320,560,0,320,yes
+"Second loading place at Creston, with fridge and lift",no,Stops and safety relays,"Force-guided relay, 6 poles, with socket",2,each,42,54,84,128,0,84,yes
+"Second loading place at Creston, with fridge and lift",no,Stops and safety relays,"Force-guided relay, 4 poles, with socket",8,each,32,160,256,400,0,256,yes
+"Second loading place at Creston, with fridge and lift",no,Barrier arms,"Barrier arm, shields and sign",2,each,5,4,10,18,0,10,yes
+"Second loading place at Creston, with fridge and lift",no,Barrier arms,Barrier arm electronics,2,set,20.42,30.6,40.84,52.84,24.84,16,yes
+"Second loading place at Creston, with fridge and lift",no,Barrier arms,Servo for an arm,2,each,4.15,8.3,8.3,8.3,8.3,0,yes
+"Second loading place at Creston, with fridge and lift",no,Barrier arms,"Hardware timer, 47 s",1,each,10,5,10,18,0,10,yes
+"Second loading place at Creston, with fridge and lift",no,Barrier arms,"""Hands out"" lamp, sounder and label",1,set,22,12,22,40,0,22,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Lift place controller,1,each,188.42,166.82,188.42,226.92,121.42,67,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Light beam pair, car position or hatch",4,each,4,10,16,28,0,16,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Light beam pair for a can,1,each,7.95,7.95,7.95,7.95,7.95,0,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Machine control board (Rev H),2,each,32.09,60.78,64.18,85.46,55.78,8.4,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Modules for one machine board,2,set,32.8,49.6,65.6,85.6,21.6,44,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Machine card, hand-wired",2,each,58.52,76.24,117.04,188.64,17.04,100,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Stepper motor, NEMA 17",2,each,15,12.98,30,48,30,0,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Brake that holds without power, 24 V",2,each,75,80,150,260,0,150,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Position switch, machines and hatches",17,each,1.95,23.63,33.15,33.15,33.15,0,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Small fridge, complete unit",1,each,220,130,220,350,0,220,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Fridge dispenser: box, ramps, barrel with gear, door, fan, sensors",1,set,200,105,200,350,0,200,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Certified relay box for the fridge,1,each,35,0,35,60,0,35,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Loading lift, mechanical parts with lamp strip",1,set,293,190,293,445,0,293,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Floor frame with restraint,1,each,80,40,80,150,0,80,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders","Shaft or tray guard, clear",1,each,170,90,170,300,0,170,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Catch tray for a falling can,2,each,20,20,40,70,0,40,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","24 V machine feed, 2 x 1.3 mm² (16 AWG) near, 2 x 2.1 mm² (14 AWG) far",30,m,2.2,31.5,66,134.4,0,66,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",15,m,1.5,10.5,22.5,46.2,0,22.5,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",15,m,0.9,6.3,13.5,29.4,0,13.5,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","Stop, reset and motor cable, 2 to 4 x 0.33 mm² (22 AWG)",8,m,1.6,5.6,12.8,26.88,0,12.8,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","Sensor and control cable, 2 to 6 x 0.20 mm² (24 AWG)",50,m,1.1,24.5,55,119,0,55,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","Reader cable, shielded, 4 x 0.20 mm² (24 AWG)",1,m,1.6,0.7,1.6,3.5,0,1.6,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","Signal and lamp wire, 0.05 to 0.13 mm² (30 to 26 AWG)",4,m,0.5,0.84,2,5.04,0,2,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)","Brake, magnet and call lamp cable, 2 x 0.52 mm² (20 AWG)",4,m,1.2,2.24,4.8,10.08,0,4.8,yes
+"Second loading place at Creston, with fridge and lift",no,"Cables (metres of cable, all estimates)",Lift cable Cat5e with screw plugs,12.4,m,1,5.22,12.4,27.84,0,12.4,yes
+"Second loading place at Creston, with fridge and lift",no,"Printing, tools and site work",Printing filament,3.5,kg,30,44,105,190,0,105,yes
+"Second loading place at Creston, with fridge and lift",no,"Lifts, fridge and unloaders",Box for the machine cards at a lift place,1,each,45,25,45,80,0,45,yes
+"Loading at Creston in place of A, longer cables only",no,"Cables (metres of cable, all estimates)","24 V machine feed, 2 x 1.3 mm² (16 AWG) near, 2 x 2.1 mm² (14 AWG) far",18,m,2.2,18.9,39.6,80.64,0,39.6,yes
+"Loading at Creston in place of A, longer cables only",no,"Cables (metres of cable, all estimates)","12 V feed, 2 x 0.82 mm² (18 AWG)",9,m,1.5,6.3,13.5,27.72,0,13.5,yes
+"Loading at Creston in place of A, longer cables only",no,"Cables (metres of cable, all estimates)","DCC tap, 2 x 0.33 mm² (22 AWG)",9,m,0.9,3.78,8.1,17.64,0,8.1,yes
+"Loading at Creston in place of A, longer cables only",no,"Cables (metres of cable, all estimates)",Lift cable Cat5e with screw plugs,7.5,m,1,3.12,7.5,16.8,0,7.5,yes

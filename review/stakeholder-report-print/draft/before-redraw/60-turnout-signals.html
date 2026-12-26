@@ -1,0 +1,29 @@
+<section class="page tight">
+<h1>Turnout Signals</h1>
+<p class="lead">Light signals are planned at every turnout. They show personnel, including an operator driving manually, whether a train may proceed, at what speed, and where it must stop.</p>
+<h2>Proposed Signals</h2>
+<table><tr><th>Signal</th><th>Location</th><th>Lights</th><th>Basis</th></tr>
+<tr><td><b>Entry</b></td><td>before the turnout</td><td>two heads, 6 lights</td><td>two possible routes</td></tr>
+<tr><td><b>Main</b></td><td>on the main track</td><td>one head, 3 lights, A plate</td><td>one route; plate denotes an absolute stop</td></tr>
+<tr><td><b>Siding</b></td><td>on the siding</td><td>one low head, 3 lights</td><td>one route, always at slow speed</td></tr></table>
+<p>A typical turnout has 3 signals and 12 lights. A head is a group of three lights. Lights that a signal could never display are omitted.</p>
+<h2>Applicable Rules</h2>
+<p>The signals follow the Canadian Rail Operating Rules (CROR) of Transport Canada, version of January 28, 2025, as a project requirement. Rules used: 405 Clear, 409 Clear to Slow, 411 Clear to Stop, 431 Slow to Clear, 435 Slow to Stop, 438 Take or Leave Siding or Other Track, and 439 Stop.</p>
+<h2>Construction</h2>
+<ul><li><b>Masts.</b> 3D printed: 16 parts per typical turnout, on a print area of approximately 150 x 125 mm (6 x 5 in).</li>
+<li><b>Wiring.</b> All soldering is done at the bench, to avoid soldering on a ladder at the shelf. Conductors run through the hollow mast to one resistor per light in the foot, then to the turnout controller enclosure (hut), without a connector at the mast.</li>
+<li><b>Resistors.</b> 470 ohm preliminary, to limit each light to 4 to 6 mA at 5 V, calculated with typical LED data.</li>
+<li><b>Controller.</b> One Arduino Mega, a programmable controller board, is proposed per hut. The preliminary list uses 56 of its 68 usable input and output pins and leaves 12 spare. Of the pins used, lights take 18: 12 signal, 3 block lights and 3 street lamps. A smaller Arduino Nano with additional chips remains an option.</li></ul>
+<h2>Functional Limits</h2>
+<p>The signals display the decisions of the control system and do not hold a train. Holding trains is a function of the control system, so that it does not depend on a working light.</p>
+<h2>Outstanding Work</h2>
+<ul><li><b>Prototype.</b> Select and measure one LED, print one test housing and construct one mast to confirm the fit.</li>
+<li><b>Cable test.</b> A light conductor shorted to 0 V energizes its light, and this is not detected. The test must show that a damaged cable does not display a false green.</li>
+<li><b>Fuse rating.</b> A 0.5 A fuse is planned for the light supply. A desktop review recommends 0.25 A to protect the 0.05 mm&sup2; (30 AWG) mast conductors; the calculated load is approximately 0.1 A.</li>
+<li><b>Software.</b> Written for three heads on every mast; revision required.</li>
+<li><b>Remaining signals.</b> Signals at the triangle, the wye and any beer sidings are not designed.</li></ul>
+<p class="note">Nothing in this section has been printed, constructed or tested. Dimensions are taken from a 3D model.</p>
+</section>
+<section class="wide" style="height:7.15in"><img src="fig/turnout-signals.svg" alt="The aspects of the entry, main and siding signals, with their CROR rule numbers"></section>
+<section class="wide" style="height:7.15in"><img src="fig/signal-parts.png" alt="The printed parts of the three signal masts and their print layout"></section>
+<section class="wide" style="height:7.15in"><img src="fig/signal-wiring.png" alt="Section through an entry mast with its conductors, the conductor order of the ribbon cable and the pin allocation of the turnout hut"></section>

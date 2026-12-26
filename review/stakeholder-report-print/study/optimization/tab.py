@@ -1,7 +1,13 @@
-"""tab.py <results.jsonl> [text in the id]: one line per set-up and demand. Times in minutes: middle / mean / 90 % / worst"""
+"""tab.py <results.jsonl>[,<more.jsonl>] [text in the id]: one line per set-up and demand. Times in minutes: middle / mean / 90 % / worst. --same: only the mixes and seeds that all set-ups of a phase and demand have"""
 import json,sys,statistics as S
 from collections import OrderedDict
-def load(p,only=''): return [r for r in map(json.loads,open(p,encoding='utf-8')) if only in r['id']]
+def load(p,only=''):
+    R={}
+    for f in p.split(','):
+        for l in open(f,encoding='utf-8'):
+            r=json.loads(l)
+            if only in r['id']: R.setdefault(r['id'],r)
+    return list(R.values())
 def q(v,p): v=sorted(v); return v[min(len(v)-1,max(0,-(-len(v)*p//100)-1))]
 def summ(R):
     """R: runs of one set-up and one demand"""
@@ -21,7 +27,13 @@ def groups(R):
     for r in R: a=r['id'].split('|'); G.setdefault((r['s'],a[1],a[2]),[]).append(r)
     return G
 if __name__=='__main__':
+    if '--same' in sys.argv: sys.argv.remove('--same'); same=1
+    else: same=0
     R=load(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else ''); print('set-up | demand | to | runs beers undel (cannot run, locked) | mid/mean/90/worst min | not held % | longest hold s | beers/h | FR full laps, km/h, stand % | PA | red touch own')
-    for k,g in groups(R).items():
+    if same:   # only mixes and seeds that every set-up of a phase and demand has
+        K={}
+        for r in R: a=r['id'].split('|'); K.setdefault((a[0][:2],a[1],a[2]),{}).setdefault(r['s'],set()).add(tuple(a[3:]))
+        C={k:set.intersection(*v.values()) for k,v in K.items()}; R=[r for r in R for a in [r['id'].split('|')] if tuple(a[3:]) in C[a[0][:2],a[1],a[2]]]
+    for k,g in sorted(groups(R).items(),key=lambda x:(x[0][0][:2],x[0][1],x[0][0])):
         s=summ(g); f=lambda k:'%.1f laps %.1f km %d%%'%(s[k]['full'],s[k]['km'],s[k]['stand']) if k in s else '-'
         print(' | '.join(k),'|',s['runs'],s['beers'],s['undel'],'(%d, %d)'%(s['norun'],s['locked']),'|','%.1f/%.1f/%.1f/%.1f | %.0f | %d'%(s['med'],s['mean'],s['p90'],s['worst'],s['free'],s['lhold']) if s['beers'] else '- | - | -','|','%.1f'%s['perH'] if s['perH'] is not None else '-','|',f('fr'),'|',f('pa'),'|',s['red'],s['touch'],s['own'])

@@ -1,0 +1,184 @@
+<section class="page tight">
+<h1>Beer Delivery Sequence</h1>
+<p class="lead">Ten interlocked steps: each starts only after the condition it depends on is confirmed.</p>
+<table style="font-size:9.4pt;line-height:1.16"><tr><th style="width:4%"></th><th style="width:39%">Step and responsible component</th><th style="width:29%">Confirmation</th><th>Response if not confirmed</th></tr>
+<tr><td><b>1</b></td><td><b>Order.</b> The recipient taps a card at the order station or orders on the screen</td><td>order stored and acknowledged</td><td>red light, order to be repeated</td></tr>
+<tr><td><b>2</b></td><td><b>Pre-run check.</b> R.O.N.A.L.D. (Railway Operations Network for Automated Lager Delivery, the control system) checks track and lifts. An operator starts every run</td><td>all checks passed</td><td>order remains in the queue</td></tr>
+<tr><td><b>3</b></td><td><b>Train at A.</b> The beer train is waiting at A or is driven there</td><td>contactless (RFID) car tag, infrared (IR) beams, stationary</td><td>lift stays down, operator inspects</td></tr>
+<tr><td><b>4</b></td><td><b>Can release.</b> The fridge releases one can onto the loading lift; this may precede step 3</td><td>can switch on the lift</td><td>no automatic retry, operator decides</td></tr>
+<tr><td><b>5</b></td><td><b>Loading.</b> The lift places the can on the car and descends</td><td>can and lift position switches</td><td>train held, track de&#8209;energized</td></tr>
+<tr><td><b>6</b></td><td><b>Travel to B.</b> The command station drives the train</td><td>as step 3, at B</td><td>train stopped at a time limit, operator inspects</td></tr>
+<tr><td><b>7</b></td><td><b>Unloading.</b> The unloader transfers the can to the wall lift</td><td>switches: wall lift at top and empty, then unloader clear</td><td>unloader retains the can, train held</td></tr>
+<tr><td><b>8</b></td><td><b>Lowering.</b> The wall lift lowers the can</td><td>bottom position switch</td><td>stops; must not trap a hand</td></tr>
+<tr><td><b>9</b></td><td><b>Departure.</b> The train returns to A, independently of steps 8 and 10</td><td>as step 3, at A</td><td>as step 6</td></tr>
+<tr><td><b>10</b></td><td><b>Cheers.</b> The recipient takes the can and types TAKEN</td><td>order closed</td><td>next can remains on its train</td></tr></table>
+<h2>Operating Basis</h2>
+<ul><li><b>Locations.</b> A and B are both in the wellness room. From Phase 3, D, near the offices, is also served.</li>
+<li><b>Attendance.</b> During testing and commissioning, an operator attends every run, within reach of an emergency stop. Operation after acceptance is intended to be unattended; an operator starts every run and resets every stop. A call to the operator after a stop is proposed.</li></ul>
+<h2>Outstanding Design Items</h2>
+<ul><li><b>Track power at the unloader.</b> At A, the track is de-energized while the lift occupies the train&rsquo;s path, so a train cannot be driven into it. The same provision is recommended at B. Both are designed on paper.</li>
+<li><b>Falling cans.</b> A catch is required at both can transfer points. It is not yet designed. Can counting at A and B is designed on paper; a can lost in between is noticed only at B.</li>
+<li><b>Hand protection.</b> The wall lift must detect and release a hand, as removing power alone could leave it trapped. Designed on paper, sensor not selected; to be proven during commissioning, before unattended operation.</li>
+<li><b>Cancelled orders.</b> The return of a loaded can to the fridge is not yet designed.</li>
+<li><b>Barrier arms.</b> Arms at the lift sections are included in Phase 1, to exclude a wrong train. They rise before the train arrives and before the lift has finished, so that no train waits for them. They are designed on paper.</li></ul>
+<p class="note">Preliminary design, not tested. The loading lift is constructed, as reported by its designer, without a brake. Fridge, unloader and wall lift are not constructed; the software linking them to the trains is not written.</p>
+</section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><title>Beer Delivery Sequence, elevation</title>
+<defs><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0000dd"/></marker></defs><rect width="1000" height="715" fill="#fff"/>
+<text x="0" y="24" font-size="26" text-anchor="start" font-weight="400" fill="#6c6d6f">BEER DELIVERY SEQUENCE: ELEVATION</text>
+<text x="0" y="48" font-size="14" text-anchor="start" font-weight="400" fill="#2f3034">From loading point A to unloading point B. Rail and pickup heights are to scale, all other dimensions are schematic. Preliminary; not constructed or tested as a system.</text>
+<polyline points="60,440 1000,440" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="70,170 90,170" fill="none" stroke="#6c6d6f" stroke-width="1.2"/>
+<polyline points="70,317 90,317" fill="none" stroke="#6c6d6f" stroke-width="1.2"/>
+<polyline points="80,440 80,170" fill="none" stroke="#6c6d6f" stroke-width="1.2"/>
+<text x="64" y="166" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">rail</text>
+<text x="64" y="182" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">2.3 m</text>
+<text x="64" y="198" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">(7 ft 6 in)</text>
+<text x="64" y="313" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">pickup</text>
+<text x="64" y="329" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">1.05 m</text>
+<text x="64" y="345" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">(3 ft 6 in)</text>
+<text x="64" y="436" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">floor</text>
+<rect x="290" y="170" width="710" height="8" rx="1" fill="#d9dade" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="130" cy="256" r="15" fill="#fff" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="130,271 130,360 116,440" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="130,360 144,440" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="130,292 166,305" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<rect x="168" y="286" width="40" height="40" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<circle cx="188" cy="306" r="11" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<circle cx="188" cy="268" r="11" fill="#0000dd"/>
+<text x="188" y="273" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">1</text>
+<text x="188" y="344" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">order station</text>
+<rect x="236" y="322" width="76" height="118" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="274" y="346" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">fridge</text>
+<rect x="330" y="186" width="40" height="254" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="382" y="300" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">loading</text>
+<text x="382" y="316" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">lift at A</text>
+<rect x="265" y="403" width="18" height="10" rx="3" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<polyline points="286,408 339,408" fill="none" stroke="#0000dd" stroke-width="3" marker-end="url(#b)"/>
+<circle cx="274" cy="382" r="11" fill="#0000dd"/>
+<text x="274" y="387" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">4</text>
+<rect x="341" y="403" width="18" height="10" rx="3" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<polyline points="350,398 350,196" fill="none" stroke="#0000dd" stroke-width="3" marker-end="url(#b)"/>
+<circle cx="350" cy="300" r="11" fill="#0000dd"/>
+<text x="350" y="305" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">5</text>
+<rect x="316" y="154" width="68" height="7" rx="1" fill="#d9dade" stroke="#6c6d6f" stroke-width="1.2"/>
+<rect x="392" y="136" width="82" height="25" rx="3" fill="#d9dade" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="326" cy="165" r="4" fill="#6c6d6f"/>
+<circle cx="374" cy="165" r="4" fill="#6c6d6f"/>
+<circle cx="406" cy="165" r="4" fill="#6c6d6f"/>
+<circle cx="460" cy="165" r="4" fill="#6c6d6f"/>
+<rect x="341" y="143" width="18" height="10" rx="3" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<circle cx="350" cy="122" r="11" fill="#0000dd"/>
+<text x="350" y="127" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">3</text>
+<text x="366" y="112" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">train stationary at A</text>
+<path d="M291 134h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="296" y="151" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">b</text>
+<path d="M489 134h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="494" y="151" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">c</text>
+<polyline points="516,150 690,150" fill="none" stroke="#0000dd" stroke-width="3" marker-end="url(#b)"/>
+<circle cx="600" cy="150" r="11" fill="#0000dd"/>
+<text x="600" y="155" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">6</text>
+<text x="600" y="122" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">train travels to B</text>
+<rect x="736" y="154" width="68" height="7" rx="1" fill="#d9dade" stroke="#6c6d6f" stroke-width="1.2"/>
+<rect x="812" y="136" width="82" height="25" rx="3" fill="#d9dade" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="746" cy="165" r="4" fill="#6c6d6f"/>
+<circle cx="794" cy="165" r="4" fill="#6c6d6f"/>
+<circle cx="826" cy="165" r="4" fill="#6c6d6f"/>
+<circle cx="880" cy="165" r="4" fill="#6c6d6f"/>
+<rect x="761" y="143" width="18" height="10" rx="3" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<rect x="738" y="92" width="64" height="34" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<polyline points="742,126 742,150" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
+<polyline points="798,126 798,150" fill="none" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="770" y="114" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">unloader</text>
+<circle cx="720" cy="109" r="11" fill="#0000dd"/>
+<text x="720" y="114" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">7</text>
+<path d="M719 188h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="724" y="205" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">d</text>
+<path d="M911 134h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="916" y="151" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">e</text>
+<circle cx="950" cy="146" r="11" fill="#0000dd"/>
+<text x="950" y="151" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">9</text>
+<text x="1000" y="112" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">train returns to A</text>
+<rect x="750" y="186" width="40" height="254" rx="4" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<polyline points="770,196 770,306" fill="none" stroke="#0000dd" stroke-width="3" marker-end="url(#b)"/>
+<circle cx="770" cy="246" r="11" fill="#0000dd"/>
+<text x="770" y="251" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">8</text>
+<rect x="761" y="312" width="18" height="10" rx="3" fill="#fff" stroke="#0000dd" stroke-width="2"/>
+<text x="738" y="300" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">wall lift</text>
+<text x="738" y="316" font-size="13" text-anchor="end" font-weight="400" fill="#2f3034">at B</text>
+<circle cx="870" cy="256" r="15" fill="#fff" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="870,271 870,360 856,440" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="870,360 884,440" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<polyline points="870,292 782,317" fill="none" stroke="#6c6d6f" stroke-width="2"/>
+<circle cx="824" cy="282" r="11" fill="#0000dd"/>
+<text x="824" y="287" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">10</text>
+<text x="900" y="308" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">recipient takes</text>
+<text x="900" y="324" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">the can</text>
+<rect x="452" y="212" width="220" height="54" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="562" y="233" font-size="14" text-anchor="middle" font-weight="600" fill="#2f3034">Command station</text>
+<text x="562" y="252" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">sole authority for train movement</text>
+<rect x="452" y="344" width="200" height="64" rx="4" fill="#f7f7fa" stroke="#0000dd" stroke-width="2"/>
+<text x="552" y="366" font-size="14" text-anchor="middle" font-weight="600" fill="#2f3034">R.O.N.A.L.D., control system</text>
+<text x="552" y="384" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">holds the order and</text>
+<text x="552" y="400" font-size="13" text-anchor="middle" font-weight="400" fill="#2f3034">releases each step</text>
+<circle cx="452" cy="344" r="11" fill="#0000dd"/>
+<text x="452" y="349" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">2</text>
+<path d="M647 332h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="652" y="349" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">a</text>
+<polyline points="552,344 552,266" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polyline points="552,212 552,178" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polyline points="188,350 188,456 770,456 770,440" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polyline points="274,440 274,456" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polyline points="350,440 350,456" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<polyline points="552,408 552,456" fill="none" stroke="#6c6d6f" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="782" y="460" font-size="13" text-anchor="start" font-weight="400" fill="#2f3034">dashed: wired data link, no radio</text>
+<path d="M7 482h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="12" y="499" font-size="14" text-anchor="middle" font-weight="600" fill="#fff"></text>
+<text x="32" y="499" font-size="15" text-anchor="start" font-weight="600" fill="#2f3034">Five interlocks. A step is released by a sensor or an operator, not by elapsed time, because a train or lift can be late or stuck.</text>
+<rect x="1.0" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<path d="M16.0 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="21.0" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">a</text>
+<text x="39.0" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before the run starts</text>
+<text x="11.0" y="574" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Route clear, turnouts set, lifts</text>
+<text x="11.0" y="592" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">ready. An operator starts</text>
+<text x="11.0" y="610" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">every run.</text>
+<text x="11.0" y="640" font-size="13.5" text-anchor="start" font-weight="600" fill="#e01f2d">If not:</text>
+<text x="55.0" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">order remains queued.</text>
+<rect x="202.5" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<path d="M217.5 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="222.5" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">b</text>
+<text x="240.5" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before the lift rises</text>
+<text x="212.5" y="574" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Correct car at the correct</text>
+<text x="212.5" y="592" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">position, stationary. Track</text>
+<text x="212.5" y="610" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">at the lift de-energized.</text>
+<text x="212.5" y="640" font-size="13.5" text-anchor="start" font-weight="600" fill="#e01f2d">If not:</text>
+<text x="256.5" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">lift stays down.</text>
+<rect x="404.0" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<path d="M419.0 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="424.0" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">c</text>
+<text x="442.0" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before leaving A</text>
+<text x="414.0" y="574" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Can on the car, lift cart</text>
+<text x="414.0" y="592" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">below the track.</text>
+<text x="414.0" y="640" font-size="13.5" text-anchor="start" font-weight="600" fill="#e01f2d">If not:</text>
+<text x="458.0" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">track de-energized,</text>
+<text x="414.0" y="658" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">operator inspects.</text>
+<rect x="605.5" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<path d="M620.5 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="625.5" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">d</text>
+<text x="643.5" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before can release</text>
+<text x="615.5" y="574" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Wall lift at the top</text>
+<text x="615.5" y="592" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">and empty.</text>
+<text x="615.5" y="640" font-size="13.5" text-anchor="start" font-weight="600" fill="#e01f2d">If not:</text>
+<text x="659.5" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">unloader retains</text>
+<text x="615.5" y="658" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">the can.</text>
+<rect x="807.0" y="520" width="192" height="172" rx="4" fill="#f7f7fa" stroke="#6c6d6f" stroke-width="1.5"/>
+<path d="M822.0 530h10l7 7v10l-7 7h-10l-7 -7v-10z" fill="#e01f2d"/>
+<text x="827.0" y="547" font-size="14" text-anchor="middle" font-weight="600" fill="#fff">e</text>
+<text x="845.0" y="547" font-size="14" text-anchor="start" font-weight="600" fill="#2f3034">Before leaving B</text>
+<text x="817.0" y="574" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Unloader clear of the track.</text>
+<text x="817.0" y="592" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">Departure does not depend</text>
+<text x="817.0" y="610" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">on the can being taken.</text>
+<text x="817.0" y="640" font-size="13.5" text-anchor="start" font-weight="600" fill="#e01f2d">If not:</text>
+<text x="861.0" y="640" font-size="13.5" text-anchor="start" font-weight="400" fill="#2f3034">train held.</text>
+<text x="0" y="711" font-size="13" text-anchor="start" font-weight="400" fill="#6c6d6f">Numbers refer to the steps in the table on the preceding page.</text>
+</svg></section>

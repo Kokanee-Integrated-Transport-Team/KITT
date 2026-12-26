@@ -12,9 +12,9 @@ def bad(c):
         if m: return m
         i=c.find(b'@',i+1)
     return REST.search(c)
-SKIPD={'previews','runs','raw','before','before-redraw','old-page','laps','rest','dev','tools','__pycache__','node_modules','check2','logs','tmp','old'}
+SKIPD={'previews','runs','raw','before','before-redraw','old-page','laps','rest','dev','tools','__pycache__','node_modules','check2','logs','tmp','old'} - {'before-redraw'}
 S=[('report/draft','draft',None),('report/build.py','build.py',None)]
-for d in ('layout-study','optimization','dispatcher-training','map-95','map-dispatch','map-next','map-p1-opposing','arms-design','lift-design','stop-design','backing-design','turning','hatch-review','options','hardware-check','brewery','signal-parts'): S.append((d,'study/'+d,None))
+for d in ('layout-study','optimization','dispatcher-training','map-95','map-dispatch','map-next','map-p1-opposing','arms-design','lift-design','stop-design','backing-design','turning','hatch-review','options','hardware-check','brewery','signal-parts','how-examples','how-pages','beer-rush'): S.append((d,'study/'+d,None))
 S+= [('resume.md','study/diary.md',None),('busy-pages.json','study/busy-pages.json',None),('BUY-LIST-phase-1-and-test-table.md','study/buy-list.md',None),('handover/HANDOVER.md','HANDOVER.md',None),('handover/host-preferences.md','host-preferences.md',None),('handover/STATE.md','STATE.md',None),('handover/sync_to_branch.py','study/sync_to_branch.py',None)]
 n=b=0; left=[]; found=[]
 def one(a,z):

@@ -1,0 +1,4957 @@
+[
+ {
+  "design": "P1 1T A>B -WQ +0 page can:all same",
+  "setup": {
+   "phase": 1,
+   "beers": 1,
+   "load": "A",
+   "act": "b",
+   "gone": [
+    "WQ"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   15275,
+   23982,
+   38645
+  ],
+  "to_spend": [
+   12739,
+   21447,
+   36060
+  ],
+  "against_drawn": [
+   -657,
+   -824,
+   -1072
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.57,
+   "four": 6.62,
+   "last_of_four": 11.6,
+   "worst": 12.7,
+   "not_held_pct": 99,
+   "laps": [
+    13.3,
+    0.0
+   ],
+   "scale_km_h": [
+    16.6,
+    0.0
+   ],
+   "change_one_s": [
+    -56,
+    6
+   ],
+   "change_four_s": [
+    -55,
+    7
+   ],
+   "starts": 120,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 120
+  },
+  "load45": {
+   "one": 1.54,
+   "four": 7.06,
+   "last_of_four": 12.4,
+   "worst": 13.4,
+   "not_held_pct": 99,
+   "laps": [
+    13.2,
+    0.0
+   ],
+   "scale_km_h": [
+    16.3,
+    0.0
+   ],
+   "change_one_s": [
+    -65,
+    7
+   ],
+   "change_four_s": [
+    -57,
+    9
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  }
+ },
+ {
+  "design": "P1 1T A>B -0 +0 page can:no same",
+  "setup": {
+   "phase": 1,
+   "beers": 1,
+   "load": "A",
+   "act": "b",
+   "gone": [],
+   "add": [],
+   "can": "no",
+   "fix": 1
+  },
+  "price_total": [
+   15932,
+   24806,
+   39717
+  ],
+  "to_spend": [
+   13295,
+   22155,
+   37052
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 2.5,
+   "four": 7.54,
+   "last_of_four": 12.6,
+   "worst": 14.0,
+   "not_held_pct": 54,
+   "laps": [
+    18.3,
+    0.0
+   ],
+   "scale_km_h": [
+    23.1,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 120,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 120
+  },
+  "load45": {
+   "one": 2.62,
+   "four": 8.01,
+   "last_of_four": 13.4,
+   "worst": 14.7,
+   "not_held_pct": 67,
+   "laps": [
+    17.8,
+    0.0
+   ],
+   "scale_km_h": [
+    22.5,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  }
+ },
+ {
+  "design": "P1 1T A>B -0 +0 page can:no opp",
+  "setup": {
+   "phase": 1,
+   "beers": 1,
+   "load": "A",
+   "act": "b",
+   "gone": [],
+   "add": [],
+   "can": "no",
+   "fix": 1
+  },
+  "price_total": [
+   15932,
+   24806,
+   39717
+  ],
+  "to_spend": [
+   13295,
+   22155,
+   37052
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.75,
+   "four": 5.19,
+   "last_of_four": 8.6,
+   "worst": 9.3,
+   "not_held_pct": 78,
+   "laps": [
+    14.8,
+    0.0
+   ],
+   "scale_km_h": [
+    19.4,
+    0.0
+   ],
+   "change_one_s": [
+    -45,
+    7
+   ],
+   "change_four_s": [
+    -141,
+    8
+   ],
+   "starts": 120,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 120
+  },
+  "load45": {
+   "one": 1.94,
+   "four": 5.78,
+   "last_of_four": 9.6,
+   "worst": 10.0,
+   "not_held_pct": 86,
+   "laps": [
+    14.4,
+    0.0
+   ],
+   "scale_km_h": [
+    19.0,
+    0.0
+   ],
+   "change_one_s": [
+    -41,
+    9
+   ],
+   "change_four_s": [
+    -134,
+    10
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  }
+ },
+ {
+  "design": "P1 1T A>B -0 +0 page can:all opp",
+  "setup": {
+   "phase": 1,
+   "beers": 1,
+   "load": "A",
+   "act": "b",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   15932,
+   24806,
+   39717
+  ],
+  "to_spend": [
+   13295,
+   22155,
+   37052
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.39,
+   "four": 4.83,
+   "last_of_four": 8.3,
+   "worst": 9.3,
+   "not_held_pct": 61,
+   "laps": [
+    15.2,
+    0.0
+   ],
+   "scale_km_h": [
+    19.9,
+    0.0
+   ],
+   "change_one_s": [
+    -66,
+    8
+   ],
+   "change_four_s": [
+    -162,
+    9
+   ],
+   "starts": 120,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 120
+  },
+  "load45": {
+   "one": 1.36,
+   "four": 5.23,
+   "last_of_four": 9.1,
+   "worst": 10.0,
+   "not_held_pct": 62,
+   "laps": [
+    15.0,
+    0.0
+   ],
+   "scale_km_h": [
+    19.8,
+    0.0
+   ],
+   "change_one_s": [
+    -75,
+    10
+   ],
+   "change_four_s": [
+    -167,
+    13
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  }
+ },
+ {
+  "design": "P2 2T A>B -0 +0 page can:no",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "b",
+   "gone": [],
+   "add": [],
+   "can": "no",
+   "fix": 1
+  },
+  "price_total": [
+   23006,
+   34842,
+   54255
+  ],
+  "to_spend": [
+   19902,
+   31734,
+   51141
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 2.7,
+   "four": 6.14,
+   "last_of_four": 9.7,
+   "worst": 12.3,
+   "not_held_pct": 50,
+   "laps": [
+    6.8,
+    0.0
+   ],
+   "scale_km_h": [
+    22.0,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 2.83,
+   "four": 6.23,
+   "last_of_four": 9.7,
+   "worst": 13.0,
+   "not_held_pct": 55,
+   "laps": [
+    6.7,
+    0.0
+   ],
+   "scale_km_h": [
+    21.2,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>B -WQ,WB +0 page can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "b",
+   "gone": [
+    "WQ",
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   21666,
+   33148,
+   52032
+  ],
+  "to_spend": [
+   18561,
+   30040,
+   48918
+  ],
+  "against_drawn": [
+   -1340,
+   -1694,
+   -2223
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.32,
+   "four": 5.48,
+   "last_of_four": 8.8,
+   "worst": 13.5,
+   "not_held_pct": 76,
+   "laps": [
+    5.4,
+    0.0
+   ],
+   "scale_km_h": [
+    16.8,
+    0.0
+   ],
+   "change_one_s": [
+    -23,
+    17
+   ],
+   "change_four_s": [
+    -40,
+    29
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 2.42,
+   "four": 5.34,
+   "last_of_four": 8.6,
+   "worst": 14.3,
+   "not_held_pct": 75,
+   "laps": [
+    5.2,
+    0.0
+   ],
+   "scale_km_h": [
+    16.4,
+    0.0
+   ],
+   "change_one_s": [
+    -24,
+    26
+   ],
+   "change_four_s": [
+    -54,
+    42
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>B -WB +0 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "b",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   22323,
+   33972,
+   53103
+  ],
+  "to_spend": [
+   19218,
+   30864,
+   49989
+  ],
+  "against_drawn": [
+   -683,
+   -870,
+   -1152
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.82,
+   "four": 4.52,
+   "last_of_four": 7.1,
+   "worst": 9.4,
+   "not_held_pct": 97,
+   "laps": [
+    2.8,
+    0.0
+   ],
+   "scale_km_h": [
+    9.7,
+    0.0
+   ],
+   "change_one_s": [
+    -53,
+    9
+   ],
+   "change_four_s": [
+    -96,
+    18
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 1.85,
+   "four": 4.8,
+   "last_of_four": 7.6,
+   "worst": 9.8,
+   "not_held_pct": 98,
+   "laps": [
+    2.7,
+    0.0
+   ],
+   "scale_km_h": [
+    9.7,
+    0.0
+   ],
+   "change_one_s": [
+    -61,
+    14
+   ],
+   "change_four_s": [
+    -85,
+    27
+   ],
+   "starts": 29,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 29
+  }
+ },
+ {
+  "design": "P2 2T A>B -WB +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "b",
+   "gone": [
+    "WB"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   23127,
+   35014,
+   54491
+  ],
+  "to_spend": [
+   20022,
+   31906,
+   51377
+  ],
+  "against_drawn": [
+   121,
+   172,
+   236
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.55,
+   "four": 4.84,
+   "last_of_four": 7.7,
+   "worst": 9.9,
+   "not_held_pct": 94,
+   "laps": [
+    2.3,
+    0.0
+   ],
+   "scale_km_h": [
+    8.2,
+    0.0
+   ],
+   "change_one_s": [
+    -70,
+    9
+   ],
+   "change_four_s": [
+    -77,
+    18
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 1.58,
+   "four": 5.09,
+   "last_of_four": 8.0,
+   "worst": 9.1,
+   "not_held_pct": 98,
+   "laps": [
+    2.4,
+    0.0
+   ],
+   "scale_km_h": [
+    8.5,
+    0.0
+   ],
+   "change_one_s": [
+    -77,
+    12
+   ],
+   "change_four_s": [
+    -68,
+    23
+   ],
+   "starts": 29,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 29
+  }
+ },
+ {
+  "design": "P2 2T both>B -0 +0 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "both",
+   "act": "b",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   25817,
+   39286,
+   61358
+  ],
+  "to_spend": [
+   22712,
+   36177,
+   58244
+  ],
+  "against_drawn": [
+   2811,
+   4444,
+   7103
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.33,
+   "four": 4.01,
+   "last_of_four": 6.7,
+   "worst": 12.5,
+   "not_held_pct": 97,
+   "laps": [
+    3.1,
+    0.0
+   ],
+   "scale_km_h": [
+    10.6,
+    0.0
+   ],
+   "change_one_s": [
+    -82,
+    12
+   ],
+   "change_four_s": [
+    -128,
+    18
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 1.26,
+   "four": 4.2,
+   "last_of_four": 7.1,
+   "worst": 10.8,
+   "not_held_pct": 98,
+   "laps": [
+    3.1,
+    0.0
+   ],
+   "scale_km_h": [
+    10.8,
+    0.0
+   ],
+   "change_one_s": [
+    -94,
+    17
+   ],
+   "change_four_s": [
+    -122,
+    30
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T both>B -WB +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "both",
+   "act": "b",
+   "gone": [
+    "WB"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   25938,
+   39458,
+   61593
+  ],
+  "to_spend": [
+   22833,
+   36349,
+   58479
+  ],
+  "against_drawn": [
+   2932,
+   4616,
+   7338
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.21,
+   "four": 3.83,
+   "last_of_four": 6.4,
+   "worst": 8.9,
+   "not_held_pct": 97,
+   "laps": [
+    2.9,
+    0.0
+   ],
+   "scale_km_h": [
+    10.0,
+    0.0
+   ],
+   "change_one_s": [
+    -90,
+    11
+   ],
+   "change_four_s": [
+    -138,
+    16
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 1.2,
+   "four": 4.01,
+   "last_of_four": 6.8,
+   "worst": 9.2,
+   "not_held_pct": 98,
+   "laps": [
+    2.9,
+    0.0
+   ],
+   "scale_km_h": [
+    10.1,
+    0.0
+   ],
+   "change_one_s": [
+    -98,
+    17
+   ],
+   "change_four_s": [
+    -133,
+    27
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BC -0 +0 page can:no",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bc",
+   "gone": [],
+   "add": [],
+   "can": "no",
+   "fix": 1
+  },
+  "price_total": [
+   25054,
+   38107,
+   59771
+  ],
+  "to_spend": [
+   21950,
+   34999,
+   56657
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 3.28,
+   "four": 7.03,
+   "last_of_four": 11.4,
+   "worst": 14.4,
+   "not_held_pct": 63,
+   "laps": [
+    8.3,
+    0.0
+   ],
+   "scale_km_h": [
+    24.6,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 3.39,
+   "four": 7.45,
+   "last_of_four": 12.0,
+   "worst": 15.0,
+   "not_held_pct": 67,
+   "laps": [
+    8.3,
+    0.0
+   ],
+   "scale_km_h": [
+    24.3,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BC -WQ +0 page can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bc",
+   "gone": [
+    "WQ"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   24397,
+   37283,
+   58700
+  ],
+  "to_spend": [
+   21293,
+   34175,
+   55586
+  ],
+  "against_drawn": [
+   -657,
+   -824,
+   -1071
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.57,
+   "four": 5.8,
+   "last_of_four": 10.1,
+   "worst": 13.7,
+   "not_held_pct": 80,
+   "laps": [
+    6.6,
+    0.0
+   ],
+   "scale_km_h": [
+    19.5,
+    0.0
+   ],
+   "change_one_s": [
+    -43,
+    13
+   ],
+   "change_four_s": [
+    -74,
+    14
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 2.68,
+   "four": 5.83,
+   "last_of_four": 10.5,
+   "worst": 13.2,
+   "not_held_pct": 83,
+   "laps": [
+    6.4,
+    0.0
+   ],
+   "scale_km_h": [
+    19.2,
+    0.0
+   ],
+   "change_one_s": [
+    -43,
+    21
+   ],
+   "change_four_s": [
+    -97,
+    23
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BC -0 +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bc",
+   "gone": [],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   25858,
+   39149,
+   61158
+  ],
+  "to_spend": [
+   22754,
+   36041,
+   58045
+  ],
+  "against_drawn": [
+   804,
+   1042,
+   1387
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.41,
+   "four": 5.89,
+   "last_of_four": 9.6,
+   "worst": 12.4,
+   "not_held_pct": 94,
+   "laps": [
+    1.9,
+    0.0
+   ],
+   "scale_km_h": [
+    5.8,
+    0.0
+   ],
+   "change_one_s": [
+    -52,
+    9
+   ],
+   "change_four_s": [
+    -69,
+    15
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 2.25,
+   "four": 6.29,
+   "last_of_four": 10.2,
+   "worst": 12.3,
+   "not_held_pct": 95,
+   "laps": [
+    2.0,
+    0.0
+   ],
+   "scale_km_h": [
+    5.9,
+    0.0
+   ],
+   "change_one_s": [
+    -68,
+    9
+   ],
+   "change_four_s": [
+    -71,
+    25
+   ],
+   "starts": 29,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 29
+  }
+ },
+ {
+  "design": "P2 2T both>BC -WQ,CR +0 page can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "both",
+   "act": "bc",
+   "gone": [
+    "WQ",
+    "CR"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   26540,
+   40852,
+   64651
+  ],
+  "to_spend": [
+   23436,
+   37743,
+   61537
+  ],
+  "against_drawn": [
+   1486,
+   2745,
+   4880
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.46,
+   "four": 4.84,
+   "last_of_four": 8.4,
+   "worst": 12.3,
+   "not_held_pct": 74,
+   "laps": [
+    5.7,
+    0.0
+   ],
+   "scale_km_h": [
+    16.5,
+    0.0
+   ],
+   "change_one_s": [
+    -50,
+    18
+   ],
+   "change_four_s": [
+    -132,
+    14
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 2.51,
+   "four": 5.01,
+   "last_of_four": 8.8,
+   "worst": 12.7,
+   "not_held_pct": 72,
+   "laps": [
+    5.6,
+    0.0
+   ],
+   "scale_km_h": [
+    16.5,
+    0.0
+   ],
+   "change_one_s": [
+    -53,
+    24
+   ],
+   "change_four_s": [
+    -146,
+    21
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T both>BC -0 +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "both",
+   "act": "bc",
+   "gone": [],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   28669,
+   43593,
+   68261
+  ],
+  "to_spend": [
+   25564,
+   40484,
+   65147
+  ],
+  "against_drawn": [
+   3615,
+   5486,
+   8490
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.85,
+   "four": 3.9,
+   "last_of_four": 6.9,
+   "worst": 10.4,
+   "not_held_pct": 96,
+   "laps": [
+    1.9,
+    0.0
+   ],
+   "scale_km_h": [
+    5.8,
+    0.0
+   ],
+   "change_one_s": [
+    -86,
+    7
+   ],
+   "change_four_s": [
+    -187,
+    13
+   ],
+   "starts": 58,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 58
+  },
+  "load45": {
+   "one": 1.87,
+   "four": 4.09,
+   "last_of_four": 7.4,
+   "worst": 10.6,
+   "not_held_pct": 93,
+   "laps": [
+    2.0,
+    0.0
+   ],
+   "scale_km_h": [
+    6.0,
+    0.0
+   ],
+   "change_one_s": [
+    -91,
+    10
+   ],
+   "change_four_s": [
+    -202,
+    19
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BN -0 +0 page can:no",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bn",
+   "gone": [],
+   "add": [],
+   "can": "no",
+   "fix": 1
+  },
+  "price_total": [
+   25722,
+   38956,
+   60922
+  ],
+  "to_spend": [
+   22618,
+   35848,
+   57808
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 3.53,
+   "four": 7.19,
+   "last_of_four": 11.3,
+   "worst": 16.3,
+   "not_held_pct": 57,
+   "laps": [
+    7.9,
+    0.0
+   ],
+   "scale_km_h": [
+    23.9,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 3.5,
+   "four": 7.41,
+   "last_of_four": 11.7,
+   "worst": 14.5,
+   "not_held_pct": 65,
+   "laps": [
+    7.8,
+    0.0
+   ],
+   "scale_km_h": [
+    23.6,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BN -WQ,WB,NL +0 page can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bn",
+   "gone": [
+    "WQ",
+    "WB",
+    "NL"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   23714,
+   36414,
+   57548
+  ],
+  "to_spend": [
+   20609,
+   33305,
+   54434
+  ],
+  "against_drawn": [
+   -2008,
+   -2542,
+   -3374
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.67,
+   "four": 5.76,
+   "last_of_four": 9.8,
+   "worst": 13.3,
+   "not_held_pct": 72,
+   "laps": [
+    6.5,
+    0.0
+   ],
+   "scale_km_h": [
+    19.3,
+    0.0
+   ],
+   "change_one_s": [
+    -51,
+    21
+   ],
+   "change_four_s": [
+    -86,
+    19
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 2.69,
+   "four": 5.61,
+   "last_of_four": 9.8,
+   "worst": 12.5,
+   "not_held_pct": 73,
+   "laps": [
+    6.4,
+    0.0
+   ],
+   "scale_km_h": [
+    18.7,
+    0.0
+   ],
+   "change_one_s": [
+    -49,
+    27
+   ],
+   "change_four_s": [
+    -109,
+    25
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BN -WB,NL +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bn",
+   "gone": [
+    "WB",
+    "NL"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   25175,
+   38280,
+   60006
+  ],
+  "to_spend": [
+   22070,
+   35171,
+   56892
+  ],
+  "against_drawn": [
+   -547,
+   -676,
+   -916
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.19,
+   "four": 5.69,
+   "last_of_four": 9.4,
+   "worst": 12.1,
+   "not_held_pct": 96,
+   "laps": [
+    1.7,
+    0.0
+   ],
+   "scale_km_h": [
+    5.2,
+    0.0
+   ],
+   "change_one_s": [
+    -82,
+    15
+   ],
+   "change_four_s": [
+    -91,
+    16
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 2.03,
+   "four": 5.73,
+   "last_of_four": 9.6,
+   "worst": 11.6,
+   "not_held_pct": 95,
+   "laps": [
+    1.6,
+    0.0
+   ],
+   "scale_km_h": [
+    5.0,
+    0.0
+   ],
+   "change_one_s": [
+    -90,
+    24
+   ],
+   "change_four_s": [
+    -101,
+    22
+   ],
+   "starts": 29,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 29
+  }
+ },
+ {
+  "design": "P2 2T Creston>BN -WB +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "Creston",
+   "act": "bn",
+   "gone": [
+    "WB"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   26543,
+   40072,
+   62451
+  ],
+  "to_spend": [
+   23438,
+   36964,
+   59337
+  ],
+  "against_drawn": [
+   821,
+   1116,
+   1529
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.27,
+   "four": 5.02,
+   "last_of_four": 8.3,
+   "worst": 11.6,
+   "not_held_pct": 95,
+   "laps": [
+    1.7,
+    0.0
+   ],
+   "scale_km_h": [
+    5.5,
+    0.0
+   ],
+   "change_one_s": [
+    -137,
+    22
+   ],
+   "change_four_s": [
+    -131,
+    25
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 1.32,
+   "four": 5.16,
+   "last_of_four": 8.5,
+   "worst": 11.6,
+   "not_held_pct": 93,
+   "laps": [
+    1.7,
+    0.0
+   ],
+   "scale_km_h": [
+    5.4,
+    0.0
+   ],
+   "change_one_s": [
+    -133,
+    31
+   ],
+   "change_four_s": [
+    -136,
+    29
+   ],
+   "starts": 29,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 29
+  }
+ },
+ {
+  "design": "P2 2T both>BN -WB,NL +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "both",
+   "act": "bn",
+   "gone": [
+    "WB",
+    "NL"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   27986,
+   42723,
+   67109
+  ],
+  "to_spend": [
+   24881,
+   39615,
+   63995
+  ],
+  "against_drawn": [
+   2264,
+   3767,
+   6187
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.11,
+   "four": 3.16,
+   "last_of_four": 5.7,
+   "worst": 11.3,
+   "not_held_pct": 97,
+   "laps": [
+    1.8,
+    0.0
+   ],
+   "scale_km_h": [
+    5.6,
+    0.0
+   ],
+   "change_one_s": [
+    -147,
+    21
+   ],
+   "change_four_s": [
+    -243,
+    20
+   ],
+   "starts": 59,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 59
+  },
+  "load45": {
+   "one": 1.14,
+   "four": 3.55,
+   "last_of_four": 6.5,
+   "worst": 11.3,
+   "not_held_pct": 95,
+   "laps": [
+    2.0,
+    0.0
+   ],
+   "scale_km_h": [
+    6.0,
+    0.0
+   ],
+   "change_one_s": [
+    -142,
+    27
+   ],
+   "change_four_s": [
+    -232,
+    27
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BCN -0 +0 page can:no",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bcn",
+   "gone": [],
+   "add": [],
+   "can": "no",
+   "fix": 1
+  },
+  "price_total": [
+   27770,
+   42222,
+   66438
+  ],
+  "to_spend": [
+   24666,
+   39113,
+   63324
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 3.66,
+   "four": 7.61,
+   "last_of_four": 12.3,
+   "worst": 16.2,
+   "not_held_pct": 63,
+   "laps": [
+    8.1,
+    0.0
+   ],
+   "scale_km_h": [
+    24.6,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 3.8,
+   "four": 7.66,
+   "last_of_four": 12.3,
+   "worst": 16.3,
+   "not_held_pct": 70,
+   "laps": [
+    8.0,
+    0.0
+   ],
+   "scale_km_h": [
+    24.5,
+    0.0
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T A>BCN -WQ,NL +0 page can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "A",
+   "act": "bcn",
+   "gone": [
+    "WQ",
+    "NL"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   26445,
+   40549,
+   64215
+  ],
+  "to_spend": [
+   23341,
+   37440,
+   61102
+  ],
+  "against_drawn": [
+   -1325,
+   -1673,
+   -2223
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.95,
+   "four": 6.22,
+   "last_of_four": 10.7,
+   "worst": 15.4,
+   "not_held_pct": 68,
+   "laps": [
+    6.5,
+    0.0
+   ],
+   "scale_km_h": [
+    19.5,
+    0.0
+   ],
+   "change_one_s": [
+    -43,
+    18
+   ],
+   "change_four_s": [
+    -84,
+    21
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 3.04,
+   "four": 6.43,
+   "last_of_four": 11.0,
+   "worst": 15.4,
+   "not_held_pct": 68,
+   "laps": [
+    6.5,
+    0.0
+   ],
+   "scale_km_h": [
+    19.6,
+    0.0
+   ],
+   "change_one_s": [
+    -46,
+    30
+   ],
+   "change_four_s": [
+    -74,
+    30
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T Creston>BCN -WQ,CR,NL +S2 page can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "Creston",
+   "act": "bcn",
+   "gone": [
+    "WQ",
+    "CR",
+    "NL"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   27282,
+   41659,
+   65746
+  ],
+  "to_spend": [
+   24177,
+   38551,
+   62632
+  ],
+  "against_drawn": [
+   -488,
+   -563,
+   -692
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.41,
+   "four": 5.27,
+   "last_of_four": 9.8,
+   "worst": 15.1,
+   "not_held_pct": 86,
+   "laps": [
+    5.9,
+    0.0
+   ],
+   "scale_km_h": [
+    18.2,
+    0.0
+   ],
+   "change_one_s": [
+    -75,
+    20
+   ],
+   "change_four_s": [
+    -140,
+    20
+   ],
+   "starts": 60,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 60
+  },
+  "load45": {
+   "one": 2.4,
+   "four": 5.42,
+   "last_of_four": 9.9,
+   "worst": 14.8,
+   "not_held_pct": 85,
+   "laps": [
+    5.9,
+    0.0
+   ],
+   "scale_km_h": [
+    18.2,
+    0.0
+   ],
+   "change_one_s": [
+    -84,
+    26
+   ],
+   "change_four_s": [
+    -134,
+    31
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P2 2T both>BCN -NL +S2 next can:all",
+  "setup": {
+   "phase": 2,
+   "beers": 2,
+   "load": "both",
+   "act": "bcn",
+   "gone": [
+    "NL"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   30717,
+   46858,
+   73777
+  ],
+  "to_spend": [
+   27613,
+   43750,
+   70663
+  ],
+  "against_drawn": [
+   2947,
+   4636,
+   7339
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.6,
+   "four": 3.45,
+   "last_of_four": 6.4,
+   "worst": 8.2,
+   "not_held_pct": 96,
+   "laps": [
+    1.8,
+    0.0
+   ],
+   "scale_km_h": [
+    5.6,
+    0.0
+   ],
+   "change_one_s": [
+    -124,
+    15
+   ],
+   "change_four_s": [
+    -253,
+    18
+   ],
+   "starts": 58,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 58
+  },
+  "load45": {
+   "one": 1.58,
+   "four": 3.68,
+   "last_of_four": 6.9,
+   "worst": 8.4,
+   "not_held_pct": 98,
+   "laps": [
+    1.8,
+    0.0
+   ],
+   "scale_km_h": [
+    5.6,
+    0.0
+   ],
+   "change_one_s": [
+    -133,
+    22
+   ],
+   "change_four_s": [
+    -239,
+    23
+   ],
+   "starts": 30,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 30
+  }
+ },
+ {
+  "design": "P3 2T A>BD -0 +0 rest can:D",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bd",
+   "gone": [],
+   "add": [],
+   "can": "D",
+   "fix": 1
+  },
+  "price_total": [
+   35221,
+   52987,
+   82799
+  ],
+  "to_spend": [
+   32071,
+   49777,
+   79582
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 1.26,
+   "four": 5.26,
+   "last_of_four": 10.6,
+   "worst": 14.0,
+   "not_held_pct": 97,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    10.4,
+    11.3
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.29,
+   "four": 5.45,
+   "last_of_four": 10.9,
+   "worst": 16.4,
+   "not_held_pct": 100,
+   "laps": [
+    1.8,
+    1.5
+   ],
+   "scale_km_h": [
+    10.5,
+    11.8
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BD -WB,SS +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bd",
+   "gone": [
+    "WB",
+    "SS"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   33727,
+   51043,
+   80164
+  ],
+  "to_spend": [
+   30577,
+   47833,
+   76948
+  ],
+  "against_drawn": [
+   -1494,
+   -1944,
+   -2635
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.53,
+   "four": 6.12,
+   "last_of_four": 11.5,
+   "worst": 18.2,
+   "not_held_pct": 89,
+   "laps": [
+    1.6,
+    1.9
+   ],
+   "scale_km_h": [
+    9.7,
+    12.1
+   ],
+   "change_one_s": [
+    76,
+    39
+   ],
+   "change_four_s": [
+    51,
+    60
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 2.43,
+   "four": 6.11,
+   "last_of_four": 11.5,
+   "worst": 17.4,
+   "not_held_pct": 97,
+   "laps": [
+    1.5,
+    1.7
+   ],
+   "scale_km_h": [
+    9.6,
+    11.4
+   ],
+   "change_one_s": [
+    68,
+    49
+   ],
+   "change_four_s": [
+    39,
+    56
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BD -WB +0 rest can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   34537,
+   52117,
+   81646
+  ],
+  "to_spend": [
+   31388,
+   48907,
+   78430
+  ],
+  "against_drawn": [
+   -684,
+   -870,
+   -1153
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.26,
+   "four": 4.75,
+   "last_of_four": 10.5,
+   "worst": 14.0,
+   "not_held_pct": 89,
+   "laps": [
+    1.8,
+    1.7
+   ],
+   "scale_km_h": [
+    10.7,
+    11.5
+   ],
+   "change_one_s": [
+    0,
+    12
+   ],
+   "change_four_s": [
+    -31,
+    23
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.15,
+   "four": 5.05,
+   "last_of_four": 10.3,
+   "worst": 14.7,
+   "not_held_pct": 88,
+   "laps": [
+    1.6,
+    1.4
+   ],
+   "scale_km_h": [
+    10.5,
+    11.2
+   ],
+   "change_one_s": [
+    -8,
+    12
+   ],
+   "change_four_s": [
+    -24,
+    45
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BD -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   34537,
+   52117,
+   81646
+  ],
+  "to_spend": [
+   31388,
+   48907,
+   78430
+  ],
+  "against_drawn": [
+   -684,
+   -870,
+   -1153
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.06,
+   "four": 4.6,
+   "last_of_four": 10.0,
+   "worst": 16.7,
+   "not_held_pct": 92,
+   "laps": [
+    1.9,
+    1.6
+   ],
+   "scale_km_h": [
+    11.6,
+    11.4
+   ],
+   "change_one_s": [
+    -12,
+    12
+   ],
+   "change_four_s": [
+    -40,
+    24
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.01,
+   "four": 5.05,
+   "last_of_four": 10.2,
+   "worst": 12.1,
+   "not_held_pct": 91,
+   "laps": [
+    1.7,
+    1.9
+   ],
+   "scale_km_h": [
+    11.0,
+    12.7
+   ],
+   "change_one_s": [
+    -17,
+    9
+   ],
+   "change_four_s": [
+    -24,
+    44
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T AA>BD -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "AA",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   36168,
+   54944,
+   86242
+  ],
+  "to_spend": [
+   33019,
+   51734,
+   83026
+  ],
+  "against_drawn": [
+   947,
+   1957,
+   3443
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.06,
+   "four": 4.66,
+   "last_of_four": 10.0,
+   "worst": 15.5,
+   "not_held_pct": 92,
+   "laps": [
+    1.8,
+    1.6
+   ],
+   "scale_km_h": [
+    11.4,
+    11.3
+   ],
+   "change_one_s": [
+    -12,
+    12
+   ],
+   "change_four_s": [
+    -37,
+    21
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.01,
+   "four": 4.83,
+   "last_of_four": 9.8,
+   "worst": 11.5,
+   "not_held_pct": 91,
+   "laps": [
+    1.7,
+    1.9
+   ],
+   "scale_km_h": [
+    11.4,
+    12.9
+   ],
+   "change_one_s": [
+    -17,
+    9
+   ],
+   "change_four_s": [
+    -37,
+    47
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T both>BD -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "both",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37348,
+   56561,
+   88749
+  ],
+  "to_spend": [
+   34199,
+   53351,
+   85533
+  ],
+  "against_drawn": [
+   2127,
+   3574,
+   5950
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.17,
+   "four": 4.68,
+   "last_of_four": 9.7,
+   "worst": 14.4,
+   "not_held_pct": 91,
+   "laps": [
+    2.0,
+    1.6
+   ],
+   "scale_km_h": [
+    11.9,
+    11.5
+   ],
+   "change_one_s": [
+    -6,
+    18
+   ],
+   "change_four_s": [
+    -35,
+    29
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.19,
+   "four": 5.01,
+   "last_of_four": 9.9,
+   "worst": 18.1,
+   "not_held_pct": 91,
+   "laps": [
+    2.0,
+    1.5
+   ],
+   "scale_km_h": [
+    11.3,
+    11.4
+   ],
+   "change_one_s": [
+    -6,
+    17
+   ],
+   "change_four_s": [
+    -27,
+    60
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 3T A>BD -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "A",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   34869,
+   52514,
+   82240
+  ],
+  "to_spend": [
+   31720,
+   49305,
+   79024
+  ],
+  "against_drawn": [
+   -352,
+   -473,
+   -559
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.67,
+   "four": 5.22,
+   "last_of_four": 10.8,
+   "worst": 17.1,
+   "not_held_pct": 97,
+   "laps": [
+    1.5,
+    1.6
+   ],
+   "scale_km_h": [
+    10.1,
+    11.6
+   ],
+   "change_one_s": [
+    19,
+    29
+   ],
+   "change_four_s": [
+    3,
+    45
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.33,
+   "four": 5.26,
+   "last_of_four": 11.3,
+   "worst": 13.8,
+   "not_held_pct": 81,
+   "laps": [
+    1.3,
+    1.8
+   ],
+   "scale_km_h": [
+    10.3,
+    12.3
+   ],
+   "change_one_s": [
+    4,
+    26
+   ],
+   "change_four_s": [
+    -7,
+    62
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BD -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37680,
+   56958,
+   89342
+  ],
+  "to_spend": [
+   34531,
+   53748,
+   86126
+  ],
+  "against_drawn": [
+   2459,
+   3971,
+   6543
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.81,
+   "four": 3.76,
+   "last_of_four": 8.8,
+   "worst": 11.5,
+   "not_held_pct": 81,
+   "laps": [
+    1.5,
+    1.8
+   ],
+   "scale_km_h": [
+    9.7,
+    12.2
+   ],
+   "change_one_s": [
+    28,
+    42
+   ],
+   "change_four_s": [
+    -85,
+    27
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.27,
+   "four": 4.64,
+   "last_of_four": 10.0,
+   "worst": 11.8,
+   "not_held_pct": 94,
+   "laps": [
+    1.1,
+    1.3
+   ],
+   "scale_km_h": [
+    9.0,
+    11.1
+   ],
+   "change_one_s": [
+    0,
+    41
+   ],
+   "change_four_s": [
+    -44,
+    49
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BD -WB +S2 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bd",
+   "gone": [
+    "WB"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   38484,
+   58000,
+   90730
+  ],
+  "to_spend": [
+   35335,
+   54790,
+   87514
+  ],
+  "against_drawn": [
+   3263,
+   5013,
+   7931
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.4,
+   "four": 3.7,
+   "last_of_four": 7.9,
+   "worst": 11.4,
+   "not_held_pct": 84,
+   "laps": [
+    2.0,
+    1.4
+   ],
+   "scale_km_h": [
+    11.9,
+    10.8
+   ],
+   "change_one_s": [
+    3,
+    36
+   ],
+   "change_four_s": [
+    -89,
+    39
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.76,
+   "four": 3.59,
+   "last_of_four": 7.3,
+   "worst": 9.1,
+   "not_held_pct": 88,
+   "laps": [
+    1.8,
+    1.2
+   ],
+   "scale_km_h": [
+    10.8,
+    11.1
+   ],
+   "change_one_s": [
+    29,
+    39
+   ],
+   "change_four_s": [
+    -107,
+    29
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 2T A>BCD -0 +0 rest can:D",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bcd",
+   "gone": [],
+   "add": [],
+   "can": "D",
+   "fix": 1
+  },
+  "price_total": [
+   37269,
+   56252,
+   88314
+  ],
+  "to_spend": [
+   34120,
+   53042,
+   85098
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 2.05,
+   "four": 5.79,
+   "last_of_four": 10.7,
+   "worst": 16.8,
+   "not_held_pct": 91,
+   "laps": [
+    1.8,
+    1.4
+   ],
+   "scale_km_h": [
+    10.2,
+    10.6
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 2.09,
+   "four": 6.3,
+   "last_of_four": 11.2,
+   "worst": 14.2,
+   "not_held_pct": 97,
+   "laps": [
+    1.9,
+    1.2
+   ],
+   "scale_km_h": [
+    10.9,
+    9.7
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BCD -SS +0 rest can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bcd",
+   "gone": [
+    "SS"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   36458,
+   55178,
+   86832
+  ],
+  "to_spend": [
+   33309,
+   51968,
+   83616
+  ],
+  "against_drawn": [
+   -811,
+   -1074,
+   -1482
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.5,
+   "four": 6.9,
+   "last_of_four": 12.3,
+   "worst": 19.2,
+   "not_held_pct": 91,
+   "laps": [
+    1.7,
+    1.2
+   ],
+   "scale_km_h": [
+    9.7,
+    8.7
+   ],
+   "change_one_s": [
+    27,
+    32
+   ],
+   "change_four_s": [
+    67,
+    33
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 2.51,
+   "four": 6.91,
+   "last_of_four": 12.3,
+   "worst": 19.2,
+   "not_held_pct": 88,
+   "laps": [
+    1.7,
+    0.8
+   ],
+   "scale_km_h": [
+    10.0,
+    7.3
+   ],
+   "change_one_s": [
+    25,
+    49
+   ],
+   "change_four_s": [
+    37,
+    64
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BCD -0 +0 rest can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bcd",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   37269,
+   56252,
+   88314
+  ],
+  "to_spend": [
+   34120,
+   53042,
+   85098
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.95,
+   "four": 5.76,
+   "last_of_four": 10.9,
+   "worst": 16.0,
+   "not_held_pct": 84,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    10.1,
+    11.3
+   ],
+   "change_one_s": [
+    -6,
+    9
+   ],
+   "change_four_s": [
+    -2,
+    22
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.79,
+   "four": 5.79,
+   "last_of_four": 10.5,
+   "worst": 14.3,
+   "not_held_pct": 91,
+   "laps": [
+    1.7,
+    1.4
+   ],
+   "scale_km_h": [
+    10.0,
+    11.1
+   ],
+   "change_one_s": [
+    -18,
+    10
+   ],
+   "change_four_s": [
+    -30,
+    30
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BCD -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bcd",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37269,
+   56252,
+   88314
+  ],
+  "to_spend": [
+   34120,
+   53042,
+   85098
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.98,
+   "four": 5.83,
+   "last_of_four": 11.0,
+   "worst": 17.4,
+   "not_held_pct": 81,
+   "laps": [
+    2.0,
+    1.5
+   ],
+   "scale_km_h": [
+    11.1,
+    11.4
+   ],
+   "change_one_s": [
+    -4,
+    14
+   ],
+   "change_four_s": [
+    2,
+    21
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.78,
+   "four": 5.86,
+   "last_of_four": 10.7,
+   "worst": 16.0,
+   "not_held_pct": 78,
+   "laps": [
+    1.7,
+    1.7
+   ],
+   "scale_km_h": [
+    10.3,
+    11.6
+   ],
+   "change_one_s": [
+    -19,
+    13
+   ],
+   "change_four_s": [
+    -26,
+    51
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T both>BCD -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "both",
+   "act": "bcd",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40080,
+   60696,
+   95417
+  ],
+  "to_spend": [
+   36930,
+   57486,
+   92200
+  ],
+  "against_drawn": [
+   2811,
+   4444,
+   7103
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.92,
+   "four": 5.59,
+   "last_of_four": 10.4,
+   "worst": 17.3,
+   "not_held_pct": 88,
+   "laps": [
+    1.9,
+    1.6
+   ],
+   "scale_km_h": [
+    11.5,
+    11.3
+   ],
+   "change_one_s": [
+    -8,
+    18
+   ],
+   "change_four_s": [
+    -12,
+    26
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.83,
+   "four": 5.9,
+   "last_of_four": 10.8,
+   "worst": 17.0,
+   "not_held_pct": 88,
+   "laps": [
+    2.0,
+    1.4
+   ],
+   "scale_km_h": [
+    12.6,
+    11.2
+   ],
+   "change_one_s": [
+    -16,
+    26
+   ],
+   "change_four_s": [
+    -24,
+    30
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 3T A>BCD -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "A",
+   "act": "bcd",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37601,
+   56649,
+   88908
+  ],
+  "to_spend": [
+   34452,
+   53440,
+   85691
+  ],
+  "against_drawn": [
+   332,
+   397,
+   594
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.15,
+   "four": 5.48,
+   "last_of_four": 10.2,
+   "worst": 16.0,
+   "not_held_pct": 94,
+   "laps": [
+    1.6,
+    1.5
+   ],
+   "scale_km_h": [
+    10.7,
+    11.3
+   ],
+   "change_one_s": [
+    4,
+    42
+   ],
+   "change_four_s": [
+    -21,
+    51
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 2.62,
+   "four": 5.7,
+   "last_of_four": 11.1,
+   "worst": 15.9,
+   "not_held_pct": 94,
+   "laps": [
+    1.2,
+    1.4
+   ],
+   "scale_km_h": [
+    9.9,
+    11.9
+   ],
+   "change_one_s": [
+    18,
+    49
+   ],
+   "change_four_s": [
+    -48,
+    44
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BCD -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bcd",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40412,
+   61093,
+   96010
+  ],
+  "to_spend": [
+   37262,
+   57883,
+   92794
+  ],
+  "against_drawn": [
+   3143,
+   4841,
+   7696
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.61,
+   "four": 3.76,
+   "last_of_four": 7.7,
+   "worst": 10.7,
+   "not_held_pct": 94,
+   "laps": [
+    1.3,
+    1.7
+   ],
+   "scale_km_h": [
+    9.2,
+    12.4
+   ],
+   "change_one_s": [
+    -28,
+    17
+   ],
+   "change_four_s": [
+    -124,
+    53
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 2.35,
+   "four": 4.33,
+   "last_of_four": 9.0,
+   "worst": 11.5,
+   "not_held_pct": 81,
+   "laps": [
+    1.1,
+    1.5
+   ],
+   "scale_km_h": [
+    10.0,
+    11.6
+   ],
+   "change_one_s": [
+    2,
+    31
+   ],
+   "change_four_s": [
+    -130,
+    49
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BCD -0 +S2 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bcd",
+   "gone": [],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   41216,
+   62135,
+   97398
+  ],
+  "to_spend": [
+   38066,
+   58925,
+   94181
+  ],
+  "against_drawn": [
+   3947,
+   5883,
+   9084
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.67,
+   "four": 3.43,
+   "last_of_four": 7.3,
+   "worst": 14.5,
+   "not_held_pct": 94,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    10.0,
+    11.7
+   ],
+   "change_one_s": [
+    -25,
+    19
+   ],
+   "change_four_s": [
+    -144,
+    42
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 2.05,
+   "four": 3.67,
+   "last_of_four": 7.8,
+   "worst": 11.0,
+   "not_held_pct": 88,
+   "laps": [
+    1.6,
+    1.6
+   ],
+   "scale_km_h": [
+    9.8,
+    11.6
+   ],
+   "change_one_s": [
+    -16,
+    29
+   ],
+   "change_four_s": [
+    -169,
+    56
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 2T A>BDN -0 +0 rest can:D",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bdn",
+   "gone": [],
+   "add": [],
+   "can": "D",
+   "fix": 1
+  },
+  "price_total": [
+   37937,
+   57101,
+   89465
+  ],
+  "to_spend": [
+   34787,
+   53891,
+   86249
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 2.0,
+   "four": 5.87,
+   "last_of_four": 10.4,
+   "worst": 15.1,
+   "not_held_pct": 95,
+   "laps": [
+    1.8,
+    1.6
+   ],
+   "scale_km_h": [
+    10.1,
+    11.5
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 2.29,
+   "four": 5.74,
+   "last_of_four": 10.7,
+   "worst": 15.3,
+   "not_held_pct": 100,
+   "laps": [
+    1.6,
+    1.2
+   ],
+   "scale_km_h": [
+    10.5,
+    9.9
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BDN -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37253,
+   56231,
+   88313
+  ],
+  "to_spend": [
+   34104,
+   53021,
+   85097
+  ],
+  "against_drawn": [
+   -684,
+   -870,
+   -1152
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.78,
+   "four": 5.74,
+   "last_of_four": 10.8,
+   "worst": 15.1,
+   "not_held_pct": 91,
+   "laps": [
+    1.8,
+    1.8
+   ],
+   "scale_km_h": [
+    11.5,
+    12.1
+   ],
+   "change_one_s": [
+    -13,
+    22
+   ],
+   "change_four_s": [
+    -8,
+    31
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.93,
+   "four": 5.66,
+   "last_of_four": 10.9,
+   "worst": 15.3,
+   "not_held_pct": 91,
+   "laps": [
+    1.5,
+    1.3
+   ],
+   "scale_km_h": [
+    10.3,
+    11.0
+   ],
+   "change_one_s": [
+    -21,
+    33
+   ],
+   "change_four_s": [
+    -5,
+    23
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T Creston>BDN -WQ,WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "Creston",
+   "act": "bdn",
+   "gone": [
+    "WQ",
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37296,
+   56351,
+   88536
+  ],
+  "to_spend": [
+   34147,
+   53141,
+   85320
+  ],
+  "against_drawn": [
+   -641,
+   -750,
+   -929
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.5,
+   "four": 5.36,
+   "last_of_four": 9.5,
+   "worst": 18.1,
+   "not_held_pct": 89,
+   "laps": [
+    1.8,
+    1.8
+   ],
+   "scale_km_h": [
+    10.6,
+    12.3
+   ],
+   "change_one_s": [
+    -30,
+    26
+   ],
+   "change_four_s": [
+    -31,
+    43
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.67,
+   "four": 5.14,
+   "last_of_four": 9.3,
+   "worst": 16.5,
+   "not_held_pct": 88,
+   "laps": [
+    2.0,
+    1.4
+   ],
+   "scale_km_h": [
+    11.3,
+    10.9
+   ],
+   "change_one_s": [
+    -37,
+    47
+   ],
+   "change_four_s": [
+    -36,
+    44
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T Creston>BDN -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "Creston",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37953,
+   57175,
+   89607
+  ],
+  "to_spend": [
+   34804,
+   53965,
+   86391
+  ],
+  "against_drawn": [
+   16,
+   74,
+   142
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.24,
+   "four": 5.53,
+   "last_of_four": 9.7,
+   "worst": 18.6,
+   "not_held_pct": 94,
+   "laps": [
+    1.6,
+    1.9
+   ],
+   "scale_km_h": [
+    10.7,
+    12.0
+   ],
+   "change_one_s": [
+    -46,
+    26
+   ],
+   "change_four_s": [
+    -20,
+    37
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.55,
+   "four": 5.64,
+   "last_of_four": 10.2,
+   "worst": 20.3,
+   "not_held_pct": 94,
+   "laps": [
+    1.5,
+    1.5
+   ],
+   "scale_km_h": [
+    9.9,
+    11.8
+   ],
+   "change_one_s": [
+    -44,
+    48
+   ],
+   "change_four_s": [
+    -6,
+    43
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T both>BDN -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "both",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40064,
+   60675,
+   95416
+  ],
+  "to_spend": [
+   36915,
+   57465,
+   92199
+  ],
+  "against_drawn": [
+   2127,
+   3574,
+   5951
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.58,
+   "four": 5.35,
+   "last_of_four": 10.0,
+   "worst": 19.9,
+   "not_held_pct": 89,
+   "laps": [
+    1.8,
+    1.6
+   ],
+   "scale_km_h": [
+    11.2,
+    11.6
+   ],
+   "change_one_s": [
+    -26,
+    27
+   ],
+   "change_four_s": [
+    -31,
+    38
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.88,
+   "four": 5.11,
+   "last_of_four": 9.8,
+   "worst": 17.4,
+   "not_held_pct": 81,
+   "laps": [
+    1.8,
+    1.8
+   ],
+   "scale_km_h": [
+    11.3,
+    12.3
+   ],
+   "change_one_s": [
+    -25,
+    51
+   ],
+   "change_four_s": [
+    -37,
+    30
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 3T A>BDN -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "A",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   37585,
+   56629,
+   88907
+  ],
+  "to_spend": [
+   34436,
+   53419,
+   85690
+  ],
+  "against_drawn": [
+   -352,
+   -472,
+   -558
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.18,
+   "four": 5.45,
+   "last_of_four": 9.8,
+   "worst": 14.0,
+   "not_held_pct": 88,
+   "laps": [
+    1.4,
+    1.8
+   ],
+   "scale_km_h": [
+    9.7,
+    12.0
+   ],
+   "change_one_s": [
+    14,
+    35
+   ],
+   "change_four_s": [
+    -11,
+    40
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.74,
+   "four": 5.25,
+   "last_of_four": 10.1,
+   "worst": 16.9,
+   "not_held_pct": 100,
+   "laps": [
+    1.3,
+    1.3
+   ],
+   "scale_km_h": [
+    11.2,
+    10.9
+   ],
+   "change_one_s": [
+    -47,
+    49
+   ],
+   "change_four_s": [
+    -19,
+    65
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T Creston>BDN -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "Creston",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   38285,
+   57573,
+   90201
+  ],
+  "to_spend": [
+   35136,
+   54363,
+   86984
+  ],
+  "against_drawn": [
+   348,
+   472,
+   736
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.21,
+   "four": 4.61,
+   "last_of_four": 8.7,
+   "worst": 18.7,
+   "not_held_pct": 100,
+   "laps": [
+    1.5,
+    1.5
+   ],
+   "scale_km_h": [
+    9.5,
+    11.3
+   ],
+   "change_one_s": [
+    15,
+    47
+   ],
+   "change_four_s": [
+    -62,
+    76
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 2.09,
+   "four": 4.92,
+   "last_of_four": 9.8,
+   "worst": 15.1,
+   "not_held_pct": 94,
+   "laps": [
+    1.5,
+    1.7
+   ],
+   "scale_km_h": [
+    10.4,
+    11.6
+   ],
+   "change_one_s": [
+    -26,
+    57
+   ],
+   "change_four_s": [
+    -39,
+    76
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BDN -WB +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40396,
+   61072,
+   96009
+  ],
+  "to_spend": [
+   37247,
+   57863,
+   92793
+  ],
+  "against_drawn": [
+   2459,
+   3971,
+   6544
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.45,
+   "four": 3.02,
+   "last_of_four": 6.3,
+   "worst": 9.4,
+   "not_held_pct": 91,
+   "laps": [
+    1.8,
+    1.7
+   ],
+   "scale_km_h": [
+    10.6,
+    11.3
+   ],
+   "change_one_s": [
+    -30,
+    33
+   ],
+   "change_four_s": [
+    -157,
+    47
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.47,
+   "four": 3.1,
+   "last_of_four": 6.3,
+   "worst": 9.3,
+   "not_held_pct": 100,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    12.8,
+    9.9
+   ],
+   "change_one_s": [
+    -63,
+    73
+   ],
+   "change_four_s": [
+    -149,
+    67
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BDN -WB +S2 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bdn",
+   "gone": [
+    "WB"
+   ],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   41200,
+   62114,
+   97397
+  ],
+  "to_spend": [
+   38051,
+   58904,
+   94180
+  ],
+  "against_drawn": [
+   3263,
+   5013,
+   7932
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.49,
+   "four": 2.67,
+   "last_of_four": 5.7,
+   "worst": 10.7,
+   "not_held_pct": 81,
+   "laps": [
+    1.7,
+    1.7
+   ],
+   "scale_km_h": [
+    10.4,
+    12.3
+   ],
+   "change_one_s": [
+    -28,
+    23
+   ],
+   "change_four_s": [
+    -178,
+    40
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.64,
+   "four": 2.48,
+   "last_of_four": 6.2,
+   "worst": 9.8,
+   "not_held_pct": 81,
+   "laps": [
+    1.5,
+    1.7
+   ],
+   "scale_km_h": [
+    8.9,
+    13.1
+   ],
+   "change_one_s": [
+    -53,
+    59
+   ],
+   "change_four_s": [
+    -186,
+    40
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 2T A>BCDN -0 +0 rest can:D",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bcdn",
+   "gone": [],
+   "add": [],
+   "can": "D",
+   "fix": 1
+  },
+  "price_total": [
+   39985,
+   60366,
+   94981
+  ],
+  "to_spend": [
+   36835,
+   57156,
+   91765
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": true,
+  "load30": {
+   "one": 1.91,
+   "four": 6.37,
+   "last_of_four": 11.1,
+   "worst": 16.5,
+   "not_held_pct": 97,
+   "laps": [
+    1.5,
+    1.6
+   ],
+   "scale_km_h": [
+    9.2,
+    11.6
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 2.02,
+   "four": 6.5,
+   "last_of_four": 11.2,
+   "worst": 16.4,
+   "not_held_pct": 94,
+   "laps": [
+    1.6,
+    1.3
+   ],
+   "scale_km_h": [
+    9.6,
+    10.8
+   ],
+   "change_one_s": [
+    0,
+    0
+   ],
+   "change_four_s": [
+    0,
+    0
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T A>BCDN -0 +0 rest can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "A",
+   "act": "bcdn",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1
+  },
+  "price_total": [
+   39985,
+   60366,
+   94981
+  ],
+  "to_spend": [
+   36835,
+   57156,
+   91765
+  ],
+  "against_drawn": [
+   0,
+   0,
+   0
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.68,
+   "four": 5.72,
+   "last_of_four": 10.6,
+   "worst": 16.0,
+   "not_held_pct": 98,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    10.1,
+    11.4
+   ],
+   "change_one_s": [
+    -14,
+    8
+   ],
+   "change_four_s": [
+    -39,
+    33
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.7,
+   "four": 5.92,
+   "last_of_four": 10.7,
+   "worst": 16.1,
+   "not_held_pct": 100,
+   "laps": [
+    2.1,
+    1.1
+   ],
+   "scale_km_h": [
+    12.4,
+    9.5
+   ],
+   "change_one_s": [
+    -19,
+    22
+   ],
+   "change_four_s": [
+    -35,
+    48
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T Creston>BCDN -WQ +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "Creston",
+   "act": "bcdn",
+   "gone": [
+    "WQ"
+   ],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40028,
+   60486,
+   95204
+  ],
+  "to_spend": [
+   36878,
+   57276,
+   91987
+  ],
+  "against_drawn": [
+   43,
+   120,
+   223
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.87,
+   "four": 5.23,
+   "last_of_four": 9.3,
+   "worst": 14.1,
+   "not_held_pct": 94,
+   "laps": [
+    1.8,
+    1.7
+   ],
+   "scale_km_h": [
+    11.3,
+    11.9
+   ],
+   "change_one_s": [
+    -3,
+    24
+   ],
+   "change_four_s": [
+    -69,
+    42
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.95,
+   "four": 5.67,
+   "last_of_four": 10.0,
+   "worst": 16.7,
+   "not_held_pct": 88,
+   "laps": [
+    1.9,
+    1.8
+   ],
+   "scale_km_h": [
+    11.3,
+    11.9
+   ],
+   "change_one_s": [
+    -4,
+    39
+   ],
+   "change_four_s": [
+    -50,
+    67
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T Creston>BCDN -WQ +TB next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "Creston",
+   "act": "bcdn",
+   "gone": [
+    "WQ"
+   ],
+   "add": [
+    "TB"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40930,
+   61729,
+   96911
+  ],
+  "to_spend": [
+   37781,
+   58519,
+   93694
+  ],
+  "against_drawn": [
+   945,
+   1363,
+   1930
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.89,
+   "four": 4.61,
+   "last_of_four": 8.2,
+   "worst": 13.8,
+   "not_held_pct": 94,
+   "laps": [
+    1.6,
+    1.3
+   ],
+   "scale_km_h": [
+    10.9,
+    11.5
+   ],
+   "change_one_s": [
+    -1,
+    25
+   ],
+   "change_four_s": [
+    -106,
+    39
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.83,
+   "four": 5.07,
+   "last_of_four": 9.1,
+   "worst": 14.2,
+   "not_held_pct": 94,
+   "laps": [
+    1.8,
+    1.3
+   ],
+   "scale_km_h": [
+    11.2,
+    11.5
+   ],
+   "change_one_s": [
+    -11,
+    39
+   ],
+   "change_four_s": [
+    -86,
+    55
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 2T both>BCDN -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 2,
+   "load": "both",
+   "act": "bcdn",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   42796,
+   64810,
+   102084
+  ],
+  "to_spend": [
+   39646,
+   61600,
+   98867
+  ],
+  "against_drawn": [
+   2811,
+   4444,
+   7103
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.82,
+   "four": 5.34,
+   "last_of_four": 10.0,
+   "worst": 17.0,
+   "not_held_pct": 92,
+   "laps": [
+    1.6,
+    1.6
+   ],
+   "scale_km_h": [
+    10.0,
+    11.8
+   ],
+   "change_one_s": [
+    -6,
+    21
+   ],
+   "change_four_s": [
+    -62,
+    33
+   ],
+   "starts": 32,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 32
+  },
+  "load45": {
+   "one": 1.67,
+   "four": 5.69,
+   "last_of_four": 10.5,
+   "worst": 17.1,
+   "not_held_pct": 84,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    10.5,
+    11.7
+   ],
+   "change_one_s": [
+    -21,
+    32
+   ],
+   "change_four_s": [
+    -49,
+    42
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  }
+ },
+ {
+  "design": "P3 3T A>BCDN -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "A",
+   "act": "bcdn",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   40317,
+   60764,
+   95575
+  ],
+  "to_spend": [
+   37167,
+   57554,
+   92358
+  ],
+  "against_drawn": [
+   332,
+   398,
+   594
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 2.1,
+   "four": 5.06,
+   "last_of_four": 8.9,
+   "worst": 13.0,
+   "not_held_pct": 91,
+   "laps": [
+    1.6,
+    1.8
+   ],
+   "scale_km_h": [
+    9.5,
+    12.5
+   ],
+   "change_one_s": [
+    15,
+    31
+   ],
+   "change_four_s": [
+    -76,
+    49
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 2.05,
+   "four": 5.59,
+   "last_of_four": 10.3,
+   "worst": 12.2,
+   "not_held_pct": 88,
+   "laps": [
+    1.4,
+    1.8
+   ],
+   "scale_km_h": [
+    9.8,
+    12.3
+   ],
+   "change_one_s": [
+    -5,
+    41
+   ],
+   "change_four_s": [
+    -96,
+    69
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BCDN -0 +0 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bcdn",
+   "gone": [],
+   "add": [],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   43128,
+   65207,
+   102677
+  ],
+  "to_spend": [
+   39978,
+   61998,
+   99461
+  ],
+  "against_drawn": [
+   3143,
+   4841,
+   7696
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.66,
+   "four": 3.92,
+   "last_of_four": 7.1,
+   "worst": 11.2,
+   "not_held_pct": 91,
+   "laps": [
+    1.8,
+    1.6
+   ],
+   "scale_km_h": [
+    11.0,
+    10.9
+   ],
+   "change_one_s": [
+    -12,
+    34
+   ],
+   "change_four_s": [
+    -145,
+    53
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.32,
+   "four": 3.73,
+   "last_of_four": 7.2,
+   "worst": 9.3,
+   "not_held_pct": 100,
+   "laps": [
+    1.6,
+    1.8
+   ],
+   "scale_km_h": [
+    11.4,
+    10.9
+   ],
+   "change_one_s": [
+    -49,
+    52
+   ],
+   "change_four_s": [
+    -208,
+    84
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ },
+ {
+  "design": "P3 3T both>BCDN -0 +S2 next can:all",
+  "setup": {
+   "phase": 3,
+   "beers": 3,
+   "load": "both",
+   "act": "bcdn",
+   "gone": [],
+   "add": [
+    "S2"
+   ],
+   "can": "all",
+   "fix": 1,
+   "show": "next"
+  },
+  "price_total": [
+   43932,
+   66249,
+   104065
+  ],
+  "to_spend": [
+   40782,
+   63039,
+   100848
+  ],
+  "against_drawn": [
+   3947,
+   5883,
+   9084
+  ],
+  "drawn": false,
+  "load30": {
+   "one": 1.6,
+   "four": 3.22,
+   "last_of_four": 6.4,
+   "worst": 11.5,
+   "not_held_pct": 97,
+   "laps": [
+    1.7,
+    1.5
+   ],
+   "scale_km_h": [
+    11.3,
+    10.0
+   ],
+   "change_one_s": [
+    -15,
+    30
+   ],
+   "change_four_s": [
+    -186,
+    52
+   ],
+   "starts": 16,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 16
+  },
+  "load45": {
+   "one": 1.79,
+   "four": 3.26,
+   "last_of_four": 7.4,
+   "worst": 13.0,
+   "not_held_pct": 81,
+   "laps": [
+    1.4,
+    1.4
+   ],
+   "scale_km_h": [
+    11.2,
+    11.7
+   ],
+   "change_one_s": [
+    -21,
+    47
+   ],
+   "change_four_s": [
+    -236,
+    80
+   ],
+   "starts": 8,
+   "undelivered": 0,
+   "bad": 0,
+   "runs": 8
+  }
+ }
+]

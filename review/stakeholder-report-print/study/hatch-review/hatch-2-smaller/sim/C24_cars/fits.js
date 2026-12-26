@@ -1,0 +1,4 @@
+// which train fits where, by the rule of the map (train as drawn, 16 % long, + 13 units between the turnouts), and with the true length
+import fs from 'fs';import core from './core.js';import {boot} from './dom.js';
+const geom=JSON.parse(fs.readFileSync(new URL('geom.json',import.meta.url))),M=36.1;
+for(const [a,c] of [['',0],['S',0],['W',1]]){const {K}=boot(core,geom,{SH:{},OPT:{siteA:a,siteC:c},KITT_VAR:{gone:c?['NL']:[]}});const o={};for(const s of ['WT','WQ','WE','WW','N1','N2','CM','CR','NW','NL','S1','WC','WB','SM','SS','NM','NS','UT','ARRS']){const e=K.ends[s],L=K.len[s],u=L-e[1]-e[3];const f=k=>{let n=0;for(let i=1;i<=9;i++)if(u>=(.241+.2*i)*M*k+13)n=i;return n};o[s]=[(L/M).toFixed(2)+' m',(u/M).toFixed(2)+' m clear','map '+f(1.16),'true '+f(1)]}console.log('site A',a||'as drawn','Creston long',c);for(const s in o)console.log(s,o[s].join(', '))}

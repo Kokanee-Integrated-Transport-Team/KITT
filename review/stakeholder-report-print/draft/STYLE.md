@@ -62,6 +62,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 | 46-backing | Stopping Trains at the Lifts |
 | 47-brewery | Central Control Enclosure: Columbia Brewery |
 | 50-turnout | Turnout Assembly |
+| 51-one-controller | One Controller for Two Turnouts |
 | 60-turnout-signals | Turnout Signals |
 | 64-readers | Train Identification (RFID) |
 | 67-wye | Reversing Sections: Wye and Triangle |
@@ -77,7 +78,10 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 | 78-open-questions | Decisions Required |
 | 80-cost | Cost Status |
 | 81-layout-study | Layout Study: Which Track to Build |
+| 81b-pending | Results Pending: Layouts, Trains and Dispatcher |
 | 82-buying | Procurement; then Proposed Purchases for Boxing Day; Items on Hold |
 | 86-next-steps | The Road to First Beer |
 | 90-glossary | Terms and Abbreviations |
 | 91-parts-list | Parts List by Phase |
+
+The order of the chapters in the PDF, grouped by subject, is table G in build_draft.py, not the file number. A new chapter must be added there and to table T, or the build stops. Every page prints its chapter title and page number at the bottom.

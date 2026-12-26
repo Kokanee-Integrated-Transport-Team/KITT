@@ -9,72 +9,26 @@
 <tr><td><b>4. Operator</b></td><td>Attends testing and commissioning, within reach of an emergency stop. Resets the system after a stop.</td><td>Without an operator, the system remains stopped after a stop.</td></tr></table>
 <p>Operation is intended to be unattended after acceptance. The lift zone interlocks, hand detection at the lifts and can counting at A and B (designed on paper, not constructed or tested) must first be proven during commissioning.</p>
 <h2>Emergency Stops (E-Stops)</h2>
-<p>E-stops are hardwired, so they remain effective if a computer fails.</p>
-<table style="font-size:9.6pt;line-height:1.3"><tr><th style="width:24%">Stop</th><th style="width:38%">De-energizes</th><th>Remains energized</th></tr>
-<tr><td><b>Station e-stop</b>, one at A, two at B</td><td>Motors at that station. Proposed: also the track there, to keep trains out</td><td>Track elsewhere and all other machines</td></tr>
-<tr><td><b>Hatch e-stop</b>, one each</td><td>Its magnet, so the panel springs open. Proposed: also all track</td><td>Lifts, fridge, huts, R.O.N.A.L.D.</td></tr>
-<tr><td><b>Track power stop</b></td><td>All track</td><td>Lifts, fridge, hatches, huts, R.O.N.A.L.D.</td></tr>
-<tr><td><b>Master stop</b>, four buttons</td><td>All track and all machines, at the supply outputs. Both hatches spring open</td><td>R.O.N.A.L.D., supplies in the enclosure, the fridge&rsquo;s 120 V. Proposed: also huts and signals</td></tr>
-<tr><td><b>On-screen stop</b></td><td>Stops all trains, by software command</td><td>Lifts and hatches. Depends on a computer: not an emergency stop</td></tr></table>
-<p>To restart, the operator follows the reset sequence on the next page and issues three commands: clear stop, power on, start run. Trains are to remain stationary until then, which relies partly on untested software.</p>
-<p class="note"><b>A stopped system is not safe to touch.</b> The fridge&rsquo;s 120 V supply remains energized. Unplug equipment before reaching in.</p>
+<ul><li><b>Hardwired.</b> Ten stop buttons are wired directly to the power they interrupt, so they remain effective if a computer fails.</li>
+<li><b>Local or complete.</b> Each machine and each wall hatch has its own stop; a master stop de-energizes all track and all machines.</li>
+<li><b>Not safe to touch.</b> A stopped system still has live parts, among them the 120 V supply of the fridge. Equipment is unplugged before anyone reaches in.</li>
+<li><b>Manual restart.</b> Only an operator on the spot can reset a stop.</li></ul>
+<h2>The Next Pages</h2>
+<table style="font-size:9.6pt;line-height:1.3"><tr><th style="width:52%">Question</th><th>Content</th></tr>
+<tr><td>What does each stop button turn off?</td><td>table of stops and equipment</td></tr>
+<tr><td>Where are the ten stop buttons?</td><td>plan</td></tr>
+<tr><td>Is a stopped machine safe to touch?</td><td>what stays live, and the limits of a stop</td></tr>
+<tr><td>What if a wire or contact in a stop fails?</td><td>two separate paths</td></tr>
+<tr><td>How is the railway restarted after a stop?</td><td>six steps</td></tr>
+<tr><td>Failure Modes and Responses</td><td>faults, responses and unresolved weaknesses</td></tr></table>
 </section>
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>HOW IS KITT RESTARTED AFTER A STOP?</title>
-<rect width="1000" height="715" fill="#fff"/>
-<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">HOW IS KITT RESTARTED AFTER A STOP?</text>
-<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Only by an operator on the spot, in six steps. Releasing a stop button starts nothing.</text>
-<circle cx="17" cy="120" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
-<text x="17.0" y="126.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">1</text>
-<text x="48" y="126" font-size="20"><tspan font-weight="600">Read the reason on the screen,</tspan> then look at the machine.</text>
-<circle cx="17" cy="170" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
-<text x="17.0" y="176.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">2</text>
-<text x="48" y="176" font-size="20"><tspan font-weight="600">Press the stop button at that machine.</tspan> Unplug it before reaching in.</text>
-<circle cx="17" cy="220" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
-<text x="17.0" y="226.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">3</text>
-<text x="48" y="226" font-size="20"><tspan font-weight="600">Remove the cause.</tspan> Find every can.</text>
-<circle cx="17" cy="270" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
-<text x="17.0" y="276.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">4</text>
-<text x="48" y="276" font-size="20"><tspan font-weight="600">Release the stop buttons, plug in again.</tspan> Set every throttle to zero.</text>
-<circle cx="17" cy="320" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
-<text x="17.0" y="326.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">5</text>
-<text x="48" y="326" font-size="20"><tspan font-weight="600">Press the reset buttons in this order:</tspan> </text>
-<circle cx="17" cy="552" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
-<text x="17.0" y="558.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">6</text>
-<text x="48" y="558" font-size="20"><tspan font-weight="600">Confirm where every train and can is.</tspan> Then give three commands: clear stop, power on, start run.</text>
-<rect x="48" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
-<text x="146.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Master</text>
-<text x="146.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Machines have power</text>
-<text x="146.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">and stand still</text>
-<path d="M248 383H275" fill="none" stroke="#0000dd" stroke-width="3" />
-<path d="M272 376L284 383L272 390z" fill="#0000dd"/>
-<rect x="288" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
-<text x="386.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Hatches</text>
-<text x="386.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Accepted only if the</text>
-<text x="386.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">hatch is proven open</text>
-<path d="M488 383H515" fill="none" stroke="#0000dd" stroke-width="3" />
-<path d="M512 376L524 383L512 390z" fill="#0000dd"/>
-<rect x="528" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
-<text x="626.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Track</text>
-<text x="626.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Command station starts,</text>
-<text x="626.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">track still off</text>
-<path d="M728 383H755" fill="none" stroke="#0000dd" stroke-width="3" />
-<path d="M752 376L764 383L752 390z" fill="#0000dd"/>
-<rect x="768" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
-<text x="866.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">A and B</text>
-<text x="866.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Track at the lifts</text>
-<text x="866.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">still off</text>
-<circle cx="5" cy="610" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22" y="616" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#c8102e">No message, web page or program</tspan> can reset KITT. After a power cut or a computer restart it waits for the operator.</text>
-<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. That the trains stand still until the last command relies partly on untested software.</text>
-<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Shown for a master stop. After another stop, only the parts it switched off are reset, for example a hatch and then the track.</text>
-</svg></section>
 <section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHAT DOES EACH STOP BUTTON TURN OFF?</title>
 <rect width="1000" height="715" fill="#fff"/>
 <text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">WHAT DOES EACH STOP BUTTON TURN OFF?</text>
 <text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">The master stop turns off all track and all machines. Each other stop turns off only a part.</text>
 <text x="410.0" y="122.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">Track</text>
-<text x="577.0" y="101.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">Fridge dispenser</text>
-<text x="577.0" y="122.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">and loading lift, A</text>
+<text x="577.0" y="101.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">Fridge and</text>
+<text x="577.0" y="122.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">loading lift, A</text>
 <text x="744.0" y="101.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">Unloader and</text>
 <text x="744.0" y="122.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">wall lift, B</text>
 <text x="911.0" y="101.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">Wall</text>
@@ -93,72 +47,38 @@
 <rect x="831" y="200" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="911.0" y="234.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
 <text x="0.0" y="287.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Stop at A</text>
 <text x="0.0" y="308.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">1 button</text>
-<rect x="330" y="262" width="160" height="54" rx="4" fill="#c8102e"/><text x="410.0" y="296.0" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">off at A only *</text>
+<rect x="331.5" y="263.5" width="157" height="51" rx="4" fill="#fff" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="7 5"/><text x="410.0" y="296.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="middle">off at A *</text>
 <rect x="497" y="262" width="160" height="54" rx="4" fill="#c8102e"/><text x="577.0" y="296.0" font-size="20" font-weight="600" fill="#fff" text-anchor="middle">off</text>
 <rect x="664" y="262" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="744.0" y="296.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
 <rect x="831" y="262" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="911.0" y="296.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
 <text x="0.0" y="349.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Stop at B</text>
 <text x="0.0" y="370.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">2 buttons</text>
-<rect x="330" y="324" width="160" height="54" rx="4" fill="#c8102e"/><text x="410.0" y="358.0" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">off at B only *</text>
+<rect x="331.5" y="325.5" width="157" height="51" rx="4" fill="#fff" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="7 5"/><text x="410.0" y="358.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="middle">off at B *</text>
 <rect x="497" y="324" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="577.0" y="358.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
 <rect x="664" y="324" width="160" height="54" rx="4" fill="#c8102e"/><text x="744.0" y="358.0" font-size="20" font-weight="600" fill="#fff" text-anchor="middle">off</text>
 <rect x="831" y="324" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="911.0" y="358.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
 <text x="0.0" y="411.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Hatch stop</text>
 <text x="0.0" y="432.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">1 button at each hatch</text>
-<rect x="330" y="386" width="160" height="54" rx="4" fill="#c8102e"/><text x="410.0" y="420.0" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">all off *</text>
+<rect x="331.5" y="387.5" width="157" height="51" rx="4" fill="#fff" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="7 5"/><text x="410.0" y="420.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="middle">all off *</text>
 <rect x="497" y="386" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="577.0" y="420.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
 <rect x="664" y="386" width="160" height="54" rx="4" fill="#f3f3f6"/><text x="744.0" y="420.0" font-size="20" font-weight="400" fill="#6c6d6f" text-anchor="middle">on</text>
-<rect x="831" y="386" width="160" height="54" rx="4" fill="#c8102e"/><text x="911.0" y="420.0" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">off at that hatch</text>
-<circle cx="5" cy="480" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="486" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Machine off:</tspan> motors stop, brakes hold the lifts, a spring opens the unloader. Barrier arms stay where they are.</text>
+<rect x="831" y="386" width="160" height="54" rx="4" fill="#c8102e"/><text x="911.0" y="420.0" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">that hatch off</text>
+<text x="0.0" y="478.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="start">* Red outline: recommended, not decided</text>
 <circle cx="5" cy="512" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="518" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Hatch off:</tspan> a spring opens the panel. *</text>
+<text x="22" y="518" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Machine off:</tspan> motors stop, brakes hold the lifts, a spring opens the unloader.</text>
 <circle cx="5" cy="544" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="550" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">All track also turns off by itself</tspan> if a hatch is not proven open or a track supply fails.</text>
-<circle cx="5" cy="576" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22" y="582" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#c8102e">The stop on the screen is not an emergency stop:</tspan> it needs a working computer and stops trains only.</text>
+<text x="22" y="550" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Hatch off:</tspan> a spring slides the panel open. *</text>
+<circle cx="5" cy="576" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
+<text x="22" y="582" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Without a button:</tspan> all track also turns off if a hatch is not proven open or a track supply fails.</text>
+<circle cx="5" cy="608" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22" y="614" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#c8102e">The stop on the screen is not an emergency stop:</tspan> it needs a working computer and stops trains only.</text>
 <text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. All ten buttons are wired directly: no stop passes through a computer.</text>
-<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">* Recommended, to be decided by the owners.</text>
-</svg></section>
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>IS A STOPPED MACHINE SAFE TO TOUCH?</title>
-<rect width="1000" height="715" fill="#fff"/>
-<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">IS A STOPPED MACHINE SAFE TO TOUCH?</text>
-<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">No. A stop button turns motors and track off, but other parts stay live.</text>
-<rect x="0" y="100" width="1000" height="74" rx="5" fill="#fff" stroke="#c8102e" stroke-width="3"/>
-<text x="500.0" y="146.0" font-size="30" font-weight="600" fill="#c8102e" text-anchor="middle">Unplug the equipment before reaching in</text>
-<text x="0.0" y="226.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Still live after every stop</text>
-<text x="540.0" y="226.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">What a stop does not do</text>
-<circle cx="5" cy="258" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="264.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Fridge, 120 V</text>
-<circle cx="5" cy="294" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="300.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Supplies inside the control enclosure</text>
-<circle cx="5" cy="330" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="336.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Main computer and screen</text>
-<circle cx="5" cy="366" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="372.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Turnout controllers and signals *</text>
-<circle cx="5" cy="402" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="408.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Controllers at A and B</text>
-<circle cx="5" cy="438" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="444.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Stop circuit, 24 V</text>
-<circle cx="5" cy="474" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22.0" y="480.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Operator alarm, 12 V battery</text>
-<text x="540.0" y="264.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It does not free a trapped hand.</text>
-<text x="540.0" y="288.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">It cuts the motor, but the brake may still</text>
-<text x="540.0" y="311.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">hold the lift in place.</text>
-<text x="540.0" y="356.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It holds no load without a brake.</text>
-<text x="540.0" y="380.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Brakes are required at both lifts, but</text>
-<text x="540.0" y="403.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">none is selected yet.</text>
-<text x="540.0" y="448.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It does not turn off the rest.</text>
-<text x="540.0" y="472.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Except after a master stop, other machines</text>
-<text x="540.0" y="495.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">can still move. After a track or hatch stop,</text>
-<text x="540.0" y="518.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">only software holds the barrier arms still.</text>
-<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested.</text>
-<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">* After a master stop: recommended, to be decided by the owners.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Hatch: a sliding panel that closes a track opening in the wall. The compressor of the fridge stays on in every case.</text>
 </svg></section>
 <section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHERE ARE THE TEN STOP BUTTONS?</title>
 <rect width="1000" height="715" fill="#fff"/>
 <text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">WHERE ARE THE TEN STOP BUTTONS?</text>
-<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">At the machines, the hatches and the control enclosure, and on both sides of the door.</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Nine are shown: at the machines, the hatches, the control enclosure and the door. The tenth is at the order station.</text>
 <rect x="340.0" y="126.0" width="304.0" height="436.0" fill="#fff" stroke="#b4b6bb" stroke-width="6"/>
 <path d="M340.0 185.0V219.3M582.0 562.0H616.3M427.1 562.0H509.0" fill="none" stroke="#fff" stroke-width="9" />
 <path d="M267.3 202.2H559.5Q599.1 202.2 599.1 241.8V574.3Q599.1 613.9 559.5 613.9H267.3Q227.7 613.9 227.7 574.3V241.8Q227.7 202.2 267.3 202.2z" fill="none" stroke="#b4b6bb" stroke-width="3" />
@@ -175,6 +95,7 @@
 <text x="425.3" y="510.1" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">enclosure</text>
 <text x="470.2" y="311.9" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="middle">Wellness room</text>
 <text x="282.7" y="384.5" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="middle">Lounge</text>
+<text x="235.2" y="598.3" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">track</text>
 <text x="468.0" y="568.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="middle">door</text>
 <path d="M180 200L318.4 185.1" fill="none" stroke="#c8102e" stroke-width="1.3" />
 <text x="172.0" y="206.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="end">Hatch 1 stop</text>
@@ -213,10 +134,47 @@
 <circle cx="628.2" cy="548.8" r="9" fill="#c8102e" stroke="#fff" stroke-width="2" />
 <circle cx="468.0" cy="590.4" r="9" fill="#c8102e" stroke="#fff" stroke-width="2" />
 <circle cx="702" cy="223" r="9" fill="#fff" stroke="#c8102e" stroke-width="2.5" stroke-dasharray="4 3"/>
-<text x="720.0" y="229.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Master stop</text>
+<text x="720.0" y="229.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">Master stop, the tenth</text>
 <text x="720.0" y="251.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">order station, place to be decided</text>
-<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. Plan not to scale, positions approximate.</text>
-<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">The place of the control enclosure is recommended, not decided.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. Plan not to scale, positions approximate. The place of the control enclosure is not decided.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">A: fridge and loading lift. B: unloader and wall lift. Hatch: a sliding panel that closes a track opening in the wall.</text>
+</svg></section>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>IS A STOPPED MACHINE SAFE TO TOUCH?</title>
+<rect width="1000" height="715" fill="#fff"/>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">IS A STOPPED MACHINE SAFE TO TOUCH?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">No. A stop button turns motors and track off, but other parts stay live.</text>
+<rect x="0" y="96" width="1000" height="92" rx="5" fill="#fff" stroke="#c8102e" stroke-width="3"/>
+<text x="500.0" y="136.0" font-size="28" font-weight="600" fill="#c8102e" text-anchor="middle">Unplug the equipment before reaching in</text>
+<text x="500.0" y="168.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="middle">the 24 V supply of that machine, and at A also the fridge</text>
+<text x="0.0" y="236.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Still live after every stop</text>
+<text x="480.0" y="236.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">What a stop does not do</text>
+<circle cx="5" cy="268" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="274.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Fridge, 120 V</text>
+<circle cx="5" cy="304" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="310.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Supplies in the control enclosure, 120 V</text>
+<circle cx="5" cy="340" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="346.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Main computer and screen</text>
+<circle cx="5" cy="376" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="382.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Turnout huts and signals, 12 V *</text>
+<circle cx="5" cy="412" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="418.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Controllers at A and B</text>
+<circle cx="5" cy="448" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="454.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Stop circuit, 24 V</text>
+<circle cx="5" cy="484" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22.0" y="490.0" font-size="19" font-weight="400" fill="#2f3034" text-anchor="start">Operator alarm, 12 V battery</text>
+<text x="480.0" y="274.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It does not free a trapped hand.</text>
+<text x="480.0" y="298.0" font-size="17.5" font-weight="400" fill="#2f3034" text-anchor="start">The motor is off, but the brake may still hold the lift in place.</text>
+<text x="480.0" y="321.0" font-size="17.5" font-weight="400" fill="#2f3034" text-anchor="start">Hand protection must be proven before unattended operation.</text>
+<text x="480.0" y="364.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It does not hold a load by itself.</text>
+<text x="480.0" y="388.0" font-size="17.5" font-weight="400" fill="#2f3034" text-anchor="start">Both lifts need a brake for that; none is selected yet.</text>
+<text x="480.0" y="430.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It does not catch a can.</text>
+<text x="480.0" y="454.0" font-size="17.5" font-weight="400" fill="#2f3034" text-anchor="start">The unloader opens without power. The catch below is not designed yet.</text>
+<text x="480.0" y="496.0" font-size="19" font-weight="600" fill="#2f3034" text-anchor="start">It does not stop everything.</text>
+<text x="480.0" y="520.0" font-size="17.5" font-weight="400" fill="#2f3034" text-anchor="start">Except after a master stop, other machines can still move.</text>
+<text x="480.0" y="543.0" font-size="17.5" font-weight="400" fill="#2f3034" text-anchor="start">A turnout can move after any stop. *</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Barrier arms stay where they are. After a track or hatch stop, only software keeps them from moving.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">* Also after a master stop: recommended, so that the turnouts keep reporting. The owners decide.</text>
 </svg></section>
 <section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHAT IF A WIRE OR CONTACT IN A STOP FAILS?</title>
 <rect width="1000" height="715" fill="#fff"/>
@@ -245,65 +203,77 @@
 <text x="584.0" y="426.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="end">supply</text>
 <rect x="850" y="390" width="130" height="60" rx="5" fill="#f3f3f6" stroke="#6c6d6f" stroke-width="1.6"/>
 <text x="915.0" y="427.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="middle">motor</text>
-<text x="674.0" y="452.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">contact 2</text>
-<text x="784.0" y="452.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">contact 1</text>
-<text x="800.0" y="300.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="start">Either open contact</text>
-<text x="800.0" y="323.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="start">stops the motor</text>
-</g><circle cx="5" cy="458" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="464" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">A wire breaks:</tspan> the machine stops at once.</text>
-<circle cx="5" cy="494" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="500" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">A contact sticks closed:</tspan> the other contact still stops the machine.</text>
-<circle cx="5" cy="530" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="536" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Either way</tspan> the next reset is refused until the fault is repaired.</text>
-<circle cx="5" cy="566" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
-<text x="22" y="572" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#c8102e">Not covered: a jammed button.</tspan> It is found only when it is pressed. Each run start tests two of the ten buttons, in turn.</text>
-<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. Shown for one machine; the track and master stops work the same way.</text>
+<text x="674.0" y="452.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">contact</text>
+<text x="784.0" y="452.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="middle">contact</text>
+<text x="800.0" y="300.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="start">Stopped: either open</text>
+<text x="800.0" y="323.0" font-size="18" font-weight="600" fill="#c8102e" text-anchor="start">contact is enough</text>
+</g><circle cx="5" cy="448" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
+<text x="22" y="454" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">A wire breaks:</tspan> the machine stops at once.</text>
+<circle cx="5" cy="484" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
+<text x="22" y="490" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">A contact sticks closed:</tspan> the other contact still stops the machine.</text>
+<circle cx="5" cy="520" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
+<text x="22" y="526" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Either way</tspan> the next reset is refused until the fault is repaired.</text>
+<circle cx="5" cy="556" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22" y="562" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#c8102e">Not covered: a jammed button.</tspan> It is found only when it is pressed, so an operator presses two of the ten</text>
+<text x="22.0" y="585.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">at the start of every run, in turn.</text>
+<text x="0.0" y="658.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Safety relay: a switching unit that opens both contacts and refuses a reset if its two wires disagree.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. Shown for one machine; the track and master stops work the same way.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">To be measured: motors off in 0.1 s, all track off in 0.25 s (estimates). Not selected yet: safety relay, stop buttons, brakes.</text>
 </svg></section>
-<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>WHAT IS STILL OPEN ABOUT THE STOPS?</title>
+<section class="wide" style="height:7.15in"><svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif" fill="#2f3034"><title>HOW IS THE RAILWAY RESTARTED AFTER A STOP?</title>
 <rect width="1000" height="715" fill="#fff"/>
-<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">WHAT IS STILL OPEN ABOUT THE STOPS?</text>
-<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Six questions for the owners. The recommended answer is yes to all six.</text>
-<text x="0.0" y="116.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Question</text>
-<text x="500.0" y="116.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Recommended</text>
-<text x="630.0" y="116.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Reason</text>
-<path d="M0 130H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<text x="0.0" y="160.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">Does a hatch stop turn off all track?</text>
-<text x="500.0" y="160.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">yes</text>
-<text x="630.0" y="160.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">No train can restart when a hatch is reset</text>
-<path d="M0 178H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<text x="0.0" y="208.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">Does a stop at A or B also turn off the track there?</text>
-<text x="500.0" y="208.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">yes</text>
-<text x="630.0" y="208.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Keeps trains away from the stopped machine</text>
-<path d="M0 226H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<text x="0.0" y="256.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">After a reset, is that track held off by wiring?</text>
-<text x="500.0" y="256.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">yes</text>
-<text x="630.0" y="256.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Otherwise only software holds it off</text>
-<path d="M0 274H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<text x="0.0" y="304.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">Does a hatch open when its power is lost?</text>
-<text x="500.0" y="304.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">yes</text>
-<text x="630.0" y="304.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">Frees a hand and clears the track, but a master</text>
-<text x="630.0" y="326.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">stop or power cut then ends privacy in the room</text>
-<path d="M0 344H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<text x="0.0" y="374.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">Do turnout controllers and signals stay on</text>
-<text x="0.0" y="396.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">after a master stop?</text>
-<text x="500.0" y="374.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">yes</text>
-<text x="630.0" y="374.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">They keep reporting train positions, but a faulty</text>
-<text x="630.0" y="396.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">controller could still move a turnout</text>
-<path d="M0 414H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<text x="0.0" y="444.0" font-size="18" font-weight="600" fill="#2f3034" text-anchor="start">Is the button at the order station a master stop?</text>
-<text x="500.0" y="444.0" font-size="18" font-weight="600" fill="#0000dd" text-anchor="start">yes</text>
-<text x="630.0" y="444.0" font-size="18" font-weight="400" fill="#2f3034" text-anchor="start">No motor of its own is there to stop</text>
-<path d="M0 462H1000" fill="none" stroke="#dcdde1" stroke-width="1.2" />
-<circle cx="5" cy="542" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="548" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">Not yet selected:</tspan> safety relay, stop buttons, brakes.</text>
-<circle cx="5" cy="576" r="4" fill="#2f3034" stroke="none" stroke-width="0" />
-<text x="22" y="582" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#2f3034">To be measured:</tspan> motors off in 0.1 s, all track off in 0.25 s after the button is pressed (both estimated).</text>
-<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested.</text>
+<text x="0.0" y="26.0" font-size="26" font-weight="400" fill="#6c6d6f" text-anchor="start">HOW IS THE RAILWAY RESTARTED AFTER A STOP?</text>
+<text x="0.0" y="62.0" font-size="20" font-weight="600" fill="#2f3034" text-anchor="start">Only by an operator on the spot, in six steps. Releasing a stop button starts nothing.</text>
+<circle cx="17" cy="120" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
+<text x="17.0" y="126.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">1</text>
+<text x="48" y="126" font-size="20"><tspan font-weight="600">Read the reason on the screen,</tspan> then look at the machine.</text>
+<circle cx="17" cy="170" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
+<text x="17.0" y="176.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">2</text>
+<text x="48" y="176" font-size="20"><tspan font-weight="600">Press the stop button at that machine.</tspan> Unplug the machine before reaching in.</text>
+<circle cx="17" cy="220" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
+<text x="17.0" y="226.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">3</text>
+<text x="48" y="226" font-size="20"><tspan font-weight="600">Remove the cause.</tspan> Check that no can is missing.</text>
+<circle cx="17" cy="270" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
+<text x="17.0" y="276.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">4</text>
+<text x="48" y="276" font-size="20"><tspan font-weight="600">Release the stop buttons and plug in again.</tspan> Set the speed of every train to zero.</text>
+<circle cx="17" cy="320" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
+<text x="17.0" y="326.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">5</text>
+<text x="48" y="326" font-size="20"><tspan font-weight="600">Press the four reset buttons, in this order:</tspan> </text>
+<circle cx="17" cy="560" r="15" fill="#0000dd" stroke="none" stroke-width="0" />
+<text x="17.0" y="566.5" font-size="19" font-weight="600" fill="#fff" text-anchor="middle">6</text>
+<text x="48" y="566" font-size="20"><tspan font-weight="600">Confirm on the screen where every train is.</tspan> Then give three commands: clear stop, power on, start run.</text>
+<rect x="48" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
+<text x="146.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Master</text>
+<text x="146.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Machines have power</text>
+<text x="146.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">and stand still</text>
+<path d="M248 383H275" fill="none" stroke="#0000dd" stroke-width="3" />
+<path d="M272 376L284 383L272 390z" fill="#0000dd"/>
+<rect x="288" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
+<text x="386.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Hatches</text>
+<text x="386.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Accepted only if the</text>
+<text x="386.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">hatch is proven open</text>
+<path d="M488 383H515" fill="none" stroke="#0000dd" stroke-width="3" />
+<path d="M512 376L524 383L512 390z" fill="#0000dd"/>
+<rect x="528" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
+<text x="626.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Track</text>
+<text x="626.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Command station starts,</text>
+<text x="626.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">track still off</text>
+<path d="M728 383H755" fill="none" stroke="#0000dd" stroke-width="3" />
+<path d="M752 376L764 383L752 390z" fill="#0000dd"/>
+<rect x="768" y="354" width="196" height="58" rx="5" fill="#f3f3f6" stroke="#0000dd" stroke-width="2"/>
+<text x="866.0" y="390.0" font-size="21" font-weight="600" fill="#0000dd" text-anchor="middle">Lifts at A and B</text>
+<text x="866.0" y="441.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">Lifts ready,</text>
+<text x="866.0" y="464.0" font-size="17" font-weight="400" fill="#2f3034" text-anchor="middle">track there still off</text>
+<text x="48.0" y="510.0" font-size="18" font-weight="400" fill="#6c6d6f" text-anchor="start">The track stays off until the command &#8220;power on&#8221; in step 6.</text>
+<circle cx="5" cy="616" r="4" fill="#c8102e" stroke="none" stroke-width="0" />
+<text x="22" y="622" font-size="18" fill="#2f3034"><tspan font-weight="600" fill="#c8102e">No message, web page or program</tspan> can reset the railway. After a power cut or a computer restart it waits for the operator.</text>
+<text x="0.0" y="681.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Proposed design, not constructed or tested. That the trains stand still until the last command relies partly on untested software.</text>
+<text x="0.0" y="704.0" font-size="17" font-weight="400" fill="#6c6d6f" text-anchor="start">Shown for a master stop. After another stop, only the parts it switched off are reset, for example a hatch and then the track.</text>
 </svg></section>
 <section class="page tight">
 <h1>Failure Modes and Responses</h1>
 <p class="lead">Design objective: no single fault results in a collision or an injury. The weaknesses listed below are unresolved and must be addressed before unattended operation.</p>
-<table style="font-size:9.6pt;line-height:1.22"><tr><th style="width:21%">Fault</th><th>Design response</th><th style="width:19%">Status</th></tr>
+<table style="font-size:9.4pt;line-height:1.15"><tr><th style="width:21%">Fault</th><th>Design response</th><th style="width:19%">Status</th></tr>
 <tr><td><b>Turnout hut failure</b></td><td>Signals go dark and the points hold position. The track is treated as occupied and trains are stopped.</td><td>planned</td></tr>
 <tr><td><b>Network cable break</b></td><td>Huts beyond the break stop reporting. Their track is treated as occupied and trains are stopped.</td><td>planned</td></tr>
 <tr><td><b>R.O.N.A.L.D. computer failure</b></td><td>The command station stops all trains within approximately 1 second and de-energizes the track.</td><td>planned for trains, designed on paper for lifts</td></tr>
@@ -313,12 +283,13 @@
 <tr><td><b>Turnout motor jam</b></td><td>Two position switches do not confirm the move. The motor is de-energized and no train is authorized.</td><td>planned</td></tr>
 <tr><td><b>Lift stopped in the train&rsquo;s path</b></td><td>Adjacent track remains de-energized until two switches prove the lift clear. Other trains use the bypass at A and wait at B.</td><td>designed on paper; approval at B open</td></tr>
 <tr><td><b>Detached car</b></td><td>Resistor wheelsets keep the car detectable and its block closed. If the last car&rsquo;s tag is missing at the next reader, the track behind also stays closed.</td><td>planned, limited reliability</td></tr>
-<tr><td><b>Loss of power</b></td><td>Trains stop. A brake holds the lifts; the wall lift may omit it only if all conditions of decision 24 are met. The unloader opens by spring, with a catch below. Restart is by an operator.</td><td>designed on paper; brake not selected, catch not designed</td></tr>
+<tr><td><b>Loss of power</b></td><td>Trains stop. A brake holds the lifts; the wall lift may omit it only if the three conditions in Decisions Required, item 24, are met. The unloader opens by spring, with a catch below. Restart is by an operator.</td><td>designed on paper; brake not selected, catch not designed</td></tr>
 <tr><td><b>Can jam</b></td><td>The lift stops at its time limit. The order is held until an operator inspects it.</td><td>planned</td></tr>
 <tr><td><b>Hand in a machine</b></td><td>The machine must detect the hand and release it. An e-stop only de-energizes the motor, which may not free a trapped hand.</td><td>designed on paper; sensor not selected</td></tr></table>
 <p>Provisions designed on paper are not constructed or tested. Existing, on the test track only: turnouts with spring-held points, and motors, not connected.</p>
 <h2>Residual Weaknesses</h2>
 <ul><li><b>Seized switch or relay with welded contacts at a lift.</b> The track can remain energized while the lift occupies the train&rsquo;s path. Two relays and two switches per lift, checked automatically in every delivery, are designed on paper. Shifted switches are detected by software only.</li>
+<li><b>Hand in the upper opening of the loading lift.</b> Not protected yet; a fixed hood is recommended. No unattended operation at A before it is fitted.</li>
 <li><b>Car without a functioning resistor wheelset.</b> It can stand undetected.</li>
 <li><b>Power restoration.</b> The lift at A would move without a command. A hardwired reset is designed on paper; the program must also be changed.</li>
 <li><b>Can on the track.</b> Cans are counted at A and B (designed on paper); one lost in between is noticed only at B.</li>

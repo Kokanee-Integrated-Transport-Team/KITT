@@ -1,0 +1,5 @@
+# ---- settings that differ between Phase 2 and Phase 3 (found by switching each one off: sets ab1, ab4)
+sub("function setPhase(n,n2){","const P23={2:%s,3:%s};function setPhase(n,n2){Object.assign(PAR,P23[n]||{},window.PARS||{});"%(json.dumps(PH2).replace('"',''),json.dumps(PH3).replace('"','')))
+sub("inr:PAR.inr,","inr:phase===2||O>1?PAR.inr:0,")
+sub("v+=PAR.pdn*R.done[i]","v+=(phase===2||orders()>1?PAR.pdn:0)*R.done[i]")
+sub("if(PAR.swap&&PAR.pick&&mix","if(PAR.swap&&(phase===2||orders()>1)&&PAR.pick&&mix")

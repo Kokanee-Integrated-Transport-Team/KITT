@@ -1,6 +1,6 @@
 # Lifts and wall hatches, Phase 1: one joined design (proposed)
 
-2026-12-25, for Ron XXIII and the owners. On paper only: nothing is powered, bought or built (D-451). **Everything here is proposed.** (E) = estimate; no length is measured. UNVERIFIED = not proven; the bench test (B-number) is in section 9. Made from part 1 (lift spots), part 2 (machines) and part 3 (hatches and cables). Where this text differs from a part, this text wins; sections 1.1 and 11 say why. Part 4 (unattended running) is section 12; sections 2 to 7 and 9 are in line with it. The stop design (`stop-design/emergency-stop-design.md`, tests ST1 to ST10) is merged in; the barrier arms are not yet (question 6). A checker's faults are worked in; section 11 lists them. **The loading lift may wait with a can just below the track (decided by the host, D-804):** the design is `waiting-with-can.md` ("WC"); this text is corrected to it.
+2026-12-25, for Ron XXIII and the owners. On paper only: nothing is powered, bought or built (D-451). **Everything here is proposed.** (E) = estimate; no length is measured. UNVERIFIED = not proven; the bench test (B-number) is in section 9. Made from part 1 (lift spots), part 2 (machines) and part 3 (hatches and cables). Where this text differs from a part, this text wins; sections 1.1 and 11 say why. Part 4 (unattended running) is section 12; sections 2 to 7 and 9 are in line with it. The stop design (`stop-design/emergency-stop-design.md`, tests ST1 to ST10) is merged in; the barrier arms are not yet (question 6). A checker's faults are worked in; section 11 lists them. **The loading lift may wait with a can just below the track (decided by the host, D-804):** the design is `waiting-with-can.md` ("WC"); this text is corrected to it. **The train may leave A as soon as the empty cart is back at that place (decided by the host, D-811);** second safety check: WC section 19, passed on paper with conditions.
 
 Places: **A** = Creston end, fridge and track lift, on a bypass. **B** = unloader and wall lift (riley316's BDT-1), on the single main line. "Clear" = no part of a machine in the train's path.
 
@@ -91,7 +91,7 @@ State: *in hand*, *ordered*, *proposed* (type named), *not chosen* (ratings only
 | 24 V to 5 V converter for the FLOW panel, 1.5 A or more, on 0V-TLIFT | track lift | 1 | not chosen |
 | Relay box of the fridge, off when its 5 V trigger is dark | fridge, if wanted | 1 | not chosen |
 | Isolated RS-485 with its own isolated 5 V, 8 mm clear | cards | 4 | not chosen; MAX485 in `hardware/parts` only with a rated isolator |
-| Light beams, 38 kHz, hut type | A 2, B 3, hatches 4 | 9 | as huts |
+| Light beams, 38 kHz, hut type | A 3 (one is "opening empty"), B 3, hatches 4 | 10 | as huts |
 | Light beams, 24 V, output **on** when it sees light, **50 mA or more** (the hand beam feeds K-P and K-RUN) | wall lift: platform empty, hand clear. Both need a sender with its own feed wires, for the light-off test | 2 | not chosen |
 | Beam Adafruit 2167 | can on train; can between plates; tray | 3 | riley316's list; tray: concept |
 | PN532 tag reader | A, B | 2 of those ordered | ordered |
@@ -133,11 +133,12 @@ G7SA read from Omron's sheet J120: 6 A at 30 V DC; 1 A inductive at 24 V DC; coi
 | D23 | out | CS photorelay, its light fed from the **K-KA switched** 5 V | no permission |
 | **A4, A5** | in | **RDS, CSS**: what the machine really receives; low = on, 10 k pull-up, 10 k in series, so that a touch of 12 V in the cable does no harm | not received |
 | **A6** | in | **RELS, B only**: the REL path is fed; wired like A4 | not fed; must be seen fed once in every visit |
+| **A6** | in | **"opening empty", A only**: receiver of the beam in front of the shaft, 22 k to 5 V, light = low; its sender hangs on D46 with the arm beams (WC 10.1) | blocked: no RELEASE |
 | D22 | in | RESET contact, acts on a new press only. It clears a FAULT and **never switches K-H on** | no reset |
 | A8 to A11, A13 | in | id, five straps | checked at start |
 | D49, A0, A1 | out | block lights, if fitted | dark |
 
-**A: 37 of 68. B: 42 of 68.** Part 1's second CS output is not needed.
+**A: 38 of 68 (with the beam "opening empty"; its sender comes with the arms, D46). B: 42 of 68.** With the barrier arms: A 65 of 65 usable, B 63 (`../arms-design/`). Part 1's second CS output is not needed.
 
 Outputs D6, D23, D37 and D38 work only through the keep-alive relay's 5 V. A frozen program therefore gives rails dead **and** permission gone.
 
@@ -261,8 +262,8 @@ Faults seen in these taps: The diodes D stop one path from feeding another. RDS 
 
 | K-H | When |
 |---|---|
-| closes | only on RELEASE, and only if S1 and S2 are closed, K-R1 and K-R2 are both at rest and no FAULT stands. RONALD sends RELEASE only after speed 0: after a planned HOLD to the train standing there, after a stop, a fault or a start to **every** loco |
-| opens within 20 ms and **stays open** | on HOLD; **if S1 or S2 opens or a K-R rest contact closes without a HOLD**; if tap 1 or tap 2 is dark for 250 ms; on FAULT; at every start. The first 700 ms after RELEASE do not count for tap 2 and the K-R rest contacts: in that time K-R1 and K-R2 are tested one by one (section 12 §A3). S1 and S2 lit together while only one of T1 and T2 is on = FAULT at once. The node keeps the reason (HOLD, by itself, LOOP DEAD) and sends it until the next RELEASE |
+| closes | only on RELEASE, and only if S1 and S2 are closed, K-R1 and K-R2 are both at rest and no FAULT stands; **at A also only with the opening beam clear, seen blocked and clear again if the cart was above Z2 in this visit, and the timer of the arms at zero (WC 10.1).** RONALD sends RELEASE only after speed 0: after a planned HOLD to the train standing there, after a stop, a fault or a start to **every** loco |
+| opens within 20 ms and **stays open** | on HOLD; **if S1 or S2 opens or a K-R rest contact closes without a HOLD**; at A if the opening beam is blocked for 50 ms; if tap 1 or tap 2 is dark for 250 ms; on FAULT; at every start. The first 700 ms after RELEASE do not count for tap 2 and the K-R rest contacts: in that time K-R1 and K-R2 are tested one by one (section 12 §A3). S1 and S2 lit together while only one of T1 and T2 is on = FAULT at once. The node keeps the reason (HOLD, by itself, LOOP DEAD) and sends it until the next RELEASE |
 | is not touched | by RESET (D22) |
 
 So if a stop is pressed, the 24 V fails or the plates move while a train passes, the rails die by the wires and stay dead: state HELD, with "not by HOLD" in the frame. Neither RESET nor a spring that opens the plates again can start the train standing there. Cutting is wired; only "stay dead" rests on the node's program, and a frozen node cuts by K-KA. B24 proves it. A wired version is recommended: one relay for each clear line that holds itself in and is set only by a RELEASE pulse, so two more relays for each spot. Not drawn yet; question 18.
@@ -375,6 +376,7 @@ If M1a and M1b are swapped, CSS lights before CS: seen at the first visit. If S1
 | W106 | track lift: S-WAIT, contact 1 | track lift card, parallel to S-CLR1 | S; T | own 2-core 24 AWG | **node A's 12 V**, 30 mA (42 mA with the arms) | 2.5 m |
 | W107 | track lift: S-WAIT, contact 2 | J24, with W59 | S; XH 3 | 2-core 24 AWG | 3.3 V, 0.3 mA | 2.5 m |
 | W108 | track lift: zone switch Z2, chain contact | track lift card, behind Z1 | S; T | own 2-core 24 AWG | 24 V, 34 mA (K-P 15, K-RUN 15, opto 4) | 2.5 m |
+| W109 | node A: A6, D46 (through the sender's transistor) | beam "opening empty" in front of the shaft, hut type: receiver; sender | S; XH 6 | 3-core; 2-core 24 AWG | 5 V, 20 mA; signal 5 V, 0.25 mA | 1 to 1.5 m each (E) |
 | W41 | track lift: guard, contact 1 | track lift card | S; T | 2-core 24 AWG | 24 V, 30 mA | 2 m |
 | W42 | HOME A button | track lift card | T; T | own 2-core 24 AWG | 24 V, 30 mA | 2 m |
 | W43 | fridge: barrel HOME, contact 1 | fridge card | S; T | 2-core 24 AWG | 24 V, 34 mA (K-P 15, K-RUN 15, opto 4) | 2 m |
@@ -520,18 +522,19 @@ HOLD and RELEASE go from the command station over the rails to 119 or 120, three
 | 10 | GO for this order | RONALD, station bus | program | nothing moves |
 | 11 | Cart rises. It needs RD all the way, and CS from the zone switches upward | K-P | **wired** | motor off, brake on, cart stops below the train |
 | 12 | Can is on the car | beam "can on train". "Can on cart" can be read only at the bottom, where its sensor stands (today's lift program) | program, one sensor | one alarm, nothing moves, train held |
-| 12a | CS pause of 0.3 s, cart standing on its brake at the top (section 12 §A5) | K-P drops, feed returns | program | cart goes down, then FAULT |
-| 13 | Cart goes down to the bottom | Z2 changed back, bottom switch, S1 and S2 closed; both were seen open after HOLD; "can on cart" off; lift asleep | wired; asleep and "can on cart": program | rails stay dead |
+| 12a | CS pause of 0.3 s, cart standing on its brake at the top (section 12 §A5). **CS comes back only if the opening beam was blocked and is clear again** | K-P drops, feed returns | program | feed does not drop: cart goes down, then FAULT. Opening blocked: nothing moves, operator |
+| 13 | **Cart goes down to the waiting place** | Z2 changed back, S-WAIT, S1 and S2 closed; both were seen open after HOLD; opening beam clear; lift asleep | wired; asleep and beam: program | rails stay dead |
 | 14 | CS off | CSS off | node | FAULT |
 | 15 | DONE; speed 0 sent again; RELEASE | relays in, RDS off, tap 2 live, state LIVE | wired + node | train held |
 | 16 | **Train leaves** | block and next route free | RONALD | train held |
 | 17 | HOLD again when the section is free | detector (self-test good) and both beams clear for 3 s; then K-R1, K-R2 at rest | wired + node | FAULT; no new train is sent to A |
+| 18 | Cart goes down to the bottom for the next can | bottom switch; "can on cart" off | wired; "can on cart": program | no next can |
 
 **HELD is the rest state of A.** Its rails are live only from step 3 to step 17. The main beside it stays live, unless B15 says it needs the same cut.
 
 If the car moves or the node stops during 11 to 13, CS drops: a cart in the zone stops and is braked. The rails stay dead by the machine's own switches. S1 may be open while S2 is closed for the cart's travel, 30 s at most (E).
 
-**Time at A (E, WC section 10):** 47 s from the bottom, 34 s with the can waiting, 20 s if the train may leave with the cart back at S-WAIT. 3 s of reserve come on top.
+**Time at A (E, WC section 10): 20 s, plan with 23 s.** 34 s if the cart had to go back to the bottom, 47 s without the waiting place.
 
 ### 5.2 Unloading at B
 
@@ -582,7 +585,7 @@ An operator starts every run. There is no automatic start after a power cut, a r
 ### 5.5 The two faster steps
 
 - **The can waits just below the track: decided (D-804).** Cart floor 150 mm (6 in) below the rail, new switch S-WAIT parallel to S-CLR1. Design, faults and tests LW1 to LW14: WC. Not before the brake is fitted and tested.
-- **Train leaves as soon as the cart is below the path: not decided.** The cart stops at S-WAIT on its way down; no second long cam for S-CLR1 is needed. It needs a light beam that proves the opening of the shaft empty (last free pin of node A) and the owners' yes. Without this step the 30 s of the simulations cannot be met.
+- **Train leaves as soon as the cart is below the path: decided (D-811).** The cart stops at S-WAIT on its way down; no second long cam for S-CLR1 is needed. A light beam proves the opening of the shaft empty (A6, last free pin of node A), by the rules of WC 10.1. Checked a second time on paper: passed with six conditions (WC section 19). Until they are met, the train waits for the bottom switch.
 - **Open: a hand in the upper opening.** The cart arrives there in under 4 s from the waiting place (WC 4.1).
 
 ## 6. Single faults
@@ -625,6 +628,8 @@ An operator starts every run. There is no automatic start after a power cut, a r
 | Zone switch Z1 or chain contact of Z2 lost, stuck or late | the other one stops the cart; the rails die through S-CLR | P4 and P5, by step count on the way up, every loading. **The CS pause does not find it:** the other switch hides it. B31, B33 |
 | Zone cam Z2 lost | S-CLR1 and S-WAIT still keep the rails dead; Z1 stops the cart | must change on every trip |
 | S-WAIT stuck closed | S-CLR2 still cuts | S1 not dark between bottom and waiting place, every can |
+| Can stuck half way, or left on the cart | opening beam: CS does not come back, no RELEASE | same visit |
+| Opening beam dirty, cut, bent or stuck on "light" | train held, or FAULT | dark slot; "blocked, then clear" with every can |
 | Hand in the upper opening of the shaft | **not covered** | WC 4.1, open |
 | Beam or reader dead | no CS | light-off test, timeout |
 | **Unloader and wall lift** | | |
@@ -759,7 +764,7 @@ Four GST40A12 may leak about 1.5 mA. The leakage of the 24 V supplies is not kno
 | 15 | Fridge barrel hold | 3:1 gear and the same brake; worm gear; sloped tray | **Gear and the same brake** (0.92 Nm worst, his figure; about 1.5 Nm held) |
 | 16 | Fixed tray at the wall lift | yes; no | **Yes.** No hand goes near a moving platform. Also one of the three conditions in question 1 |
 | 17 | Locos with a keep-alive at hatches and lifts | barred until measured; allowed | **Barred until measured** |
-| 18 | After a stop, what keeps the rails at A and B dead until RELEASE | (a) the node's program; (b) also wired, two more relays for each spot | **(b).** The cut itself is wired in both cases. (b) also covers a mistake in the node's program, and a person stands there when RESET is pressed. Until it is drawn, B24 and ST10 are the only proof |
+| 18 | After a stop, what keeps the rails at A and B dead until RELEASE | (a) the node's program; (b) also wired, two more relays for each spot | **(b).** The cut itself is wired in both cases. (b) also covers a mistake in the node's program, and a person stands there when RESET is pressed. Until it is drawn, B24 and ST10 are the only proof. **Node A has no pin left for it;** the set pulse on D6 and the cut by T1 and T2 may do without one |
 
 ## 9. UNVERIFIED, and the test that settles it
 

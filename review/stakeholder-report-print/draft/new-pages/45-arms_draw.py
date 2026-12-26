@@ -3,7 +3,7 @@ Times: arms-design/arms_timing.py and barrier-arms-design.md section 4. Results:
 import io, os
 D = os.path.dirname(os.path.abspath(__file__))
 # ---- results of the simulation: change here only
-R = [('One order, base stop, 45 s', '256', '+4.2 s', '0.0 s'), ('One order, short stop, 20 or 26 s', '128', '+3.2 s', '0.0 s'), ('Four orders at once', '256', '+18 s', '+0.7 s')]
+R = [('One order, stop 45 s', '256', '+4.2 s', '0.0 s'), ('One order, stop 30 s (now assumed)', '128', '+4.2 s', '0.0 s'), ('One order, stop 20 or 26 s', '128', '+3.2 s', '0.0 s'), ('Four orders at once', '256', '+18 s', '+0.7 s')]
 INK, GR, LG, BL, OR, RD, GN, BX = '#2f3034', '#6c6d6f', '#d9dade', '#0000dd', '#B45309', '#d8121f', '#12863c', '#8f96a8'
 o = []; add = o.append
 n = lambda x: ('%.1f' % x).rstrip('0').rstrip('.')
@@ -77,7 +77,7 @@ lane(y + 46, x0, k, 'train', [(0, 45, '#c9caef', 'stands', INK), (45, 63, BL, 'd
 # ---- what is new
 bx = 512
 t(bx, Y2, 'What Was Moved', 16, INK, 600)
-for i, (h, a) in enumerate((('Arms rise 20 s before the train needs a clear signal.', 'Time for a second attempt. The track stays dead until the train is due.'), ('Arms lower while the lift already works.', 'Their lamps flash during the last 3 s of the arrival.'), ('Arms rise 9 s before the lift is clear.', 'Only after both lift switches have opened in the same visit.'))):
+for i, (h, a) in enumerate((('Arms rise 20 s before the train needs a clear signal.', 'Time for a second attempt. The track stays dead until the train is due.'), ('Arms lower while the lift already works.', 'Their lamps flash during the last 3 s of the arrival.'), ('Arms rise 9 s before the lift is clear.', 'Only after both lift switches have opened since the train stopped.'))):
     yy = Y2 + 22 + i * 37; add(f'<circle cx="{bx + 9}" cy="{yy - 1}" r="9" fill="{BL}"/>'); t(bx + 9, yy + 3.6, str(i + 1), 13, '#fff', 600, 'middle'); t(bx + 25, yy + 3.6, h, 13.5, INK, 600); t(bx + 25, yy + 19, a)
 
 # ---- result table
@@ -85,13 +85,13 @@ c = (1000, 926, 852); x1 = bx
 # ---- boxes
 YB, H = 477, 236
 w1, w2, w3, g = 318, 330, 332, 10
-box(0, YB, w1, H, 'Why It Is Safe', ('**Hardwired, as before:** track is energized only|with both arms up and the lift clear', '**Early arm:** the track stays dead by two lift|switches and one relay', '**Train held** by dead track and a locked drive;|**lift held** by brake, unloader by spring', '**Lamps flash** until the track is energized', '**Track timer at A:** counts energized time only,|stops at 49.5 s at the latest (before: 50 s)'), GR)
+box(0, YB, w1, H, 'Why It Is Safe', ('**Hardwired, as before:** track is energized only|with both arms up and the lift clear. An arm|switch stuck closed is found by program only', '**Early arm:** the track stays dead by two lift|switches and one relay', '**Train held** by dead track and a locked drive;|**lift held** by brake, unloader by spring', '**Lamps flash** until the track is energized', '**Track timer at A:** counts energized time only,|stops at 49.5 s at the latest (before: 50 s)'), GR)
 x = w1 + g; rect(x + 1, YB, w2 - 2, H, '#f6f6f9', BL, 2, 4); t(x + 11, YB + 20, 'Added Time per Beer, Simulated', 15, INK, 600)
 t(x + w2 - 70, YB + 40, 'first', 13, GR, a='end'); t(x + w2 - 12, YB + 40, 'new', 13, BL, 600, 'end'); yy = YB + 40
 for a, b, f, q in R:
     path(f'M{x + 11} {yy + 5}H{x + w2 - 12}', LG); yy += 18; t(x + 11, yy, a); t(x + w2 - 70, yy, f, a='end'); t(x + w2 - 12, yy, q, 13, BL, 600, 'end')
 path(f'M{x + 11} {yy + 5}H{x + w2 - 12}', LG)
-bullets(x + 11, yy + 23, ('**Basis:** the same start with and without arms;|256, 128 and 256 beers', '**One order:** every beer arrives in the same|second as without arms', '**Not caused by the arms, not in the times:**|exact stopping, 12 to 15 s per lift stop (est.)'))
+bullets(x + 11, yy + 23, ('**Basis:** the same start with and without arms;|256, 128, 128 and 256 beers', '**One order:** every beer arrives in the same|second as without arms', '**Not caused by the arms, not in the times:**|exact stopping, 12 to 15 s per lift stop (est.)'))
 x = w1 + w2 + 2 * g; box(x, YB, w3, H, 'What Remains', ('**Second beer train close behind at A:** up to|17 s, because the timer restarts only with|the arms down; 1 beer in 9 of four at once', '**Unplanned departure** of an empty train|from A: 7 to 17 s', '**Dispatcher supplies:** arrival forecast|(error 1.5 s at release), route set; long|trains barred from A', '**To be proven by test:** arm travel times,|timer circuit, signal delay under 3 s'), OR)
 svg = '<svg viewBox="0 0 1000 715" style="display:block;width:10in;height:7.15in" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,\'Segoe UI\',sans-serif" fill="#2f3034"><title>BARRIER ARMS: NO WAITING TIME FOR TRAINS</title>\n<rect width="1000" height="715" fill="#fff"/>\n' + '\n'.join(o) + '\n</svg>'
 page = '<section class="wide" style="height:7.15in"><img src="fig/barrier-arms.png" alt="Barrier Arms at the Lifts"></section>\n<section class="wide" style="height:7.15in"><img src="fig/barrier-arms-2.png" alt="Barrier Arms at the Lifts: Layout and Safety Functions"></section>\n<section class="wide" style="height:7.15in">' + svg + '</section>\n'

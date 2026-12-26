@@ -13,6 +13,7 @@ How many plans|vw|0|0|8|int|Second, wider search also while trains are compared 
 How many plans|cg|9|5|20|int|Movements looked at per step for a train with an order
 How many plans|cl|7|4|14|int|The same for a train without an order
 How many plans|det|60|20|300|num|Longest detour, in seconds, that is still looked at for a beer
+How many plans|gik|0|0|1|flag|CORRECTION from map-next: a step counts as seen before only if as many goals are done. 1 = correction on
 How many plans|wid|3|2|6|int|Movements worked out in full, times the plans kept
 Weights of the plan score|agem|5|0|15|num|Extra weight an old order can reach (a new order counts 1)
 Weights of the plan score|agei|300|100|900|num|Seconds of age that add 1 to the weight of an order

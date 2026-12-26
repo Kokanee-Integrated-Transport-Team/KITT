@@ -1,0 +1,4 @@
+// race.mjs <name> <learn|choose> <first seed no.> <finalists.json {"set":{par}}> <demand:rounds,...> [layouts] : list for comparing finished candidates on the same cases, seed after seed, all 16 mixes of directions and all layouts
+import fs from 'fs';import {MIX3} from './cases.mjs';const [,,nm,wh,s0,f,dem,lay='drawn,noC,leg']=process.argv,D=dem.split(',').map(x=>x.split(':')),ids=[];const b=wh==='choose'?2000001:1000001,mx=Math.max(...D.map(d=>+d[1]));
+for(let i=0;i<mx;i++)for(const [d,n] of D)if(i<+n)for(const l of lay.split(','))for(const m of MIX3)ids.push([l,3,d,m,b+ +s0+i].join('|'));
+const F=JSON.parse(fs.readFileSync(f,'utf8')),sets={};for(const k in F)sets[k]={par:F[k]};fs.writeFileSync('tune/'+nm+'.json',JSON.stringify({sets,ids}));console.log(nm,Object.keys(sets).length,'dispatchers,',ids.length,'cases each,',ids.length*Object.keys(sets).length,'runs');

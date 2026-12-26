@@ -1,0 +1,24 @@
+<section class="page tight">
+<h1>Software</h1>
+<p class="lead">The software receives an order, assigns a train and authorizes each movement only when the track ahead is confirmed clear. It is partly written and operates no train at present.</p>
+<h2>Operator Interface: KITT LINK</h2>
+<p>KITT LINK is the screen of R.O.N.A.L.D., the central control system. It accepts orders and displays trains, blocks (track sections) and turnouts. The Alarms panel, required before the first live run, is written and approved, not yet tried on the control computer. KITT LINK is not a safety device: the planned emergency stops are to be hardwired, so they remain effective if the computer fails.</p>
+<h2>Train Control Rules</h2>
+<ul><li><b>Delivery priority.</b> Trains on a delivery take precedence, oldest order first. Track already reserved for another train is not reassigned, because reassignment increased the longest delivery time in simulation.</li>
+<li><b>One train per block.</b> A train enters a block only when it is confirmed clear. A missing report counts as occupied, so that a failed sensor or cable results in a stop.</li>
+<li><b>Maximum of two trains on the wellness loop.</b> Simulation showed that three trains can block each other there permanently. The limit is not yet in the control software.</li></ul>
+<h2>Simulation: Map Page</h2>
+<p>The map page simulates train operation in all three phases, including orders, cancellations and delivery times. It is not connected to hardware. The latest 1,209 test runs with 2,401 orders, using the improved dispatcher, recorded no collision, no signal passed at stop and no undelivered order. This tests the logic only: sensors and braking distances are to be verified during commissioning, and exact stopping at the lifts is not in the delivery times. Barrier arms add none in a separate simulation.</p>
+<h2>Wiring Verification: cirKITT Designer</h2>
+<p>cirKITT Designer, a tool developed for this project, checks wiring on paper before purchase and assembly. Example: the 5&nbsp;V cable of the RFID readers, with a 0.75 A fuse.</p>
+<table><tr><th style="width:28%">Conductor (AWG: wire gauge)</th><th style="width:33%">Result</th><th>Basis</th></tr>
+<tr><td><b>0.20 mm² (24 AWG)</b>, selected</td><td>passes at 1 m (3 ft) and 2 m (6 ft 6 in)</td><td>calculated voltage drop 0.6&nbsp;% per metre (0.2&nbsp;% per foot) at 0.18 A</td></tr>
+<tr><td><b>0.08 mm² (28 AWG)</b></td><td>fails</td><td>not protected by the 0.75 A fuse: could overheat before the fuse operates</td></tr></table>
+<p>cirKITT Designer results are advisory and do not replace testing. Data signal quality on this cable is untested.</p>
+<h2>Development Status</h2>
+<table><tr><th style="width:50%">Written</th><th>Outstanding</th></tr>
+<tr><td>KITT LINK: orders, blocks and sensors</td><td>trial of the new panels on the control computer</td></tr>
+<tr><td>priority rules, first version, run without trains only</td><td>train control for the full-size layout</td></tr>
+<tr><td>cirKITT Designer and its checks</td><td>cirKITT Designer files for the wiring of the new huts</td></tr>
+<tr><td>map page, as a simulation</td><td>programs for the turnout huts, revised lift sequence</td></tr></table>
+</section>

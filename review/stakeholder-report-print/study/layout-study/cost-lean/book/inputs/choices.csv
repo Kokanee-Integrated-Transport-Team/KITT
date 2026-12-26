@@ -1,0 +1,12 @@
+﻿choice,low,middle,high,who may decide,effect or risk
+"Hatch panels: motors with light curtains, as in the hatch note",2500.0,5080.0,8990.0,"Host (D-522, D-795)",reference
+Hatch panels: motors with tested light beams (in step 2),1960.0,3240.0,5590.0,"Hatch designer, safety check, owners",A finger or a flat hand can pass between two beams
+Hatch panels: pulled shut by hand,990.0,1500.0,2400.0,Host; answered no on 25 December,The person cannot see the other side; needs a slipping link
+"Hatch panels: none for now, framed openings only",0,0,0,"Host (D-522, D-795)",No closing of the two openings: sound and sight pass. No pinch point. The frames stay ready
+PASS-01 with all 16 cars,2360,2590,3380,Host (D-704),Looks only; most cars not found in stock
+"PASS-01 shortest believable train, 5 cars",1010,1050,1180,Host,"Looks only; saves about $1,540"
+18 more box cars for a 20-car freight train,740,870,990,Host (D-733),Looks only; 12 more cars: about $580
+Unloading place D at the offices,1800,2990,4900,Host (D-708),No beer at the offices; people walk to B
+"Barrier arms, Phases 1 and 3, without the hands-out lamps",210,360,580,"Owners (D-639, D-758)",The arms show the closed track; the dead rails are the real barrier
+"Fridge at A with its dispenser, controls and outlet",600,900,1600,Host (D-733),Cans would be put on the lift by hand; not cold by themselves
+"Metal detector for steel in concrete, rented, in place of the scan",50,100,200,Second engineer who reviews the supports,"Would save about $600, but it is NOT an equal replacement: it sees steel near the surface, not every cable or pipe. Whether the beams hold tensioned steel cables is not known, and drilling into one is dangerous. Only with the written yes of the second engineer and the building"

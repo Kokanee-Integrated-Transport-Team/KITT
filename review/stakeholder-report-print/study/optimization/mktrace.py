@@ -1,0 +1,3 @@
+"""mktrace.py: writes sim/h_trace.js = h.js that also prints where the trains are (for sim/trace.js)"""
+s=open('sim/h.js',encoding='utf-8').read(); a=' const track=()=>{'; assert s.count(a)==1
+open('sim/h_trace.js','w',encoding='utf-8').write(s.replace(a," let ltr=-1e9;const track=()=>{if(globalThis.TRACE&&T-A>=TRACE[0]&&T-A<=TRACE[1]&&T-ltr>=TRACE[2]){ltr=T;console.log(Math.round(T-A),on().map(t=>t.id+(last(t)[1]?'>':'<')+(t.rev?'R':'')+t.path.map(e=>e[0]).join('/')+':'+Math.round(t.h)+(t._m>0?'':t.wait>0?'(L)':'(s)')+(t.can?'c':t.ld?'l':'')+'~'+t.q.map(e=>e[0]+(e[1]?'>':'<')).slice(0,9).join('/')+(t.job?' J'+t.job.st+t.job.lp+t.job.to:'')).join(' | '),'wait',K.waiting().length)}"))
