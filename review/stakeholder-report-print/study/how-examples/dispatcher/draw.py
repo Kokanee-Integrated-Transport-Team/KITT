@@ -70,18 +70,18 @@ b+=ln(f(66),yy-30,f(66),yy+14,INK,1.6,'stroke-dasharray="4 3"')+tx(f(66),yy-34,'
 b+=dim(f(2),f(76),yy+46,'clear length, 2.05 m (6.7 ft)',12,0)+dim(f(76),f(86),yy+46,'0.28 m',12,0)+tx(f(81),yy+28,'turnout',12,'middle',400,RED)+tx(f(0),yy+28,'joint',12,'start',400,GR)
 ana=svg(420,140,b,'Section 2 with its parts')
 LK=json.load(open(HERE+'plans.json'))['moves']; ft=lambda u:f'{u/M:.2f} m ({u/M*3.2808:.1f} ft)'
-t2=table(['Stored for section 2, from its joint with a','Length','Name that must be held','A train may'],[
+t2=table(['Stored for section 2, from its joint with a','Length','Held under the name','A train may'],[
  ['Joint with section a','55 mm (2 in)','joint a/2','pass'],
  ['Block, seen by its own train detector','2.05 m (6.7 ft)','block 2','pass and stand'],
  ['Turnout to b or 14, seen by a light beam','0.28 m (0.9 ft)','turnout 2/b','pass'],
- ['Speed factor, one value every 28 mm (1.1 in)','87 values','','run at factor 1.0: straight']],'',['42%','19%','20%','19%'])
+ ['Speed factor, every 28 mm (1.1 in)','87 values','','run at 1.0: straight']],'',['39%','18%','22%','21%'])
 t2b=table(['Links of section 2','Leads to','Sections on the way','Length between'],[
  ['forward','3','b, c, d',ft(LEN['E1']+LEN['CM']+LEN['E2'])],['forward','14','none: the turnout is part of 2 and 14','0'],['backward','1 or 13','a',ft(LEN['WX'])]],'',['19%','19%','39%','23%'])
 page('Dispatcher: The Track as a Graph','The planner calculates with 29 track sections, 20 turnouts and one rule for where a train may stand. Every later page is arithmetic on these numbers.',
- f'<div class="r"><div style="width:588px">{plan}</div><div style="width:352px">{t1}</div></div><div class="r" style="margin-top:2px"><div style="width:410px"><h2>One section in detail: No. 2, wellness room, 2.38 m, to scale</h2>{ana}<ul><li><b>Clear length</b> = length less the turnout and joint stretches: 2.38 &minus; 0.28 &minus; 0.06 = 2.05 m.</li><li><b>A train may stand here</b> if clear length &ge; train length + 0.36 m (14 in): 0.28 m (11 in) before the turnout, 83 mm (3.3 in) behind the tail.</li><li><b>South main track (D):</b> 10 mm (0.4 in) spare for FREIGHT-01, 5.95 m (19.5 ft). To be measured on site.</li></ul></div><div style="width:530px">{t2}<div style="height:6px"></div>{t2b}<ul style="margin-top:4px"><li><b>52 links</b> join the 16 standing places: 22 each way round, 8 that turn a train round at the wye (g, h, f).</li><li><b>A movement</b> is a chain of links to a place where the train fits: {LK["BEER-01"]:,} for a beer train, {LK["FREIGHT-01"]} for FREIGHT-01, from all places, both ways.</li><li><b>Dispatcher:</b> the program that plans all trains together. Written and simulated, not connected to the trains.</li><li><b>Basis:</b> lengths from the layout map, not measured. Block 2 also covers 0.73 m of section a.</li></ul></div></div>',True)
+ f'<style>.dk .n td{{padding-top:1.5px;padding-bottom:1.5px}}</style><div class="r"><div style="width:588px;height:302px;overflow:visible">{plan}</div><div style="width:352px">{t1}</div></div><div class="r" style="margin-top:2px"><div style="width:410px"><h2>One section in detail: No. 2, wellness room, 2.38 m, to scale</h2><div style="height:112px;overflow:visible;margin-top:-16px">{ana}</div><ul style="margin-top:14px"><li><b>Clear length</b> = length less the turnout and joint stretches: 2.38 &minus; 0.28 &minus; 0.055 = 2.05 m.</li><li><b>A train may stand here</b> if clear length &ge; train length + 0.36 m (14 in): 0.28 m (11 in) before the turnout, 83 mm (3.3 in) behind the tail.</li><li><b>South main track (D):</b> 10 mm (0.4 in) spare for FREIGHT-01, 5.95 m (19.5 ft). To be measured on site.</li></ul></div><div style="width:530px">{t2}<div style="height:4px"></div>{t2b}<ul style="margin-top:3px"><li><b>52 links</b> join the 16 standing places: 22 each way round, 8 that turn a train round at the wye.</li><li><b>A movement</b> is a chain of links to a place where the train fits: {LK["BEER-01"]:,} in all for a beer train, {LK["FREIGHT-01"]} for FREIGHT-01.</li><li><b>Basis:</b> lengths from the layout map, not measured. Program written and simulated, not connected to the trains.</li></ul></div></div>',True)
 
 # ---------------------------------------------------------------- page 2: where each train is
-ST=json.load(open(HERE+'state.json'))['slow']['rows']; T0_,T1_=58,150; W=960; L0=128; R0=W-14; top=22; H=316
+ST=json.load(open(HERE+'state.json'))['slow']['rows']; T0_,T1_=58,150; W=960; L0=128; R0=W-14; top=22; H=244
 rt=['WE','E1','CM','E2','NW','S1']; Y={}; a=0
 for s in rt: Y[s]=a; a+=LEN[s]
 YM=Y['S1']+44; gx=lambda t:L0+(t-T0_)*(R0-L0)/(T1_-T0_); gy=lambda u:top+H-u*H/YM
@@ -123,8 +123,8 @@ print('error before the next detection, mm',{k:(v[0],round(v[1]*MM)) for k,v in 
 tb=spans(lambda q:q['true'][1][3][0]=='E1')[0][0]; tcl=spans(lambda q:'WE0' in q['true'][1][2])[0][1]+1; tgb=spans(lambda q:'WE0' in q['w']['BEER-02']['held'])[0][1]+1
 def num(t,y,n): return f'<circle cx="{gx(t):.1f}" cy="{y:.1f}" r="8.5" fill="#fff" stroke="{INK}"/>'+tx(gx(t),y+4.2,n,12,'middle',600)
 tg='stroke="#fff" stroke-width="4" paint-order="stroke"'
-b+=num(64,gy(45),1)+num(94,gy(100),2)+num(tb+1.6,gy(139),3)+num((tcl+tgb)/2,gy(38),4)+num(109,gy(182),5)
-b+=tx(gx(140),gy(218),'head, real',12.5,'end',600,C['BEER-02'],tg)+tx(gx(91.5),gy(66),'head, calculated',12.5,'start',600,INK,tg)
+b+=num(64,gy(45),1)+num(94,gy(100),2)+num(tb-3,gy(133),3)+num((tcl+tgb)/2,gy(38),4)+num(132.4,gy(180),5)
+b+=tx(gx(149),gy(196),'head, real',12.5,'end',600,C['BEER-02'],tg)+tx(gx(91.5),gy(66),'head, calculated',12.5,'start',600,INK,tg)
 lx=L0+8; ly_=top+18
 b+=rc(lx-4,ly_-13,316,40,'#fff','none',0,'fill-opacity=".9"')+rc(lx,ly_-9,16,11,C['BEER-02'],'none',0,'fill-opacity=".16"')+tx(lx+22,ly_,'track held for the train: closed to all others',12)+rc(lx,ly_+9,16,11,C['BEER-02'],'none',0,'fill-opacity=".50"')+tx(lx+22,ly_+18,'its detector or light beam reports the train as well',12)
 b+=tx(0,12,'Distance along the track',12,'start',400,GR)
@@ -137,18 +137,18 @@ t2=table(['','What happens at the numbers'],[
  ['<b>4</b>',f'Block 2 is clear at {tcl:.0f} s but stays held until {tgb:.0f} s: a clear report alone never gives track back.'],
  ['<b>5</b>','Given back when both agree: detector clear, and calculated tail 83 mm (3.3 in) past the end.']],'',['5%','95%'])
 t3=table(['From the rail to the planner','How it works','Time'],[
- ['Train detector (NCE BD20), one per block, 18','A coil round the supply cable of the block. More than 8 mA in the rails, one turn (data sheet): output closes to 0 V.','not measured'],
- ['Input board (Arduino Mega)','0 V = occupied. The level must hold for 50 ms; sent at each change and once per second.','50 ms'],
- ['Occupancy program','Matches the report to the train that has permission there. Clear counts only after 1.0 s. No report for 5 s: unknown = occupied.','1.0 s for clear'],
- ['Light beam per turnout','Beam broken = wheels on the turnout. No beam report = occupied.','not measured'],
- ['Tag reader, beam at a lift','Name of the train; exact place at a lift. Overrides the calculated place.','not measured']],'',['31%','54%','15%'])
+ ['Train detector (NCE BD20), 18','Coil round the supply cable of the block. From 8 mA at one turn (data sheet) the output closes to 0 V.','not measured'],
+ ['Input board (Arduino Mega)','0 V = occupied, held for 50 ms. Sent at each change and once per second.','50 ms'],
+ ['Occupancy program','Gives the report to the train with permission there. Clear counts after 1.0 s. No report for 5 s: unknown = occupied.','1.0 s, clear'],
+ ['Light beam per turnout','Beam broken = wheels on it. No report = occupied.','not measured'],
+ ['Tag reader, beam at a lift','Name of the train; exact place at a lift, instead of the calculated one.','not measured']],'',['29%','57%','14%'])
 t4=table(['Report missing or wrong, example block 4','Limit','Result'],[
  ['Next report due after',f'{due/M:.1f} m (30 ft)',''],
- ['Late: 1.3 &times; due + 0.42 m',f'{(due*1.3+15)/M:.1f} m (40 ft)','planned as standing for 60 s'],
+ ['Late: 1.3 &times; due + 0.42 m',f'{(due*1.3+15)/M:.1f} m (40 ft)','planned as standing 60 s'],
  ['Lost: 2.0 &times; due + 0.83 m',f'{(due*2+30)/M:.1f} m (62 ft)','every train holds'],
- ['Report from track not given to it','at once','every train holds']],'',['47%','22%','31%'])
+ ['Report from track not given to it','at once','every train holds']],'',['45%','21%','34%'])
 page('Dispatcher: How It Knows Where Each Train Is','A detector says that a block is occupied, not where the train is in it. The planner calculates the place in between, and never trusts one source alone.',
- f'<h2>BEER-02 in the simulation, running 10 % slower than its speed table says</h2>{fig}<div class="r" style="margin-top:5px"><div style="width:552px">{t3}</div><div style="width:388px">{t2}</div></div><div class="r" style="margin-top:6px"><div style="width:470px">{t4}</div><ul style="width:470px"><li><b>Open:</b> a broken detector cable also reads clear. Until a cable check is constructed, a clear report counts as unknown, so no train runs automatically.</li><li><b>Cars</b> are detected only with resistor wheelsets, axles that draw a small current.</li><li><b>Not simulated:</b> the 1.05 s until a block counts as clear.</li></ul></div>')
+ f'<h2>BEER-02 in the simulation, running 10 % slower than its speed table says</h2>{fig}<div class="r" style="margin-top:5px"><div style="width:570px">{t3}</div><div style="width:370px">{t2}</div></div><div class="r" style="margin-top:4px"><div style="width:470px">{t4}</div><ul style="width:470px"><li><b>Open:</b> a broken detector cable also reads clear. Until a cable check is constructed, a clear report counts as unknown, so no train runs automatically.</li><li><b>Cars</b> are detected only with resistor wheelsets, axles that draw a small current.</li><li><b>Not simulated:</b> the 1.05 s until a block counts as clear.</li></ul></div>')
 
 # ---------------------------------------------------------------- page 3: timing
 c=E['claims'][-1]; y0,end=c['y0'],c['end']; W=590; L0=46; fx=lambda u:L0+(u-y0)*(W-L0-6)/(end-y0)
@@ -170,7 +170,7 @@ for v,lab in ((154,'30'),(108,'21')): b+=ln(L0,gy(v),W,gy(v),LT,.8)+tx(L0-5,gy(v
 b+=pl([(a,gy(v)) for a,v in pts],C['FREIGHT-01'],2)+tx(L0+2,47,'Speed allowed, mm/s',12,'start',400,GR)
 b+=tx(fx(420),gy(108)+15,'factor 0.7 as long as any part of the train is in a sharp curve',12,'middle')
 # time axis downwards
-ty=lambda t:132+t*(262/365)
+ty=lambda t:124+t*(236/365)
 for t in range(0,361,60): b+=ln(L0,ty(t),W,ty(t),LT,.8)+tx(L0-5,ty(t)+4,t,12,'end')
 b+=tx(L0+2,ty(0)-6,'Time, s',12,'start',400,GR)
 g0={tuple(n):v for o,n,v in c['groups']}
@@ -210,7 +210,7 @@ b+=tx(xw+4,ty(n1)-5,'BEER-01',12,'start',600,C['BEER-01'],'stroke="#fff" stroke-
 b+=tx(fx(532),ty(48),'BEER-02 (order), then BEER-01 have the turnout',12.5,'start',600,C['BEER-01'])+tx(fx(532),ty(48)+14.5,f'and section 2 first: turnout free at {n2:.0f} s',12.5,'start',600,C['BEER-01'])
 b+=arrow(fx(556),ty(172),fx(372),ty(172),GR,1)+tx(fx(562),ty(172)-2,'the head waits 44 s before the turnout;',12.5)+tx(fx(562),ty(172)+12.5,'braking and restarting cost 30 s more',12.5)
 b+=tx(fx(612),ty(214),'green: track held for this train, from 15 s',12)+tx(fx(612),ty(214)+14,'before the head until the tail has passed',12)
-fig=svg(W,402,hat+b,'Speed and track use of one freight movement')
+fig=svg(W,367,hat+b,'Speed and track use of one freight movement')
 names_={'TW':'k, 12','JB':'m, 13','FE':'a','JA':'2','TE':'b','K1':'c','K2':'d, 3','K4':'4'}
 rows=[]; late=30.0; base=c['base']
 for (off,nn,_),(ids,when,need,h) in zip(c['groups'],req):
@@ -229,10 +229,10 @@ frm=f'''<h2>How the 352 s are calculated</h2><ol>
 <li><b>Restart after a wait:</b> V / 2a &times; min(1, e / 12 s) = <b>30 s</b>. A wait of 12 s or more counts as a full stop (setting). At 12 the train has not started yet: nothing added.</li>
 <li><b>Track given back</b> when the tail is 83 mm (3.3 in) past its end. That is the time &ldquo;is free at&rdquo; for the next train.</li></ol>'''
 page('Dispatcher: How One Movement Is Timed','Each movement gets a running time from speed, curves and length, then waits for every stretch another train still holds.',
- f'<style>.dk .q td,.dk .q th{{text-align:right}}.dk .q td:first-child,.dk .q th:first-child{{text-align:left}}</style><div class="r"><div style="width:{W}px"><h2>FREIGHT-01, lounge (11) to kitchen south (4), as the planner calculated it</h2>{fig}<div style="margin-top:4px">{tq_}</div></div><div style="width:350px">{frm}<div style="height:7px"></div>{t3}<ul style="margin-top:5px"><li><b>A turnout and the block behind it are asked for together,</b> so that no head stops on a turnout.</li><li><b>At a lift</b> 30 s are added for the stop.</li></ul></div></div><p class="st">Seconds after the order. 223 + 30 + 25 + 44 + 30 = 352 s. Acceleration and braking are assumptions, not measured; the layout map uses 2.0 and 2.0 for a beer on order, 0.25 and 0.7 for long trains.</p>')
+ f'<style>.dk .q td,.dk .q th{{text-align:right}}.dk .q td:first-child,.dk .q th:first-child{{text-align:left}}</style><div class="r"><div style="width:{W}px"><h2>FREIGHT-01, lounge (11) to kitchen south (4), as the planner calculated it</h2>{fig}<div style="margin-top:4px">{tq_}</div></div><div style="width:350px">{frm}<div style="height:7px"></div>{t3}<ul style="margin-top:5px"><li><b>A turnout and the block behind it are asked for together,</b> so that no head stops on a turnout.</li><li><b>At a lift</b> 30 s are added for the stop.</li><li><b>Row a, checked:</b> 71 + 30 + 25 = 126 s; 15 s earlier = 111 s; free only at 155 s: 44 s missing.</li><li><b>Row k, 12:</b> no 15 s lead, because the train still stands.</li></ul></div></div><p class="st">Seconds after the order. 223 + 30 + 25 + 44 + 30 = 352 s. Acceleration and braking are assumptions, not measured; the layout map uses 2.0 and 2.0 for a beer on order, 0.25 and 0.7 for long trains.</p>')
 
 # ---------------------------------------------------------------- page 4: search
-F=[q for q in E['fronts'] if q]; dep=E['depth']; W=960; H=188; nl=len(F); L0=232; DX=88; gx=lambda i:L0+i*DX
+F=[q for q in E['fronts'] if q]; dep=E['depth']; W=960; H=166; nl=len(F); L0=232; DX=88; gx=lambda i:L0+i*DX
 lo,hi=418,470; gv=lambda v:20+(min(v,hi)-lo)/(hi-lo)*(H-40)
 b=''
 for v in range(420,461,10): b+=ln(L0-22,gv(v),W,gv(v),LT,.8)+tx(L0-28,gv(v)+4,v,12,'end')
@@ -262,7 +262,7 @@ rows_=[('Cost so far, plan taken',[(i,f'{n["v"]:.1f}') for i,n in enumerate(W_)]
  ('Movements timed',[(i+1,q['cand']) for i,q in enumerate(dep)]),('Refused: track under a standing train',[(i+1,q['refused']) for i,q in enumerate(dep)]),
  ('Dearer than the best complete plan',[(i+1,q['dear']) for i,q in enumerate(dep)]),('Same places at the same time',[(i+1,q['same']) for i,q in enumerate(dep)]),('Part plans kept, at most 40',[(i+1,q['kept']) for i,q in enumerate(dep)])]
 yy=y+50
-for l,v in rows_: b+=line(l,v,yy); yy+=18.5
+for l,v in rows_: b+=line(l,v,yy); yy+=17.4
 tree=svg(W,round(yy-8),b,'Search tree of the example with its counts')
 nt=sum(q['cand'] for q in dep); nw=sum(q['worked'] for q in dep); assert nt+nw==E['tried']
 how=f'''<h2>One round of the search</h2><ol style="margin-top:2px">
@@ -271,11 +271,12 @@ how=f'''<h2>One round of the search</h2><ol style="margin-top:2px">
 <li><b>Time</b> it behind all earlier movements (previous page) and <b>price</b> it (next page). Drop it if it is already dearer than the best complete plan.</li>
 <li><b>Drop doubles:</b> same trains in the same places, last movement ready within 4 s. The cheapest stays.</li>
 <li><b>Add the least cost still to come:</b> the wait that each goal cannot avoid behind the movements so far, tried on its 4 quickest ways; 5 for each train that stands where it does not fit; 6 for each movement missing until the oldest order is at its next lift.</li>
-<li><b>Keep the best 40</b> and start again. Without an order 14, on the layout map 120.</li></ol>'''
+<li><b>Keep the best 40</b> and start again. Without an order 14, on the layout map 120.</li>
+<li><b>End:</b> no cheaper part plan left (here), 11 movements, or 15,000 tries once a plan exists. A train without a goal starts nothing later than 600 s ahead.</li></ol>'''
 s3=seq[2]
 one=table(['One try in full: movement 3, BEER-01 from 14 to A','Result'],[
  ['Way: turnout, 2, a, turnout, 1. Under other trains: 3, 10, 11','free: not refused'],
- [f'Free to go at {s3["start"]:.0f} s; at the turnout after 2 s; must be free 3.8 s before','needed at 63 s'],
+ [f'Leaves at {s3["start"]:.0f} s, at the turnout 2 s later; free 3.8 s before','needed at 63 s'],
  ['BEER-02 gives the turnout back at 99.4 s','waits 36.3 s'],
  ['Restart 30 / (2 &times; 2.0)','+ 7.5 s'],
  ['64.7 + 48.0 running + 36.3 + 7.5','at A at 156.5 s'],
@@ -283,7 +284,7 @@ one=table(['One try in full: movement 3, BEER-01 from 14 to A','Result'],[
  ['Still to come: FREIGHT-01 stands in 11, too short for it','+ 5.0'],
  ['<b>Rank value 439.2 + 5.0</b>','<b>444.2: kept</b>']],'',['74%','26%'])
 page('Dispatcher: How the Search Builds a Joint Plan','The search adds one movement of one train at a time, keeps the 40 most promising part plans and ends with the cheapest complete one.',
- f'<h2>One beer, A to D: with a free way for every train the cost is 421.7, the plan costs 444.8</h2>{tree}<div class="r" style="margin-top:5px"><div style="width:490px">{how}</div><div style="width:450px">{one}<ul style="margin-top:5px"><li><b>End:</b> no cheaper part plan left (here), 11 movements, or 15,000 tries once a plan exists. No movement without a goal starts later than 600 s ahead.</li><li><b>Effort:</b> {E["tried"]:,} tries = {nt:,} movements timed + {nw} part plans worked out. All orders of 5 movements with 22 choices each would be 5.2 million.</li><li><b>Limit:</b> the best plan can be lost among those dropped. A search ten times wider gave beer delivery times 5 % better (0 to 11 %, 32 cases, layout map).</li></ul></div></div>')
+ f'<h2>One beer, A to D: with a free way for every train the cost is 421.7, the plan costs 444.8</h2>{tree}<div class="r" style="margin-top:5px"><div style="width:490px">{how}</div><div style="width:450px">{one}<ul style="margin-top:5px"><li><b>Effort:</b> {E["tried"]:,} tries = {nt:,} movements timed + {nw} part plans worked out. All orders of 5 movements with 22 choices each would be 5.2 million.</li><li><b>Limit:</b> the best plan can be lost among those dropped. A search ten times wider gave beer delivery times 5 % better (0 to 11 %, 32 cases, layout map).</li></ul></div></div>')
 
 # ---------------------------------------------------------------- page 5: cost and choice of train
 FREE={'order':393.46,'home':28.25}; P_=E['parts']; assert abs(FREE['order']+FREE['home']-E['fronts'][0][0]['v'])<.01
@@ -302,13 +303,14 @@ assert abs(z-E['cost'])<.02,z
 wf=svg(W,H+33,b,'From the cost of a free way to the cost of the plan')
 b=''; X0=40; X1=300; lx_=lambda a:X0+a*(X1-X0)/2100; ly2=lambda w:12+(math.log10(8)-math.log10(w))*(H-12)/(math.log10(8)-math.log10(.004))
 for v in (.01,.1,1,6): b+=ln(X0,ly2(v),X1,ly2(v),LT,.8)+tx(X0-5,ly2(v)+4,v,12,'end')
-for a in (0,600,1200,1800): b+=ln(lx_(a),12,lx_(a),H,LT,.8)+tx(lx_(a),H+14,a,12,'middle')
+for a in (0,600,1200,1800): b+=ln(lx_(a),12,lx_(a),H,LT,.8)+tx(lx_(a),H+14,f'{a:,}',12,'middle')
 b+=tx((X0+X1)/2,H+28,'age of the order, or standing time of the train, s',12,'middle',400,GR)
 b+=pl([(lx_(a),ly2(1+min(5,a/300))) for a in range(0,2101,20)],C['BEER-02'],2.8)
 b+=pl([(lx_(a),ly2(.02*(1+max(0,min(15,(a-600)/150))))) for a in range(0,2101,20)],C['FREIGHT-01'],2)
 for w,c_ in ((3,RED),(.6,C['BEER-01']),(.25,C['BEER-01']),(.1,C['BEER-01']),(.03,C['FREIGHT-01']),(.006,C['BEER-01'])): b+=ln(X0,ly2(w),X1,ly2(w),c_,1.2,'stroke-dasharray="5 3"')
-for w,l,dy in ((6,'6: order, 1 to 6 with age',0),(3,'3: beer waits for a long train',2),(.6,'0.6: next order, back to A',0),(.25,'0.25: empty train back at A',3),(.1,'0.1: back, no order waiting',3),(.2,'long train, second lost',5),(.03,'0.03: long train to its siding',4),(.006,'0.006: empty train, second lost',2)): 
+for w,l,dy in ((6,'6: order, 1 to 6 with age',0),(3,'3: beer waits for a long train',2),(.6,'0.6: next order, back to A',0),(.25,'0.25: empty train back at A',3),(.1,'0.1: back, no order waiting',3),(.03,'0.03: long train to its siding',4),(.006,'0.006: empty train, second lost',2)): 
     b+=tx(X1+6,ly2(w)+dy+3,l,12,'start',600 if w==6 else 400,C['BEER-02'] if w==6 else C['FREIGHT-01'] if w in(.2,.03) else RED if w==3 else INK)
+b+=tx(lx_(60),ly2(.02)+15,'0.02 to 0.32: long train, second lost',12,'start',400,C['FREIGHT-01'],'stroke="#fff" stroke-width="4" paint-order="stroke"')
 wc=svg(W,H+33,b,'Weights of the cost terms over age')
 t5=table(['Cost term','How it is calculated','Free way','Plan'],[
  ['Order','(1 + age / 300 s, at most 6) &times; time of delivery','393.5','398.0'],
@@ -321,15 +323,15 @@ t5=table(['Cost term','How it is calculated','Free way','Plan'],[
  ['<b>Total</b>','1 = one second of a new order','<b>421.7</b>','<b>444.8</b>']],'',['24%','56%','11%','9%'])
 S_=D['searches']
 t6=table(['Which train for the order to D','Tries','Cost','Result'],[
- ['BEER-01, running past A on the bypass',f'{S_[0]["tried"]:,}',f'{S_[0]["cost"]:.0f}','no delivery: + 100,000'],
- ['BEER-02 at A, locomotive first: FREIGHT-01 is head-on',f'{S_[1]["tried"]:,}',f'{S_[1]["cost"]:.0f}','no delivery: + 100,000'],
- ['<b>BEER-02 at A, car first, 20 scale mph</b>',f'{S_[2]["tried"]:,}','<b>444.8</b>','<b>398 s: taken</b>']],'',['55%','10%','10%','25%'])
+ ['BEER-01, running past A in 13',f'{S_[0]["tried"]:,}',f'{S_[0]["cost"]:.0f}','no delivery: +100,000'],
+ ['BEER-02, locomotive first: FREIGHT-01 is head-on',f'{S_[1]["tried"]:,}',f'{S_[1]["cost"]:.0f}','no delivery: +100,000'],
+ ['<b>BEER-02, car first, 20 scale mph</b>',f'{S_[2]["tried"]:,}','<b>444.8</b>','<b>398 s: taken</b>']],'',['53%','9%','9%','29%'])
 t6b=table(['Complete plans compared for BEER-02, car first','Cost','Because'],[
  ['Plan taken','444.8',''],['FREIGHT-01 goes on to 5 instead of 4','444.8','equal: first found stays'],['BEER-02 planned to 5 before FREIGHT-01','445.1','delivery 0.3 s later'],['BEER-02 leaves D again for 8','448.3','+ 3: idle train moved'],['PASS-01 to siding 7, BEER-01 stays in 14','540.1','+ 100: BEER-01 not at A']],'',['54%','11%','35%'])
 how=f'''<h2>How an order gets its train</h2><ol style="margin-top:2px">
 <li>Orders are taken by age, the oldest first.</li>
 <li>For each free beer train a whole plan for all trains is calculated, with the orders already given out. A train that stands clear of the turnouts is calculated both ways round.</li>
-<li>Added: 100,000 if no order can be delivered in the plan; 200 if the loaded train waiting at D would go elsewhere.</li>
+<li>Added: 100,000 for each order the plan does not deliver; 200 if the loaded train waiting at D would go elsewhere.</li>
 <li>The cheapest wins. If it may not take the order yet because its new rank would lock trains in, the next one may, if at most 30 dearer; otherwise it is tried again every 5 s, and after 20 s given in any case.</li>
 <li>Car first must be more than 5 cheaper, and the locomotive must have passed its reversing test. None has yet.</li>
 <li>The order stays with its train. A second order waits: it adds the goal &ldquo;back to A&rdquo; with weight 0.6.</li></ol>'''
@@ -400,7 +402,7 @@ for p,d,_,_ in D['plans']:
     if p<=400: b+=f'<path d="M{gx(p):.1f} 12l-3.5 -8h7z" fill="{INK}"/>'
 b+=tx(L0-6,10,'new plan made',12,'end',400,GR)
 fig=svg(W,PH+20+LH+17,b,'Time and distance diagram of one beer')
-t7=table(['No.','Train','Movement','Starts','Arrives','Waits','What the waiting is for'],[
+t7=table(['No.','Train','Movement','Starts','Arrives','Waits','Reason'],[
  ['1','BEER-02','A (1) to kitchen east side (3)','30 s','125 s','0','car first: the other way FREIGHT-01 is head-on'],
  ['2','BEER-01','west of the fridge (12) to lounge loop (14)','35 s','65 s','0','clears section 12 for FREIGHT-01'],
  ['3','BEER-01','lounge loop (14) through B (2) to A (1)','65 s','156 s','36 s','BEER-02 must have left section 2 and its turnout'],
@@ -493,7 +495,7 @@ cmd=table(['From the plan to the rail','How it works','State'],[
  ['Speed step','Speed in scale mph &rarr; step 0 to 126 from the measured table of this locomotive, straight line between two points, rounded down. No table: no step','no table measured'],
  ['Command gate','One command at a time; checks link, power, halt and detectors again directly before sending','written, sends nothing'],
  ['Command station (EX-CSB1)','Sends the step over the rails to the decoder in the locomotive (DCC)','not installed'],
- ['Stop at the end of a block','A detector there that stops the train without the planner','not designed']],'',['24%','56%','20%'])
+ ['Stop at the end of a block','For example a detector there that stops the train without the planner','not designed']],'',['24%','56%','20%'])
 page('Dispatcher: How Each Step Is Released, and What Can Refuse It','A plan moves nothing. Each block is asked for on its own, at most two ahead of the head, and every check can stop the train.',
  f'<div class="r"><div style="width:{W}px"><h2>Checks for each train, in the order of the plan, in every cycle</h2>{flow}</div><div style="width:440px"><h2>The checks at work in the example, seconds after the order</h2>{tl}<div style="height:7px"></div>{tw}<ul style="margin-top:6px"><li><b>Block 2</b> is clear at 88 s and given back at 96 s, when block b reports the head: detector and calculated tail must agree.</li><li><b>Block given, then no longer clear:</b> the train brakes to a stop before it, or on the turnout if it is already there.</li><li><b>Standing train with no permission:</b> its block is taken back, so that others can use it.</li><li><b>Track asked for ahead</b> at 20 scale mph, beer: 0.21 + 0.26 + 0.39 = 0.85 m (2.8 ft). At 30, long train: 0.31 + 2.31 + 0.39 = 3.01 m (9.9 ft).</li></ul></div></div><div style="margin-top:7px">{cmd}</div><p class="st">Cycle: 1 s in the simulation; not fixed for the real layout. The simulation takes for granted that a train stops at the end of its last block. The emergency stop does not pass through this program.</p>')
 
@@ -541,41 +543,41 @@ tc=table(['One order, to B or D, simulated','Present rules','Rules changed'],[['
 page('Dispatcher: How Right of Way Refuses a Proven Plan','Right of way knows no plan. It judges one step at a time from who is where, and its answer always wins, even if the beer takes longer.',
  f'{fig}<div style="margin-top:3px">{ta}</div><div class="r" style="margin-top:6px"><div style="width:560px">{tb}</div><div style="width:380px">{tc}<p class="st" style="margin-top:3px"><b>Rules changed:</b> with a proven plan, the plan decides who overtakes, who leaves first and who gives way. Block, turnout and IR checks stay. Proposed, see Decisions Required. Table: 96 and 64 beers, 45 s stops, loaded train at D.</p></div></div>')
 # ---------------------------------------------------------------- page 10: planning again, faults, limits
-PN=json.load(open(HERE+'plans.json'))['plans']; W=600; H=176; L0=40; gx=lambda t:L0+t*(W-L0-8)/410; gy=lambda v:14+(414-v)*(H-26)/20
+PN=json.load(open(HERE+'plans.json'))['plans']; W=600; H=176; L0=40; gx=lambda t:L0+t*(W-L0-8)/410; gy=lambda v:18+(414-v)*(H-30)/20
 b=''
 for v in (396,400,404,408,412): b+=ln(L0,gy(v),W,gy(v),LT,.8)+tx(L0-6,gy(v)+4,v,12,'end')
 for t in range(0,401,50): b+=tx(gx(t),H+10,t,12,'middle')
-b+=tx((L0+W)/2,H+25,'plan made, seconds after the order',12,'middle',400,GR)+tx(0,8,'Delivery expected at, s',12,'start',400,GR)
+b+=tx((L0+W)/2,H+25,'plan made, seconds after the order',12,'middle',400,GR)+tx(0,11,'Delivery expected at, s',12,'start',400,GR)
 b+=ln(L0,gy(400),W,gy(400),RED,1.4,'stroke-dasharray="6 4"')
 p=[(0,398.0)]+[(q['t'],q['done']) for q in PN if q['done']]
 b+=pl([(gx(t),gy(v)) for t,v in p],C['BEER-02'],2)
-ev={0:1,3:2,32:3,34:4,185:5}
+ev={0:1,3:2,5:2,32:3,34:4,185:5}
 for t,v in p: b+=f'<circle cx="{gx(t):.1f}" cy="{gy(v):.1f}" r="{4.2 if t in ev else 3}" fill="{C["BEER-02"] if t in ev else "#fff"}" stroke="{C["BEER-02"]}" stroke-width="1.5"/>'
 tg='stroke="#fff" stroke-width="4" paint-order="stroke"'
-b+=tx(gx(62),gy(411.8)+4,'55 s: 412 s expected. BEER-02 had left block 1, no detector had reported it yet:',12,'start',400,INK,tg)+tx(gx(62),gy(411.8)+19,'the plan counted from the end of block 1. Corrected with the next detection.',12,'start',400,INK,tg)
+b+=tx(gx(62),gy(411.8)+4,'55 s: 412 s expected. BEER-02 was in section a, which reports no place of its own:',12,'start',400,INK,tg)+tx(gx(62),gy(411.8)+19,'the plan counted from the end of section 1. Corrected with the next report.',12,'start',400,INK,tg)
 b+=tx(gx(300),gy(400)-7,'delivered after 400 s',12.5,'middle',600,RED,tg)
-b+=f'<circle cx="{gx(170)}" cy="{gy(407)}" r="4.2" fill="{C["BEER-02"]}"/>'+tx(gx(170)+9,gy(407)+4,'cause: order 0 s, loading 3 s, loaded 32 s,',12)+tx(gx(170)+9,gy(407)+18,'direction reported 34 s, freight train to rest 185 s',12)+f'<circle cx="{gx(170)}" cy="{gy(407)+31}" r="3" fill="#fff" stroke="{C["BEER-02"]}" stroke-width="1.5"/>'+tx(gx(170)+9,gy(407)+35,'no change: after 20 s',12)
+b+=f'<circle cx="{gx(170)}" cy="{gy(407)}" r="4.2" fill="{C["BEER-02"]}"/>'+tx(gx(170)+9,gy(407)+4,'cause: order 0 s, loading 3 s, car first asked 5 s, loaded',12)+tx(gx(170)+9,gy(407)+18,'32 s, direction reported 34 s, freight train to rest 185 s',12)+f'<circle cx="{gx(170)}" cy="{gy(407)+31}" r="3" fill="#fff" stroke="{C["BEER-02"]}" stroke-width="1.5"/>'+tx(gx(170)+9,gy(407)+35,'no change: after 20 s',12)
 exp=svg(W,H+29,b,'Expected delivery at every new plan of the example')
 # late and lost, to scale for block 4
 b=''; due=(LEN['S1']-2)/M; la=(due*M*1.3+15)/M; lo_=(due*M*2+30)/M; W2=600; fx=lambda m_:4+m_*(W2-12)/22
 for a_,z_,f_ in ((0,due,'#eef6f0'),(due,la,'#f4f5f7'),(la,lo_,'#fdf0d5'),(lo_,22,'#fbdfe2')): b+=rc(fx(a_),18,fx(z_)-fx(a_),22,f_)
 b+=tx(fx(due/2),33,'report not due yet',12,'middle')+tx(fx((due+la)/2),33,'waited for',12,'middle')+tx(fx((la+lo_)/2),33,'late: planned as standing 60 s',12,'middle')+tx(fx((lo_+22)/2),33,'every train holds',12,'middle',600,RED)
-for v,l in ((0,'0'),(due,f'due {due:.1f} m'),(la,f'1.3 &times; due + 0.42 = {la:.1f} m'),(lo_,f'2.0 &times; due + 0.83 = {lo_:.1f} m')): b+=ln(fx(v),14,fx(v),44,INK,1.4)+tx(fx(v)+(0 if v else -4),57,l,12,'middle' if v else 'start')
+for v,l in ((0,'0'),(due,f'due {due:.1f} m'),(la,f'1.3 &times; due + 0.42 = {la:.1f} m'),(lo_,f'2.0 &times; due + 0.83 = {lo_:.1f} m')): b+=ln(fx(v),14,fx(v),44,INK,1.4)+tx(fx(v)+(0 if v else -4),57,l,12,'middle' if v and v!=due else 'start' if not v else 'end')
 b+=tx(4,10,'Block 4: distance calculated since the last report, to scale',12,'start',400,GR)
 esc=svg(W2,62,b,'When a missing report counts as late and as lost')
-t8=table(['A new plan is made','When'],[['Nothing has changed','after 20 s'],['New order or stage, train late or stopped by hand, block closed, refusal, train at rest, direction changed','at once, but at least 1.5 s after the last plan'],['No proven plan in force','every 5 s'],['Turn of a long train to run a lap','at most every 900 s; none starts while a beer is on order, unless it has stood for 1,500 s']],'',['54%','46%'])
+t8=table(['A new plan is made','When'],[['Nothing has changed','after 20 s'],['New order or stage, train late or stopped by hand, block closed, refusal, long train sent to rest, direction changed','at once, but at least 1.5 s after the last plan'],['No proven plan in force','every 5 s'],['Turn of a long train to run a lap','at most every 900 s; none starts while a beer is on order, unless it has stood for 1,500 s']],'',['54%','46%'])
 t9=table(['What goes wrong','What the program does'],[
 ['Train seen where it has no permission','every train holds, then a plan from the new place'],
 ['Train missing from the reports, or two with one address','every train holds until an operator has settled it'],
 ['Given block turns unknown or occupied','train stops before it, or on the turnout'],
 ['Refused for a meet for 15 s','the other train is held, so the first can go'],
 ['No plan for 120 s','plans without the right-of-way rules; trains close up as far as those allow'],
-['Direction not reported 30 s after a change','the train holds, notice to the operator'],
+['Change of direction not reported','the train holds; after 30 s a notice to the operator'],
 ['Error in the planner itself','every train holds, with the reason shown']],'',['46%','54%'])
-t10=table(['Computing time per plan','Typical','Longest'],[['Layout map, one order, 64 runs','9 ms','0.6 s'],['Layout map, 720 runs, up to 30 orders/h','32 ms','8.4 s'],['Control program, desktop computer','0.1 s','4.4 s'],['Raspberry Pi 5, which will run it','not measured','not measured']],'',['60%','20%','20%'])
+t10=table(['Computing time per plan','Typical','Longest'],[['Layout map, one order, 64 runs','9 ms','0.6 s'],['Layout map, 720 runs, up to 30 orders/h','32 ms','8.4 s'],['Control program, desktop computer','0.1 s','4.4 s'],['Raspberry Pi 5, planned to run it','not measured','not measured']],'',['60%','20%','20%'])
 t11=table(['Beer delivery time, simulated','Median','90 %','Longest'],[['One order to B, 31 beers','106 s','119 s','146 s'],['One order to D, loaded train there, 33','31 s','31 s','266 s'],['Four orders at once, 192 beers','356 s','667 s','1,068 s']],'',['53%','15%','15%','17%'])
 NP=sum(q['t']<400 for q in PN); n0=sum(q['tried'] for q in D['searches'])
-page('Dispatcher: When It Plans Again, Faults and Limits','No plan is kept for long: every report can change it, and every fault ends in a train that stands.',
+page('Dispatcher: When It Plans Again, Faults and Limits','No plan is kept for long: every report can change it, and what the program does not understand stops the trains.',
  f'<div class="r"><div style="width:600px"><h2>The example: {NP} plans until delivery, each from the latest reports</h2>{exp}<h2 style="margin-top:3px">When a report does not come</h2>{esc}</div><div style="width:340px">{t8}<ul style="margin-top:6px"><li><b>Track already given</b> stays given. Only the movements after it are planned anew.</li><li><b>While it calculates,</b> no new track is given: trains run to the end of what they hold and stop there.</li></ul></div></div><div class="r" style="margin-top:7px"><div style="width:500px">{t9}<div style="height:7px"></div>{t11}</div><div style="width:440px">{t10}<ul style="margin-top:4px"><li><b>First decision of the example:</b> {n0:,} tries. At 29,000 per second, measured on a desktop computer: 0.6 s.</li></ul><h2 style="margin-top:6px">Limits known today</h2><ul><li><b>No automatic stop at the block end.</b> Without it 7 of 8 runs were unsafe at 30 % speed error, 2 of 8 at 10 %, 1 of 8 at 5 %, none at exact speed.</li><li><b>Circling:</b> at 30 orders/h, 3 of 48 runs had both empty beer trains circle past A for 3 h. Cause found (step 4 of the search), correction tested in 48 runs, not yet in the program.</li><li><b>An order stays with its train.</b> With four orders the train at D is sometimes sent to B; the order for D then waits 9 min.</li><li><b>Two beer trains carry 20 to 23 beers/h</b> at most.</li></ul></div></div><p class="st">Delivery times: layout map, Phase 3, stops of 30 s, without right-of-way rules and exact stopping.</p>')
 
 io.open(HERE+'73-dispatcher.html','w',encoding='utf-8',newline='\n').write('\n'.join(pages))

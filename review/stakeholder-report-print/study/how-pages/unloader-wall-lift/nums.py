@@ -54,7 +54,26 @@ for k, Fo in (('worst', sp-4.7-1.02), ('nominal', sp-3.3+.56), ('best', sp-2.0+2
     acc = Fo/(.59+.049); O['spring'][k] = dict(F=Fo, t=math.sqrt(2*.0295/acc), v=math.sqrt(2*acc*.0295), E=Fo*.0295)
 O['fall'] = {str(h): dict(E=.39*G*h, v=math.sqrt(2*G*h)) for h in (.15, 1.0, 2.3)}
 O['pads'] = dict(E_down=.5*.39*.03**2)
+# pegs at the bottom: cart frame, x from the hanger face, z above the seat
+def pegs(cx, cz):
+    out = []; zt = .51
+    while zt <= 15.21:
+        zp = zt-4; best = None  # can centre: on the floor (rolling up 2 deg) until it meets the corner, then about the corner
+        dx = lambda x, z: math.hypot(x-34.1, z-zp)-37.1
+        lo, hi = 40.1, 40.1+3
+        fz = lambda x: (x-40.1)*math.tan(math.radians(2))+33.12
+        xl = next(x/1000 for x in range(40100, 45000) if math.hypot(x/1000-cx, fz(x/1000)-cz) <= 33.1)
+        if dx(xl, fz(xl)) >= 0:
+            x = next((q/1000 for q in range(40100, int(xl*1000)+1) if dx(q/1000, fz(q/1000)) >= 0), xl); c = (x, fz(x))
+        else:
+            a0 = math.atan2(xl-cx, fz(xl)-cz); a = a0
+            while a < 0 and dx(cx+33.1*math.sin(a), cz+33.1*math.cos(a)) < 0: a += .0005
+            c = (cx+33.1*math.sin(a), cz+33.1*math.cos(a))
+        out.append((round(zt-.51, 2), *c)); zt += .05
+    f = max(W*(out[i+4][2]-out[i][2])/.2 for i in range(len(out)-4)); tip = next((p[0] for p in out if p[1] >= cx-.02), None)
+    return dict(path=out[::4], force=f, tip=tip)
+O['pegs_closed'] = pegs(58, 4.45); O['pegs_open'] = pegs(56, 3.055)
 if len(sys.argv) > 1:
     src = open(os.path.join(sys.argv[1], 'handoff_check', 'hc_sim.py'), encoding='utf-8').read(); ns = {'__name__': 'x'}; exec(compile(src, 'hc_sim', 'exec'), ns)
-    r, P = ns['run'](); O['roll'] = r; O['roll_path'] = [p for i, p in enumerate(P) if i % 10 == 0]; O['roll_t'] = {n: next(p[0] for p in P if p[1] <= x) for n, x in (('plate rear', 193-5.4-22), ('landing end', 135.4), ('front edge of cart', 132.1), ('step', 55.1+56), ('pad', 95.25))}
-json.dump(O, open(os.path.join(D, 'nums.json'), 'w'), indent=1); print(json.dumps({k: v for k, v in O.items() if k not in ('roll_path', 'force')}, indent=1)); print(O['roll_path'][::4] if 'roll_path' in O else '')
+    r, P = ns['run'](); O['roll'] = r; O['roll_path'] = [p for i, p in enumerate(P) if i % 20 == 0 or (i % 3 == 0 and p[0] < .5)]; O['roll_t'] = {n: next(p[0] for p in P if p[1] <= x) for n, x in (('plate rear', 193-5.4-22), ('landing end', 135.4), ('front edge of cart', 132.1), ('step', 55.1+56), ('pad', 95.25))}
+json.dump(O, open(os.path.join(D, 'nums.json'), 'w'), indent=1); print(json.dumps({k: v for k, v in O.items() if k in ('pegs_open', 'pegs_closed', 'roll_t')}, indent=1)); print(O['roll_path'][::4] if 'roll_path' in O else '')

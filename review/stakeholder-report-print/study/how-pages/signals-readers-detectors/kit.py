@@ -3,9 +3,9 @@ import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kitbase import *
 LB = '#ececfb'
-CSS2 = '<style>.sg .c2{display:flex;gap:26px}.sg .c2>div{flex:1 1 0;min-width:0}.sg .mt{margin-top:7px}.sg td i{font-style:normal;color:#c8102e}.sg li{margin-bottom:3px}.sg .nx{color:#2f3034;font-weight:600}.sg td.n1{width:18px}</style>'
+CSS2 = '<style>.sg .c2{display:flex;gap:26px}.sg .c2>div{flex:1 1 0;min-width:0}.sg .mt{margin-top:7px}.sg td i{font-style:normal;color:#c8102e}.sg li{margin-bottom:3px}.sg .nx{color:#2f3034;font-weight:600}.sg td.n1{width:18px}.sg .gy{color:#6c6d6f;font-weight:400}.sg .as td,.sg .as th{padding:2px 8px 2px 0;line-height:1.16}.sg .as svg{margin:0}.sg .mx td,.sg .mx th{padding-right:10px}</style>'
 class D(S):
-    def w(s, *q, c=BL, w=1.7, dash=''): s.p('M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in q), c, w, dash=dash)
+    def wi(s, *q, c=BL, w=1.7, dash=''): s.p('M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in q), c, w, dash=dash)
     def n(s, x, y, k, c=INK): s.c(x, y, 9, c, '#fff', 1.4); s.t(x, y + 4.4, str(k), 12.5, '#fff', 600, 'middle', 0)
     def dot(s, x, y, c=BL): s.c(x, y, 2.6, c, c, 0)
     def ter(s, x, y, c=INK): s.c(x, y, 2.8, '#fff', c, 1.3)
@@ -51,3 +51,4 @@ def icon(heads, fl=-1, plate=0, w=46):
     for i, l in enumerate(heads): head(s, w/2, 1 + i*39, l, i == fl)
     if plate: s.r(w/2 - 6.5, len(heads)*39 + 1, 13, 13, '#fff', INK, 1); s.t(w/2, len(heads)*39 + 12, 'A', 12, INK, 600, 'middle', 0)
     return s.html()
+CSS2 = CSS2.replace('</style>', '.sg .nt{margin:4px 0 0;line-height:1.25}</style>')

@@ -1,0 +1,13 @@
+error before the next detection, mm {'WT': (63.0, -13), 'WE': (101.0, 378), 'E1': (112.0, 107), 'CM': (129.0, 168), 'NW': (142.0, 129), 'S1': (150.0, 62)}
+pages 10
+pictures done
+1: bottom 681/686 right 960/960 cut  
+ 2: bottom 681/686 right 960/960 cut  
+ 3: bottom 685/686 right 960/960 cut  
+ 4: bottom 670/686 right 960/960 cut  
+ 5: bottom 681/686 right 960/960 cut  
+ 6: bottom 672/686 right 960/960 cut  
+ 7: bottom 670/686 right 960/960 cut Test: movement 3 placed before movement 1 
+ 8: bottom 669/686 right 960/960 cut  
+ 9: bottom 661/686 right 960/960 cut  
+ 10: bottom 686/686 right 960/960 cut 

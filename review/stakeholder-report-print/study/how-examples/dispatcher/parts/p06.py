@@ -62,7 +62,7 @@ for p,d,_,_ in D['plans']:
     if p<=400: b+=f'<path d="M{gx(p):.1f} 12l-3.5 -8h7z" fill="{INK}"/>'
 b+=tx(L0-6,10,'new plan made',12,'end',400,GR)
 fig=svg(W,PH+20+LH+17,b,'Time and distance diagram of one beer')
-t7=table(['No.','Train','Movement','Starts','Arrives','Waits','What the waiting is for'],[
+t7=table(['No.','Train','Movement','Starts','Arrives','Waits','Reason'],[
  ['1','BEER-02','A (1) to kitchen east side (3)','30 s','125 s','0','car first: the other way FREIGHT-01 is head-on'],
  ['2','BEER-01','west of the fridge (12) to lounge loop (14)','35 s','65 s','0','clears section 12 for FREIGHT-01'],
  ['3','BEER-01','lounge loop (14) through B (2) to A (1)','65 s','156 s','36 s','BEER-02 must have left section 2 and its turnout'],

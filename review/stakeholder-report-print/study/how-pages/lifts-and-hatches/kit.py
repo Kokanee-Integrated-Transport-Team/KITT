@@ -62,4 +62,5 @@ def table(heads, rows, widths, num=()):
 ul = lambda items: '<ul>' + ''.join(f'<li>{nb(i)}</li>' for i in items) + '</ul>'
 def box(x, y, w, h): return f'<div class="bx" style="left:{x}px;top:{y}px;width:{w}px">{h if "<table" in h or "<ul" in h else nb(h)}</div>'
 def page(title, lead, s, boxes, foot, a=0):
-    return f'<section class="wide lh"><div class="pg0"><h1>{title}</h1><p class="ld">{lead}</p>{s.svg()}{"".join(boxes)}<div class="ft">{foot}' + ('<span style="display:inline-block;width:175px"></span></div><div class="nx">Details on the next page</div>' if a else '</div>') + '</div></section>\n'
+    foot = ('<b style="color:#2f3034">Details on the next page.</b> ' if a else '') + nb(foot)
+    return f'<section class="wide lh"><div class="pg0"><h1>{title}</h1><p class="ld">{lead}</p>{s.svg()}{"".join(boxes)}<div class="ft">{foot}</div></div></section>\n'

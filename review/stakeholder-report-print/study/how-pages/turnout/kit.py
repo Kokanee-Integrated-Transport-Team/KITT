@@ -5,7 +5,7 @@ from kitbase import *
 LB = '#ececfb'
 CSS2 = '<style>.tn .c2{display:flex;gap:26px}.tn .c2>div{flex:1 1 0;min-width:0}.tn .mt{margin-top:7px}.tn td i{font-style:normal;color:#c8102e}.tn li{margin-bottom:3px}.tn .nx{color:#2f3034;font-weight:600}.tn td.n1{width:18px}</style>'
 class D(S):
-    def w(s, *q, c=BL, w=1.7, dash=''): s.p('M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in q), c, w, dash=dash)
+    def wi(s, *q, c=BL, w=1.7, dash=''): s.p('M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in q), c, w, dash=dash)
     def n(s, x, y, k, c=INK): s.c(x, y, 9, c, '#fff', 1.4); s.t(x, y + 4.4, str(k), 12.5, '#fff', 600, 'middle', 0)
     def dot(s, x, y, c=BL): s.c(x, y, 2.6, c, c, 0)
     def ter(s, x, y, c=INK): s.c(x, y, 2.8, '#fff', c, 1.3)

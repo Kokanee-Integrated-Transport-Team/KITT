@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------- page 4: search
-F=[q for q in E['fronts'] if q]; dep=E['depth']; W=960; H=188; nl=len(F); L0=232; DX=88; gx=lambda i:L0+i*DX
+F=[q for q in E['fronts'] if q]; dep=E['depth']; W=960; H=166; nl=len(F); L0=232; DX=88; gx=lambda i:L0+i*DX
 lo,hi=418,470; gv=lambda v:20+(min(v,hi)-lo)/(hi-lo)*(H-40)
 b=''
 for v in range(420,461,10): b+=ln(L0-22,gv(v),W,gv(v),LT,.8)+tx(L0-28,gv(v)+4,v,12,'end')
@@ -29,7 +29,7 @@ rows_=[('Cost so far, plan taken',[(i,f'{n["v"]:.1f}') for i,n in enumerate(W_)]
  ('Movements timed',[(i+1,q['cand']) for i,q in enumerate(dep)]),('Refused: track under a standing train',[(i+1,q['refused']) for i,q in enumerate(dep)]),
  ('Dearer than the best complete plan',[(i+1,q['dear']) for i,q in enumerate(dep)]),('Same places at the same time',[(i+1,q['same']) for i,q in enumerate(dep)]),('Part plans kept, at most 40',[(i+1,q['kept']) for i,q in enumerate(dep)])]
 yy=y+50
-for l,v in rows_: b+=line(l,v,yy); yy+=18.5
+for l,v in rows_: b+=line(l,v,yy); yy+=17.4
 tree=svg(W,round(yy-8),b,'Search tree of the example with its counts')
 nt=sum(q['cand'] for q in dep); nw=sum(q['worked'] for q in dep); assert nt+nw==E['tried']
 how=f'''<h2>One round of the search</h2><ol style="margin-top:2px">
@@ -38,11 +38,12 @@ how=f'''<h2>One round of the search</h2><ol style="margin-top:2px">
 <li><b>Time</b> it behind all earlier movements (previous page) and <b>price</b> it (next page). Drop it if it is already dearer than the best complete plan.</li>
 <li><b>Drop doubles:</b> same trains in the same places, last movement ready within 4 s. The cheapest stays.</li>
 <li><b>Add the least cost still to come:</b> the wait that each goal cannot avoid behind the movements so far, tried on its 4 quickest ways; 5 for each train that stands where it does not fit; 6 for each movement missing until the oldest order is at its next lift.</li>
-<li><b>Keep the best 40</b> and start again. Without an order 14, on the layout map 120.</li></ol>'''
+<li><b>Keep the best 40</b> and start again. Without an order 14, on the layout map 120.</li>
+<li><b>End:</b> no cheaper part plan left (here), 11 movements, or 15,000 tries once a plan exists. A train without a goal starts nothing later than 600 s ahead.</li></ol>'''
 s3=seq[2]
 one=table(['One try in full: movement 3, BEER-01 from 14 to A','Result'],[
  ['Way: turnout, 2, a, turnout, 1. Under other trains: 3, 10, 11','free: not refused'],
- [f'Free to go at {s3["start"]:.0f} s; at the turnout after 2 s; must be free 3.8 s before','needed at 63 s'],
+ [f'Leaves at {s3["start"]:.0f} s, at the turnout 2 s later; free 3.8 s before','needed at 63 s'],
  ['BEER-02 gives the turnout back at 99.4 s','waits 36.3 s'],
  ['Restart 30 / (2 &times; 2.0)','+ 7.5 s'],
  ['64.7 + 48.0 running + 36.3 + 7.5','at A at 156.5 s'],
@@ -50,5 +51,5 @@ one=table(['One try in full: movement 3, BEER-01 from 14 to A','Result'],[
  ['Still to come: FREIGHT-01 stands in 11, too short for it','+ 5.0'],
  ['<b>Rank value 439.2 + 5.0</b>','<b>444.2: kept</b>']],'',['74%','26%'])
 page('Dispatcher: How the Search Builds a Joint Plan','The search adds one movement of one train at a time, keeps the 40 most promising part plans and ends with the cheapest complete one.',
- f'<h2>One beer, A to D: with a free way for every train the cost is 421.7, the plan costs 444.8</h2>{tree}<div class="r" style="margin-top:5px"><div style="width:490px">{how}</div><div style="width:450px">{one}<ul style="margin-top:5px"><li><b>End:</b> no cheaper part plan left (here), 11 movements, or 15,000 tries once a plan exists. No movement without a goal starts later than 600 s ahead.</li><li><b>Effort:</b> {E["tried"]:,} tries = {nt:,} movements timed + {nw} part plans worked out. All orders of 5 movements with 22 choices each would be 5.2 million.</li><li><b>Limit:</b> the best plan can be lost among those dropped. A search ten times wider gave beer delivery times 5 % better (0 to 11 %, 32 cases, layout map).</li></ul></div></div>')
+ f'<h2>One beer, A to D: with a free way for every train the cost is 421.7, the plan costs 444.8</h2>{tree}<div class="r" style="margin-top:5px"><div style="width:490px">{how}</div><div style="width:450px">{one}<ul style="margin-top:5px"><li><b>Effort:</b> {E["tried"]:,} tries = {nt:,} movements timed + {nw} part plans worked out. All orders of 5 movements with 22 choices each would be 5.2 million.</li><li><b>Limit:</b> the best plan can be lost among those dropped. A search ten times wider gave beer delivery times 5 % better (0 to 11 %, 32 cases, layout map).</li></ul></div></div>')
 

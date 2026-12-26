@@ -18,7 +18,7 @@ for v,lab in ((154,'30'),(108,'21')): b+=ln(L0,gy(v),W,gy(v),LT,.8)+tx(L0-5,gy(v
 b+=pl([(a,gy(v)) for a,v in pts],C['FREIGHT-01'],2)+tx(L0+2,47,'Speed allowed, mm/s',12,'start',400,GR)
 b+=tx(fx(420),gy(108)+15,'factor 0.7 as long as any part of the train is in a sharp curve',12,'middle')
 # time axis downwards
-ty=lambda t:132+t*(262/365)
+ty=lambda t:124+t*(236/365)
 for t in range(0,361,60): b+=ln(L0,ty(t),W,ty(t),LT,.8)+tx(L0-5,ty(t)+4,t,12,'end')
 b+=tx(L0+2,ty(0)-6,'Time, s',12,'start',400,GR)
 g0={tuple(n):v for o,n,v in c['groups']}
@@ -58,7 +58,7 @@ b+=tx(xw+4,ty(n1)-5,'BEER-01',12,'start',600,C['BEER-01'],'stroke="#fff" stroke-
 b+=tx(fx(532),ty(48),'BEER-02 (order), then BEER-01 have the turnout',12.5,'start',600,C['BEER-01'])+tx(fx(532),ty(48)+14.5,f'and section 2 first: turnout free at {n2:.0f} s',12.5,'start',600,C['BEER-01'])
 b+=arrow(fx(556),ty(172),fx(372),ty(172),GR,1)+tx(fx(562),ty(172)-2,'the head waits 44 s before the turnout;',12.5)+tx(fx(562),ty(172)+12.5,'braking and restarting cost 30 s more',12.5)
 b+=tx(fx(612),ty(214),'green: track held for this train, from 15 s',12)+tx(fx(612),ty(214)+14,'before the head until the tail has passed',12)
-fig=svg(W,402,hat+b,'Speed and track use of one freight movement')
+fig=svg(W,367,hat+b,'Speed and track use of one freight movement')
 names_={'TW':'k, 12','JB':'m, 13','FE':'a','JA':'2','TE':'b','K1':'c','K2':'d, 3','K4':'4'}
 rows=[]; late=30.0; base=c['base']
 for (off,nn,_),(ids,when,need,h) in zip(c['groups'],req):
@@ -77,5 +77,5 @@ frm=f'''<h2>How the 352 s are calculated</h2><ol>
 <li><b>Restart after a wait:</b> V / 2a &times; min(1, e / 12 s) = <b>30 s</b>. A wait of 12 s or more counts as a full stop (setting). At 12 the train has not started yet: nothing added.</li>
 <li><b>Track given back</b> when the tail is 83 mm (3.3 in) past its end. That is the time &ldquo;is free at&rdquo; for the next train.</li></ol>'''
 page('Dispatcher: How One Movement Is Timed','Each movement gets a running time from speed, curves and length, then waits for every stretch another train still holds.',
- f'<style>.dk .q td,.dk .q th{{text-align:right}}.dk .q td:first-child,.dk .q th:first-child{{text-align:left}}</style><div class="r"><div style="width:{W}px"><h2>FREIGHT-01, lounge (11) to kitchen south (4), as the planner calculated it</h2>{fig}<div style="margin-top:4px">{tq_}</div></div><div style="width:350px">{frm}<div style="height:7px"></div>{t3}<ul style="margin-top:5px"><li><b>A turnout and the block behind it are asked for together,</b> so that no head stops on a turnout.</li><li><b>At a lift</b> 30 s are added for the stop.</li></ul></div></div><p class="st">Seconds after the order. 223 + 30 + 25 + 44 + 30 = 352 s. Acceleration and braking are assumptions, not measured; the layout map uses 2.0 and 2.0 for a beer on order, 0.25 and 0.7 for long trains.</p>')
+ f'<style>.dk .q td,.dk .q th{{text-align:right}}.dk .q td:first-child,.dk .q th:first-child{{text-align:left}}</style><div class="r"><div style="width:{W}px"><h2>FREIGHT-01, lounge (11) to kitchen south (4), as the planner calculated it</h2>{fig}<div style="margin-top:4px">{tq_}</div></div><div style="width:350px">{frm}<div style="height:7px"></div>{t3}<ul style="margin-top:5px"><li><b>A turnout and the block behind it are asked for together,</b> so that no head stops on a turnout.</li><li><b>At a lift</b> 30 s are added for the stop.</li><li><b>Row a, checked:</b> 71 + 30 + 25 = 126 s; 15 s earlier = 111 s; free only at 155 s: 44 s missing.</li><li><b>Row k, 12:</b> no 15 s lead, because the train still stands.</li></ul></div></div><p class="st">Seconds after the order. 223 + 30 + 25 + 44 + 30 = 352 s. Acceleration and braking are assumptions, not measured; the layout map uses 2.0 and 2.0 for a beer on order, 0.25 and 0.7 for long trains.</p>')
 

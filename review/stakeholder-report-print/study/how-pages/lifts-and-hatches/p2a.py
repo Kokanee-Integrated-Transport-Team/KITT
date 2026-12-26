@@ -1,42 +1,48 @@
 from kit import *
 def make():
-    s = S(); t = s.t
-    k = .392; cx = 480
-    def strip(y, nm, cut, arm, rows, guard=0):
-        X = lambda v: cx + v*k
-        t(0, y - 58, nm, 13.5, INK, 600)
-        s.r(0, y, 960, 3, GN); s.r(X(-cut), y - 1, 2*cut*k, 5, '#fff', RD, 1.4)
-        for a in (-1, 1):
-            s.l(X(a*cut), y - 12, X(a*cut), y + 12, INK, 1.6)
-            s.l(X(a*arm), y + 3, X(a*arm), y - 34, INK, 2); s.r(X(a*arm) - 5, y - 30, 10, 26, 'url(#hr)', RD, .8)
-            if guard: s.c(X(a*guard), y - 9, 4.2, '#fff', RD, 1.5); s.c(X(a*guard), y - 9, 1.4, RD, RD, 0)
-        return X
-    def loco(x, y, L, f=LG, w=1.1): s.r(x, y - 21, L*k, 19, f, INK, w, 2); [s.c(x + L*k*q, y - 2.5, 2.6, INK, INK, 0) for q in (.14, .26, .74, .86)]
-    def car(x, y, L, can=1):
-        s.r(x, y - 8, L*k, 3.5, LG, INK, 1); [s.c(x + L*k*q, y - 2.5, 2.2, INK, INK, 0) for q in (.12, .22, .78, .88)]
-        if can: s.r(x + L*k/2 - 24, y - 33, 48, 25, AM, AMD, 1.1, 3)
-    # A
-    y = 136; X = strip(y, 'Loading lift at A: 2.0 m of track off, 1.0 m on each side', 1000, 450, None)
-    s.r(X(-95), y - 46, 190*k, 52, '#fff', GR, 1.2, 0, '4 3'); t(cx, y - 51, 'way of the lift, 190 mm', 12.2, INK, 400, 'middle')
-    nose = -490; loco(X(nose - 241), y, 241); car(X(nose - 241 - 225), y, 225, 0)
-    s.lead(X(nose - 190) + 0, y - 40, X(nose - 190), y - 4, RD); t(X(nose - 190) - 6, y - 43, 'last wheel that takes current', 12.2, RD, 400, 'middle')
-    s.dim(X(-1000), y + 24, X(0), y + 24, '1000', None, y + 20); s.dim(X(0), y + 24, X(450), y + 24, '450', None, y + 20); s.dim(X(450), y + 24, X(1000), y + 24, '550: track off ahead of the arm', None, y + 20)
-    for q in (-1000, 0, 450, 1000): s.l(X(q), y + 6, X(q), y + 30, GR, .8)
-    t(X(-1000) - 8, y + 24, 'cut in both rails', 12.2, INK, 400, 'end'); t(X(455) + 8, y - 24, 'barrier arm', 12.2); t(X(1000) + 8, y - 10, 'track on', 12.2, GN, 600); t(3, y - 10, 'track on', 12.2, GN, 600)
-    # B
-    y = 262; X = strip(y, 'Unloader at B: 2.2 m of track off, 1.1 m on each side', 1100, 480, None, 900)
-    s.r(X(-122), y - 46, 244*k, 52, '#fff', GR, 1.2, 0, '4 3'); t(cx, y - 51, 'way of the unloader, 245 mm', 12.2, INK, 400, 'middle')
-    s.dim(X(-900), y + 24, X(0), y + 24, '900', None, y + 20); s.dim(X(0), y + 24, X(480), y + 24, '480', None, y + 20); s.dim(X(480), y + 24, X(1100), y + 24, '620: track off ahead of the arm', None, y + 20)
-    for q in (-900, 0, 480, 1100): s.l(X(q), y + 6, X(q), y + 30, GR, .8)
-    s.lead(X(-900), y - 34, X(-900), y - 13, RD); t(X(-900) - 5, y - 39, 'guard beam (proposed): cuts all track', 12.2, RD, 400, 'middle')
-    loco(X(-835), y, 241, '#fff'); car(X(-835 - 226), y, 225, 0) if 0 else None
-    T = table(['Train on its way in', 'Last wheel behind the front', 'Runs on', 'Reserve', 'Track off needed', 'A, before the arm: 550 mm', 'B, before the arm: 620 mm'], [
-        ['Beer train, locomotive in front', '190', '50', '100', '<b>340 mm</b> (13 in)', 'stops 310 mm before it', 'stops 380 mm before it'],
-        ['Beer train, car in front', '450, whole train', '50', '100', '<b>600 mm</b> (24 in)', 'stops 50 mm before it, half of the reserve', 'stops 120 mm before it'],
-        ['Freight, both locomotives in front', '410', '50', '100', '<b>560 mm</b> (22 in)', 'does not run here', 'stops 160 mm before it'],
-        ['Freight, cars in front', '1840, 6 cars', '50', '100', '<i>1990 mm</i> (78 in)', '<i>not stopped</i>', '<i>not stopped by dead track; guard beam</i>']], (176, 118, 62, 62, 122, 200, 220))
-    b1 = ul(['<b>How dead track stops a train:</b> a locomotive takes its current from the rails through its wheels. The motor stops once the <b>last</b> of these wheels has passed the cut; until then it bridges the cut. The worm gear then locks the wheels.', '<b>Cars push on:</b> a car has no motor to switch off. With the cars in front, the locomotive goes dead only after the whole train has passed the cut.'])
-    b2 = ul(['<b>Speed:</b> 103 mm/s (4 in/s) near a lift, kept by software. At 154 mm/s, 4 % of the simulated beer trains with the car in front reach the lift at A.', '<b>Locomotives with stored power</b> (a capacitor that bridges dirty rails for 3 s) run 310 mm instead of 50 mm. They stay barred until their run-on is measured. <b>The dead track must be level:</b> on 1 in 100 a loose car does not stop by itself.'])
-    return page('How does dead track stop a train before the lift?', 'By length: the motor of a locomotive has to die, and the train come to rest, before its front reaches the barrier arm.', s,
-        [box(0, 306, 960, T), box(0, 473, 466, b1), box(496, 473, 464, b2)],
-        'To scale, mm from the centre of the lift; red outline: track off, green: track on. Both sides are equal, trains run either way. Lengths of trains and run-on are estimates of the design; nothing is measured. 2.0 and 2.2 m, guard beams: recommended, see Decisions Required. Whether 2.0 and 2.2 m fit between the walls: 5.6 m needed, 5.9 m read from the plan.', 1)
+    s = S(); t = s.t; R = (92, 114)
+    s.r(0, 74, 104, 58, BG, INK, 1.4, 4); s.tt(52, 96, ['Track power', '15 V, trips at', '2 or 3 A'], 12.4, a='middle', halo=0)
+    for y in R:
+        s.row(y, 104, 700, [('ct', 200), ('ct', 250), ('ct', 446), ('ct', 496)], GN); s.l(700, y, 760, y, GN, 1.5)
+    s.p(f'M700 {R[1]}H760', GN, 1.5)
+    for x, a in ((225, 'hatch relays'), (471, 'rail relays')): t(x, 62, a, 12.4, INK, 600, 'middle')
+    for x, a in ((200, 'K4a'), (250, 'K4b'), (446, 'K-R1'), (496, 'K-R2')): t(x, 79, a, 12, GR, 400, 'middle'); s.l(x, R[0] - 4, x, R[1] - 4, GR, 1, '3 2')
+    t(348, 86, 'supply line, 10 m (33 ft)', 12, GR, 400, 'middle')
+    # detector on one rail wire
+    s.r(600, 80, 76, 24, '#fff', INK, 1.3, 2); t(638, 96, 'detector', 12.4, INK, 600, 'middle', 0); t(638, 74, 'trips at 8 mA', 12, GR, 400, 'middle')
+    # track, plan view
+    P = (226, 248)
+    for y in P: s.r(330, y - 2, 110, 4, GN); s.r(444, y - 2, 396, 4, GN); s.r(844, y - 2, 116, 4, GN)
+    for x in range(338, 960, 14): s.r(x, 219, 4, 36, LG)
+    for y in P: s.r(330, y - 2, 109, 4, GN); s.r(445, y - 2, 394, 4, GN); s.r(845, y - 2, 115, 4, GN)
+    for x in (442, 842): s.l(x, 212, x, 262, RD, 2)
+    s.p(f'M760 {R[0]}H790V{P[0]-2}M760 {R[1]}H774V{P[1]-2}', GN, 1.5); s.c(774, P[0], 5, '#fff', '#fff', 0); s.r(766, P[0] - 2, 16, 4, GN); s.p(f'M774 {P[0]-14}V{P[1]-2}', GN, 1.5)
+    s.p(f'M350 {R[0]}V{P[0]-2}M364 {R[1]}V{P[1]-2}', GN, 1.5); s.dot(350, R[0], GN); s.dot(364, R[1], GN)
+    s.r(386, 214, 92, 46, '#e9eaee', INK, 1.3, 5); s.add(f'<rect x="386" y="214" width="92" height="46" rx="5" fill="none" stroke="{INK}"/>')
+    for x in (400, 412, 452, 464):
+        for y in P: s.c(x, y, 3, INK, INK, 0)
+    t(432, 241, 'locomotive', 12, INK, 600, 'middle', 0); s.ar(484, 237, 508, 237, INK, 1.6)
+    s.tt(552, 176, ['Track section at the lift', 'A 2.0 m (6 ft 7 in), B 2.2 m (7 ft 3 in)'], 12.4)
+    s.lead(442, 276, 442, 262, RD); s.tt(442, 290, ['Both rails cut, opposite each other', 'wheels still on live track bridge the cut'], 12.2, a='middle', hc=RD)
+    t(842, 276, 'second cut', 12.2, RD, 600, 'middle'); t(960, 208, 'live track', 12.2, GN, 400, 'end'); t(842, 290, 'the same', 12.2, INK, 400, 'middle')
+    # zone controller
+    s.r(0, 196, 250, 108, BG, INK, 1.4, 4); s.tt(12, 216, ['Zone controller', 'compares four readings; none', 'of them alone says “track off”:', 'tap 1, tap 2, rail relays at rest,', 'detector and beams'], 12.4, dy=17, halo=0)
+    for x, y0, y1, xb, a in ((140, R[1], None, 140, 'tap 1'), (540, R[1], 176, 224, 'tap 2'), (471, R[1] + 12, 160, 196, ''), (638, 104, 144, 168, '')):
+        if y1 is None: s.dot(x, y0); s.ar(x, y0, x, 196, BL, 1.3)
+        else: s.p(f'M{x} {y0}V{y1}H{xb}', BL, 1.3); s.ar(xb, y1, xb, 196, BL, 1.3)
+        if a == 'tap 2': s.dot(x, y0)
+    t(133, 150, 'tap 1', 12.2, BL, 600, 'end'); t(546, 132, 'tap 2', 12.2, BL, 600); t(384, 172, 'tap 2: voltage arrives', 12, BL); t(384, 156, 'both rail relays at rest', 12, BL); t(384, 140, 'detector', 12, BL)
+    s.r(462, R[1] + 8, 18, 7, BL, 'none')
+    T = table(['State', 'Tap 1, ahead', 'Tap 2, behind', 'Rail relays', 'What it means', 'What follows'], [
+        ['Live', 'voltage', 'voltage', 'both in', 'track at the lift is on', 'a train may be sent, once detector and beams have been clear for 3 s'],
+        ['Held', 'voltage', 'none', 'both at rest', 'switched off, by an order or by a contact of lift, plates or arms', 'counts as occupied. Rest state of A; only the order RELEASE ends it'],
+        ['Machine', 'voltage', 'none', 'both at rest', 'as held, and a clear line is open: lift or plate stands in the way', 'counts as occupied'],
+        ['Feed broken', 'voltage', 'none', 'both in', 'a hatch has just left “open”, or the supply line is cut', 'K-H opens; compared with the report of the hatch'],
+        ['All track off', 'none', 'none', 'any', 'a stop, a hatch or a supply has cut all track', 'K-H opens; restart by an operator'],
+        ['Unknown', 'any other reading, or no message for 250 ms', '', '', 'a contact, a wire or the controller is faulty', '<i>all trains stop, operator called</i>']], (84, 88, 92, 84, 292, 320))
+    T = T.replace('<td class="">any other reading, or no message for 250&nbsp;ms</td><td class=""></td><td class=""></td>', '<td colspan="3">any other reading, or no message for 250&nbsp;ms</td>')
+    b1 = ul(['<b>Why both rails:</b> current needs both. One bridged contact, or a stray feed on one rail, cannot keep the section on.', '<b>Why the detector cannot prove “empty”:</b> it measures the current a train takes. Dead track carries none, so it always reads empty.', '<b>How fast:</b> 70 ms at most from the order to dead track; read back after 250 ms.'])
+    b2 = ul(['<b>Why tap 2:</b> a locomotive on the cut makes the section live again through its own wheels. Tap 2 sees it, “car in place” is withdrawn and the lift stops.', '<b>How long the section must be:</b> longer than the train needs to go dead and roll out; see the page on trains that do not stop.'])
+    return page('How is the track at a lift switched off, and proven off?', 'Two relays open both rails. Then voltage is measured ahead of them and behind them, so “off” is read on the track and not taken from the order.', s,
+        [box(0, 326, 960, T), box(0, 532, 466, b1), box(496, 532, 464, b2)],
+        'Schematic, drawn with the track on. Tap: a branch through two resistors to a light coupler. Detector: train detector BD20. The same circuit stands at A and at B, where switching the track off is recommended, not decided. Designed on paper.', 1)

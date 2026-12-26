@@ -5,7 +5,7 @@
 .sa table{border-collapse:collapse;width:100%;margin:0;font-size:12.2px;line-height:1.2}.sa td,.sa th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.sa th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
 .sa .n{text-align:right;white-space:nowrap;padding-right:12px}.sa td.k{font-weight:600}.sa tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
 .sa ul{margin:0;padding:0 0 0 13px}.sa li{margin:0 0 2px}.sa .row{display:flex;gap:20px}.sa .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.2}
-.sa b{font-weight:600}.sa .bl{color:#0000dd}.sa .rd{color:#c8102e}.sa .gn{color:#1a7f37}.sa svg{display:block;flex:none}
+.sa b{font-weight:600}.sa .bl{color:#0000dd}.sa .rd{color:#c8102e}.sa .gn{color:#1a7f37}.sa svg{display:block;flex:none;overflow:visible}
 </style><div class="pg0"><h1>How Does the Beer Car Stop at Its Mark?</h1><p class="ld">Light beams see the ends of car and locomotive. The speed drops in two steps, 103 to 50 to 15 mm/s; the end of the car itself gives the stop order.</p><svg width="960" height="352" viewBox="0 0 960 352" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m2f3034" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#2f3034"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><path d="M62.0 83.5L939.5 83.5" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
 <path d="M62.0 68.0L62.0 98.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
 <text x="62.0" y="62.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rail cut</text>
@@ -116,8 +116,8 @@
 <text x="820.0" y="263.0" font-size="12.5" font-weight="400" fill="#1a7f37" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">99 % of simulated</text>
 <text x="820.0" y="277.5" font-size="12.5" font-weight="400" fill="#1a7f37" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stops: 6 mm short</text>
 <text x="820.0" y="292.0" font-size="12.5" font-weight="400" fill="#1a7f37" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">to 4 mm past</text></svg><div style="height:4px"></div><table><colgroup><col style="width:22px"><col style="width:236px"><col style="width:60px"><col style="width:50px"><col></colgroup><tr><th></th><th>What the beam sees</th><th class=n>To go</th><th class=n>After</th><th>What the control does with it</th></tr><tr><td class=" k">1</td><td class="">Nose of the locomotive at the arm beam</td><td class="n">804 mm</td><td class="n">0 s</td><td class="">Orders 50 mm/s. The order needs 0.06 to 0.30 s through network, main computer, command station and decoder</td></tr><tr><td class=" k">2</td><td class="">Nose passes b1</td><td class="n">474 mm</td><td class="n">6.0 s</td><td class="">Starts the clock: b1 to b3 is 225 mm, exactly one car length</td></tr><tr><td class=" k">3</td><td class="">Nose passes b3</td><td class="n">249 mm</td><td class="n">10.5 s</td><td class="">True speed v = 225 mm / time. The set speed may be wrong by 30 % (allowance), the measured one by 1 to 2 %</td></tr><tr><td class=" k">4</td><td class="">No beam: a timer runs out</td><td class="n">74 mm</td><td class="n">14.0 s</td><td class="">Orders 15 mm/s (0.6 in/s) when 16 mm + 0.33 s x v + v²/60 are left: 74 mm at 50 mm/s, 108 mm at 65 mm/s</td></tr><tr><td class=" k">5</td><td class="">Tail of the car leaves b1</td><td class="n">8 mm</td><td class="n">17.5 s</td><td class="">Waits 0.1 s and orders speed 0. The car rolls 6 mm further, on average, and rests 2 mm before the mark</td></tr></table><div class="row" style="margin-top:7px;gap:26px"><div style="flex:1"><ul><li><b>Why the end of the car:</b> can and lift meet at the centre of the car. Lengths and coupler slack of the locomotive then do not count.</li><li><b>Why two beams 16 mm apart:</b> between them is right. If the next beam changes too, the car is 8 mm past and the track goes off.</li></ul></div>
-<div style="flex:1"><ul><li><b>Why 15 mm/s:</b> at 20 mm/s 2 of 100 stops miss the ±8 mm, at 30 mm/s 36 of 100 (simulated).</li><li><b>From the other side:</b> mirrored, b4 stops the car. <b>Car in front:</b> one more step at 30 mm/s; the train stops when b2 (or b3) goes dark, then moves back and forth once to prove that beam.</li></ul></div></div><div class="ft"><b>Details on the next page.</b> Lengths to scale, car 225 mm (8.9 in) and locomotive 241 mm (9.5 in) long: estimates. Speed curve calculated for lift A, locomotive in front, braking at 80 mm/s². Designed on paper, not tested. Four beams: recommended, see Decisions Required.</div></div></section>
-<section class="wide sa"><div class="pg0"><h1>How Does the Beer Car Stop at Its Mark? In Detail</h1><p class="ld">The stop may miss by 8 mm. Creeping at 15 mm/s uses 6 mm of it; every faster speed uses too much, every slower one makes the train wait and may stall.</p><div class="row" style="gap:24px"><svg width="470" height="262" viewBox="0 0 470 262" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Where the car stops, 40,000 simulated arrivals for each creep speed</text>
+<div style="flex:1"><ul><li><b>Why 15 mm/s:</b> at 20 mm/s 2 of 100 stops miss the ±8 mm, at 30 mm/s 36 of 100 (simulated).</li><li><b>From the other side:</b> mirrored, b4 stops the car. <b>Car in front:</b> one more step at 30 mm/s; the train stops when b2 (or b3) goes dark, then moves back and forth once to prove that beam.</li></ul></div></div><div class="ft"><b>Details on the next page.</b> Lengths to scale, car 225 mm (8.9 in) and locomotive 241 mm (9.5 in) long: estimates. Speed curve calculated for A, locomotive in front, braking at 80 mm/s². The control: zone controller beside the lift and main computer. Designed on paper, not tested. Four beams: recommended, see Decisions Required.</div></div></section>
+<section class="wide sa"><div class="pg0"><h1>How Does the Beer Car Stop at Its Mark? In Detail</h1><p class="ld">The stop may miss by 8 mm. Creeping at 15 mm/s uses 6 mm of it; 20 mm/s uses more than all of it, and a slower creep costs time and may stall.</p><div class="row" style="gap:24px"><svg width="470" height="262" viewBox="0 0 470 262" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Where the car stops, 40,000 simulated arrivals for each creep speed</text>
 <rect x="143.2" y="34.0" width="100.8" height="200.0" rx="0" fill="#e6f3ea" stroke="none" stroke-width="1.2"/>
 <text x="193.6" y="30.0" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">allowed ±8 mm</text>
 <text x="398.3" y="30.0" font-size="12.5" font-weight="600" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">in ±8</text>
@@ -223,11 +223,11 @@
 <text x="344.8" y="248.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">+24</text>
 <text x="370.0" y="248.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">mm</text>
 <text x="114.0" y="261.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">short of the mark</text>
-<text x="244.0" y="261.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">past the mark</text></svg><div style="flex:1"><h2>How the ±8 mm are used up</h2><table><colgroup><col><col style="width:84px"><col style="width:128px"></colgroup><tr><th>From the end leaving b1 to rest, at 15 mm/s</th><th>Time</th><th>Way, mm</th></tr><tr><td class=" k">Beam scan, two equal readings</td><td class="">10 to 25 ms</td><td class="">0.2 to 0.4</td></tr><tr><td class=" k">Fixed wait, so that a push by the lift does not flip a beam</td><td class="">100 ms</td><td class="">1.5</td></tr><tr><td class=" k">Order: network, main computer, command station, rails</td><td class="">60 to 250 ms</td><td class="">0.9 to 3.8</td></tr><tr><td class=" k">Decoder in the locomotive reacts</td><td class="">0 to 50 ms</td><td class="">0 to 0.8</td></tr><tr><td class=" k">Braking, v²/2a, a = 300 to 30 mm/s²</td><td class=""></td><td class="">0.4 to 3.8</td></tr><tr><td class=" k">Sum, starting 8 mm before the mark</td><td class=""></td><td class=""><b>-5.0 to +2.3</b></td></tr><tr><td class=" k">Place of beam, edge of beam, tip of coupler</td><td class=""></td><td class="">±1 each</td></tr><tr><td class=" k">Creep speed wrong by up to 30 %</td><td class=""></td><td class="">to +7 in all, simulated</td></tr></table><div style="margin-top:7px"><ul><li><b>8 mm</b> comes from an older unloader. What cart and plates accept today is not known yet; to be named with the lift design.</li><li><b>If the lift pushes the car by 3 mm</b> while it works, 1.6 % of the visits lose their beam picture and stop; at 2 mm 0.1 %. Bench limit: 2 mm.</li></ul></div></div></div>
-<div style="margin-top:7px"><h2>At which place each beam changes <span>(train from side 1; from side 2 mirrored: b4 for b1, b3 for b2)</span></h2><table><colgroup><col style="width:268px"><col style="width:88px"><col style="width:84px"><col style="width:92px"><col style="width:130px"><col style="width:60px"><col style="width:60px"><col></colgroup><tr><th>Way still to go, mm</th><th>near arm beam</th><th>b1</th><th>b2</th><th>near arm beam clear</th><th>b3</th><th>b4</th><th>stop event</th></tr><tr><td class=" k">Locomotive in front, car 225 mm: at A</td><td class="">804</td><td class="">474</td><td class="">458</td><td class="">338</td><td class="">249</td><td class="">233</td><td class="">b1 clears at 8</td></tr><tr><td class=" k">&nbsp; the same at B</td><td class="">834</td><td class="">474</td><td class="">458</td><td class="">368</td><td class="">249</td><td class="">233</td><td class="">b1 clears at 8</td></tr><tr><td class=" k">Car in front, car 225 mm: at A</td><td class="">563</td><td class="">stays clear</td><td class="">goes dark at 8</td><td class="">97</td><td class="">217</td><td class="">233</td><td class="">b2 goes dark at 8</td></tr><tr><td class=" k">&nbsp; the same at B</td><td class="">593</td><td class="">stays clear</td><td class="">goes dark at 8</td><td class="">127</td><td class="">217</td><td class="">233</td><td class="">b2 goes dark at 8</td></tr><tr><td class=" k">If a 200 mm car is used, locomotive in front: at A</td><td class="">791</td><td class="">449</td><td class="">433</td><td class="">350</td><td class="">249</td><td class="">233</td><td class="">b1 clears at 8</td></tr></table></div>
-<div class="row" style="margin-top:9px;gap:24px"><div style="width:470px"><table><colgroup><col style="width:108px"><col style="width:156px"><col></colgroup><tr><th>Speed order</th><th>Locomotive in front</th><th>Car in front</th></tr><tr><td class=" k">103 to 50 mm/s</td><td class="">near arm beam</td><td class="">near arm beam</td></tr><tr><td class=" k">50 to 30 mm/s</td><td class="">not used</td><td class="">b3 dark, 217 mm to go</td></tr><tr><td class=" k">to 15 mm/s</td><td class="">16 + 0.33 v + v²/60 to go</td><td class="">near arm beam clear, or 4 s after b3</td></tr><tr><td class=" k">to 0</td><td class="">b1 clears + 0.1 s</td><td class="">b2 dark + 0.1 s, then back and forth, 4 s</td></tr><tr><td class=" k">Rail cut to mark, A</td><td class="">5.3 + 18 s</td><td class="">5.3 + 20 s</td></tr><tr><td class=" k">at 70 % speed</td><td class="">7.6 + 25 s</td><td class="">7.6 + 30 s</td></tr></table></div><div style="flex:1"><h2>Where the creep formula comes from</h2><ul><li><b>0.33 s x v:</b> way during the slowest order, 25 + 250 + 50 ms.</li><li><b>v²/60:</b> braking way at 30 mm/s². A locomotive that brakes more gently breaks the rule.</li><li><b>16 mm:</b> 8 mm to the stop beam and 8 mm of steady creep before it.</li></ul>
-<h2 style="margin-top:5px">What the bench has to prove</h2><ul><li>Creep steady at 10 to 20 mm/s, 20 runs without a stall; braking 30 mm/s² or more.</li><li>50 whole arrivals for each of the four cases: all within ±8 mm.</li></ul></div></div><div class="ft">Way = speed x time, calculated. Simulation: 40,000 arrivals per line; set speed ±30 %, braking 30 to 300 mm/s², coupler slack 1 to 3 mm, all allowances of the design. Beams 104.5 and 120.5 mm from the mark for the 225 mm car, 92 and 108 mm for the 200 mm car. Nothing is measured.</div></div></section>
-<section class="wide sa"><div class="pg0"><h1>How Does the Control Know That the Right Car Stands Right?</h1><p class="ld">Beams say where something stands, tags say what it is. Only when both agree and the track is off does the lift controller get “car in place”.</p><svg width="960" height="326" viewBox="0 0 960 326" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m2f3034" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#2f3034"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><path d="M470.0 8.0L470.0 168.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 3 2 3" />
+<text x="244.0" y="261.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">past the mark</text></svg><div style="flex:1"><h2>How the ±8 mm are used up</h2><table><colgroup><col><col style="width:84px"><col style="width:128px"></colgroup><tr><th>From the end leaving b1 to rest, at 15 mm/s</th><th>Time</th><th>Distance, mm</th></tr><tr><td class=" k">Beam scan, two equal readings</td><td class="">10 to 25 ms</td><td class="">0.2 to 0.4</td></tr><tr><td class=" k">Fixed wait: car nearer to the middle</td><td class="">100 ms</td><td class="">1.5</td></tr><tr><td class=" k">Order: network, computer, station</td><td class="">60 to 250 ms</td><td class="">0.9 to 3.8</td></tr><tr><td class=" k">Decoder in the locomotive reacts</td><td class="">0 to 50 ms</td><td class="">0 to 0.8</td></tr><tr><td class=" k">Braking, v²/2a, a = 300 to 30 mm/s²</td><td class=""></td><td class="">0.4 to 3.8</td></tr><tr><td class=" k">Sum, starting 8 mm before the mark</td><td class=""></td><td class=""><b>-5.0 to +2.3</b></td></tr><tr><td class=" k">Place of beam, edge of beam, tip of coupler</td><td class=""></td><td class="">±1 each</td></tr><tr><td class=" k">Creep speed wrong by up to 30 %</td><td class=""></td><td class="">to +7 in all, simulated</td></tr></table><div style="margin-top:7px"><ul><li><b>8 mm</b> comes from an older unloader. What cart and plates accept today is not known yet; to be named with the lift design.</li><li><b>If the lift pushes the car by 3 mm</b> while it works, 1.6 % of the visits lose their beam picture and stop; at 2 mm 0.1 %. Bench limit: 2 mm.</li></ul></div></div></div>
+<div style="margin-top:7px"><h2>At which place each beam changes <span>(train from side 1; from side 2 mirrored: b4 for b1, b3 for b2)</span></h2><table><colgroup><col style="width:268px"><col style="width:88px"><col style="width:84px"><col style="width:92px"><col style="width:130px"><col style="width:60px"><col style="width:60px"><col></colgroup><tr><th>Distance still to go, mm</th><th>near arm beam</th><th>b1</th><th>b2</th><th>near arm beam clear</th><th>b3</th><th>b4</th><th>stop event</th></tr><tr><td class=" k">Locomotive in front, car 225 mm: at A</td><td class="">804</td><td class="">474</td><td class="">458</td><td class="">338</td><td class="">249</td><td class="">233</td><td class="">b1 clears at 8</td></tr><tr><td class=" k">&nbsp; the same at B</td><td class="">834</td><td class="">474</td><td class="">458</td><td class="">368</td><td class="">249</td><td class="">233</td><td class="">b1 clears at 8</td></tr><tr><td class=" k">Car in front, car 225 mm: at A</td><td class="">563</td><td class="">stays clear</td><td class="">goes dark at 8</td><td class="">97</td><td class="">217</td><td class="">233</td><td class="">b2 goes dark at 8</td></tr><tr><td class=" k">&nbsp; the same at B</td><td class="">593</td><td class="">stays clear</td><td class="">goes dark at 8</td><td class="">127</td><td class="">217</td><td class="">233</td><td class="">b2 goes dark at 8</td></tr><tr><td class=" k">If a 200 mm car is used, locomotive in front: at A</td><td class="">791</td><td class="">449</td><td class="">433</td><td class="">350</td><td class="">249</td><td class="">233</td><td class="">b1 clears at 8</td></tr></table></div>
+<div class="row" style="margin-top:9px;gap:24px"><div style="width:470px"><table><colgroup><col style="width:134px"><col style="width:156px"><col></colgroup><tr><th>Speed order</th><th>Locomotive in front</th><th>Car in front</th></tr><tr><td class=" k">103 to 50 mm/s</td><td class="">near arm beam</td><td class="">near arm beam</td></tr><tr><td class=" k">50 to 30 mm/s</td><td class="">not used</td><td class="">b3 dark, 217 mm to go</td></tr><tr><td class=" k">to 15 mm/s</td><td class="">16 + 0.33 v + v²/60 to go</td><td class="">near arm beam clear, or 4 s after b3</td></tr><tr><td class=" k">to 0</td><td class="">b1 clears + 0.1 s</td><td class="">b2 dark + 0.1 s, then back and forth, 4 s</td></tr><tr><td class=" k">Cut to beam to mark, A</td><td class="">5.3 + 18 s</td><td class="">5.3 + 20 s</td></tr><tr><td class=" k">The same, 30 % slower</td><td class="">7.6 + 25 s</td><td class="">7.6 + 30 s</td></tr></table></div><div style="flex:1"><h2>Where the creep formula comes from</h2><ul><li><b>0.33 s x v:</b> distance during the slowest order, 25 + 250 + 50 ms.</li><li><b>v²/60:</b> braking distance at 30 mm/s². A locomotive that brakes more gently breaks the rule.</li><li><b>16 mm:</b> 8 mm to the stop beam and 8 mm of steady creep before it.</li></ul>
+<h2 style="margin-top:5px">What the bench has to prove</h2><ul><li>Creep steady at 10 to 20 mm/s, 20 runs without a stall; braking 30 mm/s² or more.</li><li>50 whole arrivals for each of the four cases: all within ±8 mm.</li></ul></div></div><div class="ft">Distance = speed x time, calculated. Simulation: 40,000 arrivals per line; set speed ±30 %, braking 30 to 300 mm/s², coupler slack 1 to 3 mm, all allowances of the design. Beams 104.5 and 120.5 mm from the mark for the 225 mm car, 92 and 108 mm for the 200 mm car. Nothing is measured.</div></div></section>
+<section class="wide sa"><div class="pg0"><h1>How Does the Control Know That the Right Car Stands Right?</h1><p class="ld">Beams say where something stands, tags say what it is. Only when both agree and the track is off does the lift get “car in place”.</p><svg width="960" height="340" viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m2f3034" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#2f3034"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><path d="M470.0 8.0L470.0 168.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" stroke-dasharray="7 3 2 3" />
 <text x="470.0" y="12.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">mark</text>
 <path d="M14.0 129.8L946.0 129.8" fill="none" stroke="#c8102e" stroke-width="3.5" stroke-linejoin="round" />
 <rect x="372.8" y="115.0" width="194.4" height="5.6" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
@@ -288,110 +288,114 @@
 <text x="946.0" y="176.0" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">A tag sits under the centre</text>
 <text x="946.0" y="190.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">of each vehicle</text>
 <path d="M0.0 212.0L960.0 212.0" fill="none" stroke="#d9dade" stroke-width="1" stroke-linejoin="round" />
-<text x="0.0" y="229.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Four ways to arrive end in only two pictures</text>
-<path d="M8.0 263.0L224.0 263.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
-<rect x="60.7" y="257.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
-<rect x="58.2" y="258.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<rect x="61.1" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<rect x="122.0" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<circle cx="66.7" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="72.7" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="111.3" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="117.3" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<rect x="73.7" y="238.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
-<path d="M127.8 258.1L127.8 247.6L179.4 247.6L179.4 245.5L187.2 245.5L187.8 250.0L195.6 250.6L195.6 258.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
-<rect x="125.8" y="258.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<circle cx="134.8" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="141.3" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="147.9" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="175.8" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="182.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="189.1" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<path d="M8.0 250.0L36.0 250.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
-<circle cx="51.0" cy="275.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="59.1" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="124.9" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="133.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<text x="120.0" y="296.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 1, locomotive in front</text>
-<text x="120.0" y="311.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b1 clears: stop</text>
-<path d="M248.0 263.0L464.0 263.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
-<rect x="300.6" y="257.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
-<rect x="298.2" y="258.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<rect x="301.1" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<rect x="362.0" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<circle cx="306.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="312.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="351.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="357.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<rect x="313.7" y="238.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
-<path d="M367.9 258.1L367.9 247.6L419.4 247.6L419.4 245.5L427.2 245.5L427.9 250.0L435.6 250.6L435.6 258.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
-<rect x="365.8" y="258.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<circle cx="374.8" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="381.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="387.9" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="415.9" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="422.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="429.1" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<path d="M470.0 250.0L442.0 250.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
-<circle cx="291.1" cy="275.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="299.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="365.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="372.9" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<text x="360.0" y="296.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 2, car in front</text>
-<text x="360.0" y="311.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b2 goes dark: stop</text>
-<path d="M488.0 263.0L704.0 263.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
-<rect x="596.6" y="257.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
-<rect x="594.2" y="258.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<rect x="597.1" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<rect x="658.0" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<circle cx="602.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="608.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="647.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="653.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<rect x="609.7" y="238.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
-<path d="M592.1 258.1L592.1 247.6L540.5 247.6L540.5 245.5L532.8 245.5L532.1 250.0L524.4 250.6L524.4 258.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
-<rect x="522.0" y="258.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<circle cx="531.0" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="537.5" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="544.1" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="572.0" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="578.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="585.2" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<path d="M710.0 250.0L682.0 250.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
-<circle cx="587.1" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="595.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="661.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="668.9" cy="275.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
-<text x="600.0" y="296.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 2, locomotive in front</text>
-<text x="600.0" y="311.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b4 clears: stop</text>
-<path d="M728.0 263.0L944.0 263.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
-<rect x="836.6" y="257.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
-<rect x="834.2" y="258.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<rect x="837.1" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<rect x="898.0" y="250.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
-<circle cx="842.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="848.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="887.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="893.4" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<rect x="849.7" y="238.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
-<path d="M832.1 258.1L832.1 247.6L780.5 247.6L780.5 245.5L772.8 245.5L772.1 250.0L764.4 250.6L764.4 258.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
-<rect x="762.0" y="258.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
-<circle cx="771.0" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="777.5" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="784.1" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="812.0" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="818.6" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<circle cx="825.2" cy="260.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
-<path d="M728.0 250.0L756.0 250.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
-<circle cx="827.1" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="835.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="901.0" cy="275.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
-<circle cx="908.9" cy="275.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
-<text x="840.0" y="296.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 1, car in front</text>
-<text x="840.0" y="311.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b3 goes dark: stop</text></svg><div style="height:5px"></div><table><colgroup><col style="width:20px"><col style="width:178px"><col style="width:400px"><col></colgroup><tr><th></th><th>Must be true</th><th>How it is proven</th><th>What it rules out</th></tr><tr><td class=" k">1</td><td class="">The car stands at its mark</td><td class="">One end pair reads clear and dark, the other pair dark and dark, unchanged for 0.5 s</td><td class="">car short or past by more than about 11 mm: picture 0011 or 1111</td></tr><tr><td class=" k">2</td><td class="">It is the ordered car</td><td class="">The car tag is read now, and the car length in its record fits the beams</td><td class="">a locomotive alone or a car of another length, which give the same picture</td></tr><tr><td class=" k">3</td><td class="">The locomotive is coupled</td><td class="">The pair at the joint is dark: the couplers reach through both beams</td><td class="">open coupler: picture 0110</td></tr><tr><td class=" k">4</td><td class="">The whole train is inside</td><td class="">Both arm beams are clear, and the near one cleared only after the first car beam went dark</td><td class="">a train standing under an arm; a locomotive without its car</td></tr><tr><td class=" k">5</td><td class="">The can is where it should be</td><td class="">At A nothing stands in “can on train”; at B the can beam is dark</td><td class="">a second can on a loaded car; unloading an empty car</td></tr><tr><td class=" k">6</td><td class="">The track is really off</td><td class="">Both rail relays at rest and no track voltage behind them, for another 0.5 s</td><td class="">a train that starts while the lift moves</td></tr></table><div class="ft"><b>Details on the next page.</b> <span class="bl">Blue ring: beam clear. Blue dot: beam dark.</span> <span class="rd">Red rail: track off.</span> Lengths to scale; heights of couplers and locomotive are estimates. The scheme stands on one point to be tested first: that the beams see the narrow coupler heads. Designed on paper.</div></div></section>
+<text x="0.0" y="230.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Four ways to arrive end in only two pictures</text>
+<path d="M8.0 273.0L224.0 273.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="60.7" y="267.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="58.2" y="268.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<rect x="61.1" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<rect x="122.0" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="66.7" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="72.7" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="111.3" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="117.3" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="73.7" y="248.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
+<path d="M127.8 268.1L127.8 257.6L179.4 257.6L179.4 255.5L187.2 255.5L187.8 260.0L195.6 260.6L195.6 268.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="125.8" y="268.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="134.8" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="141.3" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="147.9" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="175.8" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="182.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="189.1" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<path d="M8.0 260.0L36.0 260.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
+<circle cx="51.0" cy="285.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="59.1" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="124.9" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="133.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<text x="224.0" y="289.0" font-size="13" font-weight="600" fill="#0000dd" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0111</text>
+<text x="120.0" y="308.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 1, locomotive in front</text>
+<text x="120.0" y="323.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b1 clears: stop</text>
+<path d="M248.0 273.0L464.0 273.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="300.6" y="267.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="298.2" y="268.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<rect x="301.1" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<rect x="362.0" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="306.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="312.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="351.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="357.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="313.7" y="248.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
+<path d="M367.9 268.1L367.9 257.6L419.4 257.6L419.4 255.5L427.2 255.5L427.9 260.0L435.6 260.6L435.6 268.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="365.8" y="268.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="374.8" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="381.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="387.9" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="415.9" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="422.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="429.1" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<path d="M470.0 260.0L442.0 260.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
+<circle cx="291.1" cy="285.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="299.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="365.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="372.9" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<text x="464.0" y="289.0" font-size="13" font-weight="600" fill="#0000dd" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0111</text>
+<text x="360.0" y="308.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 2, car in front</text>
+<text x="360.0" y="323.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b2 goes dark: stop</text>
+<path d="M488.0 273.0L704.0 273.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="596.6" y="267.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="594.2" y="268.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<rect x="597.1" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<rect x="658.0" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="602.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="608.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="647.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="653.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="609.7" y="248.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
+<path d="M592.1 268.1L592.1 257.6L540.5 257.6L540.5 255.5L532.8 255.5L532.1 260.0L524.4 260.6L524.4 268.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="522.0" y="268.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="531.0" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="537.5" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="544.1" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="572.0" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="578.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="585.2" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<path d="M710.0 260.0L682.0 260.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
+<circle cx="587.1" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="595.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="661.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="668.9" cy="285.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="704.0" y="289.0" font-size="13" font-weight="600" fill="#0000dd" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">1110</text>
+<text x="600.0" y="308.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 2, locomotive in front</text>
+<text x="600.0" y="323.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b4 clears: stop</text>
+<path d="M728.0 273.0L944.0 273.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="836.6" y="267.8" width="62.7" height="1.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="834.2" y="268.5" width="67.5" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<rect x="837.1" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<rect x="898.0" y="260.0" width="0.9" height="8.1" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="842.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="848.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="887.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="893.4" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="849.7" y="248.0" width="36.6" height="19.9" rx="1.5" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
+<path d="M832.1 268.1L832.1 257.6L780.5 257.6L780.5 255.5L772.8 255.5L772.1 260.0L764.4 260.6L764.4 268.1Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="762.0" y="268.5" width="72.3" height="1.1" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="771.0" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="777.5" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="784.1" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="812.0" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="818.6" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="825.2" cy="270.4" r="1.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<path d="M728.0 260.0L756.0 260.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
+<circle cx="827.1" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="835.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="901.0" cy="285.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="1.6"/>
+<circle cx="908.9" cy="285.0" r="4.0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="944.0" y="289.0" font-size="13" font-weight="600" fill="#0000dd" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">1110</text>
+<text x="840.0" y="308.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from side 1, car in front</text>
+<text x="840.0" y="323.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b3 goes dark: stop</text></svg><div style="height:3px"></div><table><colgroup><col style="width:20px"><col style="width:178px"><col style="width:400px"><col></colgroup><tr><th></th><th>Must be true</th><th>How it is proven</th><th>What it rules out</th></tr><tr><td class=" k">1</td><td class="">The car stands at its mark</td><td class="">One end pair reads clear and dark, the other pair dark and dark, unchanged for 0.5 s</td><td class="">car short or past by more than about 11 mm: picture 0011 or 1111</td></tr><tr><td class=" k">2</td><td class="">It is the ordered car</td><td class="">The car tag is read now, and the car length in its record fits the beams</td><td class="">a locomotive alone or a car of another length, which give the same picture</td></tr><tr><td class=" k">3</td><td class="">The locomotive is coupled</td><td class="">The pair at the joint is dark: the couplers reach through both beams</td><td class="">open coupler: picture 0110</td></tr><tr><td class=" k">4</td><td class="">The whole train is inside</td><td class="">Both arm beams are clear, and the near one cleared only after the first car beam went dark</td><td class="">a train standing under an arm; a locomotive without its car</td></tr><tr><td class=" k">5</td><td class="">The can is where it should be</td><td class="">At A nothing stands in “can on train”; at B the can beam is dark</td><td class="">a second can on a loaded car; unloading an empty car</td></tr><tr><td class=" k">6</td><td class="">The track is really off</td><td class="">Both rail relays at rest and no track voltage behind them, for another 0.5 s</td><td class="">a train that starts while the lift moves</td></tr><tr><td class=" k">7</td><td class="">The beams themselves work</td><td class="">Each beam changed in the right order during the arrival, and every scan has a dark slot</td><td class="">a stuck receiver; a cut wire that looks like a car</td></tr></table><div style="margin-top:6px"><ul><li><b>What “car in place” does:</b> a contact closes in the supply of the relay that permits the lift to move. If the tag, the picture or the dead track is lost, the contact opens again and the lift stops.</li></ul></div><div class="ft"><b>Details on the next page.</b> <span class="bl">Blue ring: beam clear. Blue dot: beam dark.</span> <span class="rd">Red rail: track off.</span> Drawn as at B, with the can on the car. 0 = clear, 1 = dark. Lengths to scale, heights estimated. Side 1, side 2: the two ends of a lift; neither is preferred. To be tested first: whether the beams see the narrow coupler heads.</div></div></section>
 <section class="wide sa"><div class="pg0"><h1>How Does the Control Know That the Right Car Stands Right? In Detail</h1><p class="ld">Every beam is switched on alone for 2 ms and must also be seen dark. Broken parts read “dark”, and dark at the wrong place never releases the lift.</p><svg width="960" height="250" viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m0000dd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#0000dd"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">One light at a time: four beams on two receiver lines</text>
 <rect x="0.0" y="28.0" width="104.0" height="150.0" rx="4" fill="#f3f4f7" stroke="#2f3034" stroke-width="1.4"/>
-<text x="52.0" y="46.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="middle">lift controller</text>
+<text x="52.0" y="46.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="middle">zone controller</text>
 <text x="52.0" y="60.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">(Arduino Mega)</text>
 <text x="98.0" y="82.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end">D25, D26</text>
 <text x="98.0" y="106.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end">D10</text>
@@ -409,33 +413,33 @@
 <text x="337.0" y="48.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">b1</text>
 <path d="M366.0 44.0L418.0 44.0" fill="none" stroke="#0000dd" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m0000dd)"/>
 <rect x="422.0" y="36.0" width="50.0" height="16.0" rx="2" fill="#dfe1fb" stroke="#2f3034" stroke-width="1.1"/>
-<text x="447.0" y="48.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">eye b1</text>
+<text x="447.0" y="48.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">b1</text>
 <path d="M252 86H280V68H312" fill="none" stroke="#0000dd" stroke-width="1.1" stroke-linejoin="round" />
 <rect x="312.0" y="60.0" width="50.0" height="16.0" rx="2" fill="#fff" stroke="#2f3034" stroke-width="1.1"/>
 <text x="337.0" y="72.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">b2</text>
 <path d="M366.0 68.0L418.0 68.0" fill="none" stroke="#0000dd" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m0000dd)"/>
 <rect x="422.0" y="60.0" width="50.0" height="16.0" rx="2" fill="#dfe1fb" stroke="#2f3034" stroke-width="1.1"/>
-<text x="447.0" y="72.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">eye b2</text>
+<text x="447.0" y="72.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">b2</text>
 <path d="M252 96H288V92H312" fill="none" stroke="#0000dd" stroke-width="1.1" stroke-linejoin="round" />
 <rect x="312.0" y="84.0" width="50.0" height="16.0" rx="2" fill="#fff" stroke="#2f3034" stroke-width="1.1"/>
 <text x="337.0" y="96.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">b3</text>
 <path d="M366.0 92.0L418.0 92.0" fill="none" stroke="#0000dd" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m0000dd)"/>
 <rect x="422.0" y="84.0" width="50.0" height="16.0" rx="2" fill="#dfe1fb" stroke="#2f3034" stroke-width="1.1"/>
-<text x="447.0" y="96.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">eye b3</text>
+<text x="447.0" y="96.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">b3</text>
 <path d="M252 106H296V116H312" fill="none" stroke="#0000dd" stroke-width="1.1" stroke-linejoin="round" />
 <rect x="312.0" y="108.0" width="50.0" height="16.0" rx="2" fill="#fff" stroke="#2f3034" stroke-width="1.1"/>
 <text x="337.0" y="120.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">b4</text>
 <path d="M366.0 116.0L418.0 116.0" fill="none" stroke="#0000dd" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#m0000dd)"/>
 <rect x="422.0" y="108.0" width="50.0" height="16.0" rx="2" fill="#dfe1fb" stroke="#2f3034" stroke-width="1.1"/>
-<text x="447.0" y="120.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">eye b4</text>
+<text x="447.0" y="120.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle">b4</text>
 <path d="M472 44H486V138H104" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
 <path d="M472.0 116.0L486.0 116.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
 <circle cx="486.0" cy="116.0" r="2.4" fill="#0000dd" stroke="#0000dd" stroke-width="1.2"/>
 <path d="M472 68H498V162H104" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
 <path d="M472.0 92.0L498.0 92.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
 <circle cx="498.0" cy="92.0" r="2.4" fill="#0000dd" stroke="#0000dd" stroke-width="1.2"/>
-<text x="296.0" y="134.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b1 or b4 dark</text>
-<text x="296.0" y="158.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b2 or b3 dark</text>
+<text x="190.0" y="134.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b1 or b4 dark</text>
+<text x="190.0" y="158.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">b2 or b3 dark</text>
 <text x="337.0" y="30.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">senders</text>
 <text x="447.0" y="30.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">receivers</text>
 <text x="0.0" y="196.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Sender TSAL6200: 5 V through 180 ohm = 20 mA. Receiver TSSP4038: answers only to 38 kHz.</text>
@@ -476,10 +480,376 @@
 <text x="913.0" y="202.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">10</text>
 <text x="923.0" y="202.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">ms</text>
 <text x="524.0" y="221.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">In the dark slot both lines must read dark. Light there = stray light or a stuck</text>
-<text x="524.0" y="235.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">receiver: fault. Two equal scans count: 10 to 25 ms, 0.4 mm at 15 mm/s.</text></svg><div class="row" style="margin-top:6px;gap:24px"><div style="width:520px"><h2>One broken part</h2><table><colgroup><col style="width:170px"><col style="width:62px"><col></colgroup><tr><th>What breaks</th><th>Reads as</th><th>What happens</th></tr><tr><td class=" k">Wire cut, sender dead, dirt, no 5 V</td><td class="">dark</td><td class="">an outer beam never reads clear: no “car in place”</td></tr><tr><td class=" k">Receiver stuck, stray light</td><td class="">light</td><td class="">found in the dark slot of every scan: fault</td></tr><tr><td class=" k">Car in front: b2 dark by a fault or a hand</td><td class="">car arrived</td><td class="">train stops up to 30 mm short. Found by the proving move: b2 does not clear</td></tr><tr><td class=" k">Locomotive in front: b2 dies, and the car overruns</td><td class="">in place</td><td class=""><span class="rd">not found until the next departure;</span> needs two faults in one arrival, up to 30 mm past</td></tr><tr><td class=" k">Post knocked by some mm</td><td class="">in place</td><td class=""><span class="rd">not found by the beams:</span> monthly check with a gauge</td></tr></table></div><div style="flex:1"><h2>Departure: 1 to 14 mm of creep prove the direction</h2><table><colgroup><col style="width:164px"><col style="width:94px"><col></colgroup><tr><th>Picture; train leaves</th><th>Right: first</th><th>Wrong: first</th></tr><tr><td class=" k">0111, locomotive in front</td><td class="">b2 clears</td><td class="">b1 goes dark</td></tr><tr><td class=" k">0111, car in front</td><td class="">b1 goes dark</td><td class="">b2 clears</td></tr><tr><td class=" k">1110, locomotive in front</td><td class="">b3 clears</td><td class="">b4 goes dark</td></tr><tr><td class=" k">1110, car in front</td><td class="">b4 goes dark</td><td class="">b3 clears</td></tr></table><div style="margin-top:4px"><ul><li>Wrong beam first: track off, still 440 mm before the arm. Joint opens: car lost, stop.</li></ul></div></div></div>
+<text x="524.0" y="235.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">receiver: fault. Two equal scans count: 10 to 25 ms, 0.4 mm at 15 mm/s.</text></svg><div class="row" style="margin-top:6px;gap:24px"><div style="width:520px"><h2>One broken part</h2><table><colgroup><col style="width:170px"><col style="width:62px"><col></colgroup><tr><th>What breaks</th><th>Reads as</th><th>What happens</th></tr><tr><td class=" k">Wire cut, sender dead, dirt, no 5&nbsp;V</td><td class="">dark</td><td class="">an outer beam never reads clear: no “car in place”</td></tr><tr><td class=" k">Receiver stuck, stray light</td><td class="">light</td><td class="">found in the dark slot of every scan: fault</td></tr><tr><td class=" k">Car in front: b2 dark by a fault or a hand</td><td class="">car arrived</td><td class="">train stops up to 30 mm short. Found by the proving move: b2 does not clear</td></tr><tr><td class=" k">Locomotive in front: b2 dies, and the car overruns</td><td class="">in place</td><td class=""><span class="rd">not found until the next departure;</span> needs two faults in one arrival, up to 30 mm past</td></tr><tr><td class=" k">Post knocked by some mm</td><td class="">in place</td><td class=""><span class="rd">not found by the beams:</span> monthly check with a gauge</td></tr></table></div><div style="flex:1"><h2>Departure: 1 to 14 mm of creep prove the direction</h2><table><colgroup><col style="width:164px"><col style="width:94px"><col></colgroup><tr><th>Picture; train leaves</th><th>Right: first</th><th>Wrong: first</th></tr><tr><td class=" k">0111, locomotive in front</td><td class="">b2 clears</td><td class="">b1 goes dark</td></tr><tr><td class=" k">0111, car in front</td><td class="">b1 goes dark</td><td class="">b2 clears</td></tr><tr><td class=" k">1110, locomotive in front</td><td class="">b3 clears</td><td class="">b4 goes dark</td></tr><tr><td class=" k">1110, car in front</td><td class="">b4 goes dark</td><td class="">b3 clears</td></tr></table><div style="margin-top:4px"><ul><li>Wrong beam first: track off, still 100 mm (4 in) before the arm. Joint opens: car lost, stop.</li></ul></div></div></div>
 <div class="row" style="margin-top:7px;gap:24px"><div style="width:520px"><h2>The train already stands at the mark when the controller starts</h2><ul><li>The controller has not seen the beams change, so nothing is proven yet.</li><li><b>Picture 0111 or 1110 and the car tag:</b> creep out past the inner beam, back past the outer one, forward again, about 8 s (estimate). Then both beams have been seen light and dark.</li><li><b>Another picture with a locomotive:</b> no lift; the train leaves at creep and comes again. <b>No locomotive:</b> an operator looks.</li></ul></div>
 <div style="flex:1"><h2>Bench tests before use</h2><ul><li>Each vehicle 20 times past a beam at 10 mm: one edge in, one out, no gap at the couplers, edge within 1 mm.</li><li>Sun, dust, shiny car, cut wires: right 1,000 times, every fault dark or “fault”.</li><li>Reversed direction, open coupler, turned train, locomotive alone, other car: refused, 0 accepted.</li></ul></div></div><div class="ft">Sender and receiver as at the turnout huts: data sheets read, chosen, not ordered. Decoder: data sheet not opened yet. At B a fifth beam sees the can, scan 12 ms. Dark: receiver sees no light, something stands in the beam. 30 mm: the distance at which the reader still sees the tag.</div></div></section>
-<section class="wide sa"><div class="pg0"><h1>s3a</h1><p class="ld"></p><div class="ft"></div></div></section>
-<section class="wide sa"><div class="pg0"><h1>s3b</h1><p class="ld"></p><div class="ft"></div></div></section>
-<section class="wide sa"><div class="pg0"><h1>s4a</h1><p class="ld"></p><div class="ft"></div></div></section>
-<section class="wide sa"><div class="pg0"><h1>s4b</h1><p class="ld"></p><div class="ft"></div></div></section>
+<section class="wide sa"><div class="pg0"><h1>What If the Car Overruns, or the Train Does Not Stop?</h1><p class="ld">Six stops, one behind the other. Three of them are wires and relays alone and work with every program dead.</p><svg width="960" height="344" viewBox="0 0 960 344" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m2f3034" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#2f3034"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><path d="M150.0 78.0L249.0 78.0" fill="none" stroke="#1a7f37" stroke-width="4" stroke-linejoin="round" />
+<path d="M249.0 78.0L948.6 78.0" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
+<path d="M249.0 64.0L249.0 90.0" fill="none" stroke="#2f3034" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="609.0" y="63.5" width="6.0" height="3.6" rx="0" fill="#c8102e" stroke="#c8102e" stroke-width="0.7"/>
+<path d="M612.0 65.0L612.0 42.0" fill="none" stroke="#c8102e" stroke-width="1" stroke-linejoin="round" />
+<rect x="846.3" y="10.0" width="102.3" height="66.0" rx="0" fill="url(#ha)" stroke="#2f3034" stroke-width="1.2"/>
+<text x="895.8" y="46.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">lift</text>
+<text x="0.0" y="40.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">At A</text>
+<text x="0.0" y="55.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">locomotive</text>
+<text x="0.0" y="69.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">in front</text>
+<path d="M272.8 67.4L272.8 44.3L386.3 44.3L386.3 39.7L403.4 39.7L404.8 49.6L421.9 50.9L421.9 67.4Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="268.1" y="68.3" width="159.1" height="2.3" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="287.9" cy="72.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="302.5" cy="72.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="317.0" cy="72.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="378.4" cy="72.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="392.9" cy="72.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="407.4" cy="72.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="124.9" y="66.8" width="137.9" height="4.0" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="119.6" y="68.3" width="148.5" height="2.3" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<rect x="125.9" y="49.6" width="2.0" height="17.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<rect x="259.9" y="49.6" width="2.0" height="17.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="138.1" cy="72.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="151.3" cy="72.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="236.5" cy="72.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="249.7" cy="72.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="153.6" y="23.2" width="80.5" height="43.7" rx="3.3000000000000003" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
+<text x="612.0" y="38.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">arm, down</text>
+<text x="249.0" y="103.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rail cut, 1,000 mm (39 in) before the mark</text>
+<path d="M427.2 90.0L612.0 90.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="519.6" y="103.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">280 mm (11 in)</text>
+<path d="M612.0 90.0L846.3 90.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="729.5" y="103.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">355 mm (14 in)</text>
+<path d="M150.0 190.0L249.0 190.0" fill="none" stroke="#1a7f37" stroke-width="4" stroke-linejoin="round" />
+<path d="M249.0 190.0L948.6 190.0" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
+<path d="M249.0 176.0L249.0 202.0" fill="none" stroke="#2f3034" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="609.0" y="175.5" width="6.0" height="3.6" rx="0" fill="#c8102e" stroke="#c8102e" stroke-width="0.7"/>
+<path d="M612.0 177.0L612.0 154.0" fill="none" stroke="#c8102e" stroke-width="1" stroke-linejoin="round" />
+<rect x="846.3" y="122.0" width="102.3" height="66.0" rx="0" fill="url(#ha)" stroke="#2f3034" stroke-width="1.2"/>
+<text x="895.8" y="158.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">lift</text>
+<text x="0.0" y="152.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">At A</text>
+<text x="0.0" y="167.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">car in front</text>
+<rect x="612.0" y="183.0" width="141.2" height="7.0" rx="0" fill="#f4c9cf" stroke="none" stroke-width="1.2"/>
+<path d="M753.2 164.0L753.2 196.0" fill="none" stroke="#c8102e" stroke-width="1.6" stroke-linejoin="round" />
+<rect x="446.3" y="178.8" width="137.9" height="4.0" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="441.1" y="180.3" width="148.5" height="2.3" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<rect x="447.3" y="161.6" width="2.0" height="17.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<rect x="581.3" y="161.6" width="2.0" height="17.8" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="459.5" cy="184.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="472.7" cy="184.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="557.9" cy="184.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="571.1" cy="184.6" r="3.4" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="475.0" y="135.2" width="80.5" height="43.7" rx="3.3000000000000003" fill="#f6b73c" stroke="#9a6206" stroke-width="1.4"/>
+<path d="M286.6 179.4L286.6 156.3L400.1 156.3L400.1 151.7L417.3 151.7L418.6 161.6L435.8 162.9L435.8 179.4Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="282.0" y="180.3" width="159.1" height="2.3" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="301.8" cy="184.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="316.3" cy="184.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="330.8" cy="184.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="392.2" cy="184.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="406.7" cy="184.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="421.3" cy="184.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<text x="753.2" y="160.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">worst of 40,000 runs</text>
+<path d="M753.2 202.0L846.3 202.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="803.4" y="215.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">140 mm (5.5 in)</text>
+<text x="589.6" y="215.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">front rests 34 mm (1.3 in) before the arm</text>
+<path d="M150.0 302.0L183.0 302.0" fill="none" stroke="#1a7f37" stroke-width="4" stroke-linejoin="round" />
+<path d="M183.0 302.0L948.6 302.0" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
+<path d="M183.0 288.0L183.0 314.0" fill="none" stroke="#2f3034" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="589.2" y="287.5" width="6.0" height="3.6" rx="0" fill="#c8102e" stroke="#c8102e" stroke-width="0.7"/>
+<path d="M592.2 289.0L592.2 266.0" fill="none" stroke="#c8102e" stroke-width="1" stroke-linejoin="round" />
+<rect x="828.5" y="234.0" width="120.1" height="66.0" rx="0" fill="url(#ha)" stroke="#2f3034" stroke-width="1.2"/>
+<text x="895.8" y="270.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">unloader</text>
+<text x="0.0" y="264.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">At B</text>
+<text x="0.0" y="279.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight train,</text>
+<text x="0.0" y="293.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">locomotives in front</text>
+<path d="M225.9 291.4L225.9 268.3L320.9 268.3L320.9 263.7L338.1 263.7L339.4 273.6L356.6 274.9L356.6 291.4Z" fill="#8e9199" stroke="#2f3034" stroke-width="1.1" stroke-linejoin="round" />
+<rect x="221.3" y="292.3" width="140.6" height="2.3" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<circle cx="241.1" cy="296.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="255.6" cy="296.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="270.1" cy="296.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="313.0" cy="296.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="327.5" cy="296.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<circle cx="342.1" cy="296.4" r="3.6" fill="#55575d" stroke="#55575d" stroke-width="0"/>
+<rect x="150.0" y="268.3" width="70.0" height="23.8" rx="0" fill="#8e9199" stroke="#2f3034" stroke-width="1.1"/>
+<rect x="150.0" y="292.3" width="70.0" height="2.3" rx="0" fill="#55575d" stroke="none" stroke-width="1.2"/>
+<path d="M315.0 242.0L315.0 312.0" fill="none" stroke="#0000dd" stroke-width="1.8" stroke-linejoin="round" />
+<text x="315.0" y="237.0" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">guard beam, 900 mm (35 in)</text>
+<path d="M361.9 314.0L592.2 314.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="476.7" y="327.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">350 mm (14 in)</text>
+<text x="183.0" y="327.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rail cut, 1,100 mm (43 in)</text>
+<path d="M592.2 314.0L828.5 314.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="711.0" y="327.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">358 mm (14 in)</text></svg><div style="height:5px"></div><table><colgroup><col style="width:18px"><col style="width:200px"><col><col style="width:94px"><col style="width:210px"></colgroup><tr><th></th><th>What stops the train</th><th>How it works</th><th>Kind</th><th>Time and distance</th></tr><tr><td class=" k">1</td><td class="">Signal at the rail cut, red over red</td><td class="">The main computer releases no train past it; from 154 mm/s the train starts to brake 1.23 m (4 ft) before the cut</td><td class="">program</td><td class="">before the cut</td></tr><tr><td class=" k">2</td><td class="">Track off, unless both arms are up and the lift is clear</td><td class="">Switches at arms and lift feed the coils of two rail relays; one open switch is enough. The gears of a locomotive without power hold it (assumption)</td><td class=""><b>wired</b></td><td class="">run-on 50 mm (2 in) from 103 mm/s, 9 to 300&nbsp;mm in the simulation</td></tr><tr><td class=" k">3</td><td class="">Guard beam, B only</td><td class="">Dark while B is not released: all track goes off, whatever leads the train. The next pair of pages shows how</td><td class=""><b>wired</b></td><td class="">off in 0.25 s or less</td></tr><tr><td class=" k">4</td><td class="">Second beam of the pair</td><td class="">Changes when the car is 8 mm past. The zone controller opens the hold relay itself, without network or main computer</td><td class="">zone controller</td><td class="">20 to 40 ms; car rests 18 mm (0.7 in) past the mark or less</td></tr><tr><td class=" k">5</td><td class="">Time limit, or far arm beam dark</td><td class="">No mark 35 s after the arm beam: hold relay opens. The slowest allowed train needs 26&nbsp;s, with the car in front 30&nbsp;s</td><td class="">zone controller</td><td class="">35 s</td></tr><tr><td class=" k">6</td><td class="">Track timer, A only</td><td class="">Counts the seconds with the track on and opens both relay coils</td><td class=""><b>wired</b></td><td class="">47 s (44.5 to 49.5)</td></tr></table><div class="ft"><b>Details on the next page.</b> <span class="gn">Green: track on.</span> <span class="rd">Red: track off, arm.</span> Trains drawn where they come to rest from 103 mm/s with a run-on of 50 mm; lengths to scale. Calculated and simulated, not tested. Zone controller: small computer beside each lift. Track lengths and guard beams: recommended, see Decisions Required.</div></div></section>
+<section class="wide sa"><div class="pg0"><h1>What If the Car Overruns, or the Train Does Not Stop? In Detail</h1><p class="ld">Track without power stops a locomotive, not the cars ahead of it. So the length that must go off depends on what leads the train.</p><svg width="960" height="234" viewBox="0 0 960 234" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Where the front of the train comes to rest at A, 40,000 runs per bar</text>
+<path d="M519.0 24.0L519.0 210.0" fill="none" stroke="#c8102e" stroke-width="1.6" stroke-linejoin="round" />
+<text x="525.0" y="32.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">arm</text>
+<path d="M739.1 24.0L739.1 210.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<text x="745.1" y="32.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">lift</text>
+<rect x="739.1" y="36.0" width="26.0" height="174.0" rx="0" fill="url(#ha)" stroke="none" stroke-width="1.2"/>
+<path d="M302.0 38.0L302.0 210.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M426.0 38.0L426.0 210.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M550.0 38.0L550.0 210.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M674.0 38.0L674.0 210.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<text x="302.0" y="228.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">800</text>
+<text x="426.0" y="228.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">600</text>
+<text x="550.0" y="228.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">400</text>
+<text x="674.0" y="228.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">200</text>
+<text x="228.0" y="228.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">mm before the lift centre</text>
+<text x="0.0" y="55.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Track off for 1.00 m (39 in)</text>
+<text x="228.0" y="82.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">locomotive in front</text>
+<path d="M320.0 78.0L499.8 78.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="321.2" y="73.0" width="143.8" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M348.5 71.0L348.5 85.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="850.0" y="82.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">100 %</text>
+<text x="954.0" y="82.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">385 mm</text>
+<text x="228.0" y="102.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight, locomotives in front</text>
+<path d="M437.8 98.0L615.1 98.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="439.0" y="93.0" width="143.2" height="10.0" rx="0" fill="#f4c9cf" stroke="#c8102e" stroke-width="1.2"/>
+<path d="M465.7 91.0L465.7 105.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="850.0" y="102.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">88 %</text>
+<text x="954.0" y="102.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">200 mm</text>
+<text x="228.0" y="122.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">car in front</text>
+<path d="M473.1 118.0L653.5 118.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="475.0" y="113.0" width="145.1" height="10.0" rx="0" fill="#f4c9cf" stroke="#c8102e" stroke-width="1.2"/>
+<path d="M501.6 111.0L501.6 125.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="850.0" y="122.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">68 %</text>
+<text x="954.0" y="122.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">140 mm</text>
+<text x="0.0" y="143.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Track off for 0.825 m (32 in)</text>
+<text x="228.0" y="170.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">locomotive in front</text>
+<path d="M428.5 166.0L606.4 166.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="429.7" y="161.0" width="143.8" height="10.0" rx="0" fill="#f4c9cf" stroke="#c8102e" stroke-width="1.2"/>
+<path d="M456.4 159.0L456.4 173.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="850.0" y="170.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">91 %</text>
+<text x="954.0" y="170.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">215 mm</text>
+<text x="228.0" y="190.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight, locomotives in front</text>
+<path d="M546.3 186.0L724.2 186.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="547.5" y="181.0" width="143.2" height="10.0" rx="0" fill="#f4c9cf" stroke="#c8102e" stroke-width="1.2"/>
+<path d="M574.2 179.0L574.2 193.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="850.0" y="190.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0 %</text>
+<text x="954.0" y="190.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">25 mm</text>
+<text x="228.0" y="210.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">car in front</text>
+<path d="M581.6 206.0L760.8 206.0" fill="none" stroke="#c8102e" stroke-width="2" stroke-linejoin="round" />
+<rect x="583.5" y="201.0" width="143.2" height="10.0" rx="0" fill="#f4c9cf" stroke="#c8102e" stroke-width="1.2"/>
+<path d="M610.8 199.0L610.8 213.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="850.0" y="210.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0 %</text>
+<text x="954.0" y="210.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">touches it</text>
+<text x="850.0" y="14.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rests before</text>
+<text x="850.0" y="28.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">the arm</text>
+<text x="954.0" y="14.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">worst run</text>
+<text x="954.0" y="28.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">to the lift</text></svg><div class="row" style="margin-top:7px;gap:24px"><div style="width:570px"><table><colgroup><col style="width:280px"><col style="width:36px"><col style="width:48px"><col style="width:50px"><col style="width:50px"><col style="width:50px"><col></colgroup><tr><th>Track off, needed before the lift centre, mm</th><th class=n>arm</th><th class=n>b</th><th class=n>run-on</th><th class=n>margin</th><th class=n>sum</th><th class=n>there</th></tr><tr><td class=" k">Beer train, locomotive in front, B</td><td class="n">480</td><td class="n">220</td><td class="n">50</td><td class="n">100</td><td class="n">850</td><td class="n">1,100</td></tr><tr><td class=" k">Beer train, car in front, B</td><td class="n">480</td><td class="n">466</td><td class="n">50</td><td class="n">100</td><td class="n">1,096</td><td class="n">1,100</td></tr><tr><td class=" k">Beer train, car in front, A</td><td class="n">450</td><td class="n">466</td><td class="n">50</td><td class="n">34</td><td class="n">1,000</td><td class="n">1,000</td></tr><tr><td class=" k">Freight, both locomotives in front, B</td><td class="n">480</td><td class="n">410</td><td class="n">50</td><td class="n">100</td><td class="n">1,040</td><td class="n">1,100</td></tr><tr><td class=" k">Freight, 6 cars or a locomotive behind them, B</td><td class="n">480</td><td class="n">1,820</td><td class="n">50</td><td class="n">100</td><td class="n"><span class="rd">2,450</span></td><td class="n">1,100</td></tr><tr><td class=" k">Freight, 20 cars, the same, B</td><td class="n">480</td><td class="n">5,110</td><td class="n">50</td><td class="n">100</td><td class="n"><span class="rd">5,740</span></td><td class="n">1,100</td></tr></table><div style="margin-top:7px"><ul><li><b>b</b> = from the front of the train to the last wheel that can still feed a motor. Only when that wheel is past the cut does the drive lose its power.</li><li><b>Run-on</b> = v²/2a. At 103 mm/s: 50 mm with a = 106 mm/s² (middle), 18 mm with 300, 177 mm with 30. At 134 mm/s and 30 mm/s²: 300 mm.</li><li><b>0.825 m</b> each side is the length first planned, 1.65 m together. It would need guard beams at A too; the controller has no free input for them.</li><li><b>Not known yet:</b> whether 1.00 m on both sides fits at A. 5.6 m (18 ft 4 in) are needed for A and B between the hatches; two readings of the layout map give 5.2 and 5.9 m.</li></ul></div></div>
+<div style="flex:1"><h2>Overrun past the mark</h2><ul><li><b>From creep,</b> 19.5 mm/s at worst: 8 + 0.8 mm in 40 ms + 6.3 mm of braking + 3 mm of slack = 18 mm.</li><li><b>If the creep order was lost,</b> 65 mm/s: 8 + 2.6 + 70 = 81 mm (3.2 in). Nothing is hit: the nose stops 15 mm before the far arm, which is up.</li><li><b>Next try:</b> creep back to the same beam, about 5 s. At B two tries. At A the track timer leaves 44.5 - 36.0 = 8.5 s for it, 6.2 s with the car in front; the rule for A is still to be written.</li></ul>
+<h2 style="margin-top:6px">What makes it worse</h2><ul><li><b>Coupler opens:</b> the car rolls on alone, 54 mm (2.1 in) from 103 mm/s, 91 mm from 134 mm/s. Friction 0.01 of its weight.</li><li><b>Slope of 1 in 100</b> cancels that friction: all switched sections must be level.</li><li><b>Stored power in a locomotive</b> (3 s) adds 260 mm: such locomotives are barred.</li><li><b>154 mm/s</b> instead of 103: a car in front reaches the lift at A in 4 % of the runs.</li></ul></div></div>
+<div style="margin-top:8px"><h2>Bench tests before use</h2><ul><li>Each train 20 times from each side onto track that is off, car coupled and uncoupled: 30 mm (1.2 in) or more left before the arm, uncoupled car never at the lift. Overrun at three speeds with the network unplugged: track dead within 50 ms.</li></ul></div><div class="ft">Line: all runs, box: 98 %, black mark: middle. Speed 103 mm/s ±30 %, braking 30 to 300 mm/s², slack 1 to 3 mm per coupler, both sides alike. Locomotives 645 and 688 count 213 mm each, box car 235 mm: estimates.</div></div></section>
+<section class="wide sa"><div class="pg0"><h1>How Do the Guard Beams at B Stop Any Train?</h1><p class="ld">A light beam crosses the track 900 mm (35 in) before the unloader on each side. A train in it, while B is not released, switches off all track by relays alone.</p><svg width="960" height="352" viewBox="0 0 960 352" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m2f3034" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#2f3034"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><path d="M2.6 62.0L56.5 62.0" fill="none" stroke="#1a7f37" stroke-width="5" stroke-linejoin="round" />
+<path d="M56.5 62.0L903.5 62.0" fill="none" stroke="#c8102e" stroke-width="5" stroke-linejoin="round" />
+<path d="M903.5 62.0L957.4 62.0" fill="none" stroke="#1a7f37" stroke-width="5" stroke-linejoin="round" />
+<path d="M56.5 50.0L56.5 74.0" fill="none" stroke="#2f3034" stroke-width="1.8" stroke-linejoin="round" />
+<path d="M295.2 36.0L295.2 74.0" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
+<path d="M133.5 34.0L133.5 90.0" fill="none" stroke="#0000dd" stroke-width="2" stroke-linejoin="round" />
+<rect x="128.5" y="26.0" width="10.0" height="9.0" rx="0" fill="#0000dd" stroke="none" stroke-width="1.2"/>
+<rect x="128.5" y="90.0" width="10.0" height="9.0" rx="0" fill="#dfe1fb" stroke="#0000dd" stroke-width="1.2"/>
+<text x="295.2" y="30.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">arm</text>
+<text x="133.5" y="20.0" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">guard beam, 24 V</text>
+<path d="M903.5 50.0L903.5 74.0" fill="none" stroke="#2f3034" stroke-width="1.8" stroke-linejoin="round" />
+<path d="M664.8 36.0L664.8 74.0" fill="none" stroke="#c8102e" stroke-width="4" stroke-linejoin="round" />
+<path d="M826.5 34.0L826.5 90.0" fill="none" stroke="#0000dd" stroke-width="2" stroke-linejoin="round" />
+<rect x="821.5" y="26.0" width="10.0" height="9.0" rx="0" fill="#0000dd" stroke="none" stroke-width="1.2"/>
+<rect x="821.5" y="90.0" width="10.0" height="9.0" rx="0" fill="#dfe1fb" stroke="#0000dd" stroke-width="1.2"/>
+<text x="664.8" y="30.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">arm</text>
+<text x="826.5" y="20.0" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">guard beam, 24 V</text>
+<rect x="433.0" y="32.0" width="93.9" height="60.0" rx="0" fill="url(#ha)" stroke="#2f3034" stroke-width="1.2"/>
+<text x="480.0" y="26.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">unloader</text>
+<rect x="436.9" y="53.0" width="86.6" height="18.0" rx="0" fill="#c9cbd1" stroke="#2f3034" stroke-width="1"/>
+<circle cx="480.0" cy="62.0" r="9.0" fill="#f6b73c" stroke="#9a6206" stroke-width="1.2"/>
+<rect x="523.9" y="53.0" width="92.8" height="18.0" rx="0" fill="#8e9199" stroke="#2f3034" stroke-width="1"/>
+<rect x="-0.9" y="52.0" width="160.9" height="20.0" rx="0" fill="#8e9199" stroke="#2f3034" stroke-width="1"/>
+<text x="83.4" y="66.5" font-size="12.5" font-weight="600" fill="#fff" text-anchor="middle">freight train</text>
+<text x="903.5" y="44.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rail cut</text>
+<text x="56.5" y="44.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rail cut</text>
+<path d="M56.5 114.0L133.5 114.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="95.0" y="128.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">200</text>
+<path d="M133.5 114.0L295.2 114.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="214.3" y="128.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">420 mm (17 in)</text>
+<path d="M295.2 114.0L480.0 114.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="387.6" y="128.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">480 mm (19 in)</text>
+<path d="M480.0 114.0L664.8 114.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="572.4" y="128.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">480</text>
+<path d="M664.8 114.0L826.5 114.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="745.6" y="128.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">420</text>
+<path d="M826.5 114.0L903.5 114.0" fill="none" stroke="#2f3034" stroke-width="0.9" stroke-linejoin="round" marker-end="url(#m2f3034)" marker-start="url(#m2f3034)"/>
+<text x="865.0" y="128.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">200</text>
+<text x="2.6" y="88.0" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">track on</text>
+<text x="957.4" y="88.0" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">track on</text>
+<text x="745.7" y="86.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">track off</text>
+<path d="M0.0 142.0L960.0 142.0" fill="none" stroke="#d9dade" stroke-width="1" stroke-linejoin="round" />
+<text x="0.0" y="160.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">The wiring, drawn while the unloader works and the freight train has cut the left beam</text>
+<text x="0.0" y="199.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Guard relays</text>
+<text x="0.0" y="214.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">24 V, 15 mA each</text>
+<path d="M140.0 200.0L176.0 200.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<rect x="176.0" y="189.0" width="132.0" height="22.0" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="242.0" y="204.5" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="middle">left beam: dark</text>
+<path d="M308.0 200.0L356.0 200.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="356.0" y="190.0" width="48.0" height="20.0" rx="2" fill="#fff" stroke="#9b9ca0" stroke-width="1.6"/>
+<text x="380.0" y="204.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">K-GB1</text>
+<text x="412.0" y="204.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">let go</text>
+<path d="M520.0 200.0L556.0 200.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<rect x="556.0" y="189.0" width="132.0" height="22.0" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="622.0" y="204.5" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="middle">right beam: light</text>
+<path d="M688.0 200.0L736.0 200.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<rect x="736.0" y="190.0" width="48.0" height="20.0" rx="2" fill="#e3f3e7" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="760.0" y="204.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">K-GB2</text>
+<text x="792.0" y="204.0" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">pulled in</text>
+<text x="0.0" y="255.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Channel 1</text>
+<text x="0.0" y="270.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">24 V, 0.05 A</text>
+<path d="M140.0 256.0L188.0 256.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M188.0 256.0L212.0 256.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<circle cx="188.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="212.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="200.0" y="247.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stops, hatches</text>
+<text x="200.0" y="271.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">other contacts</text>
+<path d="M212.0 256.0L290.0 256.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M290.0 256.0L290.0 280.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M290.0 256.0L338.0 256.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M338.0 256.0L359.0 245.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<circle cx="338.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="362.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="350.0" y="242.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-GB1</text>
+<path d="M362.0 256.0L428.0 256.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M428.0 256.0L452.0 256.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<circle cx="428.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="452.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="440.0" y="247.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-GB2</text>
+<path d="M452.0 256.0L560.0 256.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M290.0 280.0L383.0 280.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M383.0 280.0L404.0 269.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<circle cx="383.0" cy="280.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="407.0" cy="280.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M407.0 280.0L560.0 280.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="383.5" y="266.0" width="21.0" height="3.0" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="414.0" y="276.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-GR1: B released</text>
+<path d="M560.0 256.0L560.0 280.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M560.0 256.0L618.0 256.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M618.0 256.0L642.0 256.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<circle cx="618.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="642.0" cy="256.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="630.0" y="247.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">track stop</text>
+<path d="M642.0 256.0L716.0 256.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<text x="0.0" y="311.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Channel 2</text>
+<text x="0.0" y="326.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">24 V, 0.05 A</text>
+<path d="M140.0 312.0L188.0 312.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M188.0 312.0L212.0 312.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<circle cx="188.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="212.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="200.0" y="303.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stops, hatches</text>
+<text x="200.0" y="327.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">other contacts</text>
+<path d="M212.0 312.0L290.0 312.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M290.0 312.0L290.0 336.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M290.0 312.0L338.0 312.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M338.0 312.0L359.0 301.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<circle cx="338.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="362.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="350.0" y="298.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-GB1</text>
+<path d="M362.0 312.0L428.0 312.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M428.0 312.0L452.0 312.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<circle cx="428.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="452.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="440.0" y="303.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-GB2</text>
+<path d="M452.0 312.0L560.0 312.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M290.0 336.0L383.0 336.0" fill="none" stroke="#1a7f37" stroke-width="2.6" stroke-linejoin="round" />
+<path d="M383.0 336.0L404.0 325.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<circle cx="383.0" cy="336.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="407.0" cy="336.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M407.0 336.0L560.0 336.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="383.5" y="322.0" width="21.0" height="3.0" rx="0" fill="#fff" stroke="none" stroke-width="1.2"/>
+<text x="414.0" y="332.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-GR2: B released</text>
+<path d="M560.0 312.0L560.0 336.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M560.0 312.0L618.0 312.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<path d="M618.0 312.0L642.0 312.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<circle cx="618.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<circle cx="642.0" cy="312.0" r="2.6" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="630.0" y="303.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">track stop</text>
+<path d="M642.0 312.0L716.0 312.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="716.0" y="240.0" width="66.0" height="92.0" rx="4" fill="#f3f4f7" stroke="#2f3034" stroke-width="1.6"/>
+<text x="749.0" y="278.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">SR-T</text>
+<text x="749.0" y="293.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">safety</text>
+<text x="749.0" y="308.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">relay</text>
+<path d="M782.0 262.0L822.0 262.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="822.0" y="252.0" width="48.0" height="20.0" rx="2" fill="#fff" stroke="#9b9ca0" stroke-width="1.6"/>
+<text x="846.0" y="266.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">K-T1</text>
+<path d="M782.0 310.0L822.0 310.0" fill="none" stroke="#9b9ca0" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="822.0" y="300.0" width="48.0" height="20.0" rx="2" fill="#fff" stroke="#9b9ca0" stroke-width="1.6"/>
+<text x="846.0" y="314.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">K-T2</text>
+<text x="882.0" y="272.0" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">open the</text>
+<text x="882.0" y="287.0" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">15 V of</text>
+<text x="882.0" y="302.0" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">all track</text></svg><div style="height:3px"></div><table><colgroup><col style="width:18px"><col><col style="width:64px"><col style="width:104px"></colgroup><tr><th></th><th>What acts on what</th><th class=n>After</th><th>Train has moved</th></tr><tr><td class=" k">1</td><td class="">The train has passed a red signal or its record was wrong. Its front cuts the light, 200 mm inside the cut</td><td class="n">0</td><td class="">0</td></tr><tr><td class=" k">2</td><td class="">The light barrier switches off; the spring of K-GB1 opens one contact in each channel. K-GR1 and K-GR2 would bridge the gap, but they pull in only when both arms are up, the plates are open and release is given</td><td class="n">20 ms</td><td class="">2 mm</td></tr><tr><td class=" k">3</td><td class="">Safety relay SR-T sees both channels open and lets K-T1 and K-T2 go: both 15 V track supplies are cut</td><td class="n">50 ms</td><td class="">5 mm</td></tr><tr><td class=" k">4</td><td class="">Command station and booster empty their capacitors, allowed 0.1 s. Every train on the layout stops</td><td class="n">150 ms</td><td class="">15 mm</td></tr><tr><td class=" k">5</td><td class="">The locomotives run on by about 50 mm. The front rests 350 mm (14 in) before the arm</td><td class="n">about 1 s</td><td class="">70 mm</td></tr></table><div class="row" style="gap:26px;margin-top:7px"><div style="flex:1"><ul><li><b>Why not track off alone:</b> it stops a locomotive. Cars pushed ahead roll in: the front of 20 cars would come 5 m further.</li><li><b>In normal service nothing trips:</b> a train that may pass has B released, and a beer train at its mark ends 0.55 m inside one beam and 0.79 m inside the other.</li></ul></div>
+<div style="flex:1"><ul><li><b>Broken wire, dead lamp, dirt:</b> reads dark. With B released nothing happens; else all track goes off.</li><li><b>After a trip</b> an operator looks and presses RESET T. The price: one wrong train stops the whole layout.</li></ul></div></div><div class="ft"><b>Details on the next page.</b> <span class="gn">Green: has voltage.</span> Grey: dead. B lies on the main track, so every long train passes it; at A they use the second track. K-GB: relay that follows the beam. K-GR: relay for “B released”. Times: allowances. Recommended, see Decisions Required.</div></div></section>
+<section class="wide sa"><div class="pg0"><h1>How Do the Guard Beams at B Stop Any Train? In Detail</h1><p class="ld">From dark beam to dead track 150 ms are calculated and 250 ms allowed. In the worst of 40,000 runs 55 mm (2 in) are left before the arm.</p><svg width="960" height="186" viewBox="0 0 960 186" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Where the front comes to rest at B with guard beams, 40,000 runs per bar</text>
+<path d="M252.0 38.0L252.0 166.0" fill="none" stroke="#0000dd" stroke-width="1.6" stroke-linejoin="round" />
+<text x="257.0" y="34.0" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">guard beam</text>
+<path d="M495.6 38.0L495.6 166.0" fill="none" stroke="#c8102e" stroke-width="1.6" stroke-linejoin="round" />
+<text x="500.6" y="34.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">arm</text>
+<path d="M703.2 38.0L703.2 166.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<text x="708.2" y="34.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">unloader</text>
+<rect x="703.2" y="40.0" width="24.0" height="126.0" rx="0" fill="url(#ha)" stroke="none" stroke-width="1.2"/>
+<path d="M310.0 42.0L310.0 166.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<text x="310.0" y="180.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">800</text>
+<path d="M426.0 42.0L426.0 166.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<text x="426.0" y="180.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">600</text>
+<path d="M542.0 42.0L542.0 166.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<text x="542.0" y="180.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">400</text>
+<path d="M658.0 42.0L658.0 166.0" fill="none" stroke="#d9dade" stroke-width="0.9" stroke-linejoin="round" />
+<text x="658.0" y="180.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">200</text>
+<text x="242.0" y="180.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">mm before the unloader centre</text>
+<text x="812.0" y="14.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">worst run</text>
+<text x="812.0" y="28.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">to the arm</text>
+<text x="954.0" y="14.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">without guard beams,</text>
+<text x="954.0" y="28.0" font-size="12.5" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">worst run</text>
+<text x="242.0" y="56.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">beer train, locomotive in front</text>
+<path d="M263.6 52.0L434.7 52.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="267.1" y="47.0" width="137.5" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M294.3 45.0L294.3 59.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="812.0" y="56.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">105 mm</text>
+<text x="954.0" y="56.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">100 mm before the arm</text>
+<text x="242.0" y="76.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">beer train, car in front</text>
+<path d="M264.8 72.5L441.7 72.5" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="268.2" y="67.5" width="139.8" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M296.7 65.5L296.7 79.5" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="812.0" y="76.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">90 mm</text>
+<text x="954.0" y="76.5" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">145 mm past the arm</text>
+<text x="242.0" y="97.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight, both locomotives in front</text>
+<path d="M263.6 93.0L439.9 93.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="267.1" y="88.0" width="138.6" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M295.5 86.0L295.5 100.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="812.0" y="97.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">90 mm</text>
+<text x="954.0" y="97.0" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">90 mm past the arm</text>
+<text x="242.0" y="117.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight, a locomotive at each end</text>
+<path d="M263.6 113.5L442.2 113.5" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="267.1" y="108.5" width="140.9" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M295.5 106.5L295.5 120.5" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="812.0" y="117.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">90 mm</text>
+<text x="954.0" y="117.5" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">may not stop</text>
+<text x="242.0" y="138.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight, 6 cars in front</text>
+<path d="M271.1 134.0L446.3 134.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="275.2" y="129.0" width="139.2" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M303.6 127.0L303.6 141.0" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="812.0" y="138.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">80 mm</text>
+<text x="954.0" y="138.0" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">through the unloader</text>
+<text x="242.0" y="158.5" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">freight, 20 cars in front</text>
+<path d="M286.2 154.5L463.1 154.5" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="290.9" y="149.5" width="141.5" height="10.0" rx="0" fill="#cfe6d6" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M319.9 147.5L319.9 161.5" fill="none" stroke="#2f3034" stroke-width="2" stroke-linejoin="round" />
+<text x="812.0" y="158.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">55 mm</text>
+<text x="954.0" y="158.5" font-size="12.5" font-weight="400" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">through the unloader</text></svg><div class="row" style="gap:22px;margin-top:5px"><svg width="470" height="98" viewBox="0 0 470 98" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">From dark beam to dead track, ms</text>
+<rect x="62.0" y="26.0" width="15.0" height="20.0" rx="0" fill="#0000dd" stroke="#fff" stroke-width="0.8"/>
+<text x="69.5" y="41.0" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">10</text>
+<rect x="77.0" y="26.0" width="15.0" height="20.0" rx="0" fill="#2f3034" stroke="#fff" stroke-width="0.8"/>
+<text x="84.5" y="41.0" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">10</text>
+<rect x="92.0" y="26.0" width="30.0" height="20.0" rx="0" fill="#0000dd" stroke="#fff" stroke-width="0.8"/>
+<text x="107.0" y="41.0" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">20</text>
+<rect x="122.0" y="26.0" width="15.0" height="20.0" rx="0" fill="#2f3034" stroke="#fff" stroke-width="0.8"/>
+<text x="129.5" y="41.0" font-size="12" font-weight="600" fill="#fff" text-anchor="middle">10</text>
+<rect x="137.0" y="26.0" width="150.0" height="20.0" rx="0" fill="#d9dade" stroke="#fff" stroke-width="0.8"/>
+<text x="212.0" y="41.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle">capacitors, up to 100</text>
+<path d="M437.0 20.0L437.0 54.0" fill="none" stroke="#c8102e" stroke-width="3" stroke-linejoin="round" />
+<text x="362.0" y="41.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">150</text>
+<text x="441.0" y="13.0" font-size="12.5" font-weight="600" fill="#c8102e" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">250 allowed</text>
+<text x="0.0" y="41.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">all track</text>
+<text x="0.0" y="64.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">10 light barrier (required), 10 relay K-GB (data sheet), 20 safety relay SR-T</text>
+<text x="0.0" y="79.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">(allowed), 10 relays K-T (data sheet), 100 capacitors (allowed). At 103 mm/s</text>
+<text x="0.0" y="94.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">the train moves 15 mm in this time. The simulation uses 150 to 250 ms.</text></svg><div style="flex:1"><table><colgroup><col style="width:84px"><col style="width:66px"><col style="width:100px"><col style="width:56px"><col></colgroup><tr><th>Guard beams</th><th>B released</th><th>Channels</th><th>All track</th><th>When</th></tr><tr><td class=" k">both light</td><td class="">no</td><td class="">closed by K-GB</td><td class=""><span class="gn">on</span></td><td class="">beer train being unloaded</td></tr><tr><td class=" k">one dark</td><td class="">yes</td><td class="">closed by K-GR</td><td class=""><span class="gn">on</span></td><td class="">a train passes B</td></tr><tr><td class=" k">one dark</td><td class="">no</td><td class="">open</td><td class=""><span class="rd">off</span></td><td class="">a train where none may be</td></tr><tr><td class=" k">both light</td><td class="">yes</td><td class="">closed twice</td><td class=""><span class="gn">on</span></td><td class="">B empty, waiting for a train</td></tr></table></div></div><div style="margin-top:6px"><table><colgroup><col style="width:306px"><col style="width:262px"><col></colgroup><tr><th>Fault</th><th>Effect</th><th>Found by</th></tr><tr><td class=" k">Beam stuck “light”, K-GB or K-GR welded</td><td class="">the other channel still cuts</td><td class="">each train must change the guard input before the arm beam, each release the relay inputs; else B stays closed</td></tr><tr><td class=" k">Dirt or a cut wire while B is not released</td><td class="">all track off, a false stop</td><td class="">the guard input; clean, then RESET T</td></tr><tr><td class=" k">Arm or plate switch stuck closed on both release lines</td><td class=""><span class="rd">defeats track off and guard beam together</span></td><td class="">each switch is watched at every visit</td></tr><tr><td class=" k">B restarts, or an arm is knocked, under a passing train</td><td class="">all track off; no RESET T while the beam is dark</td><td class="">a hold button with two contacts is needed at B; <span class="rd">not drawn yet</span></td></tr><tr><td class=" k">Lit passenger car joins live and dead rail</td><td class="">track off alone fails, the guard beam still cuts</td><td class="">condition: each lit car collects from one truck only; bench test</td></tr></table></div>
+<div class="row" style="gap:22px;margin-top:8px"><div style="width:540px"><table><colgroup><col style="width:112px"><col></colgroup><tr><th>Part or cable</th><th>Type and rating</th></tr><tr><td class=" k">2 light barriers</td><td class="">24 V, 50 mA or more, on while light, 10 ms or less, 10 mm above rail; <span class="rd">not chosen</span></td></tr><tr><td class=" k">K-GB1, K-GB2</td><td class="">Omron G7SA-3A1B, 24 V coil, 15 mA, socket P7SA-10</td></tr><tr><td class=" k">K-GR1, K-GR2</td><td class="">G7SA-3A1B, 12 V, 30 mA, on the release lines (174 mA, fuse 0.25 A)</td></tr><tr><td class=" k">Channels to SR-T</td><td class="">2 leads of 2 x 0.33 mm² (22 AWG), 24 V, 0.05 A, 4 to 8 m (13 to 26 ft)</td></tr><tr><td class=" k">Supply; each beam</td><td class="">2 x 0.33 mm², 0.15 A; 4 x 0.20 mm² (24 AWG), 60 mA, 1 m</td></tr></table></div><div style="flex:1"><h2>What the bench has to prove</h2><ul><li>Every train from each side, whatever leads, 20 times each: track dead within 0.25 s, front 30 mm (1.2 in) or more before the arm.</li><li>Each wire cut, one beam held light, one relay bridged: dark or fault at the next train.</li><li><b>Speed:</b> at 154 mm/s 6 to 9 % of the runs bend the arm; the worst ends 20 mm before the unloader.</li></ul></div></div><div class="ft">Speed 103 mm/s ±30 %, braking 30 to 300 mm/s², both sides alike. Line: all runs, box: 98 %, black mark: middle. 20 cars close 21 couplers, 1 to 3 mm each: 40 mm further. “May not stop”: the rear locomotive pushes the dead front one on in 17 % of the draws.</div></div></section>

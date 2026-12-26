@@ -44,3 +44,8 @@
 # CONFIRMATION (third helper, started 2026-12-25 17:24)
 - simc/ = simulator of the confirmation: sim/ plus the map-next patches of 16:53 (clear.py with the cure for the start-up crash; the copies before are in extra/old_1524) plus demand.g = 1 (orders, pauses and warm-up from a counter of their own: same evening for every set-up). sim/ is untouched. All 44 runs that crashed before now finish (runs/errc*.jsonl). Self-test of simc: logs/selftest_c.txt, all lines ok, 129 of 129 identical to the page.
 - confirm.py writes the lists runs/k*.json, kw, e*.json; new seeds 85001+ (three ways 88001+). bgc.sh = queue. Two queues running since 17:33: k1 k2 kw e1 k_45 and k3 k3t e3t e3 k3u. Resumable: start the same line again.
+- 18:30 DONE: k1 k2 k2x k3 k3t kw e1 k_45 (all without a missing or timed-out run). Running: e3t, e3, k3u (queue 2), k2s0 k2s600 k2s1200 k3y (what the laps cost), k1_45. Tables: python ana.py tab <lists> <phase> <act>; python ana.py pair <lists> A B; python eve.py <lists>; python ways.py; python countall.py (all studies, slow, start it in the background).
+- FOUND: Phase 3 "best value" of the search (-12 s / -40 s) does not hold with new seeds: leaving out the siding at C with the new rules = -3 +-5 / -6 +-10 s against drawn. So it saves $870 and changes no beer time. Phase 2 and Phase 1 gains hold.
+- FOUND: Phase 2, siding at C out: +1 +-2 / +0 +-3 s (same rules). Second fridge in Phase 2 helps a single beer and four at once, but not a steady evening of 10 or 20 orders per hour.
+- Third train, load A only: +14 +-14 / 0 +-19 s against two trains. With second fridge: +15 +-14 / -65 +-17 against two trains and one fridge.
+- map-next may still change its rules (its ablation runs go on); the rows with 'next' are for its files of 16:53.

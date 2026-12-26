@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------- page 2: where each train is
-ST=json.load(open(HERE+'state.json'))['slow']['rows']; T0_,T1_=58,150; W=960; L0=128; R0=W-14; top=22; H=316
+ST=json.load(open(HERE+'state.json'))['slow']['rows']; T0_,T1_=58,150; W=960; L0=128; R0=W-14; top=22; H=244
 rt=['WE','E1','CM','E2','NW','S1']; Y={}; a=0
 for s in rt: Y[s]=a; a+=LEN[s]
 YM=Y['S1']+44; gx=lambda t:L0+(t-T0_)*(R0-L0)/(T1_-T0_); gy=lambda u:top+H-u*H/YM
@@ -41,8 +41,8 @@ print('error before the next detection, mm',{k:(v[0],round(v[1]*MM)) for k,v in 
 tb=spans(lambda q:q['true'][1][3][0]=='E1')[0][0]; tcl=spans(lambda q:'WE0' in q['true'][1][2])[0][1]+1; tgb=spans(lambda q:'WE0' in q['w']['BEER-02']['held'])[0][1]+1
 def num(t,y,n): return f'<circle cx="{gx(t):.1f}" cy="{y:.1f}" r="8.5" fill="#fff" stroke="{INK}"/>'+tx(gx(t),y+4.2,n,12,'middle',600)
 tg='stroke="#fff" stroke-width="4" paint-order="stroke"'
-b+=num(64,gy(45),1)+num(94,gy(100),2)+num(tb+1.6,gy(139),3)+num((tcl+tgb)/2,gy(38),4)+num(109,gy(182),5)
-b+=tx(gx(140),gy(218),'head, real',12.5,'end',600,C['BEER-02'],tg)+tx(gx(91.5),gy(66),'head, calculated',12.5,'start',600,INK,tg)
+b+=num(64,gy(45),1)+num(94,gy(100),2)+num(tb-3,gy(133),3)+num((tcl+tgb)/2,gy(38),4)+num(132.4,gy(180),5)
+b+=tx(gx(149),gy(196),'head, real',12.5,'end',600,C['BEER-02'],tg)+tx(gx(91.5),gy(66),'head, calculated',12.5,'start',600,INK,tg)
 lx=L0+8; ly_=top+18
 b+=rc(lx-4,ly_-13,316,40,'#fff','none',0,'fill-opacity=".9"')+rc(lx,ly_-9,16,11,C['BEER-02'],'none',0,'fill-opacity=".16"')+tx(lx+22,ly_,'track held for the train: closed to all others',12)+rc(lx,ly_+9,16,11,C['BEER-02'],'none',0,'fill-opacity=".50"')+tx(lx+22,ly_+18,'its detector or light beam reports the train as well',12)
 b+=tx(0,12,'Distance along the track',12,'start',400,GR)
@@ -55,16 +55,16 @@ t2=table(['','What happens at the numbers'],[
  ['<b>4</b>',f'Block 2 is clear at {tcl:.0f} s but stays held until {tgb:.0f} s: a clear report alone never gives track back.'],
  ['<b>5</b>','Given back when both agree: detector clear, and calculated tail 83 mm (3.3 in) past the end.']],'',['5%','95%'])
 t3=table(['From the rail to the planner','How it works','Time'],[
- ['Train detector (NCE BD20), one per block, 18','A coil round the supply cable of the block. More than 8 mA in the rails, one turn (data sheet): output closes to 0 V.','not measured'],
- ['Input board (Arduino Mega)','0 V = occupied. The level must hold for 50 ms; sent at each change and once per second.','50 ms'],
- ['Occupancy program','Matches the report to the train that has permission there. Clear counts only after 1.0 s. No report for 5 s: unknown = occupied.','1.0 s for clear'],
- ['Light beam per turnout','Beam broken = wheels on the turnout. No beam report = occupied.','not measured'],
- ['Tag reader, beam at a lift','Name of the train; exact place at a lift. Overrides the calculated place.','not measured']],'',['31%','54%','15%'])
+ ['Train detector (NCE BD20), 18','Coil round the supply cable of the block. From 8 mA at one turn (data sheet) the output closes to 0 V.','not measured'],
+ ['Input board (Arduino Mega)','0 V = occupied, held for 50 ms. Sent at each change and once per second.','50 ms'],
+ ['Occupancy program','Gives the report to the train with permission there. Clear counts after 1.0 s. No report for 5 s: unknown = occupied.','1.0 s, clear'],
+ ['Light beam per turnout','Beam broken = wheels on it. No report = occupied.','not measured'],
+ ['Tag reader, beam at a lift','Name of the train; exact place at a lift, instead of the calculated one.','not measured']],'',['29%','57%','14%'])
 t4=table(['Report missing or wrong, example block 4','Limit','Result'],[
  ['Next report due after',f'{due/M:.1f} m (30 ft)',''],
- ['Late: 1.3 &times; due + 0.42 m',f'{(due*1.3+15)/M:.1f} m (40 ft)','planned as standing for 60 s'],
+ ['Late: 1.3 &times; due + 0.42 m',f'{(due*1.3+15)/M:.1f} m (40 ft)','planned as standing 60 s'],
  ['Lost: 2.0 &times; due + 0.83 m',f'{(due*2+30)/M:.1f} m (62 ft)','every train holds'],
- ['Report from track not given to it','at once','every train holds']],'',['47%','22%','31%'])
+ ['Report from track not given to it','at once','every train holds']],'',['45%','21%','34%'])
 page('Dispatcher: How It Knows Where Each Train Is','A detector says that a block is occupied, not where the train is in it. The planner calculates the place in between, and never trusts one source alone.',
- f'<h2>BEER-02 in the simulation, running 10 % slower than its speed table says</h2>{fig}<div class="r" style="margin-top:5px"><div style="width:552px">{t3}</div><div style="width:388px">{t2}</div></div><div class="r" style="margin-top:6px"><div style="width:470px">{t4}</div><ul style="width:470px"><li><b>Open:</b> a broken detector cable also reads clear. Until a cable check is constructed, a clear report counts as unknown, so no train runs automatically.</li><li><b>Cars</b> are detected only with resistor wheelsets, axles that draw a small current.</li><li><b>Not simulated:</b> the 1.05 s until a block counts as clear.</li></ul></div>')
+ f'<h2>BEER-02 in the simulation, running 10 % slower than its speed table says</h2>{fig}<div class="r" style="margin-top:5px"><div style="width:570px">{t3}</div><div style="width:370px">{t2}</div></div><div class="r" style="margin-top:4px"><div style="width:470px">{t4}</div><ul style="width:470px"><li><b>Open:</b> a broken detector cable also reads clear. Until a cable check is constructed, a clear report counts as unknown, so no train runs automatically.</li><li><b>Cars</b> are detected only with resistor wheelsets, axles that draw a small current.</li><li><b>Not simulated:</b> the 1.05 s until a block counts as clear.</li></ul></div>')
 

@@ -26,17 +26,17 @@ def plan(s, ox, oy, n, name, west, east, size, leg, toe, panel, note):
     else: s.ar(X(west) - 14, yy, X(west), yy, RD, 1.3); s.ar(X(-east) + 14, yy, X(-east), yy, RD, 1.3)
     s.t(X(west) - (16 if w <= 30 else 5), yy + 4, size, 13, RD, 600, 'end')
     if leg:
-        s.ar(X(1000), Y(9), X(1000), Y(leg) - 1, INK, 1, 1); s.t(X(975), Y(max(leg/2, 260)) + 8, f'{leg/1000:.2f} m', 12.5, INK, 600)
+        s.ar(X(1000), Y(9), X(1000), Y(leg) - 1, INK, 1, 1); s.t(X(975), Y(max(leg/2, 260)) + 8, f'{leg/1000:.2f} m ({leg/25.4:.0f} in)', 12.5, INK, 600)
     for i, l in enumerate(note): s.t(ox, bot + 15 + i*13.8, l, 12, INK, halo=0)
 def make():
     s = S(960, 600); p = 243
-    O = [('1', 'As planned, inside', 350, 100, '450 (18 in)', 518, -538, ('east', 520, '438 to 457', 0), ['Turnout ends 200 mm before the panel, 150', 'is required. Drawn with a 1007 mm curve, as', 'simulated; opening sized for 900 mm.']),
+    O = [('1', 'Inside, current plan', 350, 100, '450 (18 in)', 518, -538, ('east', 520, '438 to 457', 0), ['0.17 m nearer to B than on the map: ends', '200 mm before the panel, 150 is required.', 'Drawn R 1007, as simulated; sized for R 900.']),
      ('2a', 'Outside, curve 900', 100, 100, '200 (8 in)', 1071, 100, ('glass', 405, '457 to 476', 1), ['Turnout starts 100 mm outside the wall', 'centre, just past the 99 mm for half the', 'wall, trim and gap. One track in the wall.']),
      ('2b', 'Outside, curve 700', 100, 100, '200 (8 in)', 912, 100, ('glass', 405, '457 to 476', 1), ['Same opening as 2a: the radius acts only', 'beyond the turnout. The lounge track stays', '0.16 m nearer to the wall than in 2a.']),
      ('2c', 'Outside, curve 559', 100, 100, '200 (8 in)', 801, 100, ('glass', 405, '457 to 476', 1), ['Smallest radius proposed for the layout.', 'The lounge track stays 0.27 m nearer to', 'the wall than in 2a.']),
      ('3', 'Further inside, two parallel', 160, 90, '250 (10 in)', 900, -600, ('east', 465, '438 to 457', 0), ['A reverse curve brings both tracks parallel,', '61 mm apart, before the wall. Only one', 'train at a time can use them.']),
      ('4', 'Curve begins inside, 24°', 157, 68, '225 (9 in)', 870, 100, ('east', 395, '438 to 457', 1), ['One track, already turning in the wall. The', 'kitchen track lands 0.18 m further west', 'and returns with an S-bend.']),
-     ('5', 'Slanted crossing, 10°', 100, 100, '200 (8 in)', None, 100, ('glass', 395, '457 to 476', 1), ['One straight track, not square to the wall:', '118 mm x tan 10° = 21 mm wider. Turnout', 'and lounge track not placed (dotted).']),
+     ('5', 'Slanted crossing, 10°', 100, 100, '200 (8 in)', None, 100, ('glass', 395, '457 to 476', 1), ['One straight track, not square to the wall:', '118 mm × tan 10° = 21 mm wider. Turnout', 'and lounge track not placed (dotted).']),
      ('6', 'Left where the map draws it', 200, 100, '300 (12 in)', 518, -368, ('east', 450, '438 to 457', 2), ['Turnout ends only 31 mm before the panel,', 'not the 150 mm required. The fit of the', 'panel lies within the reading error.'])]
     for i, (n, name, w, e, size, leg, toe, pan, note) in enumerate(O):
         plan(s, (i % 4)*p, (i//4)*301, {'4': '4b', '5': '5a'}.get(n, n), name, w, e, size, leg, toe, pan, note)

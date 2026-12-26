@@ -8,7 +8,7 @@ CSS = '''<style>
 .sa table{border-collapse:collapse;width:100%;margin:0;font-size:12.2px;line-height:1.2}.sa td,.sa th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.sa th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
 .sa .n{text-align:right;white-space:nowrap;padding-right:12px}.sa td.k{font-weight:600}.sa tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
 .sa ul{margin:0;padding:0 0 0 13px}.sa li{margin:0 0 2px}.sa .row{display:flex;gap:20px}.sa .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.2}
-.sa b{font-weight:600}.sa .bl{color:#0000dd}.sa .rd{color:#c8102e}.sa .gn{color:#1a7f37}.sa svg{display:block;flex:none}
+.sa b{font-weight:600}.sa .bl{color:#0000dd}.sa .rd{color:#c8102e}.sa .gn{color:#1a7f37}.sa svg{display:block;flex:none;overflow:visible}
 </style>'''
 class S:
     """one SVG drawing"""

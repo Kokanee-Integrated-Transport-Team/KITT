@@ -64,3 +64,10 @@ ul = lambda *i: '<ul>' + ''.join(f'<li>{x}</li>' for x in i) + '</ul>'
 NEXT = ' <b>Details on the next page.</b>'
 def page(title, lead, body, foot):
     return f'<section class="wide" style="height:7.15in"><div class="pw"><h1>{title}</h1><div class="ld">{lead}</div>\n{body}<div class="ft">{nb(foot)}</div></div></section>\n'
+def col(x, y, w, h, *items):
+    """a column of blocks that share the height h evenly, so that no block can lie on the next one"""
+    return f'<div class="bx" style="left:{x}px;top:{y}px;width:{w}px;height:{h}px;display:flex;flex-direction:column;justify-content:space-between">' + ''.join(f'<div>{nb(i) if "<table" not in i and "<svg" not in i else i}</div>' for i in items) + '</div>'
+def fig(s, w, h, y0=0):
+    """a drawing that takes part in the flow of a column"""
+    return s.svg(0, y0, w, h).replace(f'position:absolute;left:0px;top:{y0}px;', 'display:block;')
+def head(x): return f'<h2>{x}</h2>'

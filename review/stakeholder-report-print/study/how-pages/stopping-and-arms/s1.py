@@ -43,7 +43,7 @@ def s1a():
     b = f'''<div class="row" style="margin-top:7px;gap:26px"><div style="flex:1">{ul(['<b>Why the end of the car:</b> can and lift meet at the centre of the car. Lengths and coupler slack of the locomotive then do not count.', '<b>Why two beams 16 mm apart:</b> between them is right. If the next beam changes too, the car is 8 mm past and the track goes off.'])}</div>
 <div style="flex:1">{ul(['<b>Why 15 mm/s:</b> at 20 mm/s 2 of 100 stops miss the ±8 mm, at 30 mm/s 36 of 100 (simulated).', '<b>From the other side:</b> mirrored, b4 stops the car. <b>Car in front:</b> one more step at 30 mm/s; the train stops when b2 (or b3) goes dark, then moves back and forth once to prove that beam.'])}</div></div>'''
     return page('How Does the Beer Car Stop at Its Mark?', 'Light beams see the ends of car and locomotive. The speed drops in two steps, 103 to 50 to 15 mm/s; the end of the car itself gives the stop order.', s.html() + '<div style="height:4px"></div>' + t + b,
-        DET + 'Lengths to scale, car 225 mm (8.9 in) and locomotive 241 mm (9.5 in) long: estimates. Speed curve calculated for lift A, locomotive in front, braking at 80 mm/s². Designed on paper, not tested. Four beams: recommended, see Decisions Required.')
+        DET + 'Lengths to scale, car 225 mm (8.9 in) and locomotive 241 mm (9.5 in) long: estimates. Speed curve calculated for A, locomotive in front, braking at 80 mm/s². The control: zone controller beside the lift and main computer. Designed on paper, not tested. Four beams: recommended, see Decisions Required.')
 
 def s1b():
     H = NUM; s = S(470, 262); e0, k = 118, 6.3; X = lambda e: e0 + (e + 12)*k
@@ -61,19 +61,19 @@ def s1b():
     s.l(X(0), 34, X(0), 234, INK, 1, '6 3 2 3')
     for m in (-8, 0, 8, 16, 24): s.t(X(m), 248, f'{m:+d}' if m else '0', 12.5, INK, 400, 'middle')
     s.t(X(28), 248, 'mm', 12.5, GR); s.t(X(-12) - 4, 261, 'short of the mark', 12, GR); s.t(X(8), 261, 'past the mark', 12, GR)
-    bud = table(['From the end leaving b1 to rest, at 15 mm/s', 'Time', 'Way, mm'], [
-        ('Beam scan, two equal readings', '10 to 25 ms', '0.2 to 0.4'), ('Fixed wait, so that a push by the lift does not flip a beam', '100 ms', '1.5'), ('Order: network, main computer, command station, rails', '60 to 250 ms', '0.9 to 3.8'),
+    bud = table(['From the end leaving b1 to rest, at 15 mm/s', 'Time', 'Distance, mm'], [
+        ('Beam scan, two equal readings', '10 to 25 ms', '0.2 to 0.4'), ('Fixed wait: car nearer to the middle', '100 ms', '1.5'), ('Order: network, computer, station', '60 to 250 ms', '0.9 to 3.8'),
         ('Decoder in the locomotive reacts', '0 to 50 ms', '0 to 0.8'), ('Braking, v²/2a, a = 300 to 30 mm/s²', '', '0.4 to 3.8'), ('Sum, starting 8 mm before the mark', '', '<b>-5.0 to +2.3</b>'), ('Place of beam, edge of beam, tip of coupler', '', '±1 each'), ('Creep speed wrong by up to 30 %', '', 'to +7 in all, simulated')], (None, 84, 128), num=())
-    ev = table(['Way still to go, mm', 'near arm beam', 'b1', 'b2', 'near arm beam clear', 'b3', 'b4', 'stop event'], [
+    ev = table(['Distance still to go, mm', 'near arm beam', 'b1', 'b2', 'near arm beam clear', 'b3', 'b4', 'stop event'], [
         ('Locomotive in front, car 225 mm: at A', '804', '474', '458', '338', '249', '233', 'b1 clears at 8'), ('&nbsp; the same at B', '834', '474', '458', '368', '249', '233', 'b1 clears at 8'),
         ('Car in front, car 225 mm: at A', '563', 'stays clear', 'goes dark at 8', '97', '217', '233', 'b2 goes dark at 8'), ('&nbsp; the same at B', '593', 'stays clear', 'goes dark at 8', '127', '217', '233', 'b2 goes dark at 8'),
         ('If a 200 mm car is used, locomotive in front: at A', '791', '449', '433', '350', '249', '233', 'b1 clears at 8')], (268, 88, 84, 92, 130, 60, 60, None))
     sp = table(['Speed order', 'Locomotive in front', 'Car in front'], [
         ('103 to 50 mm/s', 'near arm beam', 'near arm beam'), ('50 to 30 mm/s', 'not used', 'b3 dark, 217 mm to go'), ('to 15 mm/s', '16 + 0.33 v + v²/60 to go', 'near arm beam clear, or 4 s after b3'), ('to 0', 'b1 clears + 0.1 s', 'b2 dark + 0.1 s, then back and forth, 4 s'),
-        ('Rail cut to mark, A', '5.3 + 18 s', '5.3 + 20 s'), ('at 70 % speed', '7.6 + 25 s', '7.6 + 30 s')], (108, 156, None))
+        ('Cut to beam to mark, A', '5.3 + 18 s', '5.3 + 20 s'), ('The same, 30 % slower', '7.6 + 25 s', '7.6 + 30 s')], (134, 156, None))
     b = f"""<div class="row" style="gap:24px">{s.html()}<div style="flex:1"><h2>How the ±8 mm are used up</h2>{bud}<div style="margin-top:7px">{ul(['<b>8 mm</b> comes from an older unloader. What cart and plates accept today is not known yet; to be named with the lift design.', '<b>If the lift pushes the car by 3 mm</b> while it works, 1.6 % of the visits lose their beam picture and stop; at 2 mm 0.1 %. Bench limit: 2 mm.'])}</div></div></div>
 <div style="margin-top:7px"><h2>At which place each beam changes <span>(train from side 1; from side 2 mirrored: b4 for b1, b3 for b2)</span></h2>{ev}</div>
-<div class="row" style="margin-top:9px;gap:24px"><div style="width:470px">{sp}</div><div style="flex:1"><h2>Where the creep formula comes from</h2>{ul(['<b>0.33 s x v:</b> way during the slowest order, 25 + 250 + 50 ms.', '<b>v²/60:</b> braking way at 30 mm/s². A locomotive that brakes more gently breaks the rule.', '<b>16 mm:</b> 8 mm to the stop beam and 8 mm of steady creep before it.'])}
+<div class="row" style="margin-top:9px;gap:24px"><div style="width:470px">{sp}</div><div style="flex:1"><h2>Where the creep formula comes from</h2>{ul(['<b>0.33 s x v:</b> distance during the slowest order, 25 + 250 + 50 ms.', '<b>v²/60:</b> braking distance at 30 mm/s². A locomotive that brakes more gently breaks the rule.', '<b>16 mm:</b> 8 mm to the stop beam and 8 mm of steady creep before it.'])}
 <h2 style="margin-top:5px">What the bench has to prove</h2>{ul(['Creep steady at 10 to 20 mm/s, 20 runs without a stall; braking 30 mm/s² or more.', '50 whole arrivals for each of the four cases: all within ±8 mm.'])}</div></div>"""
-    return page('How Does the Beer Car Stop at Its Mark? In Detail', 'The stop may miss by 8 mm. Creeping at 15 mm/s uses 6 mm of it; every faster speed uses too much, every slower one makes the train wait and may stall.', b,
-        'Way = speed x time, calculated. Simulation: 40,000 arrivals per line; set speed ±30 %, braking 30 to 300 mm/s², coupler slack 1 to 3 mm, all allowances of the design. Beams 104.5 and 120.5 mm from the mark for the 225 mm car, 92 and 108 mm for the 200 mm car. Nothing is measured.')
+    return page('How Does the Beer Car Stop at Its Mark? In Detail', 'The stop may miss by 8 mm. Creeping at 15 mm/s uses 6 mm of it; 20 mm/s uses more than all of it, and a slower creep costs time and may stall.', b,
+        'Distance = speed x time, calculated. Simulation: 40,000 arrivals per line; set speed ±30 %, braking 30 to 300 mm/s², coupler slack 1 to 3 mm, all allowances of the design. Beams 104.5 and 120.5 mm from the mark for the 225 mm car, 92 and 108 mm for the 200 mm car. Nothing is measured.')

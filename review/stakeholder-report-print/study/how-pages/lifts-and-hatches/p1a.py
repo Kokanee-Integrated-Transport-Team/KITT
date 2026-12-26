@@ -9,7 +9,7 @@ def make():
         s.r(cx - 10, ry + 5, 20, 3, RD if up else GN)
         s.r(cx - 17, ry - 7, 34, 3.5, LG, INK, 1)                                                          # flat car
         for a in (-1, 1): s.r(cx + a*6 - 2, ry - 3.5, 4, 4, INK)
-        for x in (-82.5, -27.5): s.l(cx + x, ry + (12 if x > -30 else -60), cx + x, 206, GR, 2)              # shaft walls
+        for x in (-82.5, -27.5): s.l(cx + x, ry + (12 if x > -30 else -46), cx + x, 206, GR, 2)              # shaft walls
         fl = ry - 12 if up else ry + 75
         s.l(cx - 79, fl, cx - 32, fl, INK, 3); s.c(cx - 55, fl - 18.5, 16.5, AM, AMD, 1.4)
         s.l(cx - 55, fl + 2, cx - 55, 206, GR, 1)
@@ -44,6 +44,6 @@ def make():
         ['Car in place', 'Needed from 110 mm below the rail upward', 'Needed until the can has rolled past the release point', 'closed by software', 'As above']], (92, 278, 280, 122, 188))
     b1 = ul(['<b>One relay does both jobs.</b> K-R1 and K-R2 feed the rails with their working contacts and unlock the lift with their rest contacts. A bar inside links them: rest contacts cannot close while a rail contact is still closed.', '<b>Why two in series:</b> if one welds, the other still cuts, and the lift stays without power until the weld is repaired.'])
     b2 = ul(['<b>Two different proofs of “clear”:</b> one switch must be pressed, the other must not. A lost cam cannot fake both.', '<b>What software may do:</b> the zone controller, a small computer at each lift, can take the track power away through K-H. It cannot give power against the switches of the lift. That the right car stands there is proven by software only.'])
-    return page('How are lift and train kept apart?', 'The rails at the lift and the motor of the lift never have power together. The relays that switch one of them on lock the other.', s,
-        [box(0, 374, 960, T), box(0, 556, 466, b1), box(496, 556, 464, b2)],
+    return page('How are lift and train kept apart?', 'No machine enters the way of the train unless the rails there are dead. The relays that switch the rails also lock the machine.', s,
+        [box(0, 380, 960, T), box(0, 566, 466, b1), box(496, 566, 464, b2)],
         'Contacts drawn as they stand; green: has voltage. Both pictures: loading lift at A, to scale. Arms at B, 2.0 and 2.2 m, track off at B: recommended, see Decisions Required. On paper.', 1)

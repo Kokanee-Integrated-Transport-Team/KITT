@@ -1,3 +1,4 @@
+import math
 """Page kit for the loading lift pages: 960 x 686 px per page (10 x 7.15 in), SVG drawing plus HTML tables. 1 unit = 1 px, smallest text 12."""
 import re
 INK, GR, LG, BG, BL, RD, GN, AM, AMD = '#2f3034', '#6c6d6f', '#d9dade', '#f3f4f7', '#0000dd', '#c8102e', '#1a7f37', '#f6b73c', '#9a6206'
@@ -81,4 +82,16 @@ class M:
         m.bx(-60+t, -32+t, 93, 113, ORA); m.bx(-32+t, 85+t, 93, 113, '#f1cf9f')
         for x, c in ((-52+t, 0), (52-t, 1)): m.bx(x-4, x+4, 18.5, 108.5, STEEL)
         m.bx(64, 88, 93, 103, DK); m.bx(70, 82, 85, 93, DK); m.bx(73.5, 78.5, 79, 85, STEEL); m.bx(76-21.15, 76+21.15, 39, 79, '#5c6068')
-import math
+
+def _cart(m, dz=0, gone=0, holes=0, st=INK, body='#f4f5f7', flat=0):
+    """cart, carriage plate and hanger; cart parked at the top when dz = 0. flat: ledge turned to fall to the room (needed for the pegs)"""
+    h = -137.9; q = lambda x, z: (h+x, 11.218+z+dz); tn = math.tan(math.radians(2)); fl = lambda x: (x-40.1)*tn
+    m.pl([q(-14.7, -23), q(-8.7, -23), q(-8.7, 53.8), q(-14.7, 53.8)], STEEL); m.pl([q(-8.7, -43), q(0, -43), q(0, 51.8), q(-8.7, 51.8)], '#c4c8d0')
+    e = 2.3 if flat else 3.79; s, k = m.s, m.k; P = lambda x, z: f'{m.X(q(x, z)[0]):.1f} {m.Z(q(x, z)[1]):.1f}'
+    s.p(f'M{P(0, 62)}L{P(0, -8)}Q{P(0, -20)} {P(12, -20)}L{P(62, -20)}Q{P(77, -20)} {P(77, -6)}L{P(77, e)}L{P(56, fl(56)+2.5)}L{P(56, fl(56))}L{P(3, fl(3))}L{P(3, 62)}Z', st, 1.4, body)
+    s.p(f'M{P(0, 60)}Q{P(3, 76)} {P(36, 78)}L{P(36, 75.8)}Q{P(7, 74)} {P(3, 60)}Z', st, 1.2, body)
+    m.pl([q(3, 16), q(7, 16), q(7, 40), q(3, 40)], DK)
+def _rail(m, z0, z1, wall=1):
+    if wall: m.bx(-203, -193, z0-4, z1+16, '#e6e3da', 'none')
+    m.bx(-193, -153, z0, z1, '#cfd2d7'); m.bx(-173, -153, z0, z1, '#e4e6e9', 'none'); m.s.l(m.X(-173), m.Z(z1), m.X(-173), m.Z(z0), GR, .9); m.bx(-167, -159, z0, z1, STEEL, GR, .9)
+M.cart, M.rail = _cart, _rail
