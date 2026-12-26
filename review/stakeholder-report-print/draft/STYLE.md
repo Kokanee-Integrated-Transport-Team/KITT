@@ -15,7 +15,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 ## Rules
 1. Audience: engineers and consultants. Precise nouns, short direct sentences, active or passive as reads best, no filler, no salesmanship, no legalese. **Canadian spelling, always (critical to the host):** colour, centre, metre, labour, defence, licence (noun), license (verb), labelled, travelled, cancelled; with -ize (energize, organize), aluminum, program. Neither American nor British.
 2. Full terms at first use in a section, then the short form. Keep these: hut (turnout controller enclosure), KITT LINK, R.O.N.A.L.D. (with dots; at its first mention in the report: Railway Operations Network for Automated Lager Delivery), block, turnout, frog, consist.
-3. Preferred terms: approximately; constructed, installed; proposed, planned; preliminary; subject to field verification; to be confirmed (TBC); emergency stop (e-stop); de-energized, energized; interlock; occupancy detector (BD20); RFID reader and RFID tag; infrared (IR) beam; power supply; conductor or cable; overcurrent protection; GFCI-protected receptacle; control enclosure (not cupboard); operator (not "a person"); recipient (who takes the beer); recommended (not "our advice"); assumption or allowance (not "guess"); hazard, cause, mitigation, justification.
+3. Preferred terms: **beer delivery time** for the beer, **lead time** for ordered parts (never "delivery time" alone: readers take it for lead time); beer trains with capacity for carrying multiple beers (not "longer beer trains"); approximately; constructed, installed; proposed, planned; preliminary; subject to field verification; to be confirmed (TBC); emergency stop (e-stop); de-energized, energized; interlock; occupancy detector (BD20); RFID reader and RFID tag; infrared (IR) beam; power supply; conductor or cable; overcurrent protection; GFCI-protected receptacle; control enclosure (not cupboard); operator (not "a person"); recipient (who takes the beer); recommended (not "our advice"); assumption or allowance (not "guess"); hazard, cause, mitigation, justification.
 4. **Never "we", "our", "ours" or "us"** (host): write "Recommended:" or name who. No "I". Never "you". Search every page for these words before a build.
 5. Headings in Title Case. Tables: sentence case, fragments without full stops.
 6. Honest status stays: what is not feasible as drawn, not designed, not tested or not decided is said plainly, in neutral words. Never soften a hazard. Never present a planned measure as existing.
@@ -30,8 +30,7 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 
 13. **Nominal millimetres** (host: "round SI units mm how you would for duct or pipe sizes"): 25 mm (1 in), 50 mm (2 in), 75 mm (3 in), 100 mm (4 in), 150 mm (6 in), 200 mm (8 in), 250 mm (10 in), 300 mm (12 in) and so on; lengths under 1 m in mm. The exact value only where a millimetre decides the fit (61 mm track spacing, switch travel, printed parts, clearances) or for a product's own size.
 
-14. **Readable before short** (host: "these need a lot of cleaning up for the report. busy and not intuitive. its okay to use more pages if we need. it's pointless to meet a page count goal if the content is not decipherable"): no page count goal. One question per page, its answer in one sentence below the title, one picture or one table. When a page is busy, split it.
-
+14. **HOW it works, in full technical detail and in good order** (host: "this is for TECHNICAL people who want DETAILS. how. how. how. HOW IT WORKS but actually how not just what it does"; before that: "busy and not intuitive"). Each page explains the mechanism: which part acts on which, what drives, senses and holds it, in which order, with part types, dimensions, forces, voltages, times, the calculation behind them, and what happens when a step fails. One subject per page; a large technical drawing with names and values at the parts; one clean table (sequence or key data); notes for the reasoning; text 12 to 14 px, filled like a good engineering data sheet. No page with only one sentence and a picture, no icons as decoration. As many pages as the subject needs. **Pages come in pairs** (host: "a page like A and then a following page B with more detail. so it gives a good overview like those but if someone wants more granularity they can read the next page too"): page A, an overview like `how-examples/loading-lift/page-3.png` and `emergency-stop/page-1.png`; page B right after it with the full circuit, calculation, timing, parts and failure analysis. A is complete without B; B never repeats A.
 15. **Never guess** (host). Every number names its source: measured, quoted, read, calculated from named inputs, simulated, or an assumption given by the host. Without a source it says "not known yet" and who settles it. No total contains a guessed part; show the total of the known parts and list what is missing.
 
 16. **One question, one place.** Pages drawn as pictures have a question as title; the section titles below are for the contents page and for the text pages. Every open question for the owners stands in 78-open-questions and nowhere else; other pages say "see Decisions Required".
@@ -76,8 +75,9 @@ Source: the host's markups on pages 2 and 3 of draft 1 (2026-12-25). The first p
 | 74-labels | Identification and Labelling |
 | 76-prefab | Prefabrication and Installation |
 | 78-open-questions | Decisions Required |
-| 80-cost | Cost Estimate |
+| 80-cost | Cost Status |
 | 81-layout-study | Layout Study: Which Track to Build |
-| 82-buying | Procurement; second page: Items on Hold |
+| 82-buying | Procurement; then Proposed Purchases for Boxing Day; Items on Hold |
 | 86-next-steps | The Road to First Beer |
 | 90-glossary | Terms and Abbreviations |
+| 91-parts-list | Parts List by Phase |

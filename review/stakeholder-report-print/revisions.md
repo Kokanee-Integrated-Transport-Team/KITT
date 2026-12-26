@@ -47,6 +47,7 @@ Started 07:13 UTC 2026-12-25 (00:13 Vancouver 2026-12-25, UTC-7). Base: first fu
 | R41 | Host: never use "we"; take "we" and "our" out of the report (D-817). Searched on 2026-12-25: none in any page; STYLE rule 4 changed. Search again before each build. | | | |
 | R42 | Host about the simplified pages: "this is not good. there's no detail. I said don't make it busy not make the pages meaningless. this is for TECHNICAL people who want DETAILS. how. how. how. HOW IT WORKS but actually how not just what it does". Every subject is written again with the mechanism, values and calculations (STYLE rule 14); three examples first. | | | |
 | R43 | Host: "put all the options in the report": all track options at hatch 2, 200 to 450 mm (D-819). | | | |
+| R44 | Host on the first detailed pages: "a page like A and then a following page B with more detail. so it gives a good overview like those but if someone wants more granularity they can read the next page too". All chapters as pairs of pages A and B. | | | |
 
 ## R1: how the units are written
 

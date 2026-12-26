@@ -40,8 +40,10 @@ Written by Ron XXIII, 2026-12-25. Everything you need is on this branch (`coordi
 
 ## 3. The model to follow
 
-- The layout study pages (`draft/chapters/81-layout-study.html`, picture `study/layout-study/pages/overview.png`) are how every page should look.
-- Test for each page: somebody who has never seen the project understands it in 10 seconds. Give the picture alone to a helper that knows nothing and ask what it says. This found more faults than any review.
+- **Pages in pairs, HOW it works** (host, 25 December, after rejecting pages that were too busy and then pages that were too thin). Page A: overview with a real technical drawing, values at the parts, one table. Page B right after it: full circuit, calculation, timing, parts, failure analysis.
+- The two pages the host approved as page A: `study/how-examples/loading-lift/page-3.png` and `study/how-examples/emergency-stop/page-1.png`, with their draw scripts beside them.
+- New pages are written in `study/how-pages/<subject>/`. `STATE.md` says which chapters are done; the others still have the thin pages of 25 December (rich facts in `draft/before-redraw`).
+- Test for each page: read it as the engineer who must sign it, and answer every "but how?".
 
 ## 4. Facts that are easy to get wrong
 
