@@ -1,0 +1,157 @@
+{
+ "job": "map-stress-4",
+ "title": "Stress test of the map logic: random buttons in all phases",
+ "version": "2821fddc-97e9",
+ "updated": "2026-12-26 13:53 UTC",
+ "state": "running or waiting",
+ "runs": 444,
+ "simulated_hours": 1566.7,
+ "processor_hours": 1.76,
+ "classes": {
+  "long-train-never-moves": 29,
+  "beer-never-comes": 3,
+  "unsafe": 1
+ },
+ "orders": 12935,
+ "phases": {
+  "phase 1": 137,
+  "phase 2": 111,
+  "phase 3": 196
+ },
+ "faults": [
+  [
+   5910030,
+   "long-train-never-moves"
+  ],
+  [
+   5910059,
+   "long-train-never-moves"
+  ],
+  [
+   5910052,
+   "long-train-never-moves"
+  ],
+  [
+   5910065,
+   "long-train-never-moves"
+  ],
+  [
+   5910073,
+   "long-train-never-moves"
+  ],
+  [
+   5910088,
+   "long-train-never-moves"
+  ],
+  [
+   5910093,
+   "long-train-never-moves"
+  ],
+  [
+   5910118,
+   "long-train-never-moves"
+  ],
+  [
+   5910135,
+   "beer-never-comes"
+  ],
+  [
+   5910137,
+   "long-train-never-moves"
+  ],
+  [
+   5910154,
+   "long-train-never-moves"
+  ],
+  [
+   5910165,
+   "long-train-never-moves"
+  ],
+  [
+   5910160,
+   "long-train-never-moves"
+  ],
+  [
+   5910213,
+   "unsafe"
+  ],
+  [
+   5910169,
+   "long-train-never-moves"
+  ],
+  [
+   5910216,
+   "long-train-never-moves"
+  ],
+  [
+   5910245,
+   "beer-never-comes"
+  ],
+  [
+   5910228,
+   "long-train-never-moves"
+  ],
+  [
+   5910243,
+   "long-train-never-moves"
+  ],
+  [
+   5910227,
+   "long-train-never-moves"
+  ],
+  [
+   5910260,
+   "long-train-never-moves"
+  ],
+  [
+   5910261,
+   "long-train-never-moves"
+  ],
+  [
+   5910284,
+   "long-train-never-moves"
+  ],
+  [
+   5910308,
+   "long-train-never-moves"
+  ],
+  [
+   5910319,
+   "long-train-never-moves"
+  ],
+  [
+   5910355,
+   "long-train-never-moves"
+  ],
+  [
+   5910376,
+   "long-train-never-moves"
+  ],
+  [
+   5910212,
+   "beer-never-comes"
+  ],
+  [
+   5910396,
+   "long-train-never-moves"
+  ],
+  [
+   5910391,
+   "long-train-never-moves"
+  ],
+  [
+   5910416,
+   "long-train-never-moves"
+  ],
+  [
+   5910424,
+   "long-train-never-moves"
+  ],
+  [
+   5910429,
+   "long-train-never-moves"
+  ]
+ ],
+ "first_seed": 5910000,
+ "next_seed": 5910452
+}
