@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 s = S(960, 380)
 k = 4.0; cx = 250; rail = 352            # 4 px per mm, end view
 X = lambda mm: cx + mm * k; Y = lambda mm: rail - mm * k
-s.l(X(-60), rail, X(60), rail, INK, 2); s.l(cx, Y(-4), cx, Y(82), GR, 1, '6 4'); s.t(cx, rail + 20, 'track centre', 12, GR, 400, 'middle')
+s.l(X(-60), rail, X(60), rail, INK, 2); s.l(cx, Y(0), cx, Y(79), GR, 1, '6 4'); s.t(cx, rail + 22, 'track centre', 12, GR, 400, 'middle')
 s.r(X(-22.5), Y(80), 45 * k, 80 * k, '#fff', RD, 1.5, 0, '6 4'); s.t(cx, Y(80) - 8, 'train outline 45 x 80 mm', 12.5, RD, 600, 'middle')
 for side, tip, nm in ((-1, 31.1, 'wall plate'), (1, 34.4, 'room plate')):
     xe = X(side * tip); xo = X(side * (tip + 9))

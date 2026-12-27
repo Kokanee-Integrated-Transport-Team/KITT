@@ -24,7 +24,7 @@ rows = ['Spent',
         ('wall lift, priced lines', '$163.45 to $206.94', 'lift designer, 24 December; the higher with a ready-made screw', 'small parts, motor lead, shipping'),
         ('unloader bench test, mechanical', '$48.80', 'lift designer, 21 December', 'loose screws, button, plywood, track')]
 left = [('No price with a source yet:', 'fridge, dispenser and its relay box; order station; turnouts and track for any layout option; 24 V supplies; brakes; safety relays; emergency stop buttons; lift cable.'),
-        ('Due 26 December 18:00:', 'prices from the lift designer for lifts, unloader, fridge and order station. Not in at 21:45 UTC on 26 December.')]
+        ('Due 26 December 18:00 Vancouver (01:00 UTC, 27 December):', 'prices from the lift designer for lifts, unloader, fridge and order station. Not in at 22:00 UTC on 27 December. Hatch revision 10 of 27 December added no price.')]
 right = [('No total is printed.', 'In the cost book on record, 82 % of what is still to spend rests on prices nobody has read or been quoted.'),
          ('Approved is not acquired.', 'The amounts in the second group are recorded at approval; nothing in it is bought.')]
 body = table(heads, rows, (290, 190, 300, None)) + '<div class="row bb" style="margin-top:9px;gap:28px">' + \

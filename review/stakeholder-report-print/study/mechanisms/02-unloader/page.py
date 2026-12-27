@@ -25,9 +25,9 @@ s.ar(X0+4,R-30,X0+36,R-30,BL,1.8); s.ar(X0+156,R-30,X0+124,R-30,BL,1.8)
 s.t(X0-2,R-36,'29.5 mm',12,BL,400,'middle'); s.t(X0+162,R-36,'29.5 mm',12,BL,400,'middle')
 s.r(X0-22,R-27,8,16,'#fff',INK,1.3); s.r(X0+174,R-24,8,16,'#fff',INK,1.3); s.t(X0-27,R-15,'L',12.5,INK,600,'end'); s.t(X0+186,R-12,'R',12.5,INK,600)
 s.p(f'M{X0-54} {R-46}V{R+3}H{X0-36}',INK,2.2); s.t(X0-54,R-54,'wall lift',12,INK,400,'middle')
-s.note(560,160,['One motor, both plates; a spring pulls both back.','Switches L and R are held closed only by a plate that','stands fully open. 2 mm of travel at most opens them.'])
+s.note(560,160,['One motor, both plates; a spring pulls both back.','Switches L and R are held closed only by a plate that','stands fully open. Designed to open within 2 mm; not settled.'])
 heads=['','Train passes','Train stopped, rails off','Plates close and lift','Can rolls to the wall lift','Spring opens plates','RELEASE']
-rows=[('K-C1, K-C2','in','in','out after 2 mm at most','out','out until both open','in'),
+rows=[('K-C1, K-C2','in','in','out after 2 mm (design)','out','out until both open','in'),
 ('K-R1, K-R2; rails','in; live','out; dead','out; cannot pull in','out; dead','out; dead','tested singly, in; live'),
 ('K-E1, K-E2','in','in','in','out: lift is not empty','out','out until the lift is back'),
 ('K-P fed by','way 1','ways 1 and 2','way 2','way 3, once REL closes','none; then way 1','way 1'),

@@ -22,7 +22,7 @@ rows = [('1', 'passing track at A', '1, drawn', '2.1 m (7 ft), 2 turnouts', 'lef
         ('2', 'siding at C', '2, drawn', '2.9 m (10 ft), 2 turnouts', 'left out: Phase 2 +1 s (&plusmn;2 s); Phase 3 median 3.7 to 3.9 min', 'confirmation runs 30 s; night shift'),
         ('3', 'north office siding', '3, drawn', '8.2 m (27 ft), 2 turnouts', 'left out: median 3.7 to 5.3 min, slow tenth 11.0 to 13.8 min; not reliable, to be run again', 'night shift'),
         ('4', 'south office siding', '3, drawn', '7.9 m (26 ft), 2 turnouts', 'left out: median 3.7 to 4.5 min; 4 of 12,681 beers not delivered; not reliable, to be run again', 'night shift'),
-        ('3+4', 'both office sidings', '3, drawn', '', 'left out: 6 of 12 direction mixes cannot run at all', 'layout study'),
+        ('3+4', 'both office sidings', '3, drawn', 'as 3 and 4', 'left out: 6 of 12 direction mixes cannot run at all', 'layout study'),
         ('5', 'short leg beside the wellness room', '2, new', '1.7 m (6 ft), 2 turnouts', 'added: median 3.6 min, no clear difference; long trains stop lapping the wellness room', 'night shift; layout study'),
         ('6', 'short leg at the arrival', '3, new', '1.6 m (5 ft), 2 turnouts', 'added: worst 10.2 to 8.5 min; 0 to 1 laps of the wellness room per hour', 'layout study, 45 s stops'),
         ('7', 'kitchen south siding', '2, new', '9.3 m (31 ft), 2 turnouts', 'added, with C left out: Phase 2 worst 9.0 to 7.8 min, mean the same', 'layout study, 45 s stops'),

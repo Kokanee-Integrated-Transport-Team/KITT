@@ -8,6 +8,8 @@
 - **Still open:** the planner leaves orders undelivered in 41 of 306 stress runs (the old one too), cause not known. Phase 3 of the map as drawn: once, both long trains stood for 90 min while no beer was ordered. The Phase 2 to Phase 1 change sometimes leaves FREIGHT-01 off the track. **Study results for layouts without siding NS or SS are not reliable** (a fault in the study code): say so in the report or run them again.
 - Details: `study/fix-unsafe/notes.md`.
 
+**FINAL SENT, 22:00 UTC 27 December (15:00 Vancouver, UTC-7), three hours after the 19:00 UTC deadline:** `short/KITT-stakeholder-report-2026-12-27.pdf`, 23 pages, built by `short/build_short.py`. Every page read by four readers with a Fable checker; 14 confirmed faults fixed. Updated for Ron XXIII's repairs (unsafe cases repaired in simulation; night shift results for layouts without an office siding marked not reliable) and hatch revision 10 (belt drive both ways, no spring, proposed by Riley). No new prices from Riley or Joe by 22:00 UTC 27 December. Decisions D-822 (values settled) and D-823 (note to Riley on the unloader free space waits until after the report; draft in Ron XXIV's session). Next decision: D-824.
+
 **Ron XXIV (matthew-wahl-FLOW's computer) has the lead from 26 December 14:40 Vancouver.** The host's brief: a SHORT report, landscape, the twelve mechanism pages in place of the thin ones, layout options by price and beer delivery time, all hatch 2 options, decisions, prices with a source. Built by `short/build_short.py` from `short/pages/*/page.py` and `study/mechanisms/*/page.html`. The 219-page draft in `draft/` is a source of facts only.
 
 This file wins over HANDOVER.md where they differ. Newest details: the end of `study/diary.md`.

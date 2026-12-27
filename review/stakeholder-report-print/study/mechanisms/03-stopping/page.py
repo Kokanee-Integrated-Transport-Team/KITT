@@ -9,7 +9,7 @@ def loco(x,dash=''):
 def car(x,dash=''):
     s.r(X(x)+2,Y-11,221*K,5,'none' if dash else LG,GR if dash else INK,1.1,0,dash)
     if not dash: [s.c(X(x+d),Y-4.5,3.6,INK,INK) for d in (25,45,180,200)]
-loco(-450-241,'4 3'); car(-450-241-225,'4 3'); car(-112.5); s.r(X(-33),Y-44,66*K,33,AM,AMD,1.2); s.t(X(0),Y-24,'can',12.5,INK,600,'middle',0); loco(112.5)
+loco(-450-241,'4 3'); car(-450-241-225,'4 3'); car(-112.5); s.r(X(-33),Y-44,66*K,33,AM,AMD,1.2); s.t(X(-33)-5,Y-24,'can',12.5,INK,600,'end',0); loco(112.5)
 for m in (-450,450): s.l(X(m),Y-34,X(m),Y+12,BL,1.6); s.t(X(m),Y+25,'arm beam',12.5,BL,600,'middle')
 for n,m,dx in (('b1',-120.5,-8),('b2',-104.5,7),('b3',104.5,-7),('b4',120.5,8)): s.l(X(m),Y-34,X(m),Y+12,BL,1.6); s.t(X(m)+dx,Y+25,n,12.5,BL,600,'middle')
 s.l(X(0),Y-66,X(0),Y+30,INK,1.1,'7 3 2 3'); s.t(X(0),Y-70,'mark',12.5,INK,600,'middle')
@@ -44,5 +44,5 @@ right=[('Zone controller frozen:','its own timer drops K-H in less than 0.2 s, r
 ('From side 2:','mirror image; b4 or b2 stops the car.'),
 ('Not covered:','b2 fails dark in the same arrival in which the car overruns: up to 30 mm past reads as in place. A post knocked by a few mm is found only by a monthly gauge.'),
 ('Not proven:','that a beam sees the narrow coupler heads.')]
-h=ladder_page('Stopping at the Mark: How Beams Place the Beer Car',s,heads,rows,(104,128,110,152,146,166,None),left,right,'0 = light, 1 = dark. The beams turn the track off only from “stop expected”; for a passing train the mode is set to “pass”. * Assumption: a locomotive without power is held by its gears; run-on 50 mm from 103 mm/s. Locomotives with stored power are barred. Allowed error ±8 mm comes from an older unloader; what the present machines accept is not known yet. 40,000 simulated stops at 15 mm/s: 99 % between 6 mm short and 4 mm past. Car 225 mm, locomotive 241 mm: estimates. Nothing measured.',gap=6)
+h=ladder_page('Stopping at the Mark: How Beams Place the Beer Car',s,heads,rows,(104,128,110,152,146,166,None),left,right,'0 = light, 1 = dark. The beams turn the track off only from “stop expected”; for a passing train the mode is set to “pass”. * Assumption: a locomotive without power is held by its gears; run-on 50 mm from 103 mm/s. Locomotives with stored power: barred until their run-on is tested (recommended, open; see Decisions Required). Allowed error ±8 mm comes from an older unloader; what the present machines accept is not known yet. 40,000 simulated stops at 15 mm/s: 99 % between 6 mm short and 4 mm past. Car 225 mm, locomotive 241 mm: estimates. Nothing measured.',gap=6)
 finish(__file__,h)
