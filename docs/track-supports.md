@@ -274,8 +274,12 @@ lifted (D-451).
    - pipes, wires and ducts inside the wall at the opening and where the panel slides;
    - clear height above the rail line (2300 above the floor) to the beam or duct enclosure;
    - where the track crosses: distance of each track centre from the nearest side wall or beam, on both faces, and
-     the wall thickness. At hatch 2 that is two tracks.
-10. The cars: width, height and length with a can on its side, and how far the longest car swings out (D-644).
+     the wall thickness. At hatch 2 that is two tracks;
+   - **hatch 1, free space inside the wall above the opening**, up to the beam or whatever is there first: height,
+     stud depth, and any pipes and wires. The door type that goes up and over into the wall needs it (PR #290).
+10. The trains, at their widest and highest points, height from the top of the rail:
+    - the cars: width, height and length with a can on its side, and how far the longest car swings out (D-644);
+    - **the tallest locomotive**: which one it is, its height and its width. The hatch doors need it (PR #290).
 11. Kitchen loop (Phase 2): cupboards, lockers and units, and the 25 mm left between H5, H6 and the kitchen wall.
 
 ## 9. What this changes for others
