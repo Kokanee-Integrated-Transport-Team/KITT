@@ -1,0 +1,178 @@
+<!doctype html><html><head><meta charset="utf-8"><title>BOS-1 ESP Wiring</title>
+<style>
+@page { size: Letter landscape; margin: 0.4in 0.45in; }
+body { font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 9.5pt; margin: 0; }
+h1 { font-size: 15pt; margin: 0 0 2px; }
+.sub { color: #555; font-size: 9pt; margin-bottom: 2px; }
+svg { width: 100%; height: auto; max-height: 5.5in; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+table { border-collapse: collapse; width: 100%; font-size: 8.5pt; }
+th, td { border: 1px solid #aaa; padding: 1px 5px; text-align: left; }
+th { background: #e8edf6; }
+ul { margin: 0; padding-left: 16px; font-size: 8.8pt; } li { margin: 1px 0; }
+</style></head><body>
+<h1>BOS-1 Order Station: ESP32-S3-Zero Wiring</h1>
+<div class="sub">Pin-to-pin view of the same circuit as the BOS-1 wiring sheet and solder-side sheet. Firmware: order_station\firmware\main.py.</div>
+<svg viewBox="0 0 1000 640" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif">
+<polyline points="120,560 40,560 40,100 390,100 390,160 430,160" fill="none" stroke="#d0453a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="390,100 960,100 960,540 930,540" fill="none" stroke="#d0453a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="40,300 90,300" fill="none" stroke="#d0453a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="40" cy="300" r="4" fill="#d0453a"/><circle cx="390" cy="100" r="4" fill="#d0453a"/>
+<rect x="381" y="110" width="18" height="28" fill="#fff" stroke="none"/>
+<polygon points="382,115 398,115 390,131" fill="#222"/><line x1="382" y1="132" x2="398" y2="132" stroke="#222" stroke-width="2.5"/>
+<text x="376" y="128" font-size="10" text-anchor="end" fill="#111" font-weight="bold">D2 1N5819</text>
+<rect x="951" y="306" width="18" height="28" fill="#fff" stroke="none"/>
+<polygon points="952,311 968,311 960,327" fill="#222"/><line x1="952" y1="328" x2="968" y2="328" stroke="#222" stroke-width="2.5"/>
+<text x="946" y="324" font-size="10" text-anchor="end" fill="#111" font-weight="bold"></text>
+<text x="960" y="300" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">D1 1N4001</text>
+<text x="225" y="92" font-size="10.5" text-anchor="middle" fill="#d0453a" font-weight="bold">+5 V from the outlet supply</text>
+<rect x="90" y="140" width="130" height="250" rx="6" fill="#f3f5f9" stroke="#333" stroke-width="1.5"/>
+<text x="155.0" y="132" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">PN532 RFID reader</text>
+<text x="155.0" y="405" font-size="9.5" text-anchor="middle" fill="#555" font-style="italic">mode switches set to SPI</text>
+<circle cx="220" cy="190" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="212" y="194" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GND</text>
+<polyline points="220,190 430,190" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="220" cy="250" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="212" y="254" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">SCK</text>
+<polyline points="220,250 430,250" fill="none" stroke="#7b5cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="220" cy="280" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="212" y="284" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">MISO</text>
+<polyline points="220,280 430,280" fill="none" stroke="#7b5cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="220" cy="340" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="212" y="344" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">MOSI</text>
+<polyline points="220,340 430,340" fill="none" stroke="#7b5cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="220" cy="370" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="212" y="374" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">SS (NSS)</text>
+<polyline points="220,370 430,370" fill="none" stroke="#7b5cc9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90" cy="300" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="98" y="304" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">VCC</text>
+<circle cx="300" cy="190" r="4" fill="#4a4a4a"/>
+<line x1="300" y1="190" x2="300" y2="200" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="288" y1="200" x2="312" y2="200" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="292" y1="204" x2="308" y2="204" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="296" y1="208" x2="304" y2="208" stroke="#4a4a4a" stroke-width="2"/>
+<rect x="410" y="132" width="200" height="296" rx="8" fill="#dfe8f7" stroke="#2f5fb3" stroke-width="2"/>
+<rect x="482.0" y="120" width="56" height="18" rx="4" fill="#c8ccd2" stroke="#666"/>
+<text x="510.0" y="133" font-size="9" text-anchor="middle" fill="#111">USB-C</text>
+<text x="510.0" y="274" font-size="13" text-anchor="middle" fill="#2f5fb3" font-weight="bold">ESP32-S3-Zero</text>
+<text x="510.0" y="290" font-size="9.5" text-anchor="middle" fill="#2f5fb3">top view, chip side up</text>
+<text x="426" y="444" font-size="9.5" text-anchor="start" fill="#333">J1 (left header)</text>
+<text x="594" y="444" font-size="9.5" text-anchor="end" fill="#333">J2 (right header)</text>
+<circle cx="430" cy="160" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="164" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">5V</text>
+<circle cx="430" cy="190" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="194" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GND</text>
+<circle cx="430" cy="220" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="224" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">3V3</text>
+<text x="424" y="224" font-size="9" text-anchor="end" fill="#999" font-style="italic">n/c</text>
+<circle cx="430" cy="250" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="254" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GP1</text>
+<circle cx="430" cy="280" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="284" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GP2</text>
+<circle cx="430" cy="310" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="314" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GP3</text>
+<text x="424" y="314" font-size="9" text-anchor="end" fill="#999" font-style="italic">n/c</text>
+<circle cx="430" cy="340" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="344" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GP4</text>
+<circle cx="430" cy="370" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="374" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GP5</text>
+<circle cx="430" cy="400" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="438" y="404" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GP6</text>
+<circle cx="590" cy="160" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="164" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">TX</text>
+<text x="596" y="164" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="190" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="194" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">RX</text>
+<text x="596" y="194" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="220" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="224" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP13</text>
+<text x="596" y="224" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="250" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="254" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP12</text>
+<text x="596" y="254" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="280" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="284" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP11</text>
+<text x="596" y="284" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="310" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="314" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP10</text>
+<text x="596" y="314" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="340" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="344" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP9</text>
+<text x="596" y="344" font-size="9" text-anchor="start" fill="#999" font-style="italic">n/c</text>
+<circle cx="590" cy="370" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="374" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP8</text>
+<circle cx="590" cy="400" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="582" y="404" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GP7</text>
+<polyline points="430,400 412,400 412,500 820,500" fill="none" stroke="#d89a00" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="672" y="494" width="36" height="12" fill="#f1dcb8" stroke="#222" stroke-width="1.3"/>
+<text x="690" y="489" font-size="10" text-anchor="middle" fill="#111" font-weight="bold">R1 220 Ω</text>
+<text x="530" y="492" font-size="10" text-anchor="middle" fill="#d89a00" font-weight="bold">LED data</text>
+<rect x="820" y="300" width="110" height="140" rx="6" fill="#f3f5f9" stroke="#333" stroke-width="1.5"/>
+<text x="875.0" y="292" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">Pi USB-serial adapter</text>
+<circle cx="820" cy="370" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="828" y="374" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">TXD</text>
+<circle cx="820" cy="400" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="828" y="404" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">RXD</text>
+<circle cx="820" cy="420" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="828" y="424" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GND</text>
+<polyline points="590,370 820,370" fill="none" stroke="#1b9a6a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="590,400 820,400" fill="none" stroke="#1b9a6a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="705" y="364" font-size="10" text-anchor="middle" fill="#1b9a6a" font-weight="bold">GP8 = RX  ←  TXD</text>
+<text x="705" y="415" font-size="10" text-anchor="middle" fill="#1b9a6a" font-weight="bold">GP7 = TX  →  RXD</text>
+<polyline points="820,420 790,420" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="790" y1="420" x2="790" y2="430" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="778" y1="430" x2="802" y2="430" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="782" y1="434" x2="798" y2="434" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="786" y1="438" x2="794" y2="438" stroke="#4a4a4a" stroke-width="2"/>
+<rect x="820" y="470" width="110" height="110" rx="6" fill="#f3f5f9" stroke="#333" stroke-width="1.5"/>
+<text x="875.0" y="462" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">WS2812 LED ring</text>
+<text x="875.0" y="595" font-size="9.5" text-anchor="middle" fill="#555" font-style="italic">not fitted yet: leads left free</text>
+<circle cx="820" cy="500" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="828" y="504" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">DIN</text>
+<circle cx="930" cy="540" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="922" y="544" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">5V</text>
+<circle cx="820" cy="560" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="828" y="564" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">GND</text>
+<polyline points="820,560 790,560" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="790" y1="560" x2="790" y2="570" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="778" y1="570" x2="802" y2="570" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="782" y1="574" x2="798" y2="574" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="786" y1="578" x2="794" y2="578" stroke="#4a4a4a" stroke-width="2"/>
+<rect x="120" y="530" width="120" height="65" rx="6" fill="#f3f5f9" stroke="#333" stroke-width="1.5"/>
+<text x="180.0" y="522" font-size="12" text-anchor="middle" fill="#111" font-weight="bold">5 V outlet supply</text>
+<text x="180.0" y="610" font-size="9.5" text-anchor="middle" fill="#555" font-style="italic">1 A or more</text>
+<circle cx="120" cy="560" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="128" y="564" font-size="10.5" text-anchor="start" fill="#1f3d7a" font-weight="bold">+5 V</text>
+<circle cx="240" cy="575" r="3.5" fill="#c9a43a" stroke="#6b5414"/>
+<text x="232" y="579" font-size="10.5" text-anchor="end" fill="#1f3d7a" font-weight="bold">GND</text>
+<polyline points="240,575 270,575" fill="none" stroke="#4a4a4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="270" y1="575" x2="270" y2="585" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="258" y1="585" x2="282" y2="585" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="262" y1="589" x2="278" y2="589" stroke="#4a4a4a" stroke-width="2"/>
+<line x1="266" y1="593" x2="274" y2="593" stroke="#4a4a4a" stroke-width="2"/>
+<text x="500" y="625" font-size="10" text-anchor="middle" fill="#444" font-style="italic">All ground symbols are one net: on the board they are joined by the underside ground runs.</text>
+</svg>
+<div class="two">
+<table>
+<tr><th>Zero pin</th><th>Connects to</th><th>Through</th></tr>
+<tr><td>5V</td><td>Outlet supply +5 V</td><td>D2 1N5819 (band toward the Zero)</td></tr>
+<tr><td>GND</td><td>Common ground</td><td></td></tr>
+<tr><td>GP1</td><td>PN532 SCK</td><td></td></tr>
+<tr><td>GP2</td><td>PN532 MISO</td><td></td></tr>
+<tr><td>GP4</td><td>PN532 MOSI</td><td></td></tr>
+<tr><td>GP5</td><td>PN532 SS (NSS)</td><td></td></tr>
+<tr><td>GP6</td><td>LED ring DIN</td><td>R1 220 &Omega;</td></tr>
+<tr><td>GP8 (RX)</td><td>Pi adapter TXD</td><td></td></tr>
+<tr><td>GP7 (TX)</td><td>Pi adapter RXD</td><td></td></tr>
+<tr><td>3V3, GP3, GP9 to GP13, TX, RX</td><td>Not connected</td><td></td></tr>
+</table>
+<ul>
+<li>The supply +5 V feeds the PN532 VCC directly, the LED ring through D1 (band toward the ring) and the Zero through D2. The Zero powers nothing.</li>
+<li>Pi adapter: 3.3 V logic; leave its 5 V and 3.3 V pins unconnected.</li>
+<li>LED ring not fitted yet: tape or heat-shrink the three free LED lead ends (DIN, 5V, GND) so they cannot touch each other. The firmware runs without the ring; it only loses the status light.</li>
+<li>PN532: 6 wires (SPI). The 4-wire cable supplied with it is for I2C. IRQ and RSTO not connected. Wire by the printed pin labels.</li>
+<li>Serial lines cross: Zero RX to adapter TXD, Zero TX to adapter RXD. 9600 baud.</li>
+<li>Nothing connects to the Zero 3V3 pin.</li>
+</ul>
+</div>
+</body></html>
