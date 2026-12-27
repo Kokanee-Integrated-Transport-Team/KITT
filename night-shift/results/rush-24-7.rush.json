@@ -1,0 +1,496 @@
+{
+ "job": "rush-24-7",
+ "title": "24 beers at once: trains with 1 to 6 beer cars",
+ "version": "rush",
+ "updated": "2026-12-27 22:46 UTC",
+ "state": "running or waiting",
+ "runs": 1173,
+ "simulated_hours": 1035.0,
+ "processor_hours": 7.63,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "24": {
+   "kind": "burst",
+   "n": 24,
+   "mixed": 1
+  }
+ },
+ "table": [
+  {
+   "setup": "2 trains, 1 car, lifts as designed",
+   "runs": 50,
+   "beers": 1200,
+   "middle_min": 41.62,
+   "slow_tenth_min": 74.4,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 24.61,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 108.7,
+    "low": 101.8,
+    "high": 115.9
+   }
+  },
+  {
+   "setup": "2 trains, 1 car, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 40.93,
+   "slow_tenth_min": 74.05,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 24.37,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 107.0,
+    "low": 99.7,
+    "high": 114.6
+   }
+  },
+  {
+   "setup": "2 trains, 2 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 31.87,
+   "slow_tenth_min": 55.7,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 22.25,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 57.9,
+    "low": 52.3,
+    "high": 63.8
+   }
+  },
+  {
+   "setup": "2 trains, 2 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 27.77,
+   "slow_tenth_min": 49.88,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 22.48,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 39.7,
+    "low": 34.4,
+    "high": 45.1
+   }
+  },
+  {
+   "setup": "2 trains, 3 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 29.68,
+   "slow_tenth_min": 52.55,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 16.66,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 45.8,
+    "low": 39.9,
+    "high": 52.0
+   }
+  },
+  {
+   "setup": "2 trains, 3 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 24.67,
+   "slow_tenth_min": 43.32,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 19.1,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 18.7,
+    "low": 14.3,
+    "high": 23.2
+   }
+  },
+  {
+   "setup": "2 trains, 4 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 29.57,
+   "slow_tenth_min": 51.73,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 17.47,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 42.8,
+    "low": 37.3,
+    "high": 48.5
+   }
+  },
+  {
+   "setup": "2 trains, 4 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 22.75,
+   "slow_tenth_min": 41.4,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 18.68,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 12.0,
+    "low": 7.8,
+    "high": 16.3
+   }
+  },
+  {
+   "setup": "2 trains, 5 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 29.57,
+   "slow_tenth_min": 50.0,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 15.78,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 42.3,
+    "low": 36.1,
+    "high": 48.9
+   }
+  },
+  {
+   "setup": "2 trains, 5 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 23.63,
+   "slow_tenth_min": 40.07,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 17.27,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 11.3,
+    "low": 7.3,
+    "high": 15.5
+   }
+  },
+  {
+   "setup": "2 trains, 6 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 30.63,
+   "slow_tenth_min": 52.12,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 13.68,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 39.8,
+    "low": 33.2,
+    "high": 46.7
+   }
+  },
+  {
+   "setup": "2 trains, 6 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 23.58,
+   "slow_tenth_min": 39.23,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 13.91,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 3.0,
+    "low": -1.6,
+    "high": 7.8
+   }
+  },
+  {
+   "setup": "3 trains, 1 car, lifts as designed",
+   "runs": 48,
+   "beers": 1146,
+   "middle_min": 32.58,
+   "slow_tenth_min": 59.35,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 18.71,
+   "not_delivered": 6,
+   "unsafe": 0,
+   "locked": 1,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 48,
+    "mid": 66.9,
+    "low": 59.9,
+    "high": 74.3
+   }
+  },
+  {
+   "setup": "3 trains, 1 car, unloading takes all cans at once",
+   "runs": 48,
+   "beers": 1146,
+   "middle_min": 31.65,
+   "slow_tenth_min": 58.68,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 17.84,
+   "not_delivered": 6,
+   "unsafe": 0,
+   "locked": 1,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 48,
+    "mid": 65.0,
+    "low": 58.3,
+    "high": 72.0
+   }
+  },
+  {
+   "setup": "3 trains, 2 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 27.33,
+   "slow_tenth_min": 47.97,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 17.38,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 35.0,
+    "low": 29.2,
+    "high": 41.2
+   }
+  },
+  {
+   "setup": "3 trains, 2 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 22.42,
+   "slow_tenth_min": 40.03,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 18.26,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 15.2,
+    "low": 9.9,
+    "high": 20.8
+   }
+  },
+  {
+   "setup": "3 trains, 3 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 27.18,
+   "slow_tenth_min": 46.77,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 15.07,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 29.5,
+    "low": 22.3,
+    "high": 37.2
+   }
+  },
+  {
+   "setup": "3 trains, 3 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 22.78,
+   "slow_tenth_min": 38.08,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 16.23,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 4.3,
+    "low": -0.3,
+    "high": 9.1
+   }
+  },
+  {
+   "setup": "3 trains, 4 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 27.42,
+   "slow_tenth_min": 47.03,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 14.53,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 30.5,
+    "low": 25.3,
+    "high": 35.9
+   }
+  },
+  {
+   "setup": "3 trains, 4 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 22.03,
+   "slow_tenth_min": 37.0,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 15.21,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  },
+  {
+   "setup": "3 trains, 5 cars, lifts as designed",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 29.97,
+   "slow_tenth_min": 48.9,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 11.93,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 33.7,
+    "low": 27.9,
+    "high": 39.8
+   }
+  },
+  {
+   "setup": "3 trains, 5 cars, unloading takes all cans at once",
+   "runs": 48,
+   "beers": 1152,
+   "middle_min": 23.5,
+   "slow_tenth_min": 37.33,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 14.46,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 48,
+    "mid": 1.8,
+    "low": -2.9,
+    "high": 6.7
+   }
+  },
+  {
+   "setup": "3 trains, 6 cars, lifts as designed",
+   "runs": 48,
+   "beers": 1152,
+   "middle_min": 30.38,
+   "slow_tenth_min": 53.48,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 10.8,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 48,
+    "mid": 41.5,
+    "low": 33.2,
+    "high": 50.4
+   }
+  },
+  {
+   "setup": "3 trains, 6 cars, unloading takes all cans at once",
+   "runs": 49,
+   "beers": 1176,
+   "middle_min": 23.75,
+   "slow_tenth_min": 39.4,
+   "held_pct": 0.0,
+   "long_trains_km_per_hour": 11.99,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 49,
+    "mid": 3.4,
+    "low": -2.4,
+    "high": 9.5
+   }
+  }
+ ],
+ "first_seed": 6460000
+}
