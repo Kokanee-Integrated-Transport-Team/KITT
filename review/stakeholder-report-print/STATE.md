@@ -1,5 +1,7 @@
 # State of the report, 2026-12-25 18:20 Vancouver
 
+**REVISION TO 100 PAGES (D-824), started 23:10 UTC 27 December.** The 23-page report is rejected. New build in `rev100/` (order.py, build_rev.py, lib/rk.py; portrait written pages, landscape diagram pages). Sourced fact sheets per subsystem in `rev100/facts/` with Fable corrections. Nine page writers run (workflow wf_755a5925-e9a). Page 105 (hatch 2 triangle) waits for the host to say which triangle. The host marks up the first 50 pages of the 219-page sample and the 23-page report. Next decision: D-825.
+
 **TWO RONS AT WORK, from 26 December 13:25 Vancouver.** The new Ron has the lead: the report, `decisions.md`, `handoff/`, messages to Joe and Riley. Next decision number: D-822, for the new Ron only.
 
 **Ron XXIII: unsafe cases repaired, 26 December 15:10 Vancouver. `layout-map/index.html` is free again.** All of it is simulation; no safety check and no test limit was changed.

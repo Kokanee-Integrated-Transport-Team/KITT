@@ -2,6 +2,7 @@
 
 Rewritten at every checkpoint. A fresh Ron reads this after `README.md` and `MEMORY.md`.
 
+- **27 December 23:10 UTC: revision to 100 pages (D-824)**, see `review/stakeholder-report-print/STATE.md` top. Next decision D-825.
 - **27 December 22:00 UTC: final short report sent to the host** (`review/stakeholder-report-print/short/KITT-stakeholder-report-2026-12-27.pdf`); see STATE.md top. Next decision D-824. Open: the note to Riley on the unloader free space (D-823), the host's marks, prices from Riley.
 - **Ron XXIV has the lead, 21:40 UTC 2026-12-26 (14:40 Vancouver, UTC-7), on matthew-wahl-FLOW's computer** (session title 'Ron XXIV'; Ron XXII retired, answers handover questions only; Ron XXIII only repairs the unsafe cases, see `review/stakeholder-report-print/STATE.md`). Job: the short printed report, due 19:00 UTC 2026-12-27. Sources: `review/stakeholder-report-print/short/` (build_short.py, pages/), twelve mechanism pages in `study/mechanisms/`. Next decision: D-822.
 - **FINAL REPORT ON SUNDAY 2026-12-27 (D-808): the Ron who finishes it reads `review/stakeholder-report-print/HANDOVER.md`, then `STATE.md` and `host-preferences.md` in the same folder.** All report sources and studies are there; nothing is needed from Ron XXIII's computer. The lead stays with Ron XXIII until the host says otherwise.
