@@ -1,0 +1,1022 @@
+{
+ "note": "Option E, slim tray with M5 screw pegs. Model only: nothing printed, sliced or tested. EST rows are estimates. Limits are written in each row.",
+ "counts": {
+  "pass": 47,
+  "FAIL": 7,
+  "NOT RUN": 8,
+  "info": 3,
+  "rows": 65
+ },
+ "failed": [
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "cart moment while the can rolls in, against the seller's 5.338 N.m (limit taken 70 %)"
+  },
+  {
+   "group": "4 full tray",
+   "check": "cart reaches the switch trip without squeezing the second can (can centred and 8 off)"
+  },
+  {
+   "group": "4 full tray",
+   "check": "cart reaches the hard stop without squeezing the second can (can centred and 8 off)"
+  },
+  {
+   "group": "4 full tray",
+   "check": "if the cart does drive onto the waiting can: cart moment at stall against the seller's figure (limit taken 70 %)"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "fingers over the tray entry edge, toward the wall"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "hand under the cart, at the two screws and the strap"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "screw: stall all on one peg, load 45 deg off the axis"
+  }
+ ],
+ "not_run": [
+  {
+   "group": "2 can out of the cart",
+   "check": "can skewed or off centre on two pegs 66 apart"
+  },
+  {
+   "group": "4 full tray",
+   "check": "firmware rule (owner decision): no descent is started while the tray beam sees a can"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "hand in the tray blocks the tray beam"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "captive nut pocket holds the nut and the screw keeps its height after adjustment"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "creep and fatigue of the strap"
+  },
+  {
+   "group": "7 print files",
+   "check": "tall standing print stays on the bed and prints clean at the top"
+  },
+  {
+   "group": "7 print files",
+   "check": "sliced, no supports, no warnings"
+  },
+  {
+   "group": "7 print files",
+   "check": "opens in Bambu Studio without an error box"
+  }
+ ],
+ "failed_before_this_work": [
+  "cart moment while the can rolls in, against the seller's 5.338 N.m (limit taken 70 %)"
+ ],
+ "checks": [
+  {
+   "group": "1 catcher to gondola",
+   "check": "riding, 40 above (cart +40.0)",
+   "result": "pass",
+   "value": {
+    "print_to_cart": 5.0,
+    "screws_and_nuts_to_cart": 7.4,
+    "overlap_mm3": 0.0
+   },
+   "note": "draft gondola with pad, hanger and cart plate against the print, the two screws, the nuts and the light bar. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "first touch (cart +14.5)",
+   "result": "pass",
+   "value": {
+    "print_to_cart": 3.42,
+    "screws_and_nuts_to_cart": 2.61,
+    "overlap_mm3": 0.0
+   },
+   "note": "draft gondola with pad, hanger and cart plate against the print, the two screws, the nuts and the light bar. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "can tips over the lip (cart +1.8)",
+   "result": "pass",
+   "value": {
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 3.95,
+    "overlap_mm3": 0.0
+   },
+   "note": "draft gondola with pad, hanger and cart plate against the print, the two screws, the nuts and the light bar. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "bottom stop (cart +0.0)",
+   "result": "pass",
+   "value": {
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 4.49,
+    "overlap_mm3": 0.0
+   },
+   "note": "draft gondola with pad, hanger and cart plate against the print, the two screws, the nuts and the light bar. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "switch trip (cart -3.0)",
+   "result": "pass",
+   "value": {
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 4.49,
+    "overlap_mm3": 0.0
+   },
+   "note": "draft gondola with pad, hanger and cart plate against the print, the two screws, the nuts and the light bar. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "hard stop (cart -6.0)",
+   "result": "pass",
+   "value": {
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 4.49,
+    "overlap_mm3": 0.0
+   },
+   "note": "draft gondola with pad, hanger and cart plate against the print, the two screws, the nuts and the light bar. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "catcher at the ends of its height range (-2.0, +2.0) and screws at the ends of theirs (peg top 14.2, 17.2)",
+   "result": "pass",
+   "value": {
+    "least_gap": 3.0
+   },
+   "note": "riding, bottom stop, switch trip, hard stop. Limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "strap and jam nut clear of the belly at the hard stop",
+   "result": "pass",
+   "value": {
+    "strap": {
+     "bottom stop": 14.0,
+     "switch trip": 11.0,
+     "hard stop": 8.0
+    },
+    "jam_nut_at_hard_stop": 4.0
+   },
+   "note": "limit 2.5 over the jam nut",
+   "basis": "geometry"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "catcher clear of the cart wheels",
+   "result": "pass",
+   "value": {
+    "riding, 40 above": 21.47,
+    "bottom stop": 21.6,
+    "hard stop": 21.47
+   },
+   "note": "limit: no overlap, 2.5 clear",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "catcher clear of the bottom end of the lift (bottom mount, motor, cover, switch, stop pads, rail)",
+   "result": "pass",
+   "value": {
+    "bottom_mount": 1.91,
+    "motor_cover": 40.0,
+    "bottom_switch": 10.55,
+    "stop_pads": 27.3,
+    "motor": 40.0,
+    "rail": 0.0
+   },
+   "note": "gap to each part of ../wall_lift_v2. 0.0 at the rail is the clamp plate on the C-beam side face, as intended. Limit: no overlap. The bottom mount is 1.9 away; the real mount was not measured (UNVERIFIED)",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "1 catcher to gondola",
+   "check": "the present gondola (no holes for the screws) on this catcher",
+   "result": "info",
+   "value": {
+    "overlap_mm3": 156.7
+   },
+   "note": "the screws hit the present floor and belly. The draft gondola (two 14 holes, turned ledge) is needed",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "screw pegs put the can centre over the lip before the bottom stop",
+   "result": "pass",
+   "value": {
+    "tips_with_cart_above_stop": 1.82,
+    "peg_top": 15.0,
+    "needed": 13.18,
+    "adjust_range": [
+     14.2,
+     17.2
+    ]
+   },
+   "note": "limit: 1.0 of travel left when the can tips",
+   "basis": "2D, EST"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "push needed is far below the stall force",
+   "result": "pass",
+   "value": {
+    "no friction": 2.9,
+    "friction 0.3": 3.2,
+    "friction 0.5": 3.5,
+    "stall_N": 108.0,
+    "lever_left_at_friction_0p5": 17.2
+   },
+   "note": "both pegs together. Limit: 5 times under stall at friction 0.5, and a lever of more than 5 left (no wedging)",
+   "basis": "2D statics, EST"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "can passes through nothing on the cart while the pegs move it (three screw settings)",
+   "result": "pass",
+   "value": {
+    "peg top 14.2": {
+     "largest_overlap_can_to_cart_mm3": 0.0,
+     "least_gap_can_to_the_print": 9.17
+    },
+    "peg top 15.0": {
+     "largest_overlap_can_to_cart_mm3": 0.0,
+     "least_gap_can_to_the_print": 8.45
+    },
+    "peg top 17.2": {
+     "largest_overlap_can_to_cart_mm3": 0.0,
+     "least_gap_can_to_the_print": 7.68
+    }
+   },
+   "note": "can on its 2D path, checked on the solids every 0.5 of cart travel, can radius 0.2 small. Also the least gap from the moving can to the print",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "can runs from the lip to the tray seat by gravity, with no uphill and no stop on the way (catcher -2, 0, +2; peg top 14.2, 15.0, 17.2; liquid still and turning)",
+   "result": "pass",
+   "value": {
+    "catcher +0.0, peg top 15.0, liquid still": {
+     "centre_falls": 5.79,
+     "seconds": 0.43,
+     "speed_at_the_stop": 0.32,
+     "step_down_at_entry": 2.5
+    },
+    "catcher +0.0, peg top 15.0, liquid turning": {
+     "centre_falls": 5.79,
+     "seconds": 0.46,
+     "speed_at_the_stop": 0.29,
+     "step_down_at_entry": 2.5
+    },
+    "catcher -2.0, peg top 15.0, liquid still": {
+     "centre_falls": 7.79,
+     "seconds": 0.41,
+     "speed_at_the_stop": 0.37,
+     "step_down_at_entry": 4.5
+    },
+    "catcher -2.0, peg top 15.0, liquid turning": {
+     "centre_falls": 7.79,
+     "seconds": 0.44,
+     "speed_at_the_stop": 0.34,
+     "step_down_at_entry": 4.5
+    },
+    "catcher +2.0, peg top 15.0, liquid still": {
+     "centre_falls": 3.79,
+     "seconds": 0.48,
+     "speed_at_the_stop": 0.26,
+     "step_down_at_entry": 0.5
+    },
+    "catcher +2.0, peg top 15.0, liquid turning": {
+     "centre_falls": 3.79,
+     "seconds": 0.51,
+     "speed_at_the_stop": 0.24,
+     "step_down_at_entry": 0.5
+    },
+    "catcher +0.0, peg top 14.2, liquid still": {
+     "centre_falls": 5.81,
+     "seconds": 0.43,
+     "speed_at_the_stop": 0.32,
+     "step_down_at_entry": 2.5
+    },
+    "catcher +0.0, peg top 14.2, liquid turning": {
+     "centre_falls": 5.81,
+     "seconds": 0.47,
+     "speed_at_the_stop": 0.29,
+     "step_down_at_entry": 2.5
+    },
+    "catcher +0.0, peg top 17.2, liquid still": {
+     "centre_falls": 5.71,
+     "seconds": 0.41,
+     "speed_at_the_stop": 0.32,
+     "step_down_at_entry": 2.5
+    },
+    "catcher +0.0, peg top 17.2, liquid turning": {
+     "centre_falls": 5.71,
+     "seconds": 0.44,
+     "speed_at_the_stop": 0.29,
+     "step_down_at_entry": 2.5
+    }
+   },
+   "note": "rolling circle over the ledge, the 3 gap and the tray. No bounce, no skew",
+   "basis": "2D energy model, EST"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "cart is on its stop before the can reaches the cart front edge",
+   "result": "pass",
+   "value": {
+    "peg top 14.2": {
+     "tip_at_cart_height": 1.02,
+     "cart_needs_s": 0.03,
+     "can_needs_s_to_the_front_edge": 0.24
+    },
+    "peg top 15.0": {
+     "tip_at_cart_height": 1.82,
+     "cart_needs_s": 0.06,
+     "can_needs_s_to_the_front_edge": 0.23
+    },
+    "peg top 17.2": {
+     "tip_at_cart_height": 4.02,
+     "cart_needs_s": 0.13,
+     "can_needs_s_to_the_front_edge": 0.21
+    }
+   },
+   "note": "at 30 mm/s",
+   "basis": "2D, EST"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "can seated in the tray is clear of the cart at every height and does not cut the print",
+   "result": "pass",
+   "value": {
+    "riding, 40 above": 8.34,
+    "bottom stop": 13.53,
+    "hard stop": 13.53,
+    "overlap_with_print_mm3": 0.0
+   },
+   "note": "limit 5.0 to the cart",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "can ends stay inside the two arms while it rolls (arms 158 apart, can 123 long)",
+   "result": "pass",
+   "value": {
+    "each_side": 17.5
+   },
+   "note": "a can up to 17.5 off centre still enters the tray. Limit taken 10 each side",
+   "basis": "geometry"
+  },
+  {
+   "group": "2 can out of the cart",
+   "check": "can skewed or off centre on two pegs 66 apart",
+   "result": "NOT RUN",
+   "value": null,
+   "note": "the pegs are 66 apart under a can 123 long (26 in the printed-peg draft). A can lying off centre is lifted off centre and may turn as it tips. Not modelled; needs a test",
+   "basis": "not modelled"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "draft gondola is where the unloader expects it",
+   "result": "pass",
+   "value": [
+    3.3,
+    2.94
+   ],
+   "note": "gap from the land end to the gondola front, land above the sill. The front edge is not changed by the draft",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "floor from the pad to x 55 and the front edge height are unchanged; lip and ledge are as the draft intends",
+   "result": "pass",
+   "value": {
+    "floor_top_present_then_draft": {
+     "x 20": [
+      -0.7,
+      -0.7
+     ],
+     "x 40.1": [
+      0.0,
+      0.0
+     ],
+     "x 50": [
+      0.35,
+      0.35
+     ],
+     "x 55": [
+      0.52,
+      0.52
+     ],
+     "x 57": [
+      3.09,
+      0.59
+     ],
+     "x 59": [
+      3.16,
+      4.42
+     ],
+     "x 68": [
+      3.48,
+      4.1
+     ],
+     "x 76.5": [
+      3.73,
+      3.78
+     ]
+    },
+    "lip_measured_at_x_58p6": 4.41
+   },
+   "note": "heights above the seat on the meshes, y 55. Present: step 2.5 at 56, ledge rises to the room. Draft: lip 4.45 at 58, ledge falls to the room",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "seated can is clear of the new lip",
+   "result": "pass",
+   "value": 0.7,
+   "note": "lip corner to the seated can. With the higher lip left at 56 it would be -0.38, cutting into the can; that is why the lip is at 58 (the present step at 56 is 0.91 clear)",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "can path, 18 positions, passes through nothing on the draft gondola",
+   "result": "pass",
+   "value": 0.0,
+   "note": "largest overlap mm3, can radius 32.9 as in handoff_check",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "floor under each half of the can at every position over the slot",
+   "result": "pass",
+   "value": {
+    "can 0 off": {
+     "draft": 4.52,
+     "present": 7.98,
+     "least_at_x": 44.1
+    },
+    "can 6 off": {
+     "draft": 3.41,
+     "present": 5.86,
+     "least_at_x": 44.1
+    },
+    "can 8 off": {
+     "draft": 3.04,
+     "present": 5.16,
+     "least_at_x": 44.1
+    },
+    "can 10 off": {
+     "draft": 2.68,
+     "present": 4.45,
+     "least_at_x": 44.1
+    }
+   },
+   "note": "floor volume met by a can lowered 0.6 from rest, each end, x 38.1 to 76 in steps of 2, mm3, on the draft tub solid. Two 14 peg holes at y -33 and +33, x 27.1 to 41.1, taken here as one opening from y -40 to +40 (worse than the truth). The finger slot is not changed",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "floor left under each can end beside the opening",
+   "result": "pass",
+   "value": {
+    "at_the_pegs": 21.5,
+    "at_the_pegs_can_10_off": 11.5,
+    "at_the_widest": 21.5,
+    "at_the_widest_can_10_off": 11.5
+   },
+   "note": "length of floor under the can end; the can is 123 long. Limit taken: 10 with the can 10 off centre. Two 14 peg holes at y -33 and +33, x 27.1 to 41.1, taken here as one opening from y -40 to +40 (worse than the truth). The finger slot is not changed",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "can off centre along the track that still enters: same as the present gondola",
+   "result": "pass",
+   "value": {
+    "turned 0 deg": {
+     "draft": 10.0,
+     "present": 10.0
+    },
+    "turned 3 deg": {
+     "draft": 8.9,
+     "present": 8.9
+    },
+    "test_can_height_above_seat": {
+     "present": 37.09,
+     "draft": 37.64
+    }
+   },
+   "note": "found on the solids. The test can of handoff_check sits 20 inside the front edge, 0.1 above the old ledge. That height cuts the new, higher lip, so for the draft the test can is put 0.1 above where it rests on the draft floor at the same place. Method otherwise unchanged",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "can 6 out along the track enters without the guide wings",
+   "result": "pass",
+   "value": {
+    "turned 0 deg": {
+     "draft": 10.0,
+     "present": 10.0
+    },
+    "turned 3 deg": {
+     "draft": 8.9,
+     "present": 8.9
+    }
+   },
+   "note": "as cs_handoff_check",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "can stays in the gondola and ends on the pad (2D roll model, the 10 cases of handoff_check)",
+   "result": "pass",
+   "value": {
+    "furthest_back_off_the_pad": 8.11,
+    "same_cases_on_the_present_floor": 13.67
+   },
+   "note": "furthest the can rolls back off the pad after it hits it. The lip is 3.83 above the floor in front of it (2.5 now)",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "can comes to rest on the pad over the set-out range (gap 2.3 to 10.3, land 1 to 5 above the sill)",
+   "result": "pass",
+   "value": {
+    "at_rest": 25,
+    "of": 25,
+    "not_at_rest": []
+   },
+   "note": "25 steps of the set-out",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "the turned ledge: slow cans, bouncy cans and a slippery can still end on the pad (extra cases for this draft)",
+   "result": "pass",
+   "value": {
+    "at_rest": 9,
+    "of": 9
+   },
+   "note": "the ledge now falls to the room, so a can that stops on it rolls back out. These cases look for that. v0 is the speed the can is given on the unloader plate (nominal 0.04 m/s)",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "cart moment while the can rolls in, against the seller's 5.338 N.m (limit taken 70 %)",
+   "result": "FAIL",
+   "value": {
+    "nominal_set_out": [
+     1.19,
+     3.2
+    ],
+    "sill_5_below_land_stiffest": 4.49,
+    "share": [
+     0.22,
+     0.84
+    ],
+    "present_floor": {
+     "nominal_set_out": [
+      1.21,
+      3.25
+     ],
+     "sill_5_below_land_stiffest": 4.54,
+     "share": [
+      0.23,
+      0.85
+     ]
+    }
+   },
+   "note": "EST. This row failed in handoff_check and in cs_handoff_check for the present floor (sill 5 below the land, stiffest cart, 85 %). The present-floor figures are re-run here for comparison",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "3 top hand-off, draft gondola",
+   "check": "seated can cannot drop into the two peg holes",
+   "result": "pass",
+   "value": {
+    "contact_line_x_with_a_squashed_pad": 36.9,
+    "opening_there": 80.0,
+    "floor_under_each_can_end": 21.5,
+    "with_the_can_10_off": 11.5
+   },
+   "note": "the holes are 14 across under a can of 66.2; each can end has floor beyond the hole. Two 14 peg holes at y -33 and +33, x 27.1 to 41.1, taken here as one opening from y -40 to +40 (worse than the truth). The finger slot is not changed",
+   "basis": "re-run, method of handoff_check"
+  },
+  {
+   "group": "4 full tray",
+   "check": "second can stays in the cart, behind the lip",
+   "result": "pass",
+   "value": {
+    "second_can_centre": [
+     53.15,
+     42.83
+    ],
+    "behind_the_lip_top_by": 4.85,
+    "on_the_pegs_N": 4.05,
+    "leans_on_first_can_N": 2.11,
+    "peg_contact_angle_deg": 30.9
+   },
+   "note": "it is lifted by the dome nuts until it meets the can in the tray, then rests on both. Forces are its own weight only",
+   "basis": "2D statics, EST"
+  },
+  {
+   "group": "4 full tray",
+   "check": "cart reaches the bottom stop without squeezing the second can (can centred and 8 off)",
+   "result": "pass",
+   "value": {
+    "can 0 off centre": {
+     "gap": 4.44,
+     "overlap_mm3": 0.0
+    },
+    "can 8 off centre": {
+     "gap": 0.52,
+     "overlap_mm3": 0.0
+    }
+   },
+   "note": "second can held on the dome nuts and the first can, against the roof, end walls and tub of the descending gondola",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "4 full tray",
+   "check": "cart reaches the switch trip without squeezing the second can (can centred and 8 off)",
+   "result": "FAIL",
+   "value": {
+    "can 0 off centre": {
+     "gap": 1.77,
+     "overlap_mm3": 0.0
+    },
+    "can 8 off centre": {
+     "gap": 0.0,
+     "overlap_mm3": 1.5
+    }
+   },
+   "note": "second can held on the dome nuts and the first can, against the roof, end walls and tub of the descending gondola",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "4 full tray",
+   "check": "cart reaches the hard stop without squeezing the second can (can centred and 8 off)",
+   "result": "FAIL",
+   "value": {
+    "can 0 off centre": {
+     "gap": 0.0,
+     "overlap_mm3": 120.5
+    },
+    "can 8 off centre": {
+     "gap": 0.0,
+     "overlap_mm3": 142.9
+    }
+   },
+   "note": "second can held on the dome nuts and the first can, against the roof, end walls and tub of the descending gondola",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "4 full tray",
+   "check": "where the cart meets the waiting can",
+   "result": "info",
+   "value": {
+    "can 0 off centre": -5.2,
+    "can 8 off centre": -2.5
+   },
+   "note": "cart height above the bottom stop at first overlap. Negative = below the bottom stop, reached only if the bottom stop is overrun",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "4 full tray",
+   "check": "if the cart does drive onto the waiting can: cart moment at stall against the seller's figure (limit taken 70 %)",
+   "result": "FAIL",
+   "value": {
+    "Nm": 6.4,
+    "share": 1.2
+   },
+   "note": "108 N on the screws, 59 from the wheel plane",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "4 full tray",
+   "check": "if it does: clamp on the C-beam does not slip",
+   "result": "pass",
+   "value": {
+    "stall_N": 108.0,
+    "capacity_N": 1200.0,
+    "moment_at_clamp_Nm": 8.55
+   },
+   "note": "300 N per T-nut is the figure used in wall_lift_v2 (EST). Limit: 3 times under. The turning moment on the clamp is not checked",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "4 full tray",
+   "check": "firmware rule (owner decision): no descent is started while the tray beam sees a can",
+   "result": "NOT RUN",
+   "value": {
+    "first_touch_cart_above_stop": 14.49
+   },
+   "note": "with this rule the three squeeze rows above and the stall rows are not reached in normal use. Rule is recorded in the README. No firmware was written or run; the tray beam sensor is not chosen",
+   "basis": "not run"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "hand lying in the tray seat is outside the path of the cart",
+   "result": "pass",
+   "value": {
+    "cart_front_edge_x": 77.0,
+    "tray_from_x": 80.0,
+    "seat_centre_x": 118.4
+   },
+   "note": "the cart comes down behind the tray, not over it. Nothing closes on the seat",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "hand in the tray blocks the tray beam",
+   "result": "NOT RUN",
+   "value": {
+    "beam_above_tray_floor": 33.5
+   },
+   "note": "the beam is at the can centre line, 33.5 above the tray floor. A flat hand on the tray floor passes under it. Inferred from geometry; no sensor chosen",
+   "basis": "inferred"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "fingers over the tray entry edge, toward the wall",
+   "result": "FAIL",
+   "value": {
+    "cart_front_to_tray_edge": 3.0,
+    "cart_front_face_height": [
+     -15.2,
+     3.8
+    ],
+    "tray_edge_height": 1.29,
+    "tray_edge_gap_closed_from_cart_height": 16.5,
+    "dome_top_to_belly_cart_40_above": 5.0,
+    "belly_to_strap": {
+     "bottom stop": 14.0,
+     "hard stop": 8.0
+    },
+    "gondola_end_to_arm": 5.0,
+    "hold_height_that_leaves_25_open": 42.0
+   },
+   "note": "the cart front face comes down 3 in front of the tray edge: a shear gap of 3 at up to 108 N, closed from 16.5 above the stop. Limit taken: 25 open or a stop (own figure, not from a standard). No guard in this pass",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "hand under the cart, at the two screws and the strap",
+   "result": "FAIL",
+   "value": {
+    "dome_top_to_belly_cart_40_above": 5.0,
+    "belly_to_strap": {
+     "bottom stop": 14.0,
+     "hard stop": 8.0
+    }
+   },
+   "note": "the screws stand 49 above the strap in the cart path and the cart comes down over them. Reach is from above past the cart, or from the ends over the arms. No guard in this pass",
+   "basis": "run on the solids"
+  },
+  {
+   "group": "5 hand in the tray",
+   "check": "nothing small and breakable where hands go",
+   "result": "pass",
+   "value": {
+    "thinnest_printed_part_at_the_tray": "cradle sheet 2.0, between two arms 4 thick, front flange 2.4 x 17, bead under the entry edge",
+    "sensor_ears": "14 wide, 4 thick, part of the arms"
+   },
+   "note": "judged from the drawing: no printed pin, tab or clip. The two screws are steel. Not a test",
+   "basis": "judged"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "screw: stall shared by both pegs, full-tray jam (31 deg off the screw axis)",
+   "result": "pass",
+   "value": {
+    "vertical_N": 54.0,
+    "sideways_N": 32.3,
+    "lever": 44.4,
+    "stress_MPa": 194,
+    "limit_MPa": 450.0,
+    "tip_moves": 0.31
+   },
+   "note": "M5 screw standing 45 free above the jam nut, bending at the jam nut. EST. M5 stainless A2-70, 0.2 % proof 450 MPa, thread stress diameter 4.25. Grade of the owner's screws UNVERIFIED",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "screw: stall all on one peg (31 deg off the axis)",
+   "result": "pass",
+   "value": {
+    "vertical_N": 108.0,
+    "sideways_N": 64.6,
+    "lever": 44.4,
+    "stress_MPa": 389,
+    "limit_MPa": 450.0,
+    "tip_moves": 0.61
+   },
+   "note": "M5 screw standing 45 free above the jam nut, bending at the jam nut. EST. M5 stainless A2-70, 0.2 % proof 450 MPa, thread stress diameter 4.25. Grade of the owner's screws UNVERIFIED",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "screw: stall all on one peg, load 45 deg off the axis",
+   "result": "FAIL",
+   "value": {
+    "vertical_N": 108.0,
+    "sideways_N": 108.0,
+    "lever": 43.8,
+    "stress_MPa": 636,
+    "limit_MPa": 450.0,
+    "tip_moves": 0.98
+   },
+   "note": "M5 screw standing 45 free above the jam nut, bending at the jam nut. EST. M5 stainless A2-70, 0.2 % proof 450 MPa, thread stress diameter 4.25. Grade of the owner's screws UNVERIFIED",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "screw: 50 N sideways knock on one dome nut",
+   "result": "pass",
+   "value": {
+    "vertical_N": 0.0,
+    "sideways_N": 50.0,
+    "lever": 41.0,
+    "stress_MPa": 272,
+    "limit_MPa": 450.0,
+    "tip_moves": 0.37
+   },
+   "note": "M5 screw standing 45 free above the jam nut, bending at the jam nut. EST. M5 stainless A2-70, 0.2 % proof 450 MPa, thread stress diameter 4.25. Grade of the owner's screws UNVERIFIED",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "strap: stall on the two screws",
+   "result": "pass",
+   "value": {
+    "span_between_arms": 158.0,
+    "screw_from_arm": 46.0,
+    "moment_Nmm": 2484,
+    "stress_full_section_MPa": 7.1,
+    "stress_at_the_screw_hole_MPa": 11.9,
+    "limit_MPa": 16.7,
+    "sag_at_the_screws": 1.05,
+    "sag_under_the_can_only": 0.037
+   },
+   "note": "EST. Printed PLA about 50 MPa along the layers, about half across them; limit = strength / 3. Not measured",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "arms: stall on the screws, section where the arm turns in",
+   "result": "pass",
+   "value": {
+    "depth": 30.0,
+    "moment_per_arm_Nmm": 1949,
+    "stress_MPa": 3.2,
+    "limit_MPa": 8.3
+   },
+   "note": "EST. Printed PLA about 50 MPa along the layers, about half across them; limit = strength / 3. Not measured",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "arms: can in the tray and a 20 N hand on the front",
+   "result": "pass",
+   "value": {
+    "depth": 30.0,
+    "moment_per_arm_Nmm": 1770,
+    "stress_MPa": 3.0,
+    "limit_MPa": 8.3
+   },
+   "note": "EST. Printed PLA about 50 MPa along the layers, about half across them; limit = strength / 3. Not measured",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "arms: 20 N hand on the front, section beside the tray",
+   "result": "pass",
+   "value": {
+    "depth": 20.0,
+    "moment_per_arm_Nmm": 400,
+    "stress_MPa": 1.5,
+    "limit_MPa": 8.3
+   },
+   "note": "EST. Printed PLA about 50 MPa along the layers, about half across them; limit = strength / 3. Not measured",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "strap and arms stiff enough: peg height under the weight of one can",
+   "result": "pass",
+   "value": {
+    "peg_drop_under_one_can": 0.053,
+    "spare_over_the_tip": 1.82
+   },
+   "note": "limit taken 0.3, against 1.8 of spare peg height. EST, simple beams. The turn in the arm, the clamp and the twist of the strap from the sideways load are not included; expect more",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "strap and arms at the 108 N stall: how far the pegs give",
+   "result": "info",
+   "value": {
+    "strap_sag_at_stall": 1.05,
+    "arm_droop_at_the_screws_at_stall": 0.43,
+    "screw_tip_sideways_at_stall_shared": 0.31,
+    "peg_drop_at_stall_total": 1.5,
+    "peg_drop_under_one_can": 0.053,
+    "note": "EST, simple beams. The turn in the arm, the clamp and the twist of the strap from the sideways load are not included; expect more"
+   },
+   "note": "no limit set. The pegs go down about 1.5 and the cart is stopped by the motor current limit. EST, simple beams. The turn in the arm, the clamp and the twist of the strap from the sideways load are not included; expect more",
+   "basis": "hand calculation, EST"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "captive nut pocket holds the nut and the screw keeps its height after adjustment",
+   "result": "NOT RUN",
+   "value": {
+    "pocket_across_flats": 8.2,
+    "pocket_depth": 4.2
+   },
+   "note": "fit of a printed hex pocket and the hold of the jam nut are not known until printed",
+   "basis": "not tested"
+  },
+  {
+   "group": "6 screws, strap and arms",
+   "check": "creep and fatigue of the strap",
+   "result": "NOT RUN",
+   "value": null,
+   "note": "the strap sees only the can weight in normal use (about 4 N). PLA under a jam left standing is not assessed",
+   "basis": "not assessed"
+  },
+  {
+   "group": "7 print files",
+   "check": "slim tray is ONE watertight body (cradle, web, strap, arms, clamp plates)",
+   "result": "pass",
+   "value": null,
+   "note": "pieces 1, watertight True",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "slim tray fits the X1 bed in one piece (256, 250 used)",
+   "result": "pass",
+   "value": null,
+   "note": "85.1 x 166.0 x 205.1 as it stands on the bed",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "draft tub is one watertight body and fits the bed",
+   "result": "pass",
+   "value": null,
+   "note": "84.7 x 104.0 x 143.0",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "slim tray: no face steeper than 45 deg needs supports (standing on its front flange)",
+   "result": "pass",
+   "value": null,
+   "note": "EST from the mesh, not from a slicer. Down-facing faces more than 45 deg off vertical: top of a 6 beam sensor hole: 5 patches, 252 mm2, span 4; peg hole or nut pocket in the strap (lying flat): 4 patches, 128 mm2, span 4; top of a clamp screw hole (5.5, lying flat): 4 patches, 97 mm2, span 4",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "both 3MF files written by the fixed writer, open as a zip, plates named, no name Bambu Studio refuses, filament presets have a system parent",
+   "result": "pass",
+   "value": null,
+   "note": "tray file 35258 bytes, gondola file 810457 bytes",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "tall standing print stays on the bed and prints clean at the top",
+   "result": "NOT RUN",
+   "value": null,
+   "note": "205 high on a first layer of 2911 mm2. Needs a slice and a print to know",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "sliced, no supports, no warnings",
+   "result": "NOT RUN",
+   "value": null,
+   "note": "Bambu Studio was not started (instruction). Mass, time and supports are estimates until the files are sliced",
+   "basis": "mesh checks; no slicer"
+  },
+  {
+   "group": "7 print files",
+   "check": "opens in Bambu Studio without an error box",
+   "result": "NOT RUN",
+   "value": null,
+   "note": "Bambu Studio was not started",
+   "basis": "mesh checks; no slicer"
+  }
+ ]
+}

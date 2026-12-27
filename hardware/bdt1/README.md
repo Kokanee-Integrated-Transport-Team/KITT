@@ -71,6 +71,21 @@ Checks recorded as FAIL in the files:
 6. `gondola_cart_mount`: the end blocks of the first wall lift do not suit the cart. Wall lift v2 replaces them.
 7. `gondola_cart_mount`: a 50 N hand load on the front edge of the cart puts 5.11 N.m on the C-beam cart, 96 % of the seller's figure of 5.338 N.m. The printed parts and screws pass.
 
+## Bottom catcher (2026-12-26)
+
+The owner chose option E: a fixed tray clamped to the C-beam, with two M5 x 60 mm fully threaded screws as the pegs. The screws go through a strap that is part of the tray.
+
+1. `bdt1_catcher_E_screws_slim` is the current design (slim tray, M5 screw pegs).
+2. `bdt1_catcher_E_pegs_in_tray` is superseded. It has printed pegs in the tray. The slim folder's scripts import from it.
+3. `bdt1_catcher_simplified` is the comparison of six options. The tongue option C was not selected. The other two folders import from it.
+4. `bdt1_catcher_E_screws_slim/test_piece` has a bench test piece for the pegs.
+
+Firmware rule: the lift board starts no descent while the tray beam sees a can.
+
+Status: DRAFT, not sliced, not printed. Of the checks, 47 pass, 7 fail and 8 were not run. See `bdt1_catcher_E_screws_slim/README.md` and `check_table.json` in that folder.
+
+No script on this branch uses ESP-NOW wireless. Any bench script that does is for bench tests only and is not for a board on the layout (no wireless on layout boards).
+
 ## Measured and estimated
 
 Measured on hardware: nothing. No part has been printed, no dimension of a bought part has been taken with calipers, no force, current, speed or time has been measured.

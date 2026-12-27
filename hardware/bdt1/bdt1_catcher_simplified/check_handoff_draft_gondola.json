@@ -1,0 +1,181 @@
+{
+ "note": "Top hand-off against the DRAFT gondola. Model only. Nothing printed or tested. Speeds, forces and stiffness are estimates. The 2D roll model does not contain the floor slot.",
+ "passed": 10,
+ "failed": 1,
+ "checks": [
+  {
+   "name": "changed gondola is where the unloader expects it",
+   "result": "pass",
+   "value": [
+    3.3,
+    3.03
+   ],
+   "note": "gap from the land end to the gondola front, land above the sill"
+  },
+  {
+   "name": "floor, step, ledge and front edge unchanged where the can rolls (y 30, 45, 60)",
+   "result": "pass",
+   "value": {
+    "y 30": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "y 45": [
+     0.0,
+     0.0,
+     0.0,
+     -0.0,
+     -0.0,
+     0.0,
+     0.0
+    ],
+    "y 60": [
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "note": "volume difference of 1 x 1 floor columns, changed tub against the current tub, mm3. y 30 is the nearest line outside the slot at the seat"
+  },
+  {
+   "name": "material removed from the floor is all behind the seated can's contact line",
+   "result": "pass",
+   "value": {
+    "removed_cm3": 5.96,
+    "floor_part_cm3": 0.62,
+    "floor_cut_x": [
+     31.0,
+     38.0
+    ],
+    "floor_cut_half_width": 22.0,
+    "removed_outside_that_box_mm3": 0.0
+   },
+   "note": "the floor cut ends 2.1 on the wall side of the contact line at 40.1, where the finger slot already begins. The belly cut is below the floor"
+  },
+  {
+   "name": "can path, 19 positions, passes through nothing on the changed gondola",
+   "result": "pass",
+   "value": [
+    0.0,
+    0.0
+   ],
+   "note": "largest overlap mm3: changed gondola, current gondola"
+  },
+  {
+   "name": "floor under each half of the can at every position over the slot",
+   "result": "pass",
+   "value": {
+    "least_floor_met": {
+     "can 0 off, turned 0 deg": {
+      "changed": 8.15,
+      "current": 8.15
+     },
+     "can 6 off, turned 0 deg": {
+      "changed": 5.99,
+      "current": 5.99
+     },
+     "can 8 off, turned 0 deg": {
+      "changed": 5.27,
+      "current": 5.27
+     },
+     "can 6 off, turned 3 deg": {
+      "changed": 0.0,
+      "current": 0.0
+     }
+    },
+    "largest_difference_at_any_one_position_mm3": 30.9
+   },
+   "note": "floor volume met by a can lowered 0.6 from rest, each end, x 38.1 to 76 in steps of 2, mm3. The turned can shows 0 on both tubs: this simple test sets a turned can at the height of a straight one, so one end is clear of the step. It is not a finding on the slot. The one position that differs is the can 2 behind its seat (pad squashed): there the middle 44 of the can no longer has floor under it, and the two ends still do"
+  },
+  {
+   "name": "can off centre along the track that still enters: same as the current gondola",
+   "result": "pass",
+   "value": {
+    "turned 0 deg": {
+     "changed": 10.0,
+     "current": 10.0
+    },
+    "turned 3 deg": {
+     "changed": 8.9,
+     "current": 8.9
+    }
+   },
+   "note": "found on the solids"
+  },
+  {
+   "name": "can 6 out along the track enters without the guide wings",
+   "result": "pass",
+   "value": {
+    "turned 0 deg": {
+     "changed": 10.0,
+     "current": 10.0
+    },
+    "turned 3 deg": {
+     "changed": 8.9,
+     "current": 8.9
+    }
+   },
+   "note": "the longer gondola takes 6 straight and turned 3 deg; the guide wings are still listed in handoff_check"
+  },
+  {
+   "name": "can stays in the gondola (2D roll model, 10 cases)",
+   "result": "pass",
+   "value": 13.67,
+   "note": "furthest it rolls back off the pad; the model has no slot in it, and the floor section it uses is unchanged"
+  },
+  {
+   "name": "can comes to rest on the pad over the set-out range (gap 2.3 to 10.3, land 1 to 5 above the sill)",
+   "result": "pass",
+   "value": 25,
+   "note": "of 25 steps"
+  },
+  {
+   "name": "cart moment while the can rolls in, against the seller's 5.338 N.m (limit taken 70 %)",
+   "result": "FAIL",
+   "value": {
+    "nominal_set_out": [
+     1.21,
+     3.25
+    ],
+    "sill_5_below_land_stiffest": 4.54,
+    "share": [
+     0.23,
+     0.85
+    ]
+   },
+   "note": "EST. This row failed in handoff_check for the same case (sill 5 below the land, stiffest cart). The draft gondola does not change it"
+  },
+  {
+   "name": "seated can stays in front of the lengthened slot end",
+   "result": "pass",
+   "value": 5.9,
+   "note": "contact line (40.1, less 2 for a squashed pad EST, less 1.2 for the 2 deg floor) to the slot end at 31. The can is 123 long and the slot 44 wide, so it cannot drop in; this only shows the contact line stays on the slot it already crosses"
+  }
+ ],
+ "nominal_roll": {
+  "dx": 0.0,
+  "dz": 0.0,
+  "where": "rest",
+  "x_local": 40.09,
+  "t": 1.068,
+  "v_land_end": 0.24911866286303713,
+  "v_sill": 0.25369046171559845,
+  "v_pad": 0.37840249698151224,
+  "back_off_pad": 5.23,
+  "roof_gap": 9.45,
+  "M": 1.667,
+  "Mmin": -0.466,
+  "Ffloor": 19.397,
+  "Fpad": 26.758,
+  "Froof": 0.0
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "file": "GONDOLA_FOR_CATCHER_DRAFT_DO_NOT_PRINT.3mf",
+ "status": "DRAFT, do not print. Not sliced: Bambu Studio was not started",
+ "part": {
+  "part": "tub_cart_DRAFT_for_catcher",
+  "size": [
+   84.7,
+   104.0,
+   143.0
+  ],
+  "size_current_tub": [
+   84.7,
+   104.0,
+   143.0
+  ],
+  "cm3": 79.63,
+  "cm3_current_tub": 85.59,
+  "watertight": true,
+  "manifold_ok": true,
+  "pieces": 1,
+  "fits": true
+ },
+ "project": {
+  "zip_ok": true,
+  "files": 12,
+  "plates": [
+   "1 DRAFT DO NOT PRINT, WHITE PLA, changed gondola tub (on end) and lock screw cap",
+   "2 WHITE PLA end walls with BLUE skyline inlay, AMS two colour (unchanged)",
+   "3 BLUE PLA, roof and front stripe (unchanged)"
+  ],
+  "objects": [
+   "DRAFT gondola tub for the tongue catcher",
+   "Cap over the lock screw",
+   "End wall +y",
+   "End wall -y",
+   "Roof half shell",
+   "Front stripe"
+  ],
+  "names_with_characters_bambu_refuses": [],
+  "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+  "filament_presets": [
+   "PLA Matte white (gondola)",
+   "PLA Matte tower blue (accents)"
+  ],
+  "inherits_group": [
+   "",
+   "Bambu PLA Matte @BBL X1C",
+   "Bambu PLA Matte @BBL X1C",
+   ""
+  ],
+  "filament_colour": [
+   "#FFFFFF",
+   "#0A5CCC"
+  ],
+  "layer_height": "0.2",
+  "enable_support": "0",
+  "curr_bed_type": "Textured PEI Plate",
+  "has_gcode": false
+ },
+ "parent_notes": [],
+ "printing": {
+  "floor_slot_extension_edge": 7.0,
+  "belly_opening": "pointed ends at 45 degrees, no bridge, as the finger slot",
+  "note": "EST. The tub prints on end. The lengthened floor slot adds one flat edge 7 long that bridges. Not sliced here, so supports and warnings are NOT confirmed"
+ },
+ "checks": [
+  {
+   "check": "changed tub is one watertight piece and fits the X1 bed",
+   "result": "PASS"
+  },
+  {
+   "check": "3MF opens as a zip, 3 named plates, no name Bambu Studio refuses, filament presets have a system parent",
+   "result": "PASS"
+  },
+  {
+   "check": "sliced with no supports",
+   "result": "NOT RUN",
+   "detail": "Bambu Studio was not started"
+  }
+ ]
+}

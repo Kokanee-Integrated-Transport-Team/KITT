@@ -1,0 +1,599 @@
+{
+ "status": "DRAFT, do not print. Not sliced: Bambu Studio was not started",
+ "parts": {
+  "tray": {
+   "part": "tray_with_pegs_DRAFT",
+   "how": "As it sits on the lift: cross plate, arms and tray block on the bed, pegs pointing up",
+   "size": [
+    211.1,
+    172.0,
+    85.1
+   ],
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true,
+   "solid_cm3": 622.5,
+   "surface_cm2": 1923.0,
+   "plastic_cm3": 289.5,
+   "grams": 359.0,
+   "grams_EST": 351.0,
+   "minutes_EST": 480,
+   "hours_EST": 8.0
+  },
+  "tub": {
+   "part": "tub_cart_DRAFT_for_pegs",
+   "how": "On end, track direction up, as the current tub",
+   "size": [
+    84.7,
+    104.0,
+    143.0
+   ],
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true,
+   "solid_cm3": 81.8,
+   "surface_cm2": 691.0,
+   "plastic_cm3": 81.8,
+   "grams": 101.0,
+   "grams_EST": 99.0,
+   "minutes_EST": 135,
+   "hours_EST": 2.3
+  }
+ },
+ "estimate_scale": {
+  "present_tub_estimated_g": 106.0,
+  "present_tub_sliced_g": 103.7,
+  "factor": 0.98,
+  "grams_per_minute_on_that_slice": 0.73,
+  "note": "EST. The mesh estimate is scaled so that it gives the slicer's figure for the present tub, and the time uses that plate's grams per minute. The tray is a chunkier part, so its time is more likely over than under. Take plus or minus 30 %"
+ },
+ "tray_overhangs": {
+  "summary": [
+   {
+    "what": "pocket ceiling under the tray",
+    "patches": 6,
+    "area_mm2": 6266.0,
+    "largest_span": 23.0,
+    "height_above_bed": [
+     38.2,
+     41.1
+    ]
+   },
+   {
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)",
+    "patches": 8,
+    "area_mm2": 1386.0,
+    "largest_span": 7.4,
+    "height_above_bed": [
+     43.0,
+     80.5
+    ]
+   },
+   {
+    "what": "top of a 6 beam sensor hole in an arm post",
+    "patches": 4,
+    "area_mm2": 106.0,
+    "largest_span": 4.0,
+    "height_above_bed": [
+     77.9,
+     80.1
+    ]
+   }
+  ],
+  "patches": [
+   {
+    "area_mm2": 1059.6,
+    "size_xy": [
+     45.7,
+     23.0
+    ],
+    "height_above_bed": [
+     38.2,
+     41.1
+    ],
+    "steepest_deg_off_vertical": 19.0,
+    "what": "pocket ceiling under the tray: a bridge 23 wide between ribs"
+   },
+   {
+    "area_mm2": 1059.6,
+    "size_xy": [
+     45.7,
+     23.0
+    ],
+    "height_above_bed": [
+     38.2,
+     41.1
+    ],
+    "steepest_deg_off_vertical": 19.0,
+    "what": "pocket ceiling under the tray: a bridge 23 wide between ribs"
+   },
+   {
+    "area_mm2": 1059.6,
+    "size_xy": [
+     45.7,
+     23.0
+    ],
+    "height_above_bed": [
+     38.2,
+     41.1
+    ],
+    "steepest_deg_off_vertical": 19.0,
+    "what": "pocket ceiling under the tray: a bridge 23 wide between ribs"
+   },
+   {
+    "area_mm2": 1059.6,
+    "size_xy": [
+     45.7,
+     23.0
+    ],
+    "height_above_bed": [
+     38.2,
+     41.1
+    ],
+    "steepest_deg_off_vertical": 19.0,
+    "what": "pocket ceiling under the tray: a bridge 23 wide between ribs"
+   },
+   {
+    "area_mm2": 1013.6,
+    "size_xy": [
+     45.7,
+     22.0
+    ],
+    "height_above_bed": [
+     38.2,
+     41.1
+    ],
+    "steepest_deg_off_vertical": 19.0,
+    "what": "pocket ceiling under the tray: a bridge 22 wide between ribs"
+   },
+   {
+    "area_mm2": 1013.6,
+    "size_xy": [
+     45.7,
+     22.0
+    ],
+    "height_above_bed": [
+     38.2,
+     41.1
+    ],
+    "steepest_deg_off_vertical": 19.0,
+    "what": "pocket ceiling under the tray: a bridge 22 wide between ribs"
+   },
+   {
+    "area_mm2": 322.4,
+    "size_xy": [
+     7.4,
+     40.0
+    ],
+    "height_above_bed": [
+     45.1,
+     46.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 322.4,
+    "size_xy": [
+     7.4,
+     40.0
+    ],
+    "height_above_bed": [
+     79.1,
+     80.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 322.4,
+    "size_xy": [
+     7.4,
+     40.0
+    ],
+    "height_above_bed": [
+     45.1,
+     46.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 322.4,
+    "size_xy": [
+     7.4,
+     40.0
+    ],
+    "height_above_bed": [
+     79.1,
+     80.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 26.4,
+    "size_xy": [
+     4.0,
+     6.0
+    ],
+    "height_above_bed": [
+     79.3,
+     80.1
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole in an arm post"
+   },
+   {
+    "area_mm2": 26.4,
+    "size_xy": [
+     4.0,
+     6.0
+    ],
+    "height_above_bed": [
+     77.9,
+     78.7
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole in an arm post"
+   },
+   {
+    "area_mm2": 26.4,
+    "size_xy": [
+     4.0,
+     6.0
+    ],
+    "height_above_bed": [
+     79.3,
+     80.1
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole in an arm post"
+   },
+   {
+    "area_mm2": 26.4,
+    "size_xy": [
+     4.0,
+     6.0
+    ],
+    "height_above_bed": [
+     77.9,
+     78.7
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole in an arm post"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     43.0,
+     43.8
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     77.0,
+     77.8
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     43.0,
+     43.8
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     77.0,
+     77.8
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat)"
+   }
+  ],
+  "peg_note": "pegs: upright, cone base, hemisphere top. No down-facing face. The top few layers of the dome are small circles and print slowly"
+ },
+ "tub_overhangs": {
+  "down_facing_area_mm2_present": 591.0,
+  "draft": 615.0,
+  "patches_present": 18,
+  "patches_draft": 19,
+  "new_bridges": "the lengthened floor slot ends in two flat edges 16.9 long and 2 deep that bridge when the tub prints on end (EST). The belly opening has pointed ends, as the finger slot",
+  "largest_draft": [
+   {
+    "area_mm2": 223.8,
+    "size_xy": [
+     7.7,
+     23.9
+    ],
+    "height_above_bed": [
+     50.0,
+     57.2
+    ],
+    "steepest_deg_off_vertical": 43.0,
+    "what": "x 0 to 8, up 50 to 57"
+   },
+   {
+    "area_mm2": 38.5,
+    "size_xy": [
+     3.0,
+     12.1
+    ],
+    "height_above_bed": [
+     118.0,
+     119.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "x 8 to 11, up 118 to 120"
+   },
+   {
+    "area_mm2": 38.5,
+    "size_xy": [
+     3.0,
+     12.1
+    ],
+    "height_above_bed": [
+     46.0,
+     47.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "x 8 to 11, up 46 to 48"
+   },
+   {
+    "area_mm2": 36.1,
+    "size_xy": [
+     2.2,
+     16.3
+    ],
+    "height_above_bed": [
+     72.8,
+     73.2
+    ],
+    "steepest_deg_off_vertical": 35.0,
+    "what": "x 3 to 5, up 73 to 73"
+   },
+   {
+    "area_mm2": 33.8,
+    "size_xy": [
+     16.9,
+     2.6
+    ],
+    "height_above_bed": [
+     95.5,
+     95.5
+    ],
+    "steepest_deg_off_vertical": 0.0,
+    "what": "x 31 to 48, up 96 to 96"
+   },
+   {
+    "area_mm2": 28.1,
+    "size_xy": [
+     3.9,
+     6.5
+    ],
+    "height_above_bed": [
+     73.7,
+     74.4
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "x 2 to 6, up 74 to 74"
+   }
+  ],
+  "largest_present": [
+   {
+    "area_mm2": 223.8,
+    "size_xy": [
+     7.7,
+     23.9
+    ],
+    "height_above_bed": [
+     50.0,
+     57.2
+    ],
+    "steepest_deg_off_vertical": 43.0,
+    "what": "x 0 to 8, up 50 to 57"
+   },
+   {
+    "area_mm2": 38.5,
+    "size_xy": [
+     3.0,
+     12.1
+    ],
+    "height_above_bed": [
+     118.0,
+     119.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "x 8 to 11, up 118 to 120"
+   },
+   {
+    "area_mm2": 38.5,
+    "size_xy": [
+     3.0,
+     12.1
+    ],
+    "height_above_bed": [
+     46.0,
+     47.5
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "x 8 to 11, up 46 to 48"
+   },
+   {
+    "area_mm2": 36.1,
+    "size_xy": [
+     2.2,
+     16.3
+    ],
+    "height_above_bed": [
+     72.8,
+     73.2
+    ],
+    "steepest_deg_off_vertical": 35.0,
+    "what": "x 3 to 5, up 73 to 73"
+   },
+   {
+    "area_mm2": 28.1,
+    "size_xy": [
+     3.9,
+     6.5
+    ],
+    "height_above_bed": [
+     73.7,
+     74.4
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "x 2 to 6, up 74 to 74"
+   },
+   {
+    "area_mm2": 28.0,
+    "size_xy": [
+     14.0,
+     2.0
+    ],
+    "height_above_bed": [
+     24.0,
+     24.0
+    ],
+    "steepest_deg_off_vertical": 0.0,
+    "what": "x 20 to 34, up 24 to 24"
+   }
+  ]
+ },
+ "files": {
+  "TRAY_WITH_PEGS_DRAFT_DO_NOT_PRINT.3mf": {
+   "zip_ok": true,
+   "files": 7,
+   "triangles": 8906,
+   "plates": [
+    "1 DRAFT DO NOT PRINT, PLA, tray with pegs in one piece, pegs up"
+   ],
+   "objects": [
+    "DRAFT tray with pegs, one piece"
+   ],
+   "names_with_characters_bambu_refuses": [],
+   "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+   "filament_presets": [
+    "PLA Matte white (gondola)",
+    "PLA Matte tower blue (accents)"
+   ],
+   "inherits_group": [
+    "",
+    "Bambu PLA Matte @BBL X1C",
+    "Bambu PLA Matte @BBL X1C",
+    ""
+   ],
+   "layer_height": "0.2",
+   "wall_loops": "3",
+   "sparse_infill_density": "15%",
+   "enable_support": "0",
+   "curr_bed_type": "Textured PEI Plate",
+   "has_gcode": false,
+   "parent_notes": [],
+   "bytes": 94926
+  },
+  "GONDOLA_FOR_PEGS_DRAFT_DO_NOT_PRINT.3mf": {
+   "zip_ok": true,
+   "files": 12,
+   "triangles": 85956,
+   "plates": [
+    "1 DRAFT DO NOT PRINT, WHITE PLA, changed gondola tub (on end) and lock screw cap",
+    "2 WHITE PLA end walls with BLUE skyline inlay, AMS two colour (unchanged)",
+    "3 BLUE PLA, roof and front stripe (unchanged)"
+   ],
+   "objects": [
+    "DRAFT gondola tub for the peg catcher",
+    "Cap over the lock screw",
+    "End wall +y",
+    "End wall -y",
+    "Roof half shell",
+    "Front stripe"
+   ],
+   "names_with_characters_bambu_refuses": [],
+   "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+   "filament_presets": [
+    "PLA Matte white (gondola)",
+    "PLA Matte tower blue (accents)"
+   ],
+   "inherits_group": [
+    "",
+    "Bambu PLA Matte @BBL X1C",
+    "Bambu PLA Matte @BBL X1C",
+    ""
+   ],
+   "layer_height": "0.2",
+   "wall_loops": "3",
+   "sparse_infill_density": "15%",
+   "enable_support": "0",
+   "curr_bed_type": "Textured PEI Plate",
+   "has_gcode": false,
+   "parent_notes": [],
+   "bytes": 802332
+  }
+ },
+ "writer": "print_file_load_fix/bambu_out_fixed.write_3mf: ran",
+ "checks": [
+  {
+   "check": "tray with pegs is ONE watertight body (tray, blocks, arms, cross plate and both pegs)",
+   "result": "PASS",
+   "detail": "pieces 1, watertight True"
+  },
+  {
+   "check": "tray with pegs fits the X1 bed in one piece (256, 250 used)",
+   "result": "PASS",
+   "detail": "211.1 x 172.0 x 85.1. Centred on the plate it is 22.5 and 42.0 from the bed edges, and it stays out of the front left corner the X1 keeps free (18 x 28)"
+  },
+  {
+   "check": "draft tub is one watertight body and fits the bed",
+   "result": "PASS",
+   "detail": "84.7 x 104.0 x 143.0"
+  },
+  {
+   "check": "tray: no face needs supports (pegs up)",
+   "result": "PASS",
+   "detail": "EST from the mesh, not from a slicer. Down-facing faces steeper than 45 degrees: pocket ceiling under the tray: 6 patches, 6266 mm2, span 23; top of a round hole for a clamp screw (5.5 hole or 11 tunnel, lying flat): 8 patches, 1386 mm2, span 7; top of a 6 beam sensor hole in an arm post: 4 patches, 106 mm2, span 4. Pocket ceilings are bridges between ribs, the rest are the tops of small round holes"
+  },
+  {
+   "check": "both 3MF files written by the fixed writer, open as a zip, plates named, no name Bambu Studio refuses, filament presets have a system parent",
+   "result": "PASS",
+   "detail": "tray file 94926 bytes, gondola file 802332 bytes"
+  },
+  {
+   "check": "sliced, no supports, no warnings",
+   "result": "NOT RUN",
+   "detail": "Bambu Studio was not started (instruction). Mass, time and supports are estimates until the files are sliced"
+  },
+  {
+   "check": "opens in Bambu Studio without an error box",
+   "result": "NOT RUN",
+   "detail": "Bambu Studio was not started"
+  }
+ ]
+}

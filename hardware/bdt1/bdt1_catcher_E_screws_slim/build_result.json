@@ -1,0 +1,400 @@
+{
+ "status": "DRAFT, do not print. Not sliced: Bambu Studio was not started",
+ "parts": {
+  "tray": {
+   "part": "tray_slim_DRAFT",
+   "how": "Standing on its front flange, wall end up",
+   "size": [
+    85.1,
+    166.0,
+    205.1
+   ],
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true,
+   "solid_cm3": 171.6,
+   "surface_cm2": 1128.0,
+   "plastic_cm3": 140.8,
+   "grams": 175.0,
+   "grams_EST": 171.0,
+   "minutes_EST": 235,
+   "hours_EST": 3.9
+  },
+  "tub": {
+   "part": "tub_cart_DRAFT_for_screw_pegs",
+   "how": "On end, track direction up, as the current tub",
+   "size": [
+    84.7,
+    104.0,
+    143.0
+   ],
+   "watertight": true,
+   "manifold_ok": true,
+   "pieces": 1,
+   "fits": true,
+   "solid_cm3": 84.6,
+   "surface_cm2": 719.0,
+   "plastic_cm3": 84.6,
+   "grams": 105.0,
+   "grams_EST": 103.0,
+   "minutes_EST": 140,
+   "hours_EST": 2.3
+  }
+ },
+ "size_as_it_sits_on_the_lift": [
+  205.1,
+  166.0,
+  85.1
+ ],
+ "before_after": {
+  "before": {
+   "size": [
+    211.1,
+    172.0,
+    85.1
+   ],
+   "solid_cm3": 622.5,
+   "grams_EST": 351.0,
+   "hours_EST": 8.0
+  },
+  "after": {
+   "size_as_it_sits": [
+    205.1,
+    166.0,
+    85.1
+   ],
+   "solid_cm3": 171.6,
+   "grams_EST": 171.0,
+   "hours_EST": 3.9
+  },
+  "mass_cut_percent": 51,
+  "note": "EST, both from the same mesh estimate scaled on the one sliced tub. Plus or minus 30 %"
+ },
+ "standing_print": {
+  "height": 205.1,
+  "first_layer_area_mm2": 2911,
+  "first_layer_box": [
+   28.1,
+   166.0
+  ],
+  "note": "tall print on a narrow first layer. A brim is advised. Whether it stays on the bed and does not shake at the top is UNVERIFIED"
+ },
+ "tray_overhangs": {
+  "summary": [
+   {
+    "what": "top of a 6 beam sensor hole",
+    "patches": 5,
+    "area_mm2": 252.0,
+    "largest_span": 4.0,
+    "steepest_deg_off_vertical": 39.0
+   },
+   {
+    "what": "peg hole or nut pocket in the strap (lying flat)",
+    "patches": 4,
+    "area_mm2": 128.0,
+    "largest_span": 4.2,
+    "steepest_deg_off_vertical": 42.0
+   },
+   {
+    "what": "top of a clamp screw hole (5.5, lying flat)",
+    "patches": 4,
+    "area_mm2": 97.0,
+    "largest_span": 3.7,
+    "steepest_deg_off_vertical": 39.0
+   }
+  ],
+  "patches": [
+   {
+    "area_mm2": 181.9,
+    "size_xy": [
+     1.2,
+     158.0
+    ],
+    "height_above_bed": [
+     40.0,
+     40.0
+    ],
+    "steepest_deg_off_vertical": 0.0,
+    "what": "top of a 6 beam sensor hole"
+   },
+   {
+    "area_mm2": 39.8,
+    "size_xy": [
+     4.2,
+     8.2
+    ],
+    "height_above_bed": [
+     120.3,
+     122.6
+    ],
+    "steepest_deg_off_vertical": 30.0,
+    "what": "peg hole or nut pocket in the strap (lying flat)"
+   },
+   {
+    "area_mm2": 39.8,
+    "size_xy": [
+     4.2,
+     8.2
+    ],
+    "height_above_bed": [
+     120.3,
+     122.6
+    ],
+    "steepest_deg_off_vertical": 30.0,
+    "what": "peg hole or nut pocket in the strap (lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     199.1,
+     199.9
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a clamp screw hole (5.5, lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     199.1,
+     199.9
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a clamp screw hole (5.5, lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     199.1,
+     199.9
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a clamp screw hole (5.5, lying flat)"
+   },
+   {
+    "area_mm2": 24.2,
+    "size_xy": [
+     3.7,
+     6.0
+    ],
+    "height_above_bed": [
+     199.1,
+     199.9
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a clamp screw hole (5.5, lying flat)"
+   },
+   {
+    "area_mm2": 24.1,
+    "size_xy": [
+     5.8,
+     3.7
+    ],
+    "height_above_bed": [
+     119.8,
+     120.6
+    ],
+    "steepest_deg_off_vertical": 42.0,
+    "what": "peg hole or nut pocket in the strap (lying flat)"
+   },
+   {
+    "area_mm2": 24.1,
+    "size_xy": [
+     5.8,
+     3.7
+    ],
+    "height_above_bed": [
+     119.8,
+     120.6
+    ],
+    "steepest_deg_off_vertical": 42.0,
+    "what": "peg hole or nut pocket in the strap (lying flat)"
+   },
+   {
+    "area_mm2": 17.6,
+    "size_xy": [
+     4.0,
+     4.0
+    ],
+    "height_above_bed": [
+     114.1,
+     114.9
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole"
+   },
+   {
+    "area_mm2": 17.6,
+    "size_xy": [
+     4.0,
+     4.0
+    ],
+    "height_above_bed": [
+     35.8,
+     36.6
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole"
+   },
+   {
+    "area_mm2": 17.6,
+    "size_xy": [
+     4.0,
+     4.0
+    ],
+    "height_above_bed": [
+     114.1,
+     114.9
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole"
+   },
+   {
+    "area_mm2": 17.6,
+    "size_xy": [
+     4.0,
+     4.0
+    ],
+    "height_above_bed": [
+     35.8,
+     36.6
+    ],
+    "steepest_deg_off_vertical": 39.0,
+    "what": "top of a 6 beam sensor hole"
+   }
+  ]
+ },
+ "tub_overhangs": {
+  "down_facing_area_mm2_present": 591.0,
+  "draft": 673.0,
+  "patches_present": 18,
+  "patches_draft": 22,
+  "note": "the two 14 peg holes print as round holes in an upright wall when the tub prints on end"
+ },
+ "files": {
+  "TRAY_SLIM_DRAFT_DO_NOT_PRINT.3mf": {
+   "zip_ok": true,
+   "files": 7,
+   "triangles": 2874,
+   "plates": [
+    "1 DRAFT DO NOT PRINT, PLA, slim tray standing on its front flange"
+   ],
+   "objects": [
+    "DRAFT slim tray, one piece"
+   ],
+   "names_with_characters_bambu_refuses": [],
+   "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+   "filament_presets": [
+    "PLA Matte white (gondola)",
+    "PLA Matte tower blue (accents)"
+   ],
+   "inherits_group": [
+    "",
+    "Bambu PLA Matte @BBL X1C",
+    "Bambu PLA Matte @BBL X1C",
+    ""
+   ],
+   "layer_height": "0.2",
+   "wall_loops": "3",
+   "sparse_infill_density": "15%",
+   "enable_support": "0",
+   "curr_bed_type": "Textured PEI Plate",
+   "has_gcode": false,
+   "parent_notes": [],
+   "bytes": 35258
+  },
+  "GONDOLA_FOR_SCREW_PEGS_DRAFT_DO_NOT_PRINT.3mf": {
+   "zip_ok": true,
+   "files": 12,
+   "triangles": 86902,
+   "plates": [
+    "1 DRAFT DO NOT PRINT, WHITE PLA, changed gondola tub (on end) and lock screw cap",
+    "2 WHITE PLA end walls with BLUE skyline inlay, AMS two colour (unchanged)",
+    "3 BLUE PLA, roof and front stripe (unchanged)"
+   ],
+   "objects": [
+    "DRAFT gondola tub for the screw pegs",
+    "Cap over the lock screw",
+    "End wall +y",
+    "End wall -y",
+    "Roof half shell",
+    "Front stripe"
+   ],
+   "names_with_characters_bambu_refuses": [],
+   "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+   "filament_presets": [
+    "PLA Matte white (gondola)",
+    "PLA Matte tower blue (accents)"
+   ],
+   "inherits_group": [
+    "",
+    "Bambu PLA Matte @BBL X1C",
+    "Bambu PLA Matte @BBL X1C",
+    ""
+   ],
+   "layer_height": "0.2",
+   "wall_loops": "3",
+   "sparse_infill_density": "15%",
+   "enable_support": "0",
+   "curr_bed_type": "Textured PEI Plate",
+   "has_gcode": false,
+   "parent_notes": [],
+   "bytes": 810457
+  }
+ },
+ "writer": "print_file_load_fix/bambu_out_fixed.write_3mf: ran",
+ "checks": [
+  {
+   "check": "slim tray is ONE watertight body (cradle, web, strap, arms, clamp plates)",
+   "result": "PASS",
+   "detail": "pieces 1, watertight True"
+  },
+  {
+   "check": "slim tray fits the X1 bed in one piece (256, 250 used)",
+   "result": "PASS",
+   "detail": "85.1 x 166.0 x 205.1 as it stands on the bed"
+  },
+  {
+   "check": "draft tub is one watertight body and fits the bed",
+   "result": "PASS",
+   "detail": "84.7 x 104.0 x 143.0"
+  },
+  {
+   "check": "slim tray: no face steeper than 45 deg needs supports (standing on its front flange)",
+   "result": "PASS",
+   "detail": "EST from the mesh, not from a slicer. Down-facing faces more than 45 deg off vertical: top of a 6 beam sensor hole: 5 patches, 252 mm2, span 4; peg hole or nut pocket in the strap (lying flat): 4 patches, 128 mm2, span 4; top of a clamp screw hole (5.5, lying flat): 4 patches, 97 mm2, span 4"
+  },
+  {
+   "check": "both 3MF files written by the fixed writer, open as a zip, plates named, no name Bambu Studio refuses, filament presets have a system parent",
+   "result": "PASS",
+   "detail": "tray file 35258 bytes, gondola file 810457 bytes"
+  },
+  {
+   "check": "tall standing print stays on the bed and prints clean at the top",
+   "result": "NOT RUN",
+   "detail": "205 high on a first layer of 2911 mm2. Needs a slice and a print to know"
+  },
+  {
+   "check": "sliced, no supports, no warnings",
+   "result": "NOT RUN",
+   "detail": "Bambu Studio was not started (instruction). Mass, time and supports are estimates until the files are sliced"
+  },
+  {
+   "check": "opens in Bambu Studio without an error box",
+   "result": "NOT RUN",
+   "detail": "Bambu Studio was not started"
+  }
+ ]
+}

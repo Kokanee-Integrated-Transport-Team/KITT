@@ -1,0 +1,177 @@
+{
+ "tongue": {
+  "slope_deg": 3.0,
+  "x": [
+   34.0,
+   70.5
+  ],
+  "width": 36.0,
+  "slot_width": 44.0,
+  "side_clear": 4.0,
+  "end_clear": [
+   3.0,
+   3.0
+  ],
+  "top_above_seat_at_bottom_stop": [
+   9.04,
+   7.13
+  ],
+  "line_above_front_edge": 3.0,
+  "line_above_step": 4.83,
+  "touches_can_at_x": 38.4,
+  "tongue_behind_touch_point": 4.4
+ },
+ "set_down": {
+  "tongue_takes_can_at_u": 8.75,
+  "can_free_of_cart_at_u": 3.0,
+  "step_below_tongue_line_at_u": 4.83,
+  "set_down_speed_m_s": 0.03,
+  "cart_time_between_the_two_s": 0.19,
+  "can_time_to_roll_to_the_front_edge_s_EST": 0.4,
+  "note": "the cart floor, step and front edge drop away over 5.7 of travel (0.19 s at 30 mm/s). The can needs about 0.40 s to roll that far under gravity on 3 deg (EST), so it follows the cart parts down and is never pushed"
+ },
+ "set_out": {
+  "nominal": "tongue line 3.0 above the cart front edge, cart on its bottom stop",
+  "low_limit": 2.0,
+  "high_limit": 8.0,
+  "note": "lower than nominal by more than 2.0: the front edge is not 1 clear. Higher by more than 8.0: the cross plate meets the belly at the hard stop"
+ },
+ "bridge": {
+  "gap_tongue_to_tray": 9.5,
+  "can_sags": 0.34,
+  "front_edge_below_line_at_bottom_stop": 3.0,
+  "front_edge_below_can": 2.66,
+  "at_switch_trip_3_below": 5.66
+ },
+ "tray": {
+  "entry_x": 80.0,
+  "entry_z": 6.13,
+  "can_centre": [
+   126.0,
+   36.13
+  ],
+  "centre_moves_out": 85.9,
+  "centre_falls": 5.74,
+  "speed_at_stop_EST": [
+   0.29,
+   0.32
+  ],
+  "top_pad_speed_for_comparison": 0.38,
+  "front_from_wall": 222.6,
+  "can_centre_from_wall": 181.1
+ },
+ "full_tray": {
+  "second_can_centre": [
+   60.0,
+   40.83
+  ],
+  "rests_on_tongue_at_x": 58.2,
+  "on_tongue": true,
+  "clear_of_cart_floor": {
+   "bottom stop": 4.51,
+   "switch trip": 7.51,
+   "hard stop": 10.51
+  },
+  "clear_of_back_wall": 23.9,
+  "clear_of_roof": {
+   "bottom stop": 12.3,
+   "hard stop": 6.3
+  },
+  "cart_empty_beam_inside_can_by": 11.8,
+  "force_on_cart_N": 0.0,
+  "cart_goes_up": "the cart floor picks the can up again at the step (can centre 60.0, step 56). Floor and ledge both fall to the wall, so it rolls back to the pad and rides up. No jam. EST: not simulated",
+  "peg_concept_for_comparison": "rigid pegs, closed container: stall 6.4 N.m at the cart, 120 % of the seller figure",
+  "second_can_to_changed_gondola_on_solids": {
+   "can 0 off centre": {
+    "bottom stop": 4.53,
+    "switch trip": 7.26,
+    "hard stop": 4.93
+   },
+   "can 8 off centre": {
+    "bottom stop": 2.0,
+    "switch trip": 2.0,
+    "hard stop": 2.0
+   }
+  }
+ },
+ "along_the_can": {
+  "tongue_width": 36.0,
+  "can_off_centre_limit_for_balance": 18.0,
+  "set_out_can_off_centre_max": 10.0,
+  "margin": 8.0,
+  "peg_concept": "pegs at 60 centres must stay under the straight can body (neck starts about 46 from the can middle, EST): 6 spare with the can 10 off"
+ },
+ "top_hand_off_floor": {
+  "slot_half_width_at_seat": 24.1,
+  "slot_half_width_widest": 39.65,
+  "can_half_length": 61.5,
+  "shelf_under_each_can_end_at_seat": 37.4,
+  "at_widest": 21.8,
+  "at_widest_can_10_off": 11.9,
+  "changed_by_this_draft": "no. The floor slot is lengthened only between x 31 and 38, behind the seated can's contact line at 40.1. Step, ledge and front edge are the gondola's"
+ },
+ "heights": {
+  "cross_plate_top_below_seat": 34.0,
+  "belly_underside_below_seat": 20.0,
+  "cross_plate_clear_of_belly": {
+   "bottom stop": 14.0,
+   "hard stop": 8.0
+  },
+  "tongue_height_over_cross_plate": 43.0
+ },
+ "loads_EST": {
+  "can_on_tongue_moment_at_pads_Nm": 0.33,
+  "can_in_tray_plus_20N_hand_at_front_Nm": 4.9,
+  "cart_moment_from_catcher_Nm": 0.0
+ },
+ "why_pegs_are_low": {
+  "peg_first_touch_above_seat": 0.51,
+  "can_tips_over_lip_at": 13.18,
+  "peg_top_set": 15.2,
+  "above_floor_at_peg": 15.4,
+  "push_travel": 14.7,
+  "lip_above_floor": 3.83,
+  "centre_out": 17.9,
+  "centre_up": 4.4,
+  "peg_bar_top_below_seat": 54.0,
+  "spring_installed_length": 39.0,
+  "guide_depth": 20.0
+ },
+ "solids": {
+  "gaps_catcher_to_changed_gondola": {
+   "riding, 40 above": {
+    "tongue_to_gondola": 12.14,
+    "whole_catcher_to_gondola": 6.0,
+    "overlap_mm3": 0.0
+   },
+   "tongue takes the can": {
+    "tongue_to_gondola": 3.0,
+    "whole_catcher_to_gondola": 3.0,
+    "overlap_mm3": 0.0
+   },
+   "bottom stop": {
+    "tongue_to_gondola": 3.0,
+    "whole_catcher_to_gondola": 3.0,
+    "overlap_mm3": 0.0
+   },
+   "switch trip": {
+    "tongue_to_gondola": 3.0,
+    "whole_catcher_to_gondola": 3.0,
+    "overlap_mm3": 0.0
+   },
+   "hard stop": {
+    "tongue_to_gondola": 3.0,
+    "whole_catcher_to_gondola": 3.0,
+    "overlap_mm3": 0.0
+   }
+  },
+  "tub_volume_cm3": [
+   85.59,
+   79.63
+  ],
+  "tub_pieces": 1,
+  "cut_out_cm3": 5.96,
+  "tongue_cm3": 55.2,
+  "unchanged_gondola_would_hit_the_tongue_mm3": 2895.1
+ }
+}

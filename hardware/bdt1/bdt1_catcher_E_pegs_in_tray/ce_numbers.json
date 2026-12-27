@@ -1,0 +1,635 @@
+{
+ "peg": {
+  "diameter": 16.0,
+  "top": "hemisphere, radius 8",
+  "x_from_hanger_face": 34.1,
+  "wall_side_of_can_centre": 6.0,
+  "x_from_wall": 89.2,
+  "centres_along_the_can": 26.0,
+  "top_above_seat_cart_on_bottom_stop": 13.9,
+  "top_above_floor_beside_the_peg": 14.1,
+  "tips_the_can_at": 12.12,
+  "spare_over_the_tip": 1.78,
+  "first_touch_cart_above_stop": 13.44,
+  "length_above_cross_plate": 47.9,
+  "straight_16_part": [
+   -12.0,
+   5.9
+  ],
+  "cone": {
+   "from_z": -31.0,
+   "to_z": -12.0,
+   "base_diameter": 21.0,
+   "top_diameter": 16.0
+  },
+  "root_fillet": 3.0,
+  "check_of_README_figure": {
+   "present_gondola_step_2p5_m5_dome_nut": {
+    "tips_at": 10.21,
+    "plus_2": 12.2,
+    "README_says": 12.2
+   },
+   "present_step_with_the_16_dome": 9.38,
+   "new_lip_with_m5_dome_nut": 13.18,
+   "new_lip_with_the_16_dome": 12.12,
+   "note": "12.2 is right for the present 2.5 step and an 8 dome nut. It does not apply here: the ledge has to be turned, which lifts the lip from 3.06 to 4.45 above the seat, and moves it from 56 to 58, and the dome is 16, not 8"
+  }
+ },
+ "gondola_change": {
+  "lip_x": 58.0,
+  "lip_top_above_seat": 4.45,
+  "lip_above_floor_in_front_of_it": 3.83,
+  "was": {
+   "step_top": 3.06,
+   "step_height": 2.5,
+   "ledge": "rises 0.73 to the room"
+  },
+  "ledge": "falls 0.66 to the room (2 deg)",
+  "front_edge_above_seat": 3.79,
+  "front_edge_changed": false,
+  "floor_slot": {
+   "lengthened_from_x": 38.0,
+   "to_x": 23.1,
+   "width_at_the_pegs": 48.0,
+   "width_now_at_its_wall_end": 44.0,
+   "runs_to_x": 40.0
+  },
+  "belly_opening": {
+   "x": [
+    21.0,
+    47.0
+   ],
+   "width_straight": 38.0,
+   "length_over_points": 64.0
+  },
+  "separate_peg_holes": "none. Both pegs come up through the finger slot, lengthened 14.9 toward the wall",
+  "why_not_60_centres": "a 16 peg needs a 22 opening. At 60 centres that opening breaks into the finger slot (the land left would be -3.3; with the 14 holes of the bolt version it is 2.2), so the pegs were moved in to 26 centres, inside the slot"
+ },
+ "cross_plate": {
+  "x": [
+   20.0,
+   80.0
+  ],
+  "width": 160.0,
+  "thickness": 10.0,
+  "top_below_seat": 34.0,
+  "underside_below_seat": 44.0,
+  "clear_of_belly": {
+   "bottom stop": 14.0,
+   "switch trip": 11.0,
+   "hard stop": 8.0
+  }
+ },
+ "cone_under_floor": {
+  "floor_underside_over_the_cone_at_hard_stop": -8.59,
+  "cone_top": -12.0,
+  "clear": 3.41
+ },
+ "push": {
+  "free_roll_to_the_lip": 1.44,
+  "centre_moves_out": 17.9,
+  "centre_moves_up": 4.4,
+  "peg_travel_touch_to_tip": 11.66,
+  "peg_force_both_N": {
+   "no friction": 2.9,
+   "friction 0.3": 3.3,
+   "friction 0.5": 3.6
+  },
+  "lever_left_at_friction_0p5": 16.2,
+  "can_speed_over_cart_speed_on_the_lip": [
+   1.36,
+   1.55
+  ],
+  "contact_angle_off_the_peg_axis_deg": {
+   "first touch": 8.4,
+   "at the tip": 35.6,
+   "largest, cart on the hard stop": 51.9
+  }
+ },
+ "setting": {
+  "what": "height of the whole catcher on the C-beam. The pegs cannot be set one by one",
+  "nominal": "peg tops 13.9 above the seat = 14.1 above the cart floor beside the pegs, cart on its bottom stop. Same thing seen from the room: tray entry 2.5 below the cart front edge",
+  "low_limit": -0.8,
+  "high_limit": 2.0,
+  "low_set_by": "peg tops 1.0 above the height that tips the can",
+  "high_limits": {
+   "tray entry stays 0.5 below the cart front edge": 2.0,
+   "cross plate 3 clear of the belly at the hard stop": 5.0,
+   "peg cone 1 under the cart floor at the hard stop": 2.4
+  },
+  "peg_top_range_above_seat": [
+   13.1,
+   15.9
+  ],
+  "tray_entry_below_front_edge_range": [
+   0.5,
+   3.3
+  ],
+  "high_limit_if_a_second_can_must_also_clear_the_roof": {
+   "second can 8 off centre, 0.5 clear of the gondola at the bottom stop": 0.4,
+   "second can centred, 0.5 clear at the bottom stop": 2.0,
+   "second can centred, 0.5 clear at the switch trip": 1.9
+  }
+ },
+ "roll_out_EST": {
+  "h -0.8, liquid still": {
+   "held_at_x": 59.36,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "seat_z": 30.91,
+   "centre_falls": 6.61,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.24,
+   "time_to_the_tray_seat_s": 0.42,
+   "speed_at_the_stop_m_s": 0.35,
+   "step_down_at_the_tray_entry": 3.3
+  },
+  "h -0.8, liquid turning": {
+   "held_at_x": 59.36,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "seat_z": 30.91,
+   "centre_falls": 6.61,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.26,
+   "time_to_the_tray_seat_s": 0.46,
+   "speed_at_the_stop_m_s": 0.31,
+   "step_down_at_the_tray_entry": 3.3
+  },
+  "h +0.0, liquid still": {
+   "held_at_x": 60.39,
+   "held_where": "on the ledge",
+   "seat_x": 118.39,
+   "seat_z": 31.71,
+   "centre_falls": 5.77,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.23,
+   "time_to_the_tray_seat_s": 0.42,
+   "speed_at_the_stop_m_s": 0.32,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "h +0.0, liquid turning": {
+   "held_at_x": 60.39,
+   "held_where": "on the ledge",
+   "seat_x": 118.39,
+   "seat_z": 31.71,
+   "centre_falls": 5.77,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.25,
+   "time_to_the_tray_seat_s": 0.46,
+   "speed_at_the_stop_m_s": 0.29,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "h +2.0, liquid still": {
+   "held_at_x": 62.71,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "seat_z": 33.71,
+   "centre_falls": 3.7,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.21,
+   "time_to_the_tray_seat_s": 0.46,
+   "speed_at_the_stop_m_s": 0.26,
+   "step_down_at_the_tray_entry": 0.5
+  },
+  "h +2.0, liquid turning": {
+   "held_at_x": 62.71,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "seat_z": 33.71,
+   "centre_falls": 3.7,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.22,
+   "time_to_the_tray_seat_s": 0.5,
+   "speed_at_the_stop_m_s": 0.24,
+   "step_down_at_the_tray_entry": 0.5
+  }
+ },
+ "cart_reaches_stop_before_can_leaves": {
+  "h -0.8": {
+   "tip_at_cart_height": 0.98,
+   "cart_needs_s": 0.03,
+   "can_needs_s_to_the_front_edge": 0.24
+  },
+  "h +0.0": {
+   "tip_at_cart_height": 1.78,
+   "cart_needs_s": 0.06,
+   "can_needs_s_to_the_front_edge": 0.23
+  },
+  "h +2.0": {
+   "tip_at_cart_height": 3.78,
+   "cart_needs_s": 0.13,
+   "can_needs_s_to_the_front_edge": 0.21
+  }
+ },
+ "full_tray_2D": {
+  "h -0.8": {
+   "second_can_centre": [
+    53.07,
+    41.56
+   ],
+   "behind_the_lip_top_by": 4.93,
+   "on_the_pegs_N": 3.98,
+   "leans_on_first_can_N": 1.86,
+   "peg_contact_angle_deg": 27.5,
+   "cart_lip_lets_go_at_cart_height": 4.38
+  },
+  "h +0.0": {
+   "second_can_centre": [
+    53.07,
+    42.36
+   ],
+   "behind_the_lip_top_by": 4.93,
+   "on_the_pegs_N": 3.98,
+   "leans_on_first_can_N": 1.86,
+   "peg_contact_angle_deg": 27.5,
+   "cart_lip_lets_go_at_cart_height": 5.18
+  },
+  "h +2.0": {
+   "second_can_centre": [
+    53.07,
+    44.36
+   ],
+   "behind_the_lip_top_by": 4.93,
+   "on_the_pegs_N": 3.98,
+   "leans_on_first_can_N": 1.86,
+   "peg_contact_angle_deg": 27.5,
+   "cart_lip_lets_go_at_cart_height": 7.18
+  }
+ },
+ "strength_EST": {
+  "material": {
+   "in_plane_MPa": 50.0,
+   "across_layers_MPa": 25.0,
+   "factor": 3.0,
+   "E_MPa": 3000.0,
+   "note": "EST. Short-term strength of printed PLA: about 50 MPa along the layers and about half of that across them. Limit taken = strength / 3. Not measured on this printer or filament"
+  },
+  "bolt": {
+   "d_stress": 4.25,
+   "proof_MPa": 450.0,
+   "note": "EST. M5 stainless A2-70 screw, 0.2 % proof 450 MPa, bending on the thread stress diameter 4.25. Grade of the owner's screws UNVERIFIED"
+  },
+  "jam_angle_deg": 27.5,
+  "cases": {
+   "full-tray jam at stall, shared by both pegs (27 deg off the axis)": {
+    "vertical_N": 54.0,
+    "sideways_N": 28.1,
+    "sections": {
+     "top of the cone": {
+      "diameter": 16.0,
+      "bending_MPa": 1.75,
+      "compression_MPa": 0.27
+     },
+     "root": {
+      "diameter": 21.0,
+      "bending_MPa": 1.36,
+      "compression_MPa": 0.16
+     }
+    },
+    "worst_MPa": 2.02,
+    "limit_MPa": 8.33,
+    "share_of_strength": 0.08,
+    "within_limit": true
+   },
+   "full-tray jam at stall, all on one peg (27 deg off the axis)": {
+    "vertical_N": 108.0,
+    "sideways_N": 56.2,
+    "sections": {
+     "top of the cone": {
+      "diameter": 16.0,
+      "bending_MPa": 3.49,
+      "compression_MPa": 0.54
+     },
+     "root": {
+      "diameter": 21.0,
+      "bending_MPa": 2.72,
+      "compression_MPa": 0.31
+     }
+    },
+    "worst_MPa": 4.03,
+    "limit_MPa": 8.33,
+    "share_of_strength": 0.16,
+    "within_limit": true
+   },
+   "stall, all on one peg, load 45 deg off the peg axis": {
+    "vertical_N": 108.0,
+    "sideways_N": 108.0,
+    "sections": {
+     "top of the cone": {
+      "diameter": 16.0,
+      "bending_MPa": 6.71,
+      "compression_MPa": 0.54
+     },
+     "root": {
+      "diameter": 21.0,
+      "bending_MPa": 5.23,
+      "compression_MPa": 0.31
+     }
+    },
+    "worst_MPa": 7.25,
+    "limit_MPa": 8.33,
+    "share_of_strength": 0.29,
+    "within_limit": true
+   },
+   "50 N sideways knock on one peg top": {
+    "vertical_N": 0.0,
+    "sideways_N": 50.0,
+    "sections": {
+     "top of the cone": {
+      "diameter": 16.0,
+      "bending_MPa": 3.11,
+      "compression_MPa": 0.0
+     },
+     "root": {
+      "diameter": 21.0,
+      "bending_MPa": 2.42,
+      "compression_MPa": 0.0
+     }
+    },
+    "worst_MPa": 3.11,
+    "limit_MPa": 8.33,
+    "share_of_strength": 0.12,
+    "within_limit": true
+   },
+   "compare": {
+    "printed_16_cone_base_breaks_at_N": 388,
+    "printed_16_cone_base_limit_N": 129,
+    "printed_14_cone_base_breaks_at_N": 260,
+    "printed_16_plain_breaks_at_N": 219,
+    "printed_8_plain_breaks_at_N": 27,
+    "printed_10_plain_breaks_at_N": 53,
+    "printed_12_plain_breaks_at_N": 92,
+    "printed_14_plain_breaks_at_N": 147,
+    "m5_bolt_starts_to_bend_at_N": 74,
+    "bolt_free_length": 45.9,
+    "printed_free_length_above_the_cone": 25.9,
+    "note": "sideways load at the peg top. The bolt bends and stays in one piece; a printed peg snaps along a layer line with no warning. EST"
+   }
+  },
+  "print_direction": "pegs upright on the bed: the layers lie across the peg axis. Good for the push along the axis, weakest for a sideways load"
+ },
+ "loads_EST": {
+  "stall_on_pegs_moment_at_clamp_Nm": 8.55,
+  "clamp_slip_capacity_N": 1200.0,
+  "clamp_note": "300 N per T-nut is the figure used in wall_lift_v2 (EST)",
+  "stall_moment_on_cart_Nm": 6.4,
+  "stall_moment_share_of_seller_figure": 1.2,
+  "cross_plate_bending_MPa": 3.62,
+  "can_in_tray_plus_20N_hand_at_front_Nm": 4.7
+ },
+ "solids": {
+  "catcher_to_draft_gondola": {
+   "riding, 40 above": {
+    "cart_above_stop": 40.0,
+    "pegs_to_cart": 11.12,
+    "whole_catcher_to_cart": 6.0,
+    "overlap_mm3": 0.0
+   },
+   "first touch": {
+    "cart_above_stop": 13.44,
+    "pegs_to_cart": 4.07,
+    "whole_catcher_to_cart": 3.2,
+    "overlap_mm3": 0.0
+   },
+   "can tips over the lip": {
+    "cart_above_stop": 1.78,
+    "pegs_to_cart": 3.0,
+    "whole_catcher_to_cart": 3.0,
+    "overlap_mm3": 0.0
+   },
+   "bottom stop": {
+    "cart_above_stop": 0.0,
+    "pegs_to_cart": 3.0,
+    "whole_catcher_to_cart": 3.0,
+    "overlap_mm3": 0.0
+   },
+   "switch trip": {
+    "cart_above_stop": -3.0,
+    "pegs_to_cart": 3.0,
+    "whole_catcher_to_cart": 3.0,
+    "overlap_mm3": 0.0
+   },
+   "hard stop": {
+    "cart_above_stop": -6.0,
+    "pegs_to_cart": 3.0,
+    "whole_catcher_to_cart": 3.0,
+    "overlap_mm3": 0.0
+   }
+  },
+  "present_gondola_would_hit_mm3": 1639.2,
+  "catcher_pieces": 1,
+  "catcher_cm3": 622.5,
+  "tub_pieces": 1,
+  "tub_cm3": [
+   85.59,
+   81.76
+  ],
+  "at_the_setting_limits": {
+   "h -0.8": {
+    "bottom stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    }
+   },
+   "h +2.0": {
+    "bottom stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 2.77,
+     "overlap_mm3": 0.0
+    }
+   }
+  },
+  "can_while_pushed": {
+   "h -0.8": {
+    "largest_overlap_can_to_cart_mm3": 0.0,
+    "least_gap_can_to_tray_arms_and_plate": 9.73
+   },
+   "h +0.0": {
+    "largest_overlap_can_to_cart_mm3": 0.0,
+    "least_gap_can_to_tray_arms_and_plate": 8.96
+   },
+   "h +2.0": {
+    "largest_overlap_can_to_cart_mm3": 0.0,
+    "least_gap_can_to_tray_arms_and_plate": 6.02
+   }
+  }
+ },
+ "full_tray_solids": {
+  "h -0.8": {
+   "can 0 off centre": {
+    "bottom stop": {
+     "gap": 4.5,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 2.87,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 0.28,
+     "overlap_mm3": 0.0
+    },
+    "cart_meets_the_can_at_cart_height": null
+   },
+   "can 8 off centre": {
+    "bottom stop": {
+     "gap": 1.27,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 0.0,
+     "overlap_mm3": 0.1
+    },
+    "hard stop": {
+     "gap": 0.0,
+     "overlap_mm3": 10.1
+    },
+    "cart_meets_the_can_at_cart_height": -3.8
+   }
+  },
+  "h +0.0": {
+   "can 0 off centre": {
+    "bottom stop": {
+     "gap": 4.83,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 2.16,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 0.0,
+     "overlap_mm3": 41.3
+    },
+    "cart_meets_the_can_at_cart_height": -5.8
+   },
+   "can 8 off centre": {
+    "bottom stop": {
+     "gap": 0.78,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 0.0,
+     "overlap_mm3": 0.8
+    },
+    "hard stop": {
+     "gap": 0.0,
+     "overlap_mm3": 58.9
+    },
+    "cart_meets_the_can_at_cart_height": -3.0
+   }
+  },
+  "h +2.0": {
+   "can 0 off centre": {
+    "bottom stop": {
+     "gap": 3.05,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 0.45,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 0.0,
+     "overlap_mm3": 640.1
+    },
+    "cart_meets_the_can_at_cart_height": -3.8
+   },
+   "can 8 off centre": {
+    "bottom stop": {
+     "gap": 0.0,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 0.0,
+     "overlap_mm3": 8.6
+    },
+    "hard stop": {
+     "gap": 0.0,
+     "overlap_mm3": 690.4
+    },
+    "cart_meets_the_can_at_cart_height": -1.0
+   }
+  }
+ },
+ "tray": {
+  "entry_x": 80.0,
+  "entry_below_cart_front_edge": 2.5,
+  "can_centre": [
+   118.41,
+   31.71
+  ],
+  "can_centre_from_wall": 173.5,
+  "front_from_wall": 214.6,
+  "seated_can_to_cart": {
+   "riding, 40 above": 8.34,
+   "bottom stop": 13.53,
+   "hard stop": 13.53
+  },
+  "hand_space_over_the_tray_to_cart": {
+   "riding, 40 above": 4.0,
+   "bottom stop": 4.0,
+   "hard stop": 4.0
+  }
+ },
+ "pinch": {
+  "peg_top_to_belly_when_cart_is_this_high": {
+   "40 above": 6.1,
+   "20 above": -13.9
+  },
+  "belly_to_cross_plate": {
+   "bottom stop": 14.0,
+   "hard stop": 8.0
+  },
+  "note": "the space under the cart is closed by the tray on the room side and by the arms at both ends, and is open from above until the cart arrives. A hand in it is between the cart and fixed parts"
+ },
+ "lift_bottom_end": {
+  "bottom_mount": {
+   "gap": 2.9,
+   "overlap_mm3": 0.0
+  },
+  "motor_cover": {
+   "gap": 40.0,
+   "overlap_mm3": 0.0
+  },
+  "bottom_switch": {
+   "gap": 20.9,
+   "overlap_mm3": 0.0
+  },
+  "stop_pads": {
+   "gap": 21.39,
+   "overlap_mm3": 0.0
+  },
+  "motor": {
+   "gap": 40.0,
+   "overlap_mm3": 0.0
+  },
+  "rail": {
+   "gap": 0.0,
+   "overlap_mm3": 0.0
+  },
+  "earlier_concept_clamp_pad_overlap_with_bottom_mount_mm3": 837.5
+ }
+}
