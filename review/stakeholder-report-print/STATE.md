@@ -4,7 +4,7 @@
 
 **Ron XXIII: unsafe cases repaired, 26 December 15:10 Vancouver. `layout-map/index.html` is free again.** All of it is simulation; no safety check and no test limit was changed.
 - **Map (live, version 43, and `layout-map/`):** when Phase 3 started or ended, a moving train gave back part of a turnout group it could no longer stop before, and passed a red signal. 13 saved cases: unsafe before, clean after. 12,000 phase changes: 22 signal faults before, 0 after. 840 new random runs, 0 unsafe. Mean beer delivery time Phase 1 126 s, Phase 2 350 before and 322 s after, Phase 3 369 s. Price of it: FREIGHT-01 makes about 8 % fewer laps in Phase 2. The jam of two six-beer trains with FREIGHT-01 is repaired too (80 runs: 1 before, 0 after).
-- **Planner:** own pull request from branch `ron/planner-turn-round`, waits for the host. Leave `traffic_planner.py` alone until it is merged.
+- **Planner:** pull request 291, approved by the host, merged 27 December 00:47 UTC (e60094dd). `traffic_planner.py` is free again. Ron XXIII has nothing else running except the night shift.
 - **Still open:** the planner leaves orders undelivered in 41 of 306 stress runs (the old one too), cause not known. Phase 3 of the map as drawn: once, both long trains stood for 90 min while no beer was ordered. The Phase 2 to Phase 1 change sometimes leaves FREIGHT-01 off the track. **Study results for layouts without siding NS or SS are not reliable** (a fault in the study code): say so in the report or run them again.
 - Details: `study/fix-unsafe/notes.md`.
 
