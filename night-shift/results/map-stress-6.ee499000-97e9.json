@@ -1,0 +1,116 @@
+{
+ "job": "map-stress-6",
+ "title": "Stress test of the map logic: random buttons in all phases",
+ "version": "ee499000-97e9",
+ "updated": "2026-12-27 09:43 UTC",
+ "state": "running or waiting",
+ "runs": 415,
+ "simulated_hours": 1480.3,
+ "processor_hours": 1.65,
+ "classes": {
+  "long-train-never-moves": 22,
+  "beer-never-comes": 1
+ },
+ "orders": 11914,
+ "phases": {
+  "phase 1": 129,
+  "phase 2": 111,
+  "phase 3": 175
+ },
+ "faults": [
+  [
+   6310014,
+   "long-train-never-moves"
+  ],
+  [
+   6310039,
+   "long-train-never-moves"
+  ],
+  [
+   6310036,
+   "long-train-never-moves"
+  ],
+  [
+   6310047,
+   "long-train-never-moves"
+  ],
+  [
+   6310093,
+   "long-train-never-moves"
+  ],
+  [
+   6310117,
+   "long-train-never-moves"
+  ],
+  [
+   6310121,
+   "long-train-never-moves"
+  ],
+  [
+   6310115,
+   "long-train-never-moves"
+  ],
+  [
+   6310126,
+   "long-train-never-moves"
+  ],
+  [
+   6310110,
+   "long-train-never-moves"
+  ],
+  [
+   6310151,
+   "long-train-never-moves"
+  ],
+  [
+   6310171,
+   "long-train-never-moves"
+  ],
+  [
+   6310211,
+   "long-train-never-moves"
+  ],
+  [
+   6310222,
+   "long-train-never-moves"
+  ],
+  [
+   6310213,
+   "long-train-never-moves"
+  ],
+  [
+   6310251,
+   "long-train-never-moves"
+  ],
+  [
+   6310276,
+   "long-train-never-moves"
+  ],
+  [
+   6310314,
+   "long-train-never-moves"
+  ],
+  [
+   6310328,
+   "long-train-never-moves"
+  ],
+  [
+   6310341,
+   "long-train-never-moves"
+  ],
+  [
+   6310347,
+   "long-train-never-moves"
+  ],
+  [
+   6310333,
+   "long-train-never-moves"
+  ],
+  [
+   6310385,
+   "beer-never-comes"
+  ]
+ ],
+ "first_seed": 6310000,
+ "next_seed": 6310424
+}
