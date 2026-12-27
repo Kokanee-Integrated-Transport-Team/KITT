@@ -2,20 +2,22 @@
  "job": "map-stress-6",
  "title": "Stress test of the map logic: random buttons in all phases",
  "version": "ee499000-97e9",
- "updated": "2026-12-27 09:43 UTC",
- "state": "running or waiting",
- "runs": 415,
- "simulated_hours": 1480.3,
- "processor_hours": 1.65,
+ "updated": "2026-12-27 11:19 UTC",
+ "state": "finished: 3600 runs",
+ "runs": 3600,
+ "simulated_hours": 12785.8,
+ "processor_hours": 15.71,
  "classes": {
-  "long-train-never-moves": 22,
-  "beer-never-comes": 1
+  "long-train-never-moves": 202,
+  "beer-never-comes": 6,
+  "does-not-finish": 2
  },
- "orders": 11914,
+ "orders": 104079,
  "phases": {
-  "phase 1": 129,
-  "phase 2": 111,
-  "phase 3": 175
+  "phase 1": 1079,
+  "phase 2": 921,
+  "phase 3": 1598,
+  "phase ?": 2
  },
  "faults": [
   [
@@ -109,8 +111,156 @@
   [
    6310385,
    "beer-never-comes"
+  ],
+  [
+   6310435,
+   "long-train-never-moves"
+  ],
+  [
+   6310449,
+   "long-train-never-moves"
+  ],
+  [
+   6310427,
+   "long-train-never-moves"
+  ],
+  [
+   6310455,
+   "long-train-never-moves"
+  ],
+  [
+   6310497,
+   "long-train-never-moves"
+  ],
+  [
+   6310513,
+   "long-train-never-moves"
+  ],
+  [
+   6310518,
+   "long-train-never-moves"
+  ],
+  [
+   6310512,
+   "long-train-never-moves"
+  ],
+  [
+   6310537,
+   "long-train-never-moves"
+  ],
+  [
+   6310595,
+   "long-train-never-moves"
+  ],
+  [
+   6310619,
+   "long-train-never-moves"
+  ],
+  [
+   6310620,
+   "long-train-never-moves"
+  ],
+  [
+   6310617,
+   "long-train-never-moves"
+  ],
+  [
+   6310645,
+   "long-train-never-moves"
+  ],
+  [
+   6310683,
+   "long-train-never-moves"
+  ],
+  [
+   6310694,
+   "long-train-never-moves"
+  ],
+  [
+   6310689,
+   "long-train-never-moves"
+  ],
+  [
+   6310719,
+   "long-train-never-moves"
+  ],
+  [
+   6310655,
+   "long-train-never-moves"
+  ],
+  [
+   6310732,
+   "long-train-never-moves"
+  ],
+  [
+   6310749,
+   "long-train-never-moves"
+  ],
+  [
+   6310843,
+   "long-train-never-moves"
+  ],
+  [
+   6310853,
+   "long-train-never-moves"
+  ],
+  [
+   6310841,
+   "long-train-never-moves"
+  ],
+  [
+   6310840,
+   "long-train-never-moves"
+  ],
+  [
+   6310898,
+   "long-train-never-moves"
+  ],
+  [
+   6310917,
+   "long-train-never-moves"
+  ],
+  [
+   6310927,
+   "long-train-never-moves"
+  ],
+  [
+   6310969,
+   "long-train-never-moves"
+  ],
+  [
+   6310990,
+   "beer-never-comes"
+  ],
+  [
+   6310941,
+   "long-train-never-moves"
+  ],
+  [
+   6310978,
+   "long-train-never-moves"
+  ],
+  [
+   6310973,
+   "long-train-never-moves"
+  ],
+  [
+   6310998,
+   "long-train-never-moves"
+  ],
+  [
+   6311033,
+   "long-train-never-moves"
+  ],
+  [
+   6311031,
+   "long-train-never-moves"
+  ],
+  [
+   6311122,
+   "long-train-never-moves"
   ]
  ],
  "first_seed": 6310000,
- "next_seed": 6310424
+ "next_seed": 6313600
 }

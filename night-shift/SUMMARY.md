@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-27 09:43 UTC** (02:43 Vancouver).
+Written by a program, not by Claude, at **2026-12-27 12:44 UTC** (05:44 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,9 +8,9 @@ Written by a program, not by Claude, at **2026-12-27 09:43 UTC** (02:43 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-6** (68 of 1280 runs), **map-stress-6** (413 of 3600 runs).
-- Since the first start on 2026-12-25 23:50 UTC: 143870 cases, 517.7 hours of processor time, 5 starts, round 6 of the list.
-- Uses 18 of 20 threads at the lowest priority; 36 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-6** (768 of 1280 runs), **tune-noC-6** (try 0 of at most 64, 0 in a row without gain (ends at 6)).
+- Since the first start on 2026-12-25 23:50 UTC: 153206 cases, 570.4 hours of processor time, 5 starts, round 6 of the list.
+- Uses 18 of 20 threads at the lowest priority; 33 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
@@ -34,15 +34,25 @@ Written by a program, not by Claude, at **2026-12-27 09:43 UTC** (02:43 Vancouve
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-6`, version `a16e6e53-1210`: running, 68 of 1280 runs.
-- 68 runs, 68 simulated hours, 739 orders.
-- Faults: 4 x an order never arrives (only with a smaller search or older rules than today) (5.9 %), 1 x an order never arrives (1.5 %). Unsafe: **0**.
+- Job `planner-stress-6`, version `a16e6e53-1210`: running, 768 of 1280 runs.
+- 768 runs, 860 simulated hours, 8255 orders.
+- Faults: 58 x an order never arrives (only with a smaller search or older rules than today) (7.6 %), 46 x an order never arrives (6.0 %). Unsafe: **0**.
+
+### Better settings for the dispatcher, layout: no siding at C
+
+- Job `tune-noC-6`, version `study-ef8c7cc7`: running, try 0 of at most 64, 0 in a row without gain (ends at 6).
+- No better settings found so far (0 tries): today's dispatcher stays the best.
+
+### Better settings for the dispatcher, layout: as drawn
+
+- Job `tune-drawn-6`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 64, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
-- Job `map-stress-6`, version `ee499000-97e9`: running, 413 of 3600 runs.
-- 413 runs, 1473 simulated hours, 11858 orders.
-- Faults: 22 x a long train never moves again (5.3 %), 1 x a beer never arrives (0.2 %). Unsafe: **0**.
+- Job `map-stress-6`, version `ee499000-97e9`: finished (3600 runs), 3600 of 3600 runs.
+- 3600 runs, 12786 simulated hours, 104079 orders.
+- Faults: 202 x a long train never moves again (5.6 %), 6 x a beer never arrives (0.2 %), 2 x the run does not end within its time limit (0.1 %). Unsafe: **0**.
 
 ### 24 beers at once: trains with 1 to 6 beer cars
 
@@ -696,8 +706,6 @@ Written by a program, not by Claude, at **2026-12-27 09:43 UTC** (02:43 Vancouve
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-drawn-6`: Better settings for the dispatcher, layout: as drawn
-- `tune-noC-6`: Better settings for the dispatcher, layout: no siding at C
 - `tune-leg-6`: Better settings for the dispatcher, layout: short leg
 - `compare-against-6`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
 - `compare-layouts-6`: Layouts of Phase 3 that are still in question
