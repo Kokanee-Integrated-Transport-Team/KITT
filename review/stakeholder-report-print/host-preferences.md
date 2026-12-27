@@ -136,3 +136,7 @@ Write the report as engineers write for engineers: noun titles ("Loading lift: c
 **Why:** the host, 2026-12-26, on the 219-page sample and the 27 detailed pages: "terrible. you write corporate fluff and talk to us like we're retarded. i told you you are writing to engineers."
 On the second try (a sheet of fragments, symbols and signal names): "this is also terrible. why can you not find the middle ground between WHY DOES TRAIN MOVE? BECAUSE HUMAN HIT BUTTON and ΔG = ΔH - TΔS".
 **How to apply:** delete every sentence an engineer would skip. Replaces the question-and-answer form of the pages made on 2026-12-25. Test one page with the host before redoing others. See "readable before short", "report audience engineers".
+
+## Revision to 100 pages (D-824, 27 December 2026)
+
+100 pages at most. Each subsystem gets a page with the actual hardware, power and logic connections; the turnout and signal pages of the 219-page sample are the model. Written pages are US letter portrait (8.5 x 11 in); diagram pages may be landscape. Edge prints mixed sizes in one PDF with named `@page` rules (tested 27 December). Facts come from `rev100/facts/`, each with its source; never guess.
