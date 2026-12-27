@@ -1,0 +1,79 @@
+{
+ "job": "new-map-ee499000",
+ "title": "Safety test of the new map ee499000 from GitHub, all phases",
+ "version": "ee499000-97e9",
+ "updated": "2026-12-26 23:39 UTC",
+ "state": "finished: 200 runs",
+ "runs": 200,
+ "simulated_hours": 722.1,
+ "processor_hours": 1.19,
+ "classes": {
+  "long-train-never-moves": 14
+ },
+ "orders": 5860,
+ "phases": {
+  "phase 1": 51,
+  "phase 3": 107,
+  "phase 2": 42
+ },
+ "faults": [
+  [
+   4500022,
+   "long-train-never-moves"
+  ],
+  [
+   4500040,
+   "long-train-never-moves"
+  ],
+  [
+   4500045,
+   "long-train-never-moves"
+  ],
+  [
+   4500070,
+   "long-train-never-moves"
+  ],
+  [
+   4500091,
+   "long-train-never-moves"
+  ],
+  [
+   4500082,
+   "long-train-never-moves"
+  ],
+  [
+   4500087,
+   "long-train-never-moves"
+  ],
+  [
+   4500075,
+   "long-train-never-moves"
+  ],
+  [
+   4500138,
+   "long-train-never-moves"
+  ],
+  [
+   4500140,
+   "long-train-never-moves"
+  ],
+  [
+   4500152,
+   "long-train-never-moves"
+  ],
+  [
+   4500170,
+   "long-train-never-moves"
+  ],
+  [
+   4500145,
+   "long-train-never-moves"
+  ],
+  [
+   4500190,
+   "long-train-never-moves"
+  ]
+ ],
+ "first_seed": 4500000,
+ "next_seed": 4500200
+}

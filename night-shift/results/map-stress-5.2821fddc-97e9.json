@@ -2,21 +2,21 @@
  "job": "map-stress-5",
  "title": "Stress test of the map logic: random buttons in all phases",
  "version": "2821fddc-97e9",
- "updated": "2026-12-26 21:41 UTC",
- "state": "running or waiting",
- "runs": 1202,
- "simulated_hours": 4257.3,
- "processor_hours": 5.45,
+ "updated": "2026-12-26 23:39 UTC",
+ "state": "ended, a newer version came",
+ "runs": 2024,
+ "simulated_hours": 7180.4,
+ "processor_hours": 10.9,
  "classes": {
-  "long-train-never-moves": 75,
+  "long-train-never-moves": 122,
   "unsafe": 2,
-  "beer-never-comes": 2
+  "beer-never-comes": 3
  },
- "orders": 34255,
+ "orders": 57990,
  "phases": {
-  "phase 1": 370,
-  "phase 2": 295,
-  "phase 3": 537
+  "phase 1": 589,
+  "phase 2": 505,
+  "phase 3": 930
  },
  "faults": [
   [
@@ -261,5 +261,5 @@
   ]
  ],
  "first_seed": 6110000,
- "next_seed": 6111203
+ "next_seed": 6112024
 }

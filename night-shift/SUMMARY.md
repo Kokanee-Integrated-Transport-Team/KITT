@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-26 21:41 UTC** (14:41 Vancouver).
+Written by a program, not by Claude, at **2026-12-27 00:41 UTC** (17:41 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,9 +8,9 @@ Written by a program, not by Claude, at **2026-12-26 21:41 UTC** (14:41 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-5** (150 of 1280 runs), **map-stress-5** (1202 of 3000 runs).
-- Since the first start on 2026-12-25 23:50 UTC: 108328 cases, 347.0 hours of processor time, 5 starts, round 5 of the list.
-- Uses 2 of 20 threads at the lowest priority; 14 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-5** (500 of 1280 runs), **map-stress-5** (1404 of 3000 runs).
+- Since the first start on 2026-12-25 23:50 UTC: 111202 cases, 377.8 hours of processor time, 5 starts, round 5 of the list.
+- Uses 14 of 20 threads at the lowest priority; 28 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
@@ -34,15 +34,21 @@ Written by a program, not by Claude, at **2026-12-26 21:41 UTC** (14:41 Vancouve
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-5`, version `1c911a77-1210`: running, 150 of 1280 runs.
-- 150 runs, 174 simulated hours, 1658 orders.
-- Faults: 17 x an order never arrives (only with a smaller search or older rules than today) (11.3 %), 4 x an order never arrives (2.7 %). Unsafe: **0**.
+- Job `planner-stress-5`, version `1c911a77-1210`: running, 500 of 1280 runs.
+- 500 runs, 575 simulated hours, 5478 orders.
+- Faults: 47 x an order never arrives (only with a smaller search or older rules than today) (9.4 %), 24 x an order never arrives (4.8 %). Unsafe: **0**.
 
 ### Stress test of the map logic: random buttons in all phases
 
-- Job `map-stress-5`, version `2821fddc-97e9`: running, 1202 of 3000 runs.
-- 1202 runs, 4257 simulated hours, 34255 orders.
-- Faults: 2 x unsafe (0.2 %), 75 x a long train never moves again (6.2 %), 2 x a beer never arrives (0.2 %). Unsafe: **2**.
+- Job `map-stress-5`, version `ee499000-97e9`: running, 1404 of 3000 runs.
+- 1404 runs, 4995 simulated hours, 40165 orders.
+- Faults: 91 x a long train never moves again (6.5 %), 1 x a beer never arrives (0.1 %). Unsafe: **0**.
+
+### Safety test of the new map ee499000 from GitHub, all phases
+
+- Job `new-map-ee499000`, version `ee499000-97e9`: finished (200 runs), 200 of 200 runs.
+- 200 runs, 722 simulated hours, 5860 orders.
+- Faults: 14 x a long train never moves again (7.0 %). Unsafe: **0**.
 
 ### Repeats old cases: same case, same version, same result
 
@@ -575,6 +581,11 @@ Written by a program, not by Claude, at **2026-12-26 21:41 UTC** (14:41 Vancouve
 
 ## Versions
 
-- Map: `2821fddc`, in use since 2026-12-25 23:50 UTC.
+- Map: `ee499000`, in use since 2026-12-26 23:39 UTC.
 - Planner: `1c911a77`, the same as on the main branch. Main branch, commit 3e7817e7: planner version 1c911a77.
 - Settings search: works on a copy of the map logic of 2026-12-25 (`study-ef8c7cc7`). A new map does not change it; a Ron has to rebuild it then.
+
+## What changed
+
+- 2026-12-26 23:39 UTC: New map ee499000 passed the safety test (200 runs, none unsafe). All later jobs use it. Jobs that were not finished start again with it; old results keep the version they belong to.
+- 2026-12-26 23:29 UTC: A new map came to GitHub (version ee499000). It is tested first; until then the older map stays in use.
