@@ -1,0 +1,27 @@
+{
+ "job": "tune-drawn-7",
+ "title": "Better settings for the dispatcher, layout: as drawn",
+ "version": "study-ef8c7cc7",
+ "updated": "2026-12-27 18:45 UTC",
+ "state": "running or waiting",
+ "runs": 2089,
+ "simulated_hours": 1446.6,
+ "processor_hours": 2.85,
+ "layout": "as drawn",
+ "best_settings": {},
+ "check": null,
+ "tries": 1,
+ "steps": [
+  {
+   "gen": 0,
+   "check": 97.7,
+   "range": [
+    92.8,
+    101.6
+   ],
+   "taken": false
+  }
+ ],
+ "refused_by_check": 1,
+ "note": "Score as in the training study: 100 = today, lower is better, beer first, laps count at most 5 points."
+}
