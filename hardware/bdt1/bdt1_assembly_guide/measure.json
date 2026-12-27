@@ -1,0 +1,659 @@
+{
+ "board_top_z": {
+  "value": -4.0,
+  "note": "rail top is z = 0; track height is an estimate in the model"
+ },
+ "rod_x": {
+  "value": [
+   -72.0,
+   128.0
+  ],
+  "note": "x of the two ends"
+ },
+ "rod_length": {
+  "value": 200.0,
+  "note": ""
+ },
+ "rod_y": {
+  "value": [
+   -98.0,
+   98.0
+  ],
+  "note": "spacing 196 centre to centre"
+ },
+ "rod_z_above_rail": {
+  "value": 96.0,
+  "note": "above the board 100"
+ },
+ "tower_block_x": {
+  "value": [
+   102.0,
+   134.0
+  ],
+  "note": "rod inside the block from 102 to 128 = 26; rod end 6 inside the back face"
+ },
+ "wall_post_x": {
+  "value": [
+   -74.0,
+   -62.0
+  ],
+  "note": "blind bore from -72; rod in the post 10; wall left behind the rod end 2"
+ },
+ "free_span_between_supports": {
+  "value": 164.0,
+  "note": ""
+ },
+ "lock_screw_x": {
+  "value": [
+   110.0,
+   -68.0
+  ],
+  "note": "M3 from above, hole 2.5, from the block top z 113 down to the rod"
+ },
+ "room_housing_x_home": {
+  "value": [
+   55.0,
+   100.0
+  ],
+  "note": ""
+ },
+ "wall_housing_x_home": {
+  "value": [
+   -60.0,
+   -15.0
+  ],
+  "note": ""
+ },
+ "collar_x": {
+  "value": [
+   16.0,
+   24.0
+  ],
+  "note": "8 wide, outside 16"
+ },
+ "bushing_bore_dia": {
+  "value": 15.2,
+  "note": "LM8LUU is 15 outside, 45 long; housing 45 long"
+ },
+ "rod_bore_dia": {
+  "value": 8.2,
+  "note": ""
+ },
+ "tmax_tmin": {
+  "value": [
+   31.0,
+   -2.0
+  ],
+  "note": "hard stops: travel from HOME"
+ },
+ "rod_overlap_fixed_t0": {
+  "value": -0.0,
+  "note": "mm3 shared with tower, stands, tie bars"
+ },
+ "rod_overlap_carriages_t0": {
+  "value": 0.0,
+  "note": ""
+ },
+ "collar_gap_room_housing_t0.0": {
+  "value": 8.54,
+  "note": ""
+ },
+ "collar_gap_wall_housing_t0.0": {
+  "value": 31.0,
+  "note": ""
+ },
+ "rod_overlap_fixed_t30": {
+  "value": -0.0,
+  "note": "mm3 shared with tower, stands, tie bars"
+ },
+ "rod_overlap_carriages_t30": {
+  "value": 0.0,
+  "note": ""
+ },
+ "collar_gap_room_housing_t29.5": {
+  "value": 1.5,
+  "note": ""
+ },
+ "collar_gap_wall_housing_t29.5": {
+  "value": 1.5,
+  "note": ""
+ },
+ "tower_bbox": {
+  "value": [
+   50.0,
+   -108.6,
+   -4.0,
+   134.0,
+   108.6,
+   113.0
+  ],
+  "note": ""
+ },
+ "wall_stand_bbox": {
+  "value": [
+   -79.5,
+   -112.0,
+   -4.0,
+   -24.5,
+   112.0,
+   113.0
+  ],
+  "note": ""
+ },
+ "room_stand_bbox": {
+  "value": [
+   38.0,
+   -112.0,
+   -4.0,
+   80.5,
+   112.0,
+   62.0
+  ],
+  "note": ""
+ },
+ "carr_r_bbox": {
+  "value": [
+   32.0,
+   -108.0,
+   60.0,
+   116.0,
+   108.0,
+   118.0
+  ],
+  "note": ""
+ },
+ "carr_w_bbox": {
+  "value": [
+   -60.0,
+   -108.0,
+   60.0,
+   84.0,
+   108.0,
+   113.0
+  ],
+  "note": ""
+ },
+ "room_plate_bbox": {
+  "value": [
+   25.5,
+   -91.5,
+   18.0,
+   73.5,
+   91.5,
+   45.0
+  ],
+  "note": ""
+ },
+ "wall_plate_bbox": {
+  "value": [
+   -73.5,
+   -91.5,
+   18.0,
+   -25.5,
+   91.5,
+   45.0
+  ],
+  "note": ""
+ },
+ "tie_bbox": {
+  "value": [
+   -74.0,
+   108.6,
+   100.5,
+   122.0,
+   112.0,
+   113.0
+  ],
+  "note": ""
+ },
+ "ramp_bbox": {
+  "value": [
+   -155.1,
+   -93.5,
+   -4.0,
+   -58.0,
+   93.5,
+   45.52
+  ],
+  "note": ""
+ },
+ "pinion_bbox": {
+  "value": [
+   64.0,
+   -11.79,
+   85.0,
+   88.0,
+   11.79,
+   103.0
+  ],
+  "note": ""
+ },
+ "motor_bbox": {
+  "value": [
+   54.85,
+   -21.15,
+   39.0,
+   97.15,
+   21.15,
+   103.0
+  ],
+  "note": ""
+ },
+ "rollers_bbox": {
+  "value": [
+   68.0,
+   -35.6,
+   95.5,
+   84.0,
+   35.6,
+   100.5
+  ],
+  "note": ""
+ },
+ "pins_room_bbox": {
+  "value": [
+   48.0,
+   -84.0,
+   18.5,
+   56.0,
+   84.0,
+   108.5
+  ],
+  "note": ""
+ },
+ "gauge_bbox": {
+  "value": [
+   -24.5,
+   -38.0,
+   -1.5,
+   38.0,
+   38.0,
+   2.0
+  ],
+  "note": ""
+ },
+ "ogauge_bbox": {
+  "value": [
+   -22.5,
+   -20.0,
+   -1.5,
+   22.5,
+   20.0,
+   80.0
+  ],
+  "note": ""
+ },
+ "pinion_hub_z": {
+  "value": [
+   85.0,
+   93.0
+  ],
+  "note": "gear z 93 to 103; motor pad top 84; shaft top 103"
+ },
+ "hub_passing_racks_overlap_mm3": {
+  "value": 0.0,
+  "note": "hub 18 dia lowered between the rack teeth at HOME"
+ },
+ "hub_passing_racks_gap": {
+  "value": 0.0,
+  "note": ""
+ },
+ "rack_tip_y": {
+  "value": 9.0,
+  "note": "tooth tips of each rack from the pinion axis; hub radius 9.0"
+ },
+ "pinion_overlap_racks_home": {
+  "value": 0.0,
+  "note": ""
+ },
+ "collar_pocket": {
+  "value": {
+   "depth": 6.2,
+   "dia": 10.3,
+   "screw_hole_from_hub_end": 3.2,
+   "screw_hole_dia": 3.2
+  },
+  "note": "pinion hub, hub end faces the motor"
+ },
+ "hub_end_to_motor_pad": {
+  "value": 1.0,
+  "note": ""
+ },
+ "roller_y": {
+  "value": 27.6,
+  "note": "625 bearing axis from the pinion axis, z 95.5 to 100.5, post top 95.2"
+ },
+ "roller_gap_racks": {
+  "value": [
+   0.1,
+   0.1
+  ],
+  "note": ""
+ },
+ "lower_wall_carriage_overlap_mm3": {
+  "value": 0.0,
+  "note": "largest overlap while lowered 60 straight down to place, with both plates, bearings and motor fitted"
+ },
+ "lower_room_carriage_overlap_mm3": {
+  "value": 0.0,
+  "note": "largest overlap while lowered 60 straight down to place, with both plates, bearings and motor fitted"
+ },
+ "lower_room_over_wall_overlap_mm3": {
+  "value": 0.0,
+  "note": "room carriage lowered over the wall rack (tunnel open below)"
+ },
+ "lower_wall_after_room_overlap_mm3": {
+  "value": 1028.418,
+  "note": "wall carriage lowered with the room carriage already in place"
+ },
+ "tunnel": {
+  "value": {
+   "y": [
+    -22.0,
+    -6.5
+   ],
+   "z_top": 114.0,
+   "beam_top": 118.0
+  },
+  "note": "tunnel in the room carriage beam, open below"
+ },
+ "room_housing_under_z": {
+  "value": 86.0,
+  "note": "tower deck top 82: packer 4 under each room housing"
+ },
+ "lower_tower_overlap_mm3": {
+  "value": 0.0,
+  "note": "tower lowered straight down over the room stand and room plate"
+ },
+ "tower_overlap_motor": {
+  "value": 0.0,
+  "note": ""
+ },
+ "tower_ears": {
+  "value": [
+   [
+    90.0,
+    74.5
+   ],
+   [
+    90.0,
+    -74.5
+   ],
+   [
+    122.0,
+    74.5
+   ],
+   [
+    122.0,
+    -74.5
+   ]
+  ],
+  "note": ""
+ },
+ "carriage_r_over_tower_ear_holes": {
+  "value": 9.0,
+  "note": "0 = the room carriage at HOME covers the front screwdriver holes"
+ },
+ "room_plate_top_z": {
+  "value": 45.0,
+  "note": "tower deck underside 79"
+ },
+ "pin": {
+  "value": {
+   "dia": 8.0,
+   "length": 90.0,
+   "z": [
+    18.5,
+    108.5
+   ],
+   "x": 52.0,
+   "y": 80.0
+  },
+  "note": "boss bore from z 60 up; lug bore 18 to 38"
+ },
+ "pin_top_vs_carriage_top": {
+  "value": [
+   108.5,
+   113.0,
+   118.0
+  ],
+  "note": "pin top, wall carriage top, room carriage top"
+ },
+ "insert_hole_dia": {
+  "value": 4.0,
+  "note": "carriage bosses z 66 and 80, from the track side; plate lugs z 24 and 33, from the rear"
+ },
+ "holddown": {
+  "value": {
+   "x_from_tip": 2.2,
+   "hole": 2.5,
+   "z": [
+    18.0,
+    23.0
+   ]
+  },
+  "note": ""
+ },
+ "tie": {
+  "value": {
+   "x": [
+    -74.0,
+    122.0
+   ],
+   "y": [
+    108.6,
+    112.0
+   ],
+   "z": [
+    100.5,
+    113.0
+   ],
+   "screws_x": [
+    -68.0,
+    114.0
+   ]
+  },
+  "note": ""
+ },
+ "tie_overlap": {
+  "value": -0.0,
+  "note": ""
+ },
+ "tie_gap_carriages": {
+  "value": 0.6,
+  "note": ""
+ },
+ "switches": {
+  "value": {
+   "HOME R": [
+    58.5,
+    92.2,
+    19.3,
+    78.3,
+    102.4,
+    25.7
+   ],
+   "IN R": [
+    39.0,
+    92.2,
+    29.8,
+    58.8,
+    102.4,
+    36.2
+   ],
+   "LOOP R": [
+    58.5,
+    -102.4,
+    19.3,
+    78.3,
+    -92.2,
+    25.7
+   ],
+   "HOME W": [
+    -78.3,
+    92.2,
+    19.3,
+    -58.5,
+    102.4,
+    25.7
+   ],
+   "IN W": [
+    -58.8,
+    92.2,
+    29.8,
+    -39.0,
+    102.4,
+    36.2
+   ],
+   "LOOP W": [
+    -78.3,
+    -102.4,
+    19.3,
+    -58.5,
+    -92.2,
+    25.7
+   ]
+  },
+  "note": ""
+ },
+ "sw_hole_dia": {
+  "value": 2.0,
+  "note": ""
+ },
+ "beam1": {
+  "value": {
+   "emitter_post": [
+    44,
+    -109
+   ],
+   "receiver_post": [
+    -44,
+    109
+   ],
+   "z": 55.0
+  },
+  "note": ""
+ },
+ "beam2": {
+  "value": {
+   "x": -98.5,
+   "z": 39.52
+  },
+  "note": ""
+ },
+ "ears": {
+  "value": {
+   "tower": [
+    [
+     90.0,
+     74.5
+    ],
+    [
+     90.0,
+     -74.5
+    ],
+    [
+     122.0,
+     74.5
+    ],
+    [
+     122.0,
+     -74.5
+    ]
+   ],
+   "room_stand": [
+    [
+     46,
+     50
+    ],
+    [
+     46,
+     -50
+    ],
+    [
+     75,
+     46
+    ],
+    [
+     75,
+     -46
+    ]
+   ],
+   "wall_stand": [
+    [
+     -46,
+     50
+    ],
+    [
+     -46,
+     -50
+    ],
+    [
+     -68,
+     85
+    ],
+    [
+     -68,
+     -85
+    ]
+   ]
+  },
+  "note": ""
+ },
+ "home_tips": {
+  "value": {
+   "room": 34.39,
+   "wall": -31.1,
+   "closed_gap": 6.49,
+   "gap_at_31": 3.49
+  },
+  "note": ""
+ },
+ "can": {
+  "value": {
+   "r": 33.1,
+   "L": 123.0,
+   "cz": 47.1
+  },
+  "note": ""
+ },
+ "car": {
+  "value": {
+   "w": 36.0,
+   "L": 187.0,
+   "deck": 13.0
+  },
+  "note": ""
+ },
+ "stroke": {
+  "value": {
+   "stroke": 29.5,
+   "touch": 11.0,
+   "roll_over": 27.2
+  },
+  "note": ""
+ },
+ "motor": {
+  "value": {
+   "nema": 42.3,
+   "length": 40.0,
+   "face_z": 79.0,
+   "pad_top": 84.0,
+   "shaft_top": 103.0,
+   "holes": 31.0,
+   "counterbore_depth": 1.8
+  },
+  "note": ""
+ },
+ "overall_fixed": {
+  "value": [
+   -79.5,
+   -112.0,
+   -4.0,
+   134.0,
+   112.0,
+   118.0
+  ],
+  "note": ""
+ }
+}

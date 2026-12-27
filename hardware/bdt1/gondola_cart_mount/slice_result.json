@@ -1,0 +1,202 @@
+{
+ "pla": {
+  "plates": [
+   {
+    "plate": 1,
+    "name": "1 WHITE PLA, gondola tub (on end) and lock screw cap",
+    "objects": [
+     "Gondola tub, cart mount version",
+     "Cap over the lock screw"
+    ],
+    "minutes": 142,
+    "grams": 103.7,
+    "grams_by_slot": {
+     "1": 103.7
+    },
+    "filament_type": {
+     "1": "PLA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": [
+     "bed_temperature_too_high_than_filament"
+    ]
+   },
+   {
+    "plate": 2,
+    "name": "2 WHITE PLA end walls with BLUE skyline inlay, AMS two colour",
+    "objects": [
+     "End wall +y",
+     "End wall -y"
+    ],
+    "minutes": 49,
+    "grams": 29.8,
+    "grams_by_slot": {
+     "1": 27.3,
+     "2": 2.5
+    },
+    "filament_type": {
+     "1": "PLA",
+     "2": "PLA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": [
+     "bed_temperature_too_high_than_filament"
+    ]
+   },
+   {
+    "plate": 3,
+    "name": "3 BLUE PLA, roof and front stripe",
+    "objects": [
+     "Roof half shell",
+     "Front stripe"
+    ],
+    "minutes": 60,
+    "grams": 18.5,
+    "grams_by_slot": {
+     "2": 18.5
+    },
+    "filament_type": {
+     "2": "PLA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": [
+     "bed_temperature_too_high_than_filament"
+    ]
+   }
+  ],
+  "totals": {
+   "grams": 152.0,
+   "minutes": 251,
+   "grams_by_slot": {
+    "1": 131.0,
+    "2": 21.0
+   },
+   "slots": {
+    "1": "PLA Matte white (gondola)",
+    "2": "PLA Matte tower blue (accents)"
+   },
+   "two_colour_plates": [
+    2
+   ],
+   "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, 4 top and 3 bottom layers, no supports, auto brim, textured PEI, Bambu PLA Matte @BBL X1C",
+   "note": "grams include purge and the prime tower where there is one."
+  },
+  "project": {
+   "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+   "filament_presets": [
+    "PLA Matte white (gondola)",
+    "PLA Matte tower blue (accents)"
+   ],
+   "inherits_group": [
+    "",
+    "Bambu PLA Matte @BBL X1C",
+    "Bambu PLA Matte @BBL X1C",
+    ""
+   ],
+   "nozzle_diameter": [
+    "0.4"
+   ],
+   "nozzle_temperature": [
+    "220",
+    "220"
+   ],
+   "filament_max_volumetric_speed": [
+    "22",
+    "22"
+   ],
+   "same_as_0p4_system_profile": true,
+   "enable_prime_tower": "1",
+   "curr_bed_type": "Textured PEI Plate",
+   "bed_temperature": [
+    "55",
+    "55"
+   ],
+   "temperature_vitrification": [
+    "45",
+    "45"
+   ]
+  }
+ },
+ "hanger": {
+  "plates": [
+   {
+    "plate": 1,
+    "name": "1 GREY ASA, cart hanger (front face down) and two magnet spacers",
+    "objects": [
+     "Cart hanger, standard plate",
+     "Spacer under the 8 x 3 magnet 1",
+     "Spacer under the 8 x 3 magnet 2"
+    ],
+    "minutes": 42,
+    "grams": 21.9,
+    "grams_by_slot": {
+     "1": 21.9
+    },
+    "filament_type": {
+     "1": "ASA"
+    },
+    "supports": [
+     "false"
+    ],
+    "warnings": [
+     "bed_temperature_too_high_than_filament"
+    ]
+   }
+  ],
+  "totals": {
+   "grams": 21.9,
+   "minutes": 42,
+   "grams_by_slot": {
+    "1": 21.9
+   },
+   "slots": {
+    "1": "ASA grey (cart hanger)",
+    "2": "ASA white (not used)"
+   },
+   "two_colour_plates": [],
+   "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, 4 top and 3 bottom layers, no supports, auto brim, textured PEI, Bambu ASA @BBL X1C",
+   "note": "grams include purge and the prime tower where there is one."
+  },
+  "project": {
+   "printer": "Bambu Lab X1 Carbon 0.4 nozzle",
+   "filament_presets": [
+    "ASA grey (cart hanger)",
+    "ASA white (not used)"
+   ],
+   "inherits_group": [
+    "",
+    "Bambu ASA @BBL X1C 0.4 nozzle",
+    "Bambu ASA @BBL X1C 0.4 nozzle",
+    ""
+   ],
+   "nozzle_diameter": [
+    "0.4"
+   ],
+   "nozzle_temperature": [
+    "270",
+    "270"
+   ],
+   "filament_max_volumetric_speed": [
+    "18",
+    "18"
+   ],
+   "same_as_0p4_system_profile": true,
+   "enable_prime_tower": "1",
+   "curr_bed_type": "Textured PEI Plate",
+   "bed_temperature": [
+    "100",
+    "100"
+   ],
+   "temperature_vitrification": [
+    "100",
+    "100"
+   ]
+  }
+ }
+}

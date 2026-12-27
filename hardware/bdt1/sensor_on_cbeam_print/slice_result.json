@@ -1,0 +1,68 @@
+{
+ "plates": [
+  {
+   "plate": 1,
+   "name": "GREY ASA: 2 top brackets, 2 pick-up brackets, 4 lids, 2 pylons, 2 crossarms, 4 wheels, 2 lamp backers",
+   "objects": [
+    "top bracket, right (+y)",
+    "top bracket, left (-y)",
+    "pick-up bracket, right (+y)",
+    "pick-up bracket, left (-y)",
+    "crossarm",
+    "crossarm",
+    "lamp backer",
+    "lamp backer",
+    "cabin lid",
+    "cabin lid",
+    "cabin lid",
+    "cabin lid",
+    "pylon",
+    "pylon",
+    "sheave wheel",
+    "sheave wheel",
+    "sheave wheel",
+    "sheave wheel"
+   ],
+   "minutes": 203,
+   "grams": 85.0,
+   "grams_by_slot": {
+    "1": 85.0
+   },
+   "filament_type": {
+    "1": "ASA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": [
+    "bed_temperature_too_high_than_filament"
+   ]
+  },
+  {
+   "plate": 2,
+   "name": "WHITE PLA: 2 lamps for the pick-up brackets (0.8 front wall)",
+   "objects": [
+    "lamp, white",
+    "lamp, white"
+   ],
+   "minutes": 13,
+   "grams": 6.3,
+   "grams_by_slot": {
+    "2": 6.3
+   },
+   "filament_type": {
+    "2": "PLA"
+   },
+   "supports": [
+    "false"
+   ],
+   "warnings": []
+  }
+ ],
+ "totals": {
+  "grams": 91.3,
+  "minutes": 216,
+  "settings": "X1C, 0.4 nozzle, 0.20 layer, 3 walls, 15 % infill, 4 top and 3 bottom layers, no supports, auto brim, textured PEI. Slot 1 Bambu ASA profile, slot 2 Bambu PLA Basic profile",
+  "note": "grams include the purge line. A one-filament plate is listed by the command line under the slot it used."
+ }
+}

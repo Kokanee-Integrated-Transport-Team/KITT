@@ -1,0 +1,51 @@
+[
+ {
+  "plate": 1,
+  "name": "1 Wall carriage, bench ramp, two tie bars, pinion",
+  "parts": [
+   "Bench ramp with fences, stop and beam 2 posts (bench only)",
+   "Wall carriage with the long rack",
+   "Tie bar and wire route (1 of 2)",
+   "Tie bar and wire route (2 of 2)",
+   "Pinion, 14 teeth, collar pocket"
+  ],
+  "minutes": 233,
+  "grams": 169.1,
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 2,
+  "name": "2 Room tower, wall stand, room stand",
+  "parts": [
+   "Room tower with deck, motor seat and rod blocks",
+   "Wall stand: land, two rod posts, switch pedestals, beam post",
+   "Room stand with switch pedestals and beam post"
+  ],
+  "minutes": 405,
+  "grams": 299.5,
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 3,
+  "name": "3 Room carriage, room plate, wall plate, two gauges",
+  "parts": [
+   "Room carriage with the short rack",
+   "Room plate",
+   "Wall plate",
+   "Train outline gauge 45 x 80",
+   "Setting gauge"
+  ],
+  "minutes": 268,
+  "grams": 212.1,
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ }
+]

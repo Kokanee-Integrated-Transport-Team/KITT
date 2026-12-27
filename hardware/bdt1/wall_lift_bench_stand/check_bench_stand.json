@@ -1,0 +1,177 @@
+{
+ "note": "Nothing built or tested. Masses and stability are hand calculations on estimated masses.",
+ "checks": [
+  {
+   "check": "stand does not overlap the rail, end mounts, motor cover, brackets",
+   "result": "PASS",
+   "detail": "overlap 0.000 mm3; motor cover floor to the foot board 26; top of the top end mount 1 below the top of the 2x6"
+  },
+  {
+   "check": "everything that travels clears the stand",
+   "result": "PASS",
+   "detail": "gondola sweep s 38 to 1548: 40.4 to the wood, 51.2 to the STOP holder and button; lowest moving part 128 above the foot board"
+  },
+  {
+   "check": "wall brackets land on the 2x6 and not on a 2x4 laid flat",
+   "result": "PASS",
+   "detail": "bracket feet reach y 60 each side: 120 wide in all. 2x6 is 140 wide (10 to its edge). A 2x4 is 89 wide: the feet would hang off it"
+  },
+  {
+   "check": "sensor brackets can stay on",
+   "result": "PASS",
+   "detail": "their pads are at s 75 to 129 and 1425 to 1479; the STOP holder is at s 836 to 924"
+  },
+  {
+   "check": "tilt before it tips, full can at the top, no ballast (own target 10 deg)",
+   "result": "PASS",
+   "detail": "total 14.3 kg, centre of mass 549 above the floor; tilt {'front': 28.2, 'back': 29.1, 'side': 28.7} deg; steady push at the gondola (1589 above the floor) that starts to tip it {'front': 26.0, 'back': 27.0, 'side': 26.5} N"
+  },
+  {
+   "check": "push at the top with 10 kg on the foot (own target 40 N, a firm hand push)",
+   "result": "PASS",
+   "detail": "tilt {'front': 42.2, 'back': 42.8, 'side': 42.5} deg, push {'front': 44.5, 'back': 45.5, 'side': 45.0} N"
+  },
+  {
+   "check": "weight on the gondola front edge cannot tip it",
+   "result": "PASS",
+   "detail": "front edge of the gondola x 132, front edge of the foot pads x 275. The kitchen scale test (2 kg down) and a drop onto the bottom pads act inside the foot"
+  },
+  {
+   "check": "2x6 strength under a 40 N push at the top",
+   "result": "PASS",
+   "detail": "bending {'sideways': 0.5, 'front_back': 1.86} MPa (6 taken as the limit, EST); sway {'front_back': 0.7, 'sideways': 0.05, 'note': 'EST: 2x6 alone above the gussets, E 9000 MPa, rail stiffness and joint slip not counted'}"
+  }
+ ],
+ "numbers": {
+  "items_kg": [
+   [
+    "upright",
+    3.58,
+    -19.0,
+    0.0,
+    826.0
+   ],
+   [
+    "foot",
+    3.35,
+    -25.0,
+    0.0,
+    17.0
+   ],
+   [
+    "block",
+    0.54,
+    -159.0,
+    0.0,
+    45.0
+   ],
+   [
+    "gusset_r",
+    0.93,
+    -100.0,
+    79.0,
+    241.0
+   ],
+   [
+    "gusset_l",
+    0.93,
+    -100.0,
+    -79.0,
+    241.0
+   ],
+   [
+    "motor",
+    0.39,
+    30.0,
+    0.0,
+    82.0
+   ],
+   [
+    "end mounts and cover",
+    0.11,
+    25.0,
+    0.0,
+    216.0
+   ],
+   [
+    "rail, screw, brackets, screws",
+    3.77,
+    20.0,
+    0.0,
+    866.0
+   ],
+   [
+    "cart, gondola, full can",
+    0.73,
+    80.0,
+    0.0,
+    1453.4
+   ]
+  ],
+  "push_height": 1589.4,
+  "no_ballast": {
+   "total_kg": 14.32,
+   "cg_x": -19.2,
+   "cg_height": 549.0,
+   "to_edge": {
+    "front": 294.2,
+    "back": 305.8,
+    "side": 300.0
+   },
+   "tilt_deg": {
+    "front": 28.2,
+    "back": 29.1,
+    "side": 28.7
+   },
+   "push_at_the_top_N": {
+    "front": 26.0,
+    "back": 27.0,
+    "side": 26.5
+   }
+  },
+  "with_10_kg_ballast": {
+   "total_kg": 24.32,
+   "cg_x": -21.6,
+   "cg_height": 327.4,
+   "to_edge": {
+    "front": 296.6,
+    "back": 303.4,
+    "side": 300.0
+   },
+   "tilt_deg": {
+    "front": 42.2,
+    "back": 42.8,
+    "side": 42.5
+   },
+   "push_at_the_top_N": {
+    "front": 44.5,
+    "back": 45.5,
+    "side": 45.0
+   }
+  },
+  "running_force_N": 0.029,
+  "shear_per_bracket_screw_N": 6.1,
+  "upright_foot_moment_40N_push_Nm": 62.5,
+  "wood_bending_MPa": {
+   "sideways": 0.5,
+   "front_back": 1.86
+  },
+  "sway_at_top_per_10N_mm": {
+   "front_back": 0.7,
+   "sideways": 0.05,
+   "note": "EST: 2x6 alone above the gussets, E 9000 MPa, rail stiffness and joint slip not counted"
+  },
+  "leaning_5_deg": {
+   "share_of_gravity_along_the_screw": 0.996,
+   "can_push_toward_the_back_N": 0.33,
+   "friction_needed_at_the_foot": 0.04
+  },
+  "leaning_10_deg": {
+   "share_of_gravity_along_the_screw": 0.985,
+   "can_push_toward_the_back_N": 0.66,
+   "friction_needed_at_the_foot": 0.09
+  }
+ },
+ "passed": 8,
+ "failed": 0
+}

@@ -1,0 +1,912 @@
+{
+ "summary": "26 pass, 0 FAIL, 11 information rows",
+ "basis": "Geometry checks and hand sums on the models only: layout P3 narrow unloader, mountain C cover (glacier_mountain_C), train and can outline (mountain_cover_v2), Rev H placement file. No printed part and no wiring was tested.",
+ "estimates": "Rev H part heights (22 heat sink, 14.3 ESP32 and USB-C, 7 connectors) and tails 3; shelf thickness 15; cable diameters; USB plug size; device lead entry points; junction places on the ski towers; E 2125 MPa and strengths 45 and 22 MPa for the printed PLA; everything beyond the unloader model.",
+ "service_points": {
+  "board_A": {
+   "J21 IN1": true,
+   "J22 IN2": true,
+   "J23 IN3": true,
+   "J24 IN4": true,
+   "J25 IN5": true,
+   "J26 IN6": true,
+   "J8 LED1": true,
+   "J9 LED2": true,
+   "J5 SERIAL": true,
+   "J6 STOP": true,
+   "J3 MOTOR": true,
+   "J2 MOTOR SW": true,
+   "J7 FAN": true,
+   "J1 24 V +": true,
+   "J1 24 V -": true,
+   "TMC2209 trim pot": true,
+   "USB-C": true
+  },
+  "board_B": {
+   "J21 IN1": true,
+   "J22 IN2": true,
+   "J23 IN3": true,
+   "J24 IN4": true,
+   "J25 IN5": true,
+   "J26 IN6": true,
+   "J8 LED1": true,
+   "J9 LED2": true,
+   "J5 SERIAL": true,
+   "J6 STOP": true,
+   "J3 MOTOR": true,
+   "J2 MOTOR SW": true,
+   "J7 FAN": true,
+   "J1 24 V +": true,
+   "J1 24 V -": true,
+   "TMC2209 trim pot": true,
+   "USB-C": true
+  }
+ },
+ "tower_stiffness": {
+  "before": {
+   "I_x_push_at_base_mm4": 820710,
+   "I_x_push_least_mm4": 457693,
+   "I_y_push_at_base_mm4": 18476785,
+   "I_y_push_least_mm4": 7728859,
+   "I_y_push_least_halves_apart_mm4": 148763,
+   "area_at_base_mm2": 2907,
+   "mm_per_N_x": 0.000311,
+   "mm_per_N_y": 1.7e-05,
+   "mm_per_N_y_halves_apart": 0.000765,
+   "defl_x_at_48N": 0.0149,
+   "defl_y_at_20N": 0.0003,
+   "defl_y_at_20N_halves_apart": 0.0153,
+   "stress_base_x_48N_MPa": 0.185,
+   "stress_base_y_20N_MPa": 0.011
+  },
+  "after": {
+   "I_x_push_at_base_mm4": 638195,
+   "I_x_push_least_mm4": 398570,
+   "I_y_push_at_base_mm4": 17855748,
+   "I_y_push_least_mm4": 7425319,
+   "I_y_push_least_halves_apart_mm4": 97498,
+   "area_at_base_mm2": 2477,
+   "mm_per_N_x": 0.000377,
+   "mm_per_N_y": 1.8e-05,
+   "mm_per_N_y_halves_apart": 0.001469,
+   "defl_x_at_48N": 0.0181,
+   "defl_y_at_20N": 0.0004,
+   "defl_y_at_20N_halves_apart": 0.0294,
+   "stress_base_x_48N_MPa": 0.213,
+   "stress_base_y_20N_MPa": 0.012
+  },
+  "E_MPa": 2125.0,
+  "load_height_z": 98.0
+ },
+ "crossing_cables": [
+  {
+   "cable": "wall cable of board A, 6 core 28 AWG",
+   "leads": [
+    "A6",
+    "A8",
+    "A9"
+   ],
+   "dia": 3.4,
+   "bar": "+y bar",
+   "place": "top"
+  },
+  {
+   "cable": "gondola sensor cable, 6 core 28 AWG",
+   "leads": [
+    "B3",
+    "B4"
+   ],
+   "dia": 3.4,
+   "bar": "+y bar",
+   "place": "under 1"
+  },
+  {
+   "cable": "lamps, 3 x 26 AWG",
+   "leads": [
+    "B5"
+   ],
+   "dia": 2.8,
+   "bar": "+y bar",
+   "place": "under 2"
+  },
+  {
+   "cable": "STOP, 4 core 28 AWG (two pairs)",
+   "leads": [
+    "A4",
+    "B6"
+   ],
+   "dia": 3.0,
+   "bar": "+y bar",
+   "place": "under 3"
+  },
+  {
+   "cable": "TRAIN OK, 3 x 28 AWG",
+   "leads": [
+    "A11"
+   ],
+   "dia": 2.6,
+   "bar": "+y bar",
+   "place": "under 4"
+  },
+  {
+   "cable": "24 V in, 2 x 20 AWG thin wall",
+   "leads": [
+    "P1"
+   ],
+   "dia": 3.4,
+   "bar": "-y bar",
+   "place": "top"
+  },
+  {
+   "cable": "gondola motor, 4 x 24 AWG",
+   "leads": [
+    "B2"
+   ],
+   "dia": 3.4,
+   "bar": "-y bar",
+   "place": "under 1"
+  }
+ ],
+ "leads": [
+  {
+   "id": "A1",
+   "board": "A",
+   "connector": "J1 24 V",
+   "device": "terminal strip on the deck tray",
+   "cable": "2 x 20 AWG red and black, laid side by side past the deck edge",
+   "length_mm": 150,
+   "route_mm": 94,
+   "slack_mm": 50,
+   "crossing": "none",
+   "way": "",
+   "note": "up through the slot in the rack step, behind board B, up through the open centre deck opening",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 5.26,
+   "lowest_z": 45.0
+  },
+  {
+   "id": "A2",
+   "board": "A",
+   "connector": "J3 MOTOR",
+   "device": "unloader motor (NEMA 17, under the deck)",
+   "cable": "4 x 22 AWG, each phase pair twisted; the four wires side by side where they pass the step",
+   "length_mm": 80,
+   "route_mm": 29,
+   "slack_mm": 50,
+   "crossing": "none",
+   "way": "",
+   "note": "up through the second slot in the rack step, 3 wide there",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 30.0,
+   "lowest_z": 33.3
+  },
+  {
+   "id": "A3",
+   "board": "A",
+   "connector": "J2 MOTOR SW",
+   "device": "link plug on the board",
+   "cable": "2 x 22 AWG",
+   "length_mm": 20,
+   "route_mm": 11,
+   "slack_mm": 0,
+   "crossing": "none",
+   "way": "",
+   "note": "a 30 long link",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 30.0,
+   "lowest_z": 32.7
+  },
+  {
+   "id": "A4",
+   "board": "A",
+   "connector": "J6 STOP",
+   "device": "STOP button outside the station",
+   "cable": "in the 4 core 28 AWG STOP cable (own pair)",
+   "length_mm": 510,
+   "route_mm": 446,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, under the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.8,
+   "lowest_z": 24.5
+  },
+  {
+   "id": "A5",
+   "board": "A",
+   "connector": "J21 IN1",
+   "device": "HOME switch, room plate",
+   "cable": "2 x 26 AWG twisted",
+   "length_mm": 200,
+   "route_mm": 135,
+   "slack_mm": 60,
+   "crossing": "none",
+   "way": "",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 8.32,
+   "lowest_z": -2.3
+  },
+  {
+   "id": "A6",
+   "board": "A",
+   "connector": "J22 IN2",
+   "device": "HOME switch, wall plate",
+   "cable": "in the 6 core 28 AWG wall cable of board A",
+   "length_mm": 580,
+   "route_mm": 511,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, on top of the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.68,
+   "lowest_z": -2.7
+  },
+  {
+   "id": "A7",
+   "board": "A",
+   "connector": "J23 IN3",
+   "device": "IN switch, room plate (optional)",
+   "cable": "2 x 26 AWG twisted",
+   "length_mm": 240,
+   "route_mm": 180,
+   "slack_mm": 60,
+   "crossing": "none",
+   "way": "",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 4.5,
+   "lowest_z": -2.3
+  },
+  {
+   "id": "A8",
+   "board": "A",
+   "connector": "J25 IN5",
+   "device": "IN switch, wall plate (optional, needs JP3 changed)",
+   "cable": "in the wall cable of board A",
+   "length_mm": 590,
+   "route_mm": 528,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, on top of the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.68,
+   "lowest_z": -2.7
+  },
+  {
+   "id": "A9",
+   "board": "A",
+   "connector": "J24 IN4",
+   "device": "beam 1 receiver, post on the wall stand (optional)",
+   "cable": "in the wall cable of board A (signal, 5 V, GND)",
+   "length_mm": 590,
+   "route_mm": 522,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, on top of the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.68,
+   "lowest_z": -2.7
+  },
+  {
+   "id": "A10",
+   "board": "A",
+   "connector": "J8 pin 1 (5 V) and GND",
+   "device": "beam 1 emitter, post on the room stand (optional)",
+   "cable": "2 x 26 AWG twisted",
+   "length_mm": 250,
+   "route_mm": 188,
+   "slack_mm": 60,
+   "crossing": "none",
+   "way": "",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 17.18,
+   "lowest_z": -2.3
+  },
+  {
+   "id": "A11",
+   "board": "A",
+   "connector": "J9 LED2",
+   "device": "TRAIN OK signal (indicator only), outside the station",
+   "cable": "3 x 28 AWG",
+   "length_mm": 560,
+   "route_mm": 496,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, under the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 1.0,
+   "lowest_z": -2.3
+  },
+  {
+   "id": "A12",
+   "board": "A",
+   "connector": "USB-C",
+   "device": "plugged in by hand from the room side",
+   "cable": "any USB-C lead with a straight plug, through an isolator when 24 V is on",
+   "length_mm": 10,
+   "route_mm": 8,
+   "slack_mm": 0,
+   "crossing": "none",
+   "way": "",
+   "note": "not left in place"
+  },
+  {
+   "id": "B1",
+   "board": "B",
+   "connector": "J1 24 V",
+   "device": "terminal strip on the deck tray",
+   "cable": "2 x 20 AWG red and black, twisted",
+   "length_mm": 140,
+   "route_mm": 83,
+   "slack_mm": 50,
+   "crossing": "none",
+   "way": "",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 7.57,
+   "lowest_z": 74.9
+  },
+  {
+   "id": "B2",
+   "board": "B",
+   "connector": "J3 MOTOR",
+   "device": "gondola lift motor, at the bottom of the C-beam",
+   "cable": "4 x 24 AWG, two twisted pairs, 3.4 dia (EST), not screened over the track",
+   "length_mm": 550,
+   "route_mm": 488,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "power way, under the -y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.6,
+   "lowest_z": 18.3
+  },
+  {
+   "id": "B3",
+   "board": "B",
+   "connector": "J21 IN1, J22 IN2",
+   "device": "gondola lift limit switches, top and bottom",
+   "cable": "in the 6 core 28 AWG gondola sensor cable, 3.4 dia (EST)",
+   "length_mm": 500,
+   "route_mm": 438,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, under the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.6,
+   "lowest_z": 18.3
+  },
+  {
+   "id": "B4",
+   "board": "B",
+   "connector": "J24 IN4, J26 IN6, 5 V",
+   "device": "gondola beam pairs: top stop and pick-up stop",
+   "cable": "in the same gondola sensor cable",
+   "length_mm": 540,
+   "route_mm": 472,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, under the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.6,
+   "lowest_z": 18.3
+  },
+  {
+   "id": "B5",
+   "board": "B",
+   "connector": "J8 LED1",
+   "device": "lamps on the ski tower heads (if fitted)",
+   "cable": "3 x 26 AWG",
+   "length_mm": 550,
+   "route_mm": 487,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, under the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.9,
+   "lowest_z": 18.6
+  },
+  {
+   "id": "B6",
+   "board": "B",
+   "connector": "J6 STOP",
+   "device": "STOP button outside the station (own contact)",
+   "cable": "in the 4 core STOP cable (own pair)",
+   "length_mm": 540,
+   "route_mm": 478,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "sensor way, under the +y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.8,
+   "lowest_z": 18.5
+  },
+  {
+   "id": "B7",
+   "board": "B",
+   "connector": "J7 FAN",
+   "device": "40 mm fan on the deck tray",
+   "cable": "the fan's own 2 x 26 AWG lead, twisted",
+   "length_mm": 130,
+   "route_mm": 90,
+   "slack_mm": 40,
+   "crossing": "none",
+   "way": "",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 6.84,
+   "lowest_z": 75.9
+  },
+  {
+   "id": "B8",
+   "board": "B",
+   "connector": "USB-C",
+   "device": "plugged in by hand from the room side",
+   "cable": "any USB-C lead with a straight plug, through an isolator when 24 V is on",
+   "length_mm": 10,
+   "route_mm": 8,
+   "slack_mm": 0,
+   "crossing": "none",
+   "way": "",
+   "note": "not left in place. The USB dock of the v1 tray is not needed"
+  },
+  {
+   "id": "B9",
+   "board": "B",
+   "connector": "J2 MOTOR SW",
+   "device": "link plug on the board",
+   "cable": "2 x 22 AWG",
+   "length_mm": 20,
+   "route_mm": 11,
+   "slack_mm": 0,
+   "crossing": "none",
+   "way": "",
+   "note": "a 30 long link",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 20.46,
+   "lowest_z": 73.3
+  },
+  {
+   "id": "P1",
+   "board": "-",
+   "connector": "terminal strip",
+   "device": "24 V supply (place not decided)",
+   "cable": "2 x 20 AWG thin wall, red and black, one above the other on the bar",
+   "length_mm": 600,
+   "route_mm": 537,
+   "slack_mm": 60,
+   "crossing": "over",
+   "way": "power way, on top of the -y bar",
+   "note": "",
+   "overlaps_mm3": {},
+   "gap_to_moving_parts": 0.68,
+   "lowest_z": 18.3
+  },
+  {
+   "id": "S1",
+   "board": "A+B",
+   "connector": "JS (pairs of A4 and B6)",
+   "device": "STOP button pod on the wall beside the lift, 1.1 m above the floor (EST)",
+   "cable": "4 x 24 AWG in two twisted pairs, round, about 4.5 dia. Pair 1 = board A to contact 1, pair 2 = board B to contact 2",
+   "length_mm": 1730,
+   "route_mm": 1577,
+   "slack_mm": 150,
+   "crossing": "none",
+   "way": "",
+   "note": "down the wall in the gondola notch of the shelf (no new hole), 19 behind the gondola path, clipped to the wall every 300"
+  }
+ ],
+ "tie_points": [
+  {
+   "name": "lanes",
+   "at": [
+    124.8,
+    -30.0,
+    38.2
+   ],
+   "how": "four harness lanes along the boards: cable ties through the slots in the rack floor and round the board stand-off screws"
+  },
+  {
+   "name": "bay +y",
+   "at": [
+    118.0,
+    46.0,
+    26.0
+   ],
+   "how": "tie round the mullion foot or a stick-on base on the shelf: all sensor way leads pass here, between the two USB plug spaces"
+  },
+  {
+   "name": "side +y",
+   "at": [
+    118.0,
+    100.5,
+    20.0
+   ],
+   "how": "tie round the edge of the tower side window, +y"
+  },
+  {
+   "name": "side -y",
+   "at": [
+    118.0,
+    -100.5,
+    20.0
+   ],
+   "how": "tie round the edge of the tower side window, -y"
+  },
+  {
+   "name": "block +y",
+   "at": [
+    128.5,
+    110.3,
+    77.0
+   ],
+   "how": "stick-on tie base under the +y rod block overhang (EST)"
+  },
+  {
+   "name": "block -y",
+   "at": [
+    128.5,
+    -110.3,
+    77.0
+   ],
+   "how": "the same at -y"
+  },
+  {
+   "name": "bar +y",
+   "at": [
+    20.0,
+    110.3,
+    100.0
+   ],
+   "how": "polyimide tape 6 wide, two turns round bar and cables at each of the 6 notch pairs. A cable tie does not fit (0.6 to the carriages). No carriage passes between x 16 and 24: a knot or a tie head can sit there"
+  },
+  {
+   "name": "bar -y",
+   "at": [
+    20.0,
+    -110.3,
+    100.0
+   ],
+   "how": "the same at -y"
+  },
+  {
+   "name": "post +y",
+   "at": [
+    -76.5,
+    107.5,
+    80.0
+   ],
+   "how": "two cable ties round the wall post"
+  },
+  {
+   "name": "post -y",
+   "at": [
+    -76.5,
+    -107.5,
+    80.0
+   ],
+   "how": "the same at -y"
+  },
+  {
+   "name": "JS",
+   "at": [
+    -90.0,
+    101.0,
+    70.0
+   ],
+   "how": "sensor junction: 12 way terminal strip or JST plugs on the +y ski tower chassis. The thin cables end here; the lift's own screened cable starts here"
+  },
+  {
+   "name": "JM",
+   "at": [
+    -90.0,
+    -101.0,
+    70.0
+   ],
+   "how": "power junction on the -y ski tower chassis: motor cable and 24 V"
+  },
+  {
+   "name": "pod",
+   "at": [
+    -187.0,
+    135.0,
+    -1373.6
+   ],
+   "how": "STOP pod: 2 x wall screws through its ears. The cable enters by the notch at the top against the wall and goes to the two contact blocks from below"
+  },
+  {
+   "name": "WHA",
+   "at": [
+    123.0,
+    18.0,
+    84.0
+   ],
+   "how": "wire hole of the deck tray, +y: fan lead"
+  },
+  {
+   "name": "WHB",
+   "at": [
+    123.0,
+    -18.0,
+    84.0
+   ],
+   "how": "wire hole of the deck tray, -y: 24 V"
+  }
+ ],
+ "checks": [
+  {
+   "name": "board A: every service point in a straight line from the room side, cover off, nothing moved",
+   "result": "pass",
+   "note": "17 of 17 reached (level or rising to 30 degrees, square or 25 degrees to one side). Not reached: none"
+  },
+  {
+   "name": "board B: every service point in a straight line from the room side, cover off, nothing moved",
+   "result": "pass",
+   "note": "17 of 17 reached (level or rising to 30 degrees, square or 25 degrees to one side). Not reached: none"
+  },
+  {
+   "name": "arrangement",
+   "result": "info",
+   "note": "one above the other. Board B (gondola lift) at the window plane: face x 111.8, z 38.0 to 78.0, parts to x 133.8 (0.2 inside the tower back face). Board A (unloader) under it and 16.2 further in: face x 95.6, z -2.6 to 37.4. Side by side needs 200 along the track; the tower has 159 between its side walls. One above the other needs 80 in height; the tower has 83 from shelf to deck"
+  },
+  {
+   "name": "each board is held by 4 x M3 driven from the room side; every screw has a straight driver path (5.8 dia) past the other board",
+   "result": "pass",
+   "note": "worst overlap of the 8 driver paths with tower, rack, tray and the other board 0.00 mm3"
+  },
+  {
+   "name": "either board comes straight out to the room side with the other still in place and wired (22 high part box, EST)",
+   "result": "pass",
+   "note": "worst overlap on the way out: board A 0.00 mm3, board B 0.00 mm3. Unplug that board's own leads first"
+  },
+  {
+   "name": "USB-C of both boards: a straight plug (35 long, EST) goes in by hand through the USB opening, clear of tower, rack and every lead",
+   "result": "pass",
+   "note": "overlap 0.00 mm3. USB opening 28.5 along x 68.6 high, beside the main opening. The USB dock of the v1 tray is not used"
+  },
+  {
+   "name": "rack, tray, boards, fan and strip do not cut into the frame; the v3 tower does not cut into any other bench part",
+   "result": "pass",
+   "note": "overlap printed 0.00, bought 0.00, tower v3 against stand, motor, rods, tie bars, rollers, collars, switches -0.00 mm3"
+  },
+  {
+   "name": "nothing new is in the way of the moving parts over the whole travel (34 positions)",
+   "result": "pass",
+   "note": "overlap -0.00 mm3; least gap of tower v3 to the moving parts 0.00 (old tower 0.00: the rollers run on it), of rack, tray and boards 1.80"
+  },
+  {
+   "name": "the new parts do not cut into each other or into the boards",
+   "result": "pass",
+   "note": "rack / board A parts 0.00 mm3; rack / board B parts -0.00 mm3; board A space / board B space 0.00 mm3; tray / rack 0.00 mm3; tray / strip, fan 0.00 mm3; rack / board spaces (stand-off faces) 1.80 mm3"
+  },
+  {
+   "name": "the rack goes straight in through the main opening on the shelf (no lift)",
+   "result": "pass",
+   "note": "worst overlap on the way 0.000 mm3 (61 positions). Rack 104.2 wide x 82.2 high in an opening 107.5 x 83.0"
+  },
+  {
+   "name": "the two wood screws of the rack can be driven from above through the centre deck opening (7 mm driver), before boards and tray go on",
+   "result": "pass",
+   "note": "overlap of the driver with frame and rack 0.00 mm3. Move the plates clear first. They can also be reached from the room side with a short driver"
+  },
+  {
+   "name": "mountain C is not changed: every new part and every lead is 4.0 or more from the cover",
+   "result": "pass",
+   "note": "smallest gap: parts 4.25, leads 4.25. Cover base 240.7 across, 244.9 along, 129.4 high, as built in glacier_mountain_C. No notch"
+  },
+  {
+   "name": "cover lift-off: mountain C goes straight up 177 without meeting any new part or lead",
+   "result": "pass",
+   "note": "overlap over the sweep 0.00 mm3 (3 mm steps). No lead goes to the cover or through it: the leads leave by its open wall side"
+  },
+  {
+   "name": "tower as a post from the shelf, push across the track (rack stall 48 N at z 98)",
+   "result": "pass",
+   "note": "second moment at the shelf: before 820710, after 638195 mm4; least over the height: before 457693, after 398570 mm4. Deflection at the rack: before 0.0149, after 0.0181 mm. Bending stress at the shelf: before 0.18, after 0.21 MPa against 45 in the layer plane (margin 211). Layout P3's own sum counts the two side walls only (433,541 mm4): they are not touched"
+  },
+  {
+   "name": "tower as a post, push along the track (knock 20 N at z 98)",
+   "result": "pass",
+   "note": "whole section: before 7728859, after 7425319 mm4 least, deflection 0.0003 and 0.0004 mm. Worst case with the two side walls bending on their own, joined only by the deck (no back wall): before 0.015, after 0.029 mm. The back wall above and below the old window is gone; in this direction the deck, the mullion and the two screw rows on the shelf hold the walls square"
+  },
+  {
+   "name": "deck back edge over the main opening (span 113, the old window head is gone): 20 N finger or tool load at mid span (EST hand sum, simply supported)",
+   "result": "pass",
+   "note": "deck strip alone 6 x 3: 63 MPa, too much. With the 2 x 8 kerb on top: I 355 mm4, 11.0 MPa against 45 in the layer plane (margin 4.1), deflection 0.80 mm. Do not lift the unloader by this edge"
+  },
+  {
+   "name": "mullion 6 x 4 between the two openings as a strut (EST hand sum)",
+   "result": "pass",
+   "note": "pitch moment of one plate stalled 48 N x 17.5 = 840 N mm goes by the rear rib into the mullion: about 18 N (lever 46, EST). Euler load, pinned, free length 68.6: 143 N. Margin 7.8. The rear rib 6 x 12 on the mullion: about 5.8 MPa"
+  },
+  {
+   "name": "which bench set part changes",
+   "result": "info",
+   "note": "only the room tower (bench set part 'tower', bench plate 2). Volume 275.5 to 250.5 cm3. Its foot print, screw ears, motor seat, rod blocks, switch seats and side windows are the same; the wall stand, room stand, tie bars and plates are not touched. The bench set 3MF is not edited: print the tower from this folder's file in place of the one on bench plate 2"
+  },
+  {
+   "name": "tower v3 prints as the bench tower does: on its back, no support",
+   "result": "info",
+   "note": "both under-deck ribs now start on the deck and grow at 45 degrees (in the print they no longer stand on the back wall). The kerb, mullion, sill and lintel lie on the bed. The main opening is 107.5 wide on the first 4 mm only. Not sliced with support painted: look at the slicer preview for the rib starts"
+  },
+  {
+   "name": "every lead route, as a tube of its cable size, is clear of frame, moving parts, rack, tray, fan, strip, USB plug spaces, shelf, gondola, ski towers and board parts",
+   "result": "pass",
+   "note": "23 leads; overlaps: none. The first 9 mm at each connector is the plug and is not counted; a lead may end on the ski tower chassis at its junction"
+  },
+  {
+   "name": "no hole in the shelf and nothing under it: every lead stays above the shelf top",
+   "result": "pass",
+   "note": "lowest lead surface z -2.70, shelf top z -4.0. The runs on from the two junctions go down the wall lift through the gondola notch that the shelf already has"
+  },
+  {
+   "name": "leads against the moving parts over the whole travel: no overlap",
+   "result": "pass",
+   "note": "cables on and under the tie bars: 0.60 to the carriages, the same as the printed bar itself (0.60, bench set as designed). All other lead runs: 1.36 or more. THIS IS THE TIGHT PLACE: the cables must lie in the 3.4 wide line of the bar, taped at all 6 notch pairs, and no cable over 3.4 dia"
+  },
+  {
+   "name": "train outline and the can on the car (66.2 dia, top 80.2), and the can on its way to the wall side: every new part and lead clear by 3.5 or more",
+   "result": "pass",
+   "note": "smallest gap to the train and can 8.1, to the can path 30.3. Over the track the cables are at z 88.3 to 116.6: 8.1 above the can on the car and 88.3 above the rail. They cross the rails at 90 degrees, 110 along the track from the middle of the station (49 beyond each end of the can)"
+  },
+  {
+   "name": "leads and the gondola",
+   "result": "pass",
+   "note": "smallest gap 29.8 (gondola as modelled at the station)"
+  },
+  {
+   "name": "room at the tie bars for what goes over",
+   "result": "pass",
+   "note": "on top of a bar: 3.4 wide x 5.0 high (to the cover rule line). Under a bar: 3.4 wide x 16.8 high (bar underside to 3.5 over the can). +y bar under: 4 cables one under the other, 11.8 high in total. Widest cable 3.4. wall cable of board A, 6 core 28 AWG: +y bar, top; gondola sensor cable, 6 core 28 AWG: +y bar, under 1; lamps, 3 x 26 AWG: +y bar, under 2; STOP, 4 core 28 AWG (two pairs): +y bar, under 3; TRAIN OK, 3 x 28 AWG: +y bar, under 4; 24 V in, 2 x 20 AWG thin wall: -y bar, top; gondola motor, 4 x 24 AWG: -y bar, under 1"
+  },
+  {
+   "name": "motor leads and sensor leads on separate ways",
+   "result": "info",
+   "note": "least distance between a motor lead (A2, B2) and any switch, beam, STOP or LED lead: 7.2 (inside the tower, where board B's STOP lead leaves its connector 8.7 from the MOTOR connector: fixed by the board). Outside the tower the motor cable and 24 V are at the -y bar and every sensor cable at the +y bar: 221 apart. 24 V in to the nearest sensor lead: 8.9"
+  },
+  {
+   "name": "rails (DCC)",
+   "result": "info",
+   "note": "no lead is nearer than 100 to a rail: the lowest lead near the track is the row on the shelf inside the tower (x 108 and more, 108 from the track centre). The crossing is 88 above the rail top at 90 degrees. Nothing is fixed to the track or under it"
+  },
+  {
+   "name": "STOP pod and button: clear of the gondola over its whole travel, the train, the can and the moving plates",
+   "result": "pass",
+   "note": "pod on the wall at y 110.6 to 159.4, z -1438 to -1362 (rail top = 0), standing out to x -102.6 with the button. Gondola path side at y 71.0: 39.6 clear. The pod top is 1358 below the shelf, so the train, the can and the unloader plates are 1358 or more away. A hand comes to it from the room beside the gondola path, not through it. Overlap with gondola path, frame, plates, shelf 0.00 mm3"
+  },
+  {
+   "name": "STOP cable from JS down the wall to the pod",
+   "result": "pass",
+   "note": "overlap with gondola path, shelf, frame, plates and pod 0.00 mm3; 19.4 beside the gondola path. It passes the shelf in the gondola notch (y 78; the notch is 85 each side), so there is no new hole and nothing under the train shelf. Length 1727 with slack"
+  },
+  {
+   "name": "the mountain still lifts clean off",
+   "result": "info",
+   "note": "nothing of the STOP circuit is on or near mountain C: the pod is on the wall 1358 below the station and its cable starts at JS on the wall side, outside the cover"
+  },
+  {
+   "name": "STOP wiring (from the Rev H README; no firmware changed)",
+   "result": "info",
+   "note": "J6 STOP reads GP44 with a 4.7 k pull-down: wired closed to run; an open wire, an unplugged button or an unpowered board reads STOP. The LA38 has 2 NC contacts: contact 1 across J6 of board A, contact 2 across J6 of board B. Each contact is a dry loop of one board only, so no ground or 3V3 is shared between the boards. Pressed, cut or unplugged = both boards read STOP"
+  },
+  {
+   "name": "MOTOR SW (J2) and the STOP button",
+   "result": "info",
+   "note": "J2 is in series with the driver motor supply; the logic stays on. Not wired to the STOP button here: both boards keep their link plug. Board B must not lose motor supply on STOP: the 8 mm lead lift holds by motor current and would creep down with a can. Board A could have it (plates are level, nothing falls) with a third NC block on the button and 2 x 20 AWG up to the station: a stop that does not depend on firmware, against about 4.5 m more 24 V motor supply loop beside the signal pairs. Owner decision"
+  },
+  {
+   "name": "heat: sum for two boards (EST, as v2)",
+   "result": "info",
+   "note": "driver 0.17 W at 0.5 A rms, 0.68 W at 1.0 A, 1.33 W at 1.4 A (2 x I2 x 0.34 ohm, EST). ESP32 and 5 V buck about 0.5 to 0.8 W per board. Both boards: about 2 W at rest, 3 W average, 5 W worst"
+  },
+  {
+   "name": "one 40 mm fan is enough for two boards",
+   "result": "info",
+   "note": "40 x 10 fan about 1.9 L/s in free air (EST, type not chosen); at half of that the air warms 2.6 K at 3 W and 4.4 K at 5 W. Fan free area 907 mm2; the +y deck opening under it is now 741 mm2 (was 884)"
+  },
+  {
+   "name": "where the air goes",
+   "result": "info",
+   "note": "in by the open wall side of the cover and the portals, over the carriages. Down through the fan and the +y deck opening into the USB bay of the tower. Along the faces of both boards: the window is closed 4.25 in front of board B by the room wall of mountain C, so the air runs along the boards to the -y end. Out by the -y side window (28 x 30), the gap under the step and the open tower front, back to the wall side. With the cover off the boards are in open air"
+  },
+  {
+   "name": "every printed part is one closed piece",
+   "result": "pass",
+   "note": "tower_v3 1 edge shared by 4 faces; rack_v3 watertight; deck_tray_v3 watertight; deck_peg watertight; stop_pod watertight. The bench set tower has the same 1 edge (two faces of the deck front meet on a line at x 50, y -46.2, z 79); it is a closed solid in the modeller and the bench tower sliced with it"
+  },
+  {
+   "name": "every part fits the X1 bed (256, 250 used)",
+   "result": "pass",
+   "note": "tower_v3 117.0 x 217.2 x 84.0; rack_v3 41.0 x 104.2 x 82.2; deck_tray_v3 158.4 x 70.4 x 24.0; deck_peg 11.2 x 11.2 x 9.0; stop_pod 60.4 x 76.8 x 48.8"
+  }
+ ],
+ "parts": [
+  {
+   "odd_edges": 1,
+   "part": "tower_v3",
+   "name": "Room tower v3 with the tall window (replaces the bench set room tower)",
+   "print_qty": 1,
+   "how": "on its back, as the bench set tower",
+   "size": [
+    117.0,
+    217.2,
+    84.0
+   ],
+   "cm3": 250.49,
+   "watertight": false,
+   "pieces": 1
+  },
+  {
+   "odd_edges": 0,
+   "part": "rack_v3",
+   "name": "Rack v3 for both boards (inside the room tower)",
+   "print_qty": 1,
+   "how": "floor down",
+   "size": [
+    41.0,
+    104.2,
+    82.2
+   ],
+   "cm3": 21.64,
+   "watertight": true,
+   "pieces": 1
+  },
+  {
+   "odd_edges": 0,
+   "part": "deck_tray_v3",
+   "name": "Deck tray v3 (v1 tray, room edge trimmed 1.9)",
+   "print_qty": 1,
+   "how": "flat, underside down",
+   "size": [
+    158.4,
+    70.4,
+    24.0
+   ],
+   "cm3": 19.16,
+   "watertight": true,
+   "pieces": 1
+  },
+  {
+   "odd_edges": 0,
+   "part": "deck_peg",
+   "name": "Peg for the deck tray",
+   "print_qty": 2,
+   "how": "head down",
+   "size": [
+    11.2,
+    11.2,
+    9.0
+   ],
+   "cm3": 0.55,
+   "watertight": true,
+   "pieces": 1
+  },
+  {
+   "odd_edges": 0,
+   "part": "stop_pod",
+   "name": "STOP button pod (on the wall beside the lift)",
+   "print_qty": 1,
+   "how": "on one side wall, the open side to the right; the other side wall is a 55 bridge",
+   "size": [
+    60.4,
+    76.8,
+    48.8
+   ],
+   "cm3": 34.53,
+   "watertight": true,
+   "pieces": 1
+  }
+ ]
+}

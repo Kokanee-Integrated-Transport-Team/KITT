@@ -1,0 +1,136 @@
+[
+ {
+  "plate": 1,
+  "name": "Room tower",
+  "optional": false,
+  "parts": [
+   "Room tower with deck, motor seat and rod blocks"
+  ],
+  "minutes": 244,
+  "grams": [
+   204.74
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 2,
+  "name": "Electronics bay",
+  "optional": false,
+  "parts": [
+   "Electronics bay: panel, two shelves, fan seats, M3 grid"
+  ],
+  "minutes": 282,
+  "grams": [
+   228.59
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 3,
+  "name": "Wall carriage",
+  "optional": false,
+  "parts": [
+   "Wall carriage with the long rack"
+  ],
+  "minutes": 137,
+  "grams": [
+   116.26
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 4,
+  "name": "Room carriage, pinion",
+  "optional": false,
+  "parts": [
+   "Room carriage with the short rack",
+   "Pinion, 14 teeth, collar pocket (layout P2 part)"
+  ],
+  "minutes": 165,
+  "grams": [
+   134.59
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 5,
+  "name": "Wall stand, room stand",
+  "optional": false,
+  "parts": [
+   "Wall stand: land, two rod posts, switch pedestals, beam post",
+   "Room stand with switch pedestals and beam post"
+  ],
+  "minutes": 173,
+  "grams": [
+   104.74
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 6,
+  "name": "Room plate, wall plate, two tie bars",
+  "optional": false,
+  "parts": [
+   "Room plate",
+   "Wall plate",
+   "Tie bar and wire route (print 2) (1 of 2)",
+   "Tie bar and wire route (print 2) (2 of 2)"
+  ],
+  "minutes": 120,
+  "grams": [
+   81.28
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 7,
+  "name": "Bench ramp (bench only)",
+  "optional": true,
+  "parts": [
+   "Bench ramp with fences, stop and beam 2 posts (bench only)"
+  ],
+  "minutes": 64,
+  "grams": [
+   41.46
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ },
+ {
+  "plate": 8,
+  "name": "Gauges (skip if already printed)",
+  "optional": true,
+  "parts": [
+   "Setting gauge (layout A)",
+   "Train outline gauge 45 x 80 (layout GK)"
+  ],
+  "minutes": 40,
+  "grams": [
+   35.55
+  ],
+  "supports": [
+   "false"
+  ],
+  "warnings": []
+ }
+]

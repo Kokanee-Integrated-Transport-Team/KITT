@@ -1,0 +1,111 @@
+home: HOME found after 4.3 mm
+cycle 1 clean, 3.7 s (no can sensors: look)
+PASS  1 Rev H, HOME switches, no can sensors: home from travel 5, one dry cycle: home ended at -0.30 mm driver off; cycle reached 29.51 mm, ended at -0.24 mm, driver off, cycle time 3.71 s, faults 0
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+FAULT 1 (cycle 1, phase LIFT, travel 16.2 mm): STOP (key). Driver off, plates free by hand. They were NOT reopened
+PASS  2 STOP key during the lift: driver off 904 ms after the start of the cycle (key sent at about 900 ms), plates left at 16.5 mm, state STOPPED, not reopened
+
+refused: state is STOPPED. Press g to recover.
+home: HOME found after 15.5 mm
+recovered: plates HOME, driver off.
+PASS  2b after STOP: cycle refused, then g recovers: state after the refused key STOPPED; after g: state IDLE, plates at -0.02 mm, driver off
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+FAULT 1 (cycle 1, phase APPROACH, travel 4.3 mm): STOP (STOP button). Driver off, plates free by hand. They were NOT reopened
+PASS  3 STOP button opens during the approach: plates stopped at 4.29 mm, driver off, state STOPPED
+
+refused: STOP is open. Release the button, then press g.
+PASS  3b g refused while STOP is still open: state STOPPED, plates still at 4.3 mm
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+FAULT 1 (cycle 1, phase LIFT, travel 18.8 mm): TIME LIMIT: phase LIFT ran past its limit
+reopening slowly (time limit in LIFT)
+driver off. Plates: HOME. Press g to recover.
+PASS  4 watchdog: lift limit set to 500 ms on purpose: lift cut at 19.1 mm, plates reopened to -0.02 mm, driver off, state FAULT, log: TIME LIMIT: phase LIFT ran past its limit
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+  note: HOME found after 11.2 mm of opening, expected 25.5. Steps lost or slipped: 14.3 mm
+FAULT 1 (cycle 1, phase IDLE, travel 0.0 mm): CAN STUCK: beam 1 still blocked. The can is on the car or on the plates. Plates are HOME
+PASS  5 beams fitted, plates stalled at travel 15 (steps lost), can stays on the car: cycle time 4.59 s, plates HOME at -0.25 mm, log: CAN STUCK: beam 1 still blocked. The can is on the car or on the plates. Plates are HOME
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+cycle 1 clean, 3.1 s
+RAMP END NOT CLEAR: take the can off the ramp. Nothing moved.
+PASS  6 beams fitted, can rolls off at 27.2; second cycle with the can still on the ramp is refused: first cycle 3.12 s clean; second refused, cycles run 1
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+FAULT 1 (cycle 1, phase APPROACH, travel 4.6 mm): HOME still made after 4.6 mm of closing (room True, wall True). Pinion screw loose, pin clamp slipped, motor not turning, wrong direction, or switch stuck
+reopening slowly (fault)
+driver off. Plates: HOME. Press g to recover.
+PASS  7 pinion loose (nothing moves): log: HOME still made after 4.6 mm of closing (room True, wall Tru
+
+FAULT 1 (cycle 0, phase HOME, travel unknown): HOME not found after 33.5 mm of opening (room False, wall False). Wrong direction (key q), pinion loose, switch or wire
+driver off. Press g to recover.
+PASS  8 wrong motor direction, start at travel 10: home open drives the plates CLOSED to the hard stop at the low current, then faults: plates ended at 31.0 mm, driver off. This is why key q comes first, with the plates pushed open by hand
+
+NOT RUN ON HARDWARE. Bench only, no train running. Hands out of the plates while the driver is on.
+A4988: one current for everything. The approach is as strong as the lift. Set the trimmer by scale.
+No HOME switch in the config: homing drives against the hard stop.
+
+==== Glacier Station unloader bench test ====   board: BREADBOARD, driver: A4988
+ x or space  STOP: driver off (any key stops a move)
+ g  recover after STOP or a fault: opens slowly to HOME
+ s  status and inputs        w  watch inputs (any key ends)
+ q  direction check (3 mm)   0  home open
+ j  jog 1 mm in              k  jog 1 mm out
+ a  close to approach        l  lift        d  hold
+ r  release                  o  open to HOME
+ 1  one cycle                n  N cycles    m  N cycles, Enter before each
+ t  close to a travel and hold 5 s (scale and power cut tests)
+ b  can checks on or off     f  fault log   c  clear counts and log
+ h  this list
+In Thonny press Enter after the key.
+home: driven against the hard stop, then 2.0 mm in. No switch proves it
+how many cycles (1 to 500), then Enter:
+3
+cycle 1 clean, 3.5 s (no can sensors: look)
+cycle 2 clean, 3.5 s (no can sensors: look)
+cycle 3 clean, 3.5 s (no can sensors: look)
+3 of 3 cycles clean in this run. Totals: 3 run, 3 clean, 0 faults logged
+state IDLE, stage HOME, travel 0.0 mm, driver off, can checks off
+  HOME room -  wall - | IN room -  wall - | beam 1 can on car - | beam 2 can at ramp - | STOP -
+  cycles run 3, clean 3, faults logged 0, up 40 s
+driver off
+PASS  9 breadboard (A4988), no switches, no STOP input: keys 0, n, 3 through the menu: cycles run 3, clean 3, plates at 0.00 mm, driver off after Ctrl-C
+
+NOT RUN ON HARDWARE. Bench only, no train running. Hands out of the plates while the driver is on.
+
+==== Glacier Station unloader bench test ====   board: REVH, driver: TMC2209
+ x or space  STOP: driver off (any key stops a move)
+ g  recover after STOP or a fault: opens slowly to HOME
+ s  status and inputs        w  watch inputs (any key ends)
+ q  direction check (3 mm)   0  home open
+ j  jog 1 mm in              k  jog 1 mm out
+ a  close to approach        l  lift        d  hold
+ r  release                  o  open to HOME
+ 1  one cycle                n  N cycles    m  N cycles, Enter before each
+ t  close to a travel and hold 5 s (scale and power cut tests)
+ b  can checks on or off     f  fault log   c  clear counts and log
+ h  this list
+In Thonny press Enter after the key.
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+at approach, travel 8.6 mm. Driver on: next key within 5 s (l lift, o open).
+closed, travel 29.5 mm. Driver on: next key within 5 s (d hold, r release, o open).
+no key for 5 s with the driver on:
+driver off
+PASS  10 keys a and l, then no key: closed to 29.8 mm, opened by itself, driver off 7.0 s after the lift key
+
+refused: STOP is open. Release the button (or fit the link), then try again.
+refused: STOP is open. Release the button (or fit the link), then try again.
+PASS  11 STOP loop open at the start (no button or link on J6): home and cycle refused, plates did not move
+
+home: HOME found after 2.3 mm
+cycle 1 clean, 3.7 s (no can sensors: look)
+PASS  12 IN switches fitted: dry cycle: reached 29.60 mm, ended at -0.15 mm
+
+home: HOME already made. Travel taken as 0 (true position between -2 and +1, est.)
+holding at 5.0 mm, APPROACH current, for 5 s. Read the scale now.
+PASS  13 key t: travel 5, hold, reopen: held at 5.01 mm, whole test 6.0 s, plates HOME, driver off
+
+15 of 15 mock cases pass. This is a desktop mock: MicroPython on a board is NOT tested.

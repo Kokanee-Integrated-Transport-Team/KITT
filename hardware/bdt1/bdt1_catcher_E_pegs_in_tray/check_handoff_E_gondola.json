@@ -1,0 +1,496 @@
+{
+ "note": "Top hand-off against the DRAFT gondola for pegs. Model only. Nothing printed or tested. Speeds, forces and stiffness are estimates. The 2D roll model does not contain the floor slot.",
+ "passed": 12,
+ "failed": 1,
+ "checks": [
+  {
+   "name": "draft gondola is where the unloader expects it",
+   "result": "pass",
+   "value": [
+    3.3,
+    2.94
+   ],
+   "note": "gap from the land end to the gondola front, land above the sill. The front edge is not changed by the draft"
+  },
+  {
+   "name": "floor from the pad to x 55 and the front edge height are unchanged; lip and ledge are as the draft intends",
+   "result": "pass",
+   "value": {
+    "floor_top_present_then_draft": {
+     "x 20": [
+      -0.7,
+      -0.7
+     ],
+     "x 40.1": [
+      0.0,
+      0.0
+     ],
+     "x 50": [
+      0.35,
+      0.35
+     ],
+     "x 55": [
+      0.52,
+      0.52
+     ],
+     "x 57": [
+      3.09,
+      0.59
+     ],
+     "x 59": [
+      3.16,
+      4.42
+     ],
+     "x 68": [
+      3.48,
+      4.1
+     ],
+     "x 76.5": [
+      3.75,
+      3.8
+     ]
+    },
+    "lip_measured_at_x_58p6": 4.43
+   },
+   "note": "heights above the seat on the meshes, y 55. Present: step 2.5 at 56, ledge rises to the room. Draft: lip 4.45 at 58, ledge falls to the room"
+  },
+  {
+   "name": "seated can is clear of the new lip",
+   "result": "pass",
+   "value": 0.7,
+   "note": "lip corner to the seated can. With the higher lip left at 56 it would be -0.38, cutting into the can; that is why the lip is at 58 (the present step at 56 is 0.91 clear)"
+  },
+  {
+   "name": "can path, 18 positions, passes through nothing on the draft gondola",
+   "result": "pass",
+   "value": 0.0,
+   "note": "largest overlap mm3, can radius 32.9 as in handoff_check"
+  },
+  {
+   "name": "floor under each half of the can at every position over the slot",
+   "result": "pass",
+   "value": {
+    "can 0 off": {
+     "draft": 4.71,
+     "present": 8.15,
+     "least_at_x": 44.1
+    },
+    "can 6 off": {
+     "draft": 3.56,
+     "present": 5.99,
+     "least_at_x": 44.1
+    },
+    "can 8 off": {
+     "draft": 3.17,
+     "present": 5.27,
+     "least_at_x": 44.1
+    },
+    "can 10 off": {
+     "draft": 2.79,
+     "present": 4.55,
+     "least_at_x": 44.1
+    }
+   },
+   "note": "floor volume met by a can lowered 0.6 from rest, each end, x 38.1 to 76 in steps of 2, mm3. The opening is 48 wide at the pegs (44 now); the can is 123 long"
+  },
+  {
+   "name": "floor left under each can end beside the opening",
+   "result": "pass",
+   "value": {
+    "at_the_pegs": 37.5,
+    "at_the_pegs_can_10_off": 27.5,
+    "at_the_widest": 21.9,
+    "at_the_widest_can_10_off": 11.9
+   },
+   "note": "length of floor under the can end. The widest place is the pointed middle of the present slot, not changed. Limit taken: 10 with the can 10 off centre"
+  },
+  {
+   "name": "can off centre along the track that still enters: same as the present gondola",
+   "result": "pass",
+   "value": {
+    "turned 0 deg": {
+     "draft": 10.0,
+     "present": 10.0
+    },
+    "turned 3 deg": {
+     "draft": 8.9,
+     "present": 8.9
+    },
+    "test_can_height_above_seat": {
+     "present": 37.09,
+     "draft": 37.64
+    }
+   },
+   "note": "found on the solids. The test can of handoff_check sits 20 inside the front edge, 0.1 above the old ledge. That height cuts the new, higher lip, so for the draft the test can is put 0.1 above where it rests on the draft floor at the same place. Method otherwise unchanged"
+  },
+  {
+   "name": "can 6 out along the track enters without the guide wings",
+   "result": "pass",
+   "value": {
+    "turned 0 deg": {
+     "draft": 10.0,
+     "present": 10.0
+    },
+    "turned 3 deg": {
+     "draft": 8.9,
+     "present": 8.9
+    }
+   },
+   "note": "as cs_handoff_check"
+  },
+  {
+   "name": "can stays in the gondola and ends on the pad (2D roll model, the 10 cases of handoff_check)",
+   "result": "pass",
+   "value": {
+    "furthest_back_off_the_pad": 8.11,
+    "same_cases_on_the_present_floor": 13.67,
+    "cases": [
+     {
+      "case": "nominal",
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.18,
+      "v_pad": 0.36,
+      "M": 1.64,
+      "Fpad": 24.9,
+      "Ffloor": 23.5,
+      "roof_gap": 8.67
+     },
+     {
+      "case": {
+       "kf": 20.0
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 2.88,
+      "v_pad": 0.36,
+      "M": 1.11,
+      "Fpad": 24.3,
+      "Ffloor": 15.3,
+      "roof_gap": 8.75
+     },
+     {
+      "case": {
+       "kf": 100.0
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.56,
+      "v_pad": 0.37,
+      "M": 2.25,
+      "Fpad": 25.8,
+      "Ffloor": 32.6,
+      "roof_gap": 8.65
+     },
+     {
+      "case": {
+       "kf": 200.0,
+       "kp": 60.0
+      },
+      "where": "rest",
+      "x_local": 40.1,
+      "back_off_pad": 2.83,
+      "v_pad": 0.37,
+      "M": 3.12,
+      "Fpad": 45.4,
+      "Ffloor": 45.7,
+      "roof_gap": 8.63
+     },
+     {
+      "case": {
+       "e": 0.6,
+       "ep": 0.8
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 8.11,
+      "v_pad": 0.36,
+      "M": 1.73,
+      "Fpad": 28.0,
+      "Ffloor": 24.9,
+      "roof_gap": 8.27
+     },
+     {
+      "case": {
+       "v0": 0.02
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.18,
+      "v_pad": 0.36,
+      "M": 1.64,
+      "Fpad": 24.9,
+      "Ffloor": 23.4,
+      "roof_gap": 8.67
+     },
+     {
+      "case": {
+       "v0": 0.3
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.41,
+      "v_pad": 0.42,
+      "M": 2.05,
+      "Fpad": 28.7,
+      "Ffloor": 27.1,
+      "roof_gap": 8.66
+     },
+     {
+      "case": {
+       "dx": 2.0,
+       "dz": 2.0,
+       "kf": 200.0,
+       "kp": 60.0
+      },
+      "where": "rest",
+      "x_local": 40.1,
+      "back_off_pad": 2.75,
+      "v_pad": 0.38,
+      "M": 4.41,
+      "Fpad": 47.6,
+      "Ffloor": 49.2,
+      "roof_gap": 8.63
+     },
+     {
+      "case": {
+       "dx": 7.0,
+       "dz": -2.0
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.03,
+      "v_pad": 0.34,
+      "M": 1.45,
+      "Fpad": 23.2,
+      "Ffloor": 21.8,
+      "roof_gap": 8.68
+     },
+     {
+      "case": {
+       "m": 0.015,
+       "e": 0.6,
+       "ep": 0.7,
+       "ji": 0.9,
+       "dt": 5e-06
+      },
+      "where": "rest",
+      "x_local": 40.1,
+      "back_off_pad": 5.72,
+      "v_pad": 0.3,
+      "M": 0.24,
+      "Fpad": 4.5,
+      "Ffloor": 3.5,
+      "roof_gap": 8.48
+     }
+    ]
+   },
+   "note": "furthest the can rolls back off the pad after it hits it. The lip is 3.83 above the floor in front of it (2.5 now)"
+  },
+  {
+   "name": "can comes to rest on the pad over the set-out range (gap 2.3 to 10.3, land 1 to 5 above the sill)",
+   "result": "pass",
+   "value": {
+    "at_rest": 25,
+    "of": 25,
+    "not_at_rest": []
+   },
+   "note": "25 steps of the set-out"
+  },
+  {
+   "name": "the turned ledge: slow cans, bouncy cans and a slippery can still end on the pad (extra cases for this draft)",
+   "result": "pass",
+   "value": {
+    "at_rest": 9,
+    "of": 9,
+    "cases": [
+     {
+      "case": {
+       "v0": 0.005
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.18,
+      "v_pad": 0.36,
+      "M": 1.63,
+      "Fpad": 24.9,
+      "Ffloor": 23.4,
+      "roof_gap": 8.67
+     },
+     {
+      "case": {
+       "v0": 0.01
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.17,
+      "v_pad": 0.36,
+      "M": 1.63,
+      "Fpad": 24.8,
+      "Ffloor": 23.4,
+      "roof_gap": 8.67
+     },
+     {
+      "case": {
+       "v0": 0.01,
+       "dz": -2.0
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.03,
+      "v_pad": 0.34,
+      "M": 1.46,
+      "Fpad": 23.2,
+      "Ffloor": 21.8,
+      "roof_gap": 8.68
+     },
+     {
+      "case": {
+       "v0": 0.01,
+       "dx": 7.0,
+       "dz": 2.0
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.24,
+      "v_pad": 0.38,
+      "M": 2.43,
+      "Fpad": 25.8,
+      "Ffloor": 25.9,
+      "roof_gap": 8.67
+     },
+     {
+      "case": {
+       "e": 0.8,
+       "ep": 0.9
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 15.44,
+      "v_pad": 0.36,
+      "M": 1.88,
+      "Fpad": 29.2,
+      "Ffloor": 28.9,
+      "roof_gap": 7.77
+     },
+     {
+      "case": {
+       "e": 0.8,
+       "ep": 0.9,
+       "kf": 200.0,
+       "kp": 60.0
+      },
+      "where": "rest",
+      "x_local": 40.1,
+      "back_off_pad": 28.86,
+      "v_pad": 0.37,
+      "M": 3.53,
+      "Fpad": 53.6,
+      "Ffloor": 52.9,
+      "roof_gap": 7.56
+     },
+     {
+      "case": {
+       "v0": 0.3,
+       "e": 0.8,
+       "ep": 0.9
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 29.06,
+      "v_pad": 0.43,
+      "M": 2.37,
+      "Fpad": 34.0,
+      "Ffloor": 26.3,
+      "roof_gap": 7.66
+     },
+     {
+      "case": {
+       "mu": 0.1
+      },
+      "where": "rest",
+      "x_local": 40.09,
+      "back_off_pad": 3.4,
+      "v_pad": 0.36,
+      "M": 1.64,
+      "Fpad": 26.2,
+      "Ffloor": 23.5,
+      "roof_gap": 8.67
+     },
+     {
+      "case": {
+       "m": 0.015,
+       "v0": 0.01,
+       "ji": 0.9,
+       "dt": 5e-06
+      },
+      "where": "rest",
+      "x_local": 40.1,
+      "back_off_pad": 2.83,
+      "v_pad": 0.3,
+      "M": 0.23,
+      "Fpad": 4.2,
+      "Ffloor": 3.5,
+      "roof_gap": 8.62
+     }
+    ]
+   },
+   "note": "the ledge now falls to the room, so a can that stops on it rolls back out. These cases look for that. v0 is the speed the can is given on the unloader plate (nominal 0.04 m/s)"
+  },
+  {
+   "name": "cart moment while the can rolls in, against the seller's 5.338 N.m (limit taken 70 %)",
+   "result": "FAIL",
+   "value": {
+    "nominal_set_out": [
+     1.19,
+     3.2
+    ],
+    "sill_5_below_land_stiffest": 4.49,
+    "share": [
+     0.22,
+     0.84
+    ],
+    "present_floor": {
+     "nominal_set_out": [
+      1.21,
+      3.25
+     ],
+     "sill_5_below_land_stiffest": 4.54,
+     "share": [
+      0.23,
+      0.85
+     ]
+    }
+   },
+   "note": "EST. This row failed in handoff_check and in cs_handoff_check for the present floor (sill 5 below the land, stiffest cart, 85 %). The present-floor figures are re-run here for comparison"
+  },
+  {
+   "name": "seated can cannot drop into the lengthened slot",
+   "result": "pass",
+   "value": {
+    "contact_line_x_with_a_squashed_pad": 36.9,
+    "opening_there": 48.0,
+    "floor_under_each_can_end": 37.5,
+    "with_the_can_10_off": 27.5
+   },
+   "note": "the present slot begins at 38; the draft opening begins at 23.1 and is 48 wide there, so the contact line of the seated can now crosses the opening wherever the pad puts it. The can ends stay on the floor"
+  }
+ ],
+ "nominal_roll": {
+  "dx": 0.0,
+  "dz": 0.0,
+  "where": "rest",
+  "x_local": 40.09,
+  "t": 0.968,
+  "v_land_end": 0.24911866286303713,
+  "v_sill": 0.25369046171559845,
+  "v_pad": 0.36308281600395526,
+  "back_off_pad": 3.18,
+  "roof_gap": 8.67,
+  "M": 1.637,
+  "Mmin": -0.43,
+  "Ffloor": 23.459,
+  "Fpad": 24.917,
+  "Froof": 0.0
+ }
+}

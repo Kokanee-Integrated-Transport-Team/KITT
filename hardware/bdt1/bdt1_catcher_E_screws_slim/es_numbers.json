@@ -1,0 +1,601 @@
+{
+ "peg": {
+  "what": "M5 screw with a dome nut, through the strap of the tray print",
+  "dome_diameter": 8.0,
+  "x_from_hanger_face": 34.1,
+  "x_from_wall": 89.2,
+  "wall_side_of_can_centre": 6.0,
+  "centres_along_the_can": 66.0,
+  "top_above_seat_cart_on_bottom_stop": 15.0,
+  "top_above_floor_beside_the_peg": 15.2,
+  "tips_the_can_at": 13.18,
+  "spare_over_the_tip": 1.82,
+  "adjust_range_peg_top_above_seat": [
+   14.2,
+   17.2
+  ],
+  "first_touch_cart_above_stop": 14.49,
+  "top_above_strap": 49.0,
+  "screw": {
+   "screw_end_above_seat": 11.0,
+   "length_needed_strap_underside_to_screw_end": 55.0,
+   "chosen": 60,
+   "head_below_strap_underside_at_nominal": 5.0,
+   "free_above_jam_nut": 45.0,
+   "thread": "FULLY threaded. An M5 x 60 socket cap screw is usually threaded only over the last 22, which does not reach the strap"
+  },
+  "thread": "captive M5 hex nut in a pocket in the strap underside, jam nut on top of the strap. The push of the can goes from the screw into the jam nut and onto the strap top face; no printed thread is loaded",
+  "README_12p2": {
+   "present_step_m5_dome": 10.21,
+   "this_lip_m5_dome": 13.18,
+   "note": "12.2 was for the present 2.5 step. With the 3.8 lip at 58 the can tips at 13.18"
+  }
+ },
+ "gondola_change": {
+  "lip_x": 58.0,
+  "lip_top_above_seat": 4.45,
+  "lip_above_floor_in_front_of_it": 3.83,
+  "was": {
+   "step_x": 56.0,
+   "step_height": 2.5,
+   "ledge": "rises 0.73 to the room"
+  },
+  "ledge": "falls 0.66 to the room (2 deg)",
+  "front_edge_changed": false,
+  "peg_holes": {
+   "count": 2,
+   "diameter": 14.0,
+   "at_x": 34.1,
+   "at_y": [
+    -33.0,
+    33.0
+   ],
+   "through": "floor and belly",
+   "clear_of_dome_nut": 3.0
+  },
+  "floor_left_between_hole_and_finger_slot": {
+   "60 centres": 1.4,
+   "64 centres": 2.8,
+   "66 centres": 3.5,
+   "68 centres": 4.2
+  },
+  "finger_slot": "not changed",
+  "belly": "two 14 holes only",
+  "lip_still_needed": "yes. The lip height comes from turning the ledge with the front edge kept, and the move to 58 from the seated can; neither depends on the peg size"
+ },
+ "strap": {
+  "x": [
+   22.0,
+   47.0
+  ],
+  "thickness": 10.0,
+  "top_below_seat": 34.0,
+  "underside_below_seat": 44.0,
+  "length_between_arms": 158.0,
+  "clear_of_belly": {
+   "bottom stop": 14.0,
+   "switch trip": 11.0,
+   "hard stop": 8.0
+  },
+  "jam_nut_top_clear_of_belly_at_hard_stop": 4.0
+ },
+ "push": {
+  "peg_travel_touch_to_tip": 12.67,
+  "peg_force_both_N": {
+   "no friction": 2.9,
+   "friction 0.3": 3.2,
+   "friction 0.5": 3.5
+  },
+  "lever_left_at_friction_0p5": 17.2,
+  "contact_angle_off_the_screw_axis_deg": {
+   "first touch": 9.3,
+   "at the tip": 40.1
+  }
+ },
+ "settings": {
+  "catcher_height": "tray entry 2.5 below the cart front edge, cart on its bottom stop. Checked from 0.5 to 4.5 below",
+  "catcher_range": [
+   -2.0,
+   2.0
+  ],
+  "screws": "each dome nut top 15.0 above the seat (15.2 above the cart floor beside it), cart on its bottom stop. Works from 14.2 to 17.2",
+  "how": "turn the dome nut from above with the cart up, then tighten the jam nut on the strap"
+ },
+ "roll_out_EST": {
+  "catcher +0.0, peg top 15.0, liquid still": {
+   "held_at_x": 60.06,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "centre_falls": 5.79,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.23,
+   "time_to_the_tray_seat_s": 0.43,
+   "speed_at_the_stop_m_s": 0.32,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "catcher +0.0, peg top 15.0, liquid turning": {
+   "held_at_x": 60.06,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "centre_falls": 5.79,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.25,
+   "time_to_the_tray_seat_s": 0.46,
+   "speed_at_the_stop_m_s": 0.29,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "catcher -2.0, peg top 15.0, liquid still": {
+   "held_at_x": 60.06,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "centre_falls": 7.79,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.23,
+   "time_to_the_tray_seat_s": 0.41,
+   "speed_at_the_stop_m_s": 0.37,
+   "step_down_at_the_tray_entry": 4.5
+  },
+  "catcher -2.0, peg top 15.0, liquid turning": {
+   "held_at_x": 60.06,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "centre_falls": 7.79,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.25,
+   "time_to_the_tray_seat_s": 0.44,
+   "speed_at_the_stop_m_s": 0.34,
+   "step_down_at_the_tray_entry": 4.5
+  },
+  "catcher +2.0, peg top 15.0, liquid still": {
+   "held_at_x": 60.06,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "centre_falls": 3.79,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.23,
+   "time_to_the_tray_seat_s": 0.48,
+   "speed_at_the_stop_m_s": 0.26,
+   "step_down_at_the_tray_entry": 0.5
+  },
+  "catcher +2.0, peg top 15.0, liquid turning": {
+   "held_at_x": 60.06,
+   "held_where": "on the ledge",
+   "seat_x": 118.41,
+   "centre_falls": 3.79,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.25,
+   "time_to_the_tray_seat_s": 0.51,
+   "speed_at_the_stop_m_s": 0.24,
+   "step_down_at_the_tray_entry": 0.5
+  },
+  "catcher +0.0, peg top 14.2, liquid still": {
+   "held_at_x": 59.19,
+   "held_where": "on the ledge",
+   "seat_x": 118.39,
+   "centre_falls": 5.81,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.24,
+   "time_to_the_tray_seat_s": 0.43,
+   "speed_at_the_stop_m_s": 0.32,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "catcher +0.0, peg top 14.2, liquid turning": {
+   "held_at_x": 59.19,
+   "held_where": "on the ledge",
+   "seat_x": 118.39,
+   "centre_falls": 5.81,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.26,
+   "time_to_the_tray_seat_s": 0.47,
+   "speed_at_the_stop_m_s": 0.29,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "catcher +0.0, peg top 17.2, liquid still": {
+   "held_at_x": 62.2,
+   "held_where": "on the ledge",
+   "seat_x": 118.4,
+   "centre_falls": 5.71,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.21,
+   "time_to_the_tray_seat_s": 0.41,
+   "speed_at_the_stop_m_s": 0.32,
+   "step_down_at_the_tray_entry": 2.5
+  },
+  "catcher +0.0, peg top 17.2, liquid turning": {
+   "held_at_x": 62.2,
+   "held_where": "on the ledge",
+   "seat_x": 118.4,
+   "centre_falls": 5.71,
+   "largest_uphill_on_the_way": 0.0,
+   "stops_short_at_x": null,
+   "time_to_the_front_edge_s": 0.23,
+   "time_to_the_tray_seat_s": 0.44,
+   "speed_at_the_stop_m_s": 0.29,
+   "step_down_at_the_tray_entry": 2.5
+  }
+ },
+ "cart_reaches_stop_before_can_leaves": {
+  "peg top 14.2": {
+   "tip_at_cart_height": 1.02,
+   "cart_needs_s": 0.03,
+   "can_needs_s_to_the_front_edge": 0.24
+  },
+  "peg top 15.0": {
+   "tip_at_cart_height": 1.82,
+   "cart_needs_s": 0.06,
+   "can_needs_s_to_the_front_edge": 0.23
+  },
+  "peg top 17.2": {
+   "tip_at_cart_height": 4.02,
+   "cart_needs_s": 0.13,
+   "can_needs_s_to_the_front_edge": 0.21
+  }
+ },
+ "full_tray_2D": {
+  "second_can_centre": [
+   53.15,
+   42.83
+  ],
+  "behind_the_lip_top_by": 4.85,
+  "on_the_pegs_N": 4.05,
+  "leans_on_first_can_N": 2.11,
+  "peg_contact_angle_deg": 30.9
+ },
+ "strength_EST": {
+  "material": {
+   "in_plane_MPa": 50.0,
+   "across_layers_MPa": 25.0,
+   "factor": 3.0,
+   "E_MPa": 3000.0,
+   "note": "EST. Printed PLA about 50 MPa along the layers, about half across them; limit = strength / 3. Not measured"
+  },
+  "bolt": {
+   "d_stress": 4.25,
+   "proof_MPa": 450.0,
+   "E_MPa": 193000.0,
+   "note": "EST. M5 stainless A2-70, 0.2 % proof 450 MPa, thread stress diameter 4.25. Grade of the owner's screws UNVERIFIED"
+  },
+  "cases": {
+   "screw: stall shared by both pegs, full-tray jam (31 deg off the screw axis)": {
+    "vertical_N": 54.0,
+    "sideways_N": 32.3,
+    "lever": 44.4,
+    "stress_MPa": 194,
+    "limit_MPa": 450.0,
+    "share": 0.43,
+    "tip_moves": 0.31,
+    "within_limit": true
+   },
+   "screw: stall all on one peg (31 deg off the axis)": {
+    "vertical_N": 108.0,
+    "sideways_N": 64.6,
+    "lever": 44.4,
+    "stress_MPa": 389,
+    "limit_MPa": 450.0,
+    "share": 0.86,
+    "tip_moves": 0.61,
+    "within_limit": true
+   },
+   "screw: stall all on one peg, load 45 deg off the axis": {
+    "vertical_N": 108.0,
+    "sideways_N": 108.0,
+    "lever": 43.8,
+    "stress_MPa": 636,
+    "limit_MPa": 450.0,
+    "share": 1.41,
+    "tip_moves": 0.98,
+    "within_limit": false
+   },
+   "screw: 50 N sideways knock on one dome nut": {
+    "vertical_N": 0.0,
+    "sideways_N": 50.0,
+    "lever": 41.0,
+    "stress_MPa": 272,
+    "limit_MPa": 450.0,
+    "share": 0.6,
+    "tip_moves": 0.37,
+    "within_limit": true
+   },
+   "strap: stall on the two screws": {
+    "span_between_arms": 158.0,
+    "screw_from_arm": 46.0,
+    "moment_Nmm": 2484,
+    "stress_full_section_MPa": 7.1,
+    "stress_at_the_screw_hole_MPa": 11.9,
+    "limit_MPa": 16.7,
+    "sag_at_the_screws": 1.05,
+    "sag_under_the_can_only": 0.037,
+    "within_limit": true,
+    "note": "bending runs along the layers when printed front face down"
+   },
+   "arms: stall on the screws, section where the arm turns in": {
+    "depth": 30.0,
+    "moment_per_arm_Nmm": 1949,
+    "stress_MPa": 3.2,
+    "limit_MPa": 8.3,
+    "within_limit": true
+   },
+   "arms: can in the tray and a 20 N hand on the front": {
+    "depth": 30.0,
+    "moment_per_arm_Nmm": 1770,
+    "stress_MPa": 3.0,
+    "limit_MPa": 8.3,
+    "within_limit": true
+   },
+   "arms: 20 N hand on the front, section beside the tray": {
+    "depth": 20.0,
+    "moment_per_arm_Nmm": 400,
+    "stress_MPa": 1.5,
+    "limit_MPa": 8.3,
+    "within_limit": true
+   },
+   "stiffness": {
+    "strap_sag_at_stall": 1.05,
+    "arm_droop_at_the_screws_at_stall": 0.43,
+    "screw_tip_sideways_at_stall_shared": 0.31,
+    "peg_drop_at_stall_total": 1.5,
+    "peg_drop_under_one_can": 0.053,
+    "note": "EST, simple beams. The turn in the arm, the clamp and the twist of the strap from the sideways load are not included; expect more"
+   }
+  }
+ },
+ "loads_EST": {
+  "stall_moment_at_clamp_Nm": 8.55,
+  "clamp_slip_capacity_N": 1200.0,
+  "clamp_note": "300 N per T-nut is the figure used in wall_lift_v2 (EST)",
+  "stall_moment_on_cart_Nm": 6.4,
+  "stall_moment_share_of_seller_figure": 1.2
+ },
+ "solids": {
+  "catcher_to_draft_gondola": {
+   "riding, 40 above": {
+    "cart_above_stop": 40.0,
+    "print_to_cart": 5.0,
+    "screws_and_nuts_to_cart": 7.4,
+    "overlap_mm3": 0.0
+   },
+   "first touch": {
+    "cart_above_stop": 14.49,
+    "print_to_cart": 3.42,
+    "screws_and_nuts_to_cart": 2.61,
+    "overlap_mm3": 0.0
+   },
+   "can tips over the lip": {
+    "cart_above_stop": 1.82,
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 3.95,
+    "overlap_mm3": 0.0
+   },
+   "bottom stop": {
+    "cart_above_stop": 0.0,
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 4.49,
+    "overlap_mm3": 0.0
+   },
+   "switch trip": {
+    "cart_above_stop": -3.0,
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 4.49,
+    "overlap_mm3": 0.0
+   },
+   "hard stop": {
+    "cart_above_stop": -6.0,
+    "print_to_cart": 3.0,
+    "screws_and_nuts_to_cart": 4.49,
+    "overlap_mm3": 0.0
+   }
+  },
+  "present_gondola_would_hit_mm3": 156.7,
+  "catcher_pieces": 1,
+  "catcher_cm3": 171.6,
+  "tub_pieces": 1,
+  "tub_cm3": [
+   85.59,
+   84.58
+  ],
+  "bbox": [
+   -53.1,
+   -83.0,
+   -44.0,
+   152.0,
+   83.0,
+   41.1
+  ],
+  "wheels": {
+   "riding, 40 above": {
+    "gap": 21.47,
+    "overlap_mm3": 0.0
+   },
+   "bottom stop": {
+    "gap": 21.6,
+    "overlap_mm3": 0.0
+   },
+   "hard stop": {
+    "gap": 21.47,
+    "overlap_mm3": 0.0
+   }
+  },
+  "at_the_setting_limits": {
+   "catcher -2.0": {
+    "riding, 40 above": {
+     "gap": 5.0,
+     "overlap_mm3": 0.0
+    },
+    "bottom stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    }
+   },
+   "catcher +2.0": {
+    "riding, 40 above": {
+     "gap": 5.0,
+     "overlap_mm3": 0.0
+    },
+    "bottom stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "switch trip": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    }
+   },
+   "peg top 14.2": {
+    "riding, 40 above": {
+     "gap": 8.05,
+     "overlap_mm3": 0.0
+    },
+    "bottom stop": {
+     "gap": 4.49,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 4.49,
+     "overlap_mm3": 0.0
+    },
+    "screw head and jam nut to the print": "the screw turns in its nut; the jam nut stays on the strap"
+   },
+   "peg top 17.2": {
+    "riding, 40 above": {
+     "gap": 5.77,
+     "overlap_mm3": 0.0
+    },
+    "bottom stop": {
+     "gap": 4.49,
+     "overlap_mm3": 0.0
+    },
+    "hard stop": {
+     "gap": 3.0,
+     "overlap_mm3": 0.0
+    },
+    "screw head and jam nut to the print": "the screw turns in its nut; the jam nut stays on the strap"
+   }
+  },
+  "can_while_pushed": {
+   "peg top 14.2": {
+    "largest_overlap_can_to_cart_mm3": 0.0,
+    "least_gap_can_to_the_print": 9.17
+   },
+   "peg top 15.0": {
+    "largest_overlap_can_to_cart_mm3": 0.0,
+    "least_gap_can_to_the_print": 8.45
+   },
+   "peg top 17.2": {
+    "largest_overlap_can_to_cart_mm3": 0.0,
+    "least_gap_can_to_the_print": 7.68
+   }
+  }
+ },
+ "full_tray_solids": {
+  "can 0 off centre": {
+   "bottom stop": {
+    "gap": 4.44,
+    "overlap_mm3": 0.0
+   },
+   "switch trip": {
+    "gap": 1.77,
+    "overlap_mm3": 0.0
+   },
+   "hard stop": {
+    "gap": 0.0,
+    "overlap_mm3": 120.5
+   },
+   "cart_meets_the_can_at_cart_height": -5.2
+  },
+  "can 8 off centre": {
+   "bottom stop": {
+    "gap": 0.52,
+    "overlap_mm3": 0.0
+   },
+   "switch trip": {
+    "gap": 0.0,
+    "overlap_mm3": 1.5
+   },
+   "hard stop": {
+    "gap": 0.0,
+    "overlap_mm3": 142.9
+   },
+   "cart_meets_the_can_at_cart_height": -2.5
+  }
+ },
+ "tray": {
+  "entry_x": 80.0,
+  "entry_below_cart_front_edge": 2.5,
+  "can_centre": [
+   118.41,
+   31.71
+  ],
+  "can_centre_from_wall": 173.5,
+  "print_front_from_wall": 207.1,
+  "light_bar_front_from_wall": 214.6,
+  "seated_can_to_cart": {
+   "riding, 40 above": 8.34,
+   "bottom stop": 13.53,
+   "hard stop": 13.53
+  },
+  "seated_can_to_print_overlap_mm3": 0.0,
+  "tray_beam_above_tray_floor": 33.5
+ },
+ "pinch": {
+  "cart_front_to_tray_edge": 3.0,
+  "cart_front_face_height": [
+   -15.2,
+   3.8
+  ],
+  "tray_edge_height": 1.29,
+  "tray_edge_gap_closed_from_cart_height": 16.5,
+  "dome_top_to_belly_cart_40_above": 5.0,
+  "belly_to_strap": {
+   "bottom stop": 14.0,
+   "hard stop": 8.0
+  },
+  "gondola_end_to_arm": 5.0
+ },
+ "lift_bottom_end": {
+  "bottom_mount": {
+   "gap": 1.91,
+   "overlap_mm3": 0.0
+  },
+  "motor_cover": {
+   "gap": 40.0,
+   "overlap_mm3": 0.0
+  },
+  "bottom_switch": {
+   "gap": 10.55,
+   "overlap_mm3": 0.0
+  },
+  "stop_pads": {
+   "gap": 27.3,
+   "overlap_mm3": 0.0
+  },
+  "motor": {
+   "gap": 40.0,
+   "overlap_mm3": 0.0
+  },
+  "rail": {
+   "gap": 0.0,
+   "overlap_mm3": -0.0
+  }
+ }
+}
