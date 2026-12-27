@@ -9,6 +9,10 @@ price was found or the part is not chosen; no price below is an estimate (D-813)
 type's shop price, not a decision to buy it. Parts that wait on riley316 (drive, clutch, spring, damper, magnet,
 panel, frame, guides) carry their rating only, with no stand-in price.
 
+> **Update, 2026-12-27:** riley316's answers on PR #290 change the drive rows of section 2.3 (belt drive both ways,
+> no spring, magnet only if needed, one Rev H each). No new price was added: none of these parts has a model
+> named. Hatch 2 is unchanged (D-819). The priced lines and sums below do not change.
+
 ## 1. Corrections to the parts list in the comment
 
 | Comment's line | What the design (revision 9 and Ron's 4.2) says |
@@ -62,13 +66,13 @@ not say whether that is one unit or a pair).
 
 | Part | Rating from the design | Why no price |
 |---|---|---|
-| Panel, frame, top and bottom guides, hard stop | Panel about 4 mm (A), lapping 20 mm at the sides and 10 mm above and below; guides 40 mm deep; moving mass under about 1.2 kg (section 5) | riley316's area; not chosen |
-| Drive: motor, pulley, cord or belt | Pulls shut only, back-drivable; NEMA 17 stepper on a 10 mm pulley, 1.2 A or less (A) | riley316's |
-| Slip clutch | Slips at 20 N at the closing edge (0.2 N.m on a 10 mm radius), allowed 15 to 26 N | riley316's |
-| Opening spring | 10 N ±10% over the stroke (A), allowed 6.7 to 14.5 N | riley316's |
-| Damper | One-way rotary, on opening only, 2 N or less (A) | riley316's |
-| Holding magnet | 24 V, 0.25 A or less (Ron); 22 N assumed in section 5 | riley316's |
-| Motor board | Rev H (J2 feed, J3 motor); Ron's table lists 10 ordered by riley316 | What was paid is not known here |
+| Door, frame, guides, hard stop | Type B: panel about 4 mm (A), lapping 20 mm at the sides and 10 mm above and below, guides 40 mm deep. Type A (riley316, 2026-12-27): door rising into the wall, slots for the rails in its lower edge, foam strip landing on the sill. Which type at each location is set after the site is measured | riley316's area; not chosen |
+| Drive: motor and belt | riley316's proposal (PR #290, 2026-12-27): NEMA 17 driving the door both ways through a smooth belt with a hand-set tensioner; no cord or lead screw | riley316's; no model named |
+| Force limit | Belt slip at 20 N in either direction (riley316's starting value, set and checked on the bench), in place of a separate slip clutch; a fixed, locked tensioner is asked about (note 2A.4) | riley316's; no part named |
+| Opening spring | None in riley316's proposal; revision 9 and Ron's design keep one (10 N, A). Open for the owners (note 2A.4, D-540) | Not known yet; not chosen |
+| Damper | Not needed if the motor drives the door open (no spring); revision 9 had a one-way opening damper | Not known yet |
+| Holding magnet | Only if the door must be held shut with the driver off (riley316); 24 V, 0.25 A or less (Ron); about 13 N or less if a 20 N push must open it while fed (note 2A.4) | riley316's; not chosen |
+| Motor board | One Rev H per stepper (riley316); 10 boards on order (riley316, PR #290) | What was paid is not known here |
 | Motor card (stop and permission relays) and close timer | Ron's machine card; timer 6.6 s (hatch 1), 10.4 s (hatch 2) | Not designed for the hatch yet |
 | Contact edge on the fixed jamb, with controller | Short pressure-sensitive edge, about 150 to 200 mm, safety output that opens the motor feed | No shop price found: short edges (Mayser, Tapeswitch) are sold by quote; the Digi-Key edges are 0.6 m or longer |
 | Lamp "you may close" | Node's 5 V through 220 ohm, 15 mA (Ron's W65) | The 22 mm lamp found is 12 V; no 5 V one found |

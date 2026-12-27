@@ -1,10 +1,12 @@
 # Wellness room wall hatches: the Phase 1 motorized design
 
-> **Status, 2026-12-25 (revision 9, PR #290): the motorized hatch design for Phase 1, not yet approved to build.**
+> **Status, 2026-12-27 (revision 10, PR #290): the motorized hatch design for Phase 1, not yet approved to build.**
+> Revision 10 adds riley316's answers of 27 December (section 2A): two door types open until the site is measured,
+> his belt drive with no spring, and the safety points that drive raises for the owners. Hatch 2 is frozen (D-819).
 > Nothing here is built, bought, powered, printed, framed or cut, and nothing is before the owners approve it.
 > Every size and force is an estimate (E) or an assumed value (A) until it is measured or riley316 confirms it;
-> nothing is measured on site. The mechanics and the motor board are riley316's area (D-536): no agreement of his
-> is recorded here until he gives it in writing. No motor runs before the bench emergency stop is built and tested
+> nothing is measured on site. The mechanics and the motor board are riley316's area (D-536): no agreement of riley316
+> is recorded here until riley316 gives it in writing. No motor runs before the bench emergency stop is built and tested
 > (D-756).
 
 Task `R-wall-hatch` (issue #253, for #190). This is the **only hatch design** (D-795; Ron's answer on PR #267,
@@ -36,6 +38,8 @@ review and the owners' decision.
 | Stops at the hatches | ES3 and ES4 release the magnet (the panel springs open) and cut all track; ES5 in the room is a master stop | Ron's stop design 2 |
 | Car outline | A loaded car about 66 mm wide and 80 mm above the rail, the can on its side, axis along the track (E until measured) | D-671 (3); D-644 |
 | Approach beams | **Pending:** no separate beam relay in Phase 1, the dead track stops a pushed train too (owners to agree) | Ron's comment on PR #267; D-702 (3) |
+| Door type at each location | **Pending:** type A (up into the wall) or type B (sliding), whichever fits once the site is measured | riley316, PR #290, 2026-12-27 (section 2A) |
+| Drive | **Pending (riley316's proposal):** NEMA 17, smooth belt with a hand-set tensioner slipping at 20 N both ways, one Rev H each, no spring | riley316, PR #290; conflicts with D-540 and the spring in Ron's 4.2 (section 2A.4) |
 | Reset stage | **Pending (proposed by Ron):** a bought safety relay (SR) in place of the KR, KM and TE stage; type not chosen (open point 7) | Ron's comment on PR #267 |
 
 ## 2. The design in brief (proposed)
@@ -54,10 +58,103 @@ review and the owners' decision.
 7. **OPEN-A and OPEN-B** (two separate switches) and **CLOSED** report the panel to the safety relay and the hatch
    node (Ron's 4.2, 3.2).
 
+## 2A. riley316's answers of 27 December, and what they change (revision 10)
+
+riley316 answered the seven questions on PR #290 (comments 8111347068 and 8111483681, 2026-12-27), writing
+that nothing is measured on site and **nothing is agreed for construction**. This section records only what riley316
+wrote, then this note's check of it. Sections 2 to 9 stay as revision 9 until the owners settle the points in 2A.4.
+Hatch 2 is frozen (D-819): nothing here changes its drawing, sizes or prices.
+
+### 2A.1 What riley316 wrote
+
+- **Two door types stay open until the site is measured; each location gets one door of whichever type fits.**
+  Type A goes up and over into the wall, needs about 14 mm above the opening and closes down onto the sill round
+  the rails (quieter, seals better at the track); riley316 drew it earlier for one track at 80 x 84 mm. Type B is this
+  note's sliding panel, for where the beam or the wall leaves no room for type A. One location may have to be type
+  B because of the beam.
+- **Drive, both types:** a NEMA 17 moves the door open and closed through a smooth belt with a hand-set tensioner,
+  set so the belt slips at 20 N in either direction. No spring, cord or lead screw. One Rev H board per stepper; 10
+  boards are on order.
+- **Rails:** no rail gap on either type. Type A has slots in its lower edge for the rails and a foam strip that
+  lands on the sill. Type B stops above the rails with a brush below.
+- **Values:** no opening spring; the slip value 20 N is a starting value, set and checked on the bench; a magnet
+  only if the door has to be held shut with the driver off.
+- **Type B:** the parking side can be set on site.
+- **Site:** headroom at hatch 1 decides the type there; the loaded can car and the tallest locomotive are not
+  measured.
+
+### 2A.2 Type A checked at the hatch 1 opening (E, nothing measured)
+
+Hatch 1 clear opening 125 mm wide, top 110 mm above the rail (section 8). Type A lands on the sill, the top of the
+deck piece at about 2285 above the floor (PR #289), so its door is about 110 + 15 = 125 mm of clear height plus a
+10 mm lap above: **about 135 mm tall (E)**. The beam is 291 mm above the rail, or 191 mm at the haunch (PR #289, not
+measured). How much room the raised door needs depends on how it moves, which riley316's drawing would settle:
+
+| If type A ... | Room it needs | At hatch 1 | Result |
+|---|---|---|---|
+| tilts up and lies flat in the stud cavity above the opening (how 14 mm above the opening is enough) | Cavity depth at least the door height, about 135 mm | The cavity is 92 mm (3-5/8 in stud); the whole wall 117.5 mm | **Does not fit.** It fits a door up to about 85 mm tall, as in the 80 x 84 mm drawing, which gives about 60 mm clear above the rail, under the 80 mm loaded car. A door in two folding leaves of about 68 mm each might fit: a question for riley316 |
+| slides straight up inside the wall | About 135 + 14 = 149 mm above the opening's clear top, so to about 259 mm above the rail | 291 mm to the beam leaves about 32 mm, less the wall's head track and any deflection gap (not known); 191 mm at the haunch is about 68 mm short | **Fits only where the beam is at 291 mm, and only just**; not at the haunch. The opening's head track moves up above the raised door |
+
+**Car overhang:** type A changes neither the clear width nor the height, so the finger gaps of section 8 stand:
+29.5 mm each side on the straight, 23.5 mm on a curve near the wall (130 mm clear width then). The 80 x 84 mm
+opening leaves about 7 mm each side of a 66 mm car, under the 25 mm finger gap, so it does not suit the
+hand-in-opening fix.
+
+**So at hatch 1, type A works only if it slides straight up and the beam there is the 291 mm part; otherwise type
+B.** The site headroom (PR #289, section 8, item 9) decides it.
+
+### 2A.3 Hatch 2 (no change, D-819)
+
+Only as a note for later: type A spans the opening in one piece, so it suits one track as well as two; two tracks
+need a wider door, so more room above it, which makes the headroom limit tighter. Nothing is drawn or sized for this.
+
+### 2A.4 Safety points in riley316's drive, for riley316 and for the owners
+
+These are questions, not a rejection; the drive is riley316's to choose (D-536). They conflict with recorded
+designs, so **the owners decide, through Ron**:
+
+1. **What opens the hatch when power fails or the board dies?** D-540 (SAFETY, owner) gives every machine a
+   passive safe state shown with power removed; for this hatch, revision 9 (section 2, item 2) and Ron's design
+   (4.2, 5.3; Ron's comment on PR #267 of 2026-12-25) use a spring that opens the panel, and ES3 and ES4 release the
+   magnet so the panel springs open. With no spring:
+   - **Type B** stays where it was, free to be pushed (an unpowered stepper back-drives). Trains are still safe,
+     because all track is dead while the hatch is not proven open (K4a, K4b), but "no power means open" and "a stop
+     springs the hatch open" no longer hold. The owners would have to accept "stays put, free to push" as type B's
+     passive safe state, or keep a spring.
+   - **Type A** tends to fall shut with no power: its weight, about 1.5 N (A: about 0.15 kg), against the
+     stepper's detent of about 2 N on a 10 mm pulley (A, UNVERIFIED). That is not a passive safe state as D-540
+     words it: it needs a counterweight, a self-locking stage or a brake that holds it open, shown with power off.
+2. **Push to open with no power, 20 N or less** (Ron's start values). Type B: stepper detent about 2 N, friction 2,
+   seal 1 and detent 2 (A) is about 7 N, inside 20 N if no magnet is fed. Type A must be **lifted**: weight 1.5 +
+   stepper detent 2 + friction 2 is about 5.5 N (A), also inside 20 N. **With a magnet fed**, a push must overcome
+   the magnet too: at 22 N (section 5) it is over 20 N for both types, so a magnet that must yield to a 20 N push
+   would be about 13 N or less (A). Without a magnet, holding shut with the driver off rests on the detent alone.
+3. **Can type A drop on a hand or a train?** Descending, the edge pushes with the belt slip force **plus** the
+   door's weight: about 21.5 N at a 20 N slip, so the slip would be set lower going down, or the door
+   counterweighted. Unpowered, the door may fall onto a hand or a car standing in the opening; the force is small
+   (its weight), but it traps the hand until lifted. The curtains and the contact edge still cut the feed, but
+   they cannot stop a fall.
+4. **Can a hand-set belt tension be the force limit?** A smooth belt slips at a force that depends on its tension
+   and on the belt-to-pulley friction, which changes with dust, wear, glazing and humidity (E). Tension set by
+   hand has no upper bound except the motor's stall force, about 40 N (A, section 5): if the belt starts slipping
+   in normal service, the natural fix is to tighten it, which raises the limit. In section 5 that is the "clutch
+   set too high" case, but more exposed. Proposed for riley316: a fixed-preload spring tensioner, locked and
+   marked, in place of a hand screw; BT2 at commissioning and at every interval; the contact edge and curtains
+   kept as the cover for a slip set too high. Belt stretch lowers the slip force (the door may not close: safe;
+   the close timer runs out).
+5. **Opening is now driven, not sprung**, so the opening edge (toward the pocket at type B, upward at type A) is
+   also limited by the belt slip; condition 8 of section 5 is then set by the slip, not by the spring.
+
+### 2A.5 Still open
+
+The door type at each location (site headroom first); type A's motion and size at 110 mm clear; the spring
+question (2A.4, 1) for the owners; the magnet; the tensioner; the measured car outline and the tallest
+locomotive. Section 5's numbers assume a spring and are kept until the owners decide 2A.4.
+
 ## 3. Wall openings, both hatches (every size an estimate)
 
 The openings are urgent because the walls are not built yet: framed with the wall, not cut later. They must be
-agreed with riley316 (D-536); the questions to him are on PR #290.
+agreed with riley316 (D-536); the questions to riley316 are on PR #290.
 
 Drawings, one per hatch, each with both wall faces, a plan section and a section through the track:
 - [HW-1, hatch 1](wall-hatches/HW-1-hatch-1-opening.svg): north wall (W1), under beam 8, one track.
@@ -317,7 +414,8 @@ ST4) and the turning design.
 **Material list and prices:** [wall-hatches/materials-and-prices.md](wall-hatches/materials-and-prices.md) (2026-12-25,
 shop prices with sources; the mechanism is not priced until riley316 chooses it).
 
-**For riley316** (asked on PR #290, comment 8075745321): the opening sizes; room for the drive, spring and damper,
+**For riley316**, after his answers of 27 December: type A's motion and size at 110 mm clear (section 2A.2), and
+the questions in 2A.4. Asked earlier (PR #290, comment 8075745321): the opening sizes; room for the drive, spring and damper,
 and which side each panel parks; the drive and what limits the edge force; how the panel passes the rails and what
 carries the track; spring, magnet and damper values; the top guide at the hatch 1 haunch; the measured car outline.
 
@@ -332,7 +430,11 @@ carries the track; spring, magnet and damper values; the top guide at the hatch 
 7. The bought safety relay in place of the reset stage of revision 7.
 8. Keep-alive locomotives barred from the wellness loop until measured.
 
-**For Ron's wiring design:** W1 to W9 (section 7).
+9. riley316's drive with no opening spring (section 2A.4): accept "stays put, free to push" as type B's passive
+   safe state under D-540, or keep a spring; type A needs a hold (counterweight, self-locking stage or brake).
+10. A hand-set belt tension as the 20 N limit, or a fixed, locked tensioner (section 2A.4, 4).
+
+**For Ron's wiring design:** W1 to W9 (section 7). If the spring goes, ES3 and ES4 no longer spring the hatch open.
 
 ## 11. Not checked (UNVERIFIED), with the check each needs
 
