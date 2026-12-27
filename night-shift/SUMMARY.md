@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-27 18:45 UTC** (11:45 Vancouver).
+Written by a program, not by Claude, at **2026-12-27 19:46 UTC** (12:46 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,15 +8,14 @@ Written by a program, not by Claude, at **2026-12-27 18:45 UTC** (11:45 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-7** (516 of 1280 runs), **tune-drawn-7** (try 1 of at most 72, 1 in a row without gain (ends at 6)).
-- Since the first start on 2026-12-25 23:50 UTC: 177298 cases, 677.6 hours of processor time, 5 starts, round 7 of the list.
-- Uses 18 of 20 threads at the lowest priority; 31 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-7** (889 of 1280 runs), **tune-noC-7** (try 0 of at most 72, 0 in a row without gain (ends at 6)).
+- Since the first start on 2026-12-25 23:50 UTC: 181507 cases, 695.5 hours of processor time, 5 starts, round 7 of the list.
+- Uses 18 of 20 threads at the lowest priority; 29 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
 
-- **Unsafe: 16.** Other (stuck, never ends, program error): 700.
-- Unsafe: map-stress-3, case 5710242, version 2821fddc-97e9, found 2026-12-26 08:59 UTC, the same when repeated: yes.
+- **Unsafe: 17.** Other (stuck, never ends, program error): 700.
 - Unsafe: map-stress-3, case 5710476, version 2821fddc-97e9, found 2026-12-26 09:08 UTC, the same when repeated: yes.
 - Unsafe: map-stress-3, case 5710568, version 2821fddc-97e9, found 2026-12-26 09:12 UTC, the same when repeated: yes.
 - Unsafe: map-stress-3, case 5711405, version 2821fddc-97e9, found 2026-12-26 09:38 UTC, the same when repeated: yes.
@@ -28,20 +27,26 @@ Written by a program, not by Claude, at **2026-12-27 18:45 UTC** (11:45 Vancouve
 - Unsafe: planner-stress-4, case 5800577, version 1c911a77-1210, found 2026-12-26 15:59 UTC, the same when repeated: yes.
 - Unsafe: map-stress-5, case 6110759, version 2821fddc-97e9, found 2026-12-26 20:40 UTC, the same when repeated: yes.
 - Unsafe: map-stress-5, case 6111153, version 2821fddc-97e9, found 2026-12-26 21:25 UTC, the same when repeated: yes.
+- Unsafe: planner-stress-7, case 6400578, version a16e6e53-1210, found 2026-12-27 18:58 UTC, the same when repeated: yes.
 - Lists and examples: `results/faults.json`.
 
 ## Results so far
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-7`, version `a16e6e53-1210`: running, 516 of 1280 runs.
-- 516 runs, 584 simulated hours, 5705 orders.
-- Faults: 39 x an order never arrives (only with a smaller search or older rules than today) (7.6 %), 31 x an order never arrives (6.0 %). Unsafe: **0**.
+- Job `planner-stress-7`, version `a16e6e53-1210`: running, 889 of 1280 runs.
+- 889 runs, 1000 simulated hours, 9688 orders.
+- Faults: 1 x unsafe (0.1 %), 67 x an order never arrives (only with a smaller search or older rules than today) (7.5 %), 51 x an order never arrives (5.7 %). Unsafe: **1**.
+
+### Better settings for the dispatcher, layout: no siding at C
+
+- Job `tune-noC-7`, version `study-ef8c7cc7`: running, try 0 of at most 72, 0 in a row without gain (ends at 6).
+- No better settings found so far (0 tries): today's dispatcher stays the best.
 
 ### Better settings for the dispatcher, layout: as drawn
 
-- Job `tune-drawn-7`, version `study-ef8c7cc7`: running, try 1 of at most 72, 1 in a row without gain (ends at 6).
-- No better settings found so far (1 tries): today's dispatcher stays the best.
+- Job `tune-drawn-7`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 72, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
@@ -827,7 +832,6 @@ Written by a program, not by Claude, at **2026-12-27 18:45 UTC** (11:45 Vancouve
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-noC-7`: Better settings for the dispatcher, layout: no siding at C
 - `tune-leg-7`: Better settings for the dispatcher, layout: short leg
 - `compare-against-7`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
 - `compare-layouts-7`: Layouts of Phase 3 that are still in question
