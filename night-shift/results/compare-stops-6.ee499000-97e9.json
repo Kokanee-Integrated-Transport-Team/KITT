@@ -1,0 +1,84 @@
+{
+ "job": "compare-stops-6",
+ "title": "Stops at the lifts of 20, 30 and 45 s",
+ "version": "ee499000-97e9",
+ "updated": "2026-12-27 15:08 UTC",
+ "state": "finished: more runs do not change the answer",
+ "runs": 360,
+ "simulated_hours": 328.0,
+ "processor_hours": 1.2,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "one": {
+   "kind": "one",
+   "n": 3
+  },
+  "four": {
+   "kind": "burst",
+   "n": 4
+  },
+  "h20": {
+   "kind": "rate",
+   "perH": 20,
+   "hours": 2
+  }
+ },
+ "table": [
+  {
+   "setup": "20 s",
+   "runs": 120,
+   "beers": 1948,
+   "middle_min": 13.3,
+   "slow_tenth_min": 40.82,
+   "held_pct": 10.5,
+   "long_trains_km_per_hour": 21.28,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  },
+  {
+   "setup": "30 s",
+   "runs": 120,
+   "beers": 1948,
+   "middle_min": 15.13,
+   "slow_tenth_min": 45.6,
+   "held_pct": 8.2,
+   "long_trains_km_per_hour": 21.23,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 15.1,
+    "low": 9.4,
+    "high": 21.1
+   }
+  },
+  {
+   "setup": "45 s",
+   "runs": 120,
+   "beers": 1946,
+   "middle_min": 18.65,
+   "slow_tenth_min": 50.43,
+   "held_pct": 9.8,
+   "long_trains_km_per_hour": 20.34,
+   "not_delivered": 2,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 37.5,
+    "low": 27.9,
+    "high": 47.8
+   }
+  }
+ ],
+ "first_seed": 6270000
+}
