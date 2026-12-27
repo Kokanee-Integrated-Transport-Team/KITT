@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-27 03:42 UTC** (20:42 Vancouver).
+Written by a program, not by Claude, at **2026-12-27 06:43 UTC** (23:43 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,9 +8,9 @@ Written by a program, not by Claude, at **2026-12-27 03:42 UTC** (20:42 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-5** (258 of 1280 runs), **tune-drawn-5** (try 2 of at most 56, 2 in a row without gain (ends at 6)).
-- Since the first start on 2026-12-25 23:50 UTC: 115939 cases, 422.9 hours of processor time, 5 starts, round 5 of the list.
-- Uses 14 of 20 threads at the lowest priority; 31 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-5** (1080 of 1280 runs), **tune-leg-5** (try 1 of at most 56, 1 in a row without gain (ends at 6)).
+- Since the first start on 2026-12-25 23:50 UTC: 127807 cases, 470.7 hours of processor time, 5 starts, round 5 of the list.
+- Uses 18 of 20 threads at the lowest priority; 30 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
@@ -34,14 +34,25 @@ Written by a program, not by Claude, at **2026-12-27 03:42 UTC** (20:42 Vancouve
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-5`, version `a16e6e53-1210`: running, 258 of 1280 runs.
-- 258 runs, 302 simulated hours, 2812 orders.
-- Faults: 26 x an order never arrives (only with a smaller search or older rules than today) (10.1 %), 14 x an order never arrives (5.4 %). Unsafe: **0**.
+- Job `planner-stress-5`, version `a16e6e53-1210`: running, 1080 of 1280 runs.
+- 1080 runs, 1232 simulated hours, 11626 orders.
+- Faults: 104 x an order never arrives (only with a smaller search or older rules than today) (9.6 %), 60 x an order never arrives (5.6 %). Unsafe: **0**.
+
+### Better settings for the dispatcher, layout: short leg
+
+- Job `tune-leg-5`, version `study-ef8c7cc7`: running, try 1 of at most 56, 1 in a row without gain (ends at 6).
+- Best settings: **score 96.9** (95 % range 94.6 to 99.2), today = 100, lower is better. Beer times 97.0 (94.6 to 99.4), long trains run 101 % of today's laps. Checked on 288 cases that were not used for the search.
+- Changed: avsid 20.9 (today 12), depth 12.0 (today 11), det 122.0 (today 60), roam 0 (today 1), wberth 0.0481 (today 0.03). Computing time per plan 19.8 ms (today 18.1 ms).
+
+### Better settings for the dispatcher, layout: no siding at C
+
+- Job `tune-noC-5`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 56, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Better settings for the dispatcher, layout: as drawn
 
-- Job `tune-drawn-5`, version `study-ef8c7cc7`: running, try 2 of at most 56, 2 in a row without gain (ends at 6).
-- No better settings found so far (2 tries): today's dispatcher stays the best.
+- Job `tune-drawn-5`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 56, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
@@ -575,8 +586,6 @@ Written by a program, not by Claude, at **2026-12-27 03:42 UTC** (20:42 Vancouve
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-noC-5`: Better settings for the dispatcher, layout: no siding at C
-- `tune-leg-5`: Better settings for the dispatcher, layout: short leg
 - `compare-against-5`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
 - `compare-layouts-5`: Layouts of Phase 3 that are still in question
 - `compare-trains-5`: One, two or three beer trains in Phase 3

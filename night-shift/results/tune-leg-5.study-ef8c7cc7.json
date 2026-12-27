@@ -1,0 +1,55 @@
+{
+ "job": "tune-leg-5",
+ "title": "Better settings for the dispatcher, layout: short leg",
+ "version": "study-ef8c7cc7",
+ "updated": "2026-12-27 06:43 UTC",
+ "state": "running or waiting",
+ "runs": 2359,
+ "simulated_hours": 1604.3,
+ "processor_hours": 3.35,
+ "layout": "short leg",
+ "best_settings": {
+  "det": 122.0,
+  "roam": 0,
+  "wberth": 0.0481,
+  "depth": 12.0,
+  "avsid": 20.9
+ },
+ "check": {
+  "n": 288,
+  "beer": 97.0,
+  "laps": 101,
+  "score": 96.9,
+  "bad": 0,
+  "miss": 0,
+  "missref": 0,
+  "dead": 0,
+  "deadref": 0,
+  "beerR": [
+   94.6,
+   99.4
+  ],
+  "scoreR": [
+   94.6,
+   99.2
+  ],
+  "ms": 19.76,
+  "msref": 18.14,
+  "allowed": true,
+  "gen": 1
+ },
+ "tries": 1,
+ "steps": [
+  {
+   "gen": 0,
+   "check": 101.0,
+   "range": [
+    96.4,
+    105.3
+   ],
+   "taken": false
+  }
+ ],
+ "refused_by_check": 1,
+ "note": "Score as in the training study: 100 = today, lower is better, beer first, laps count at most 5 points."
+}
