@@ -163,7 +163,7 @@ logo = (text_cs("FLOW", FONT_BOLD, 13.0, 0, 50.0, mirror=True)
         + text_cs("ENGINEERING", FONT_REG, 4.2, 0, 38.0, gap=1.25, mirror=True))
 rule = CrossSection.square((70, 1.2)).translate((-35, 64.4))
 # 4.2 mm caps: largest that fits the plate width with about 6 mm side margins and 0.45 mm between letters
-words = text_cs("TAP CARD FOR HAPPYNESS", FONT_BOLD, 4.2, 0, -44.0, gap=0.45, mirror=True)
+words = text_cs("TAP CARD FOR HAPPINESS", FONT_BOLD, 4.2, 0, -44.0, gap=0.45, mirror=True)
 inlay_cs = logo + rule + words
 plate -= ext(inlay_cs, -0.01, ENGRAVE + 0.01)
 # nameplate recess

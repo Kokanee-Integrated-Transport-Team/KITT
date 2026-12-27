@@ -6,7 +6,7 @@ LED ring shows the answer from the Pi. Everything for BOS-1 is in this folder an
 | Folder | What | Status (2026-12-18) |
 | --- | --- | --- |
 | `firmware/bos1/` | Station program `main.py`, message list, reader and LED ring tests | Reader and 24-LED ring work on the perfboard. Not yet tested with the Pi |
-| `housing/` | The case: front plate, diffuser, reader carrier, back box. `rev2/` for the 72 mm ring and 40 mm deep box, `rev3/` light-tight inserts | rev3 not printed or test fitted |
+| `housing/` | The case: front plate, diffuser, reader carrier, back box. `rev2/` for the 72 mm ring and 40 mm deep box, `rev3/` light-tight inserts, `rev4/` full reprint with the front plate text corrected to HAPPINESS | rev3 and rev4 not printed or test fitted |
 | `perfboard/` | The hand-built board in use now: wiring and solder sheets | Built and working |
 | `pcb_v1/` | BOS-1 station circuit board, to replace the perfboard | Designed, not ordered |
 | `pcb/` | KITT node board for turnouts, **not for BOS-1**. It shares this folder only for history | On hold: KITT plans an Arduino Mega in each track box |

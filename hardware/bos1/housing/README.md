@@ -1,6 +1,6 @@
 # BOS-1 Beer Order Station: print and build notes
 
-Wall-mounted RFID order station, 90 x 140 mm, 30 mm off the wall. Preview: `order_station_preview.png`.
+Wall-mounted RFID order station, 90 x 140 mm, 30 mm off the wall. Preview: `order_station_preview.png`. The front plate text is corrected to "TAP CARD FOR HAPPINESS" in the scripts and in `rev4/`, which is the current case. The print files in `bambu/` and `BOS-1_PRINT_THIS.3mf` were made before the correction; print the front plate from `rev4/bambu/BOS-1_rev4_PRINT_THIS.3mf`.
 
 ## Before printing
 
@@ -18,7 +18,7 @@ To run the script: `python -m pip install manifold3d trimesh numpy matplotlib`, 
 
 | File | Material, colour | Orientation | Notes |
 | --- | --- | --- | --- |
-| `1_front_plate.stl` | PLA or PETG, white | Face down (as saved) | Textured or smooth PEI sheet gives the front finish. The logo, top rule and "TAP CARD FOR HAPPYNESS" (4.2 mm caps, strokes about 0.65 mm) are engraved 0.6 mm |
+| `1_front_plate.stl` | PLA or PETG, white | Face down (as saved) | Textured or smooth PEI sheet gives the front finish. The logo, top rule and "TAP CARD FOR HAPPINESS" (4.2 mm caps, strokes about 0.65 mm) are engraved 0.6 mm |
 | `1b_front_plate_logo.stl` | Blue | Same position as the plate | For multi-colour printers: load both files as one object, assign blue to this one. Single-colour printers: skip it and fill the engraving with blue paint or a paint pen |
 | `2_diffuser.stl` | PETG, white or clear | Face down | 0.8 mm face (4 layers at 0.2 mm). Seats in the 45 degree window in the plate, no supports |
 | `2b_diffuser_ring.stl` | Blue | Same position as the diffuser | 2.5 mm blue ring on the outer edge of the diffuser face, inlaid 0.6 mm, so the tap area stands out from the white plate. Multi-colour printers: load with the diffuser as one object. Setting `DIFF_RING_W` (0 = no ring) |
