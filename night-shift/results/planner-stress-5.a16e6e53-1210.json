@@ -1,0 +1,184 @@
+{
+ "job": "planner-stress-5",
+ "title": "Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes",
+ "version": "a16e6e53-1210",
+ "updated": "2026-12-27 03:42 UTC",
+ "state": "running or waiting",
+ "runs": 258,
+ "simulated_hours": 301.9,
+ "processor_hours": 10.41,
+ "classes": {
+  "order-stuck-small-search": 26,
+  "order-stuck": 14
+ },
+ "orders": 2812,
+ "phases": {
+  "phase 1": 44,
+  "phase 3": 167,
+  "phase 2": 47
+ },
+ "faults": [
+  [
+   6000002,
+   "order-stuck-small-search"
+  ],
+  [
+   6000016,
+   "order-stuck-small-search"
+  ],
+  [
+   6000003,
+   "order-stuck-small-search"
+  ],
+  [
+   6000019,
+   "order-stuck-small-search"
+  ],
+  [
+   6000027,
+   "order-stuck-small-search"
+  ],
+  [
+   6000014,
+   "order-stuck"
+  ],
+  [
+   6000039,
+   "order-stuck-small-search"
+  ],
+  [
+   6000035,
+   "order-stuck-small-search"
+  ],
+  [
+   6000053,
+   "order-stuck-small-search"
+  ],
+  [
+   6000062,
+   "order-stuck-small-search"
+  ],
+  [
+   6000050,
+   "order-stuck-small-search"
+  ],
+  [
+   6000080,
+   "order-stuck-small-search"
+  ],
+  [
+   6000092,
+   "order-stuck-small-search"
+  ],
+  [
+   6000107,
+   "order-stuck-small-search"
+  ],
+  [
+   6000113,
+   "order-stuck-small-search"
+  ],
+  [
+   6000111,
+   "order-stuck-small-search"
+  ],
+  [
+   6000095,
+   "order-stuck"
+  ],
+  [
+   6000104,
+   "order-stuck"
+  ],
+  [
+   6000134,
+   "order-stuck-small-search"
+  ],
+  [
+   6000154,
+   "order-stuck"
+  ],
+  [
+   6000083,
+   "order-stuck-small-search"
+  ],
+  [
+   6000150,
+   "order-stuck"
+  ],
+  [
+   6000160,
+   "order-stuck-small-search"
+  ],
+  [
+   6000169,
+   "order-stuck-small-search"
+  ],
+  [
+   6000170,
+   "order-stuck-small-search"
+  ],
+  [
+   6000178,
+   "order-stuck"
+  ],
+  [
+   6000098,
+   "order-stuck"
+  ],
+  [
+   6000186,
+   "order-stuck"
+  ],
+  [
+   6000180,
+   "order-stuck-small-search"
+  ],
+  [
+   6000157,
+   "order-stuck"
+  ],
+  [
+   6000193,
+   "order-stuck-small-search"
+  ],
+  [
+   6000184,
+   "order-stuck"
+  ],
+  [
+   6000196,
+   "order-stuck-small-search"
+  ],
+  [
+   6000204,
+   "order-stuck"
+  ],
+  [
+   6000210,
+   "order-stuck-small-search"
+  ],
+  [
+   6000227,
+   "order-stuck-small-search"
+  ],
+  [
+   6000198,
+   "order-stuck"
+  ],
+  [
+   6000219,
+   "order-stuck"
+  ],
+  [
+   6000209,
+   "order-stuck-small-search"
+  ],
+  [
+   6000175,
+   "order-stuck"
+  ]
+ ],
+ "first_seed": 6000000,
+ "next_seed": 6000266
+}

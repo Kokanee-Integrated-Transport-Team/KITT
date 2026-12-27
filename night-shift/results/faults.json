@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27 00:41 UTC",
+ "updated": "2026-12-27 03:42 UTC",
  "note": "case + version = the same run again. Full files stay on the computer of the night shift.",
  "unsafe": [
   {
@@ -133,483 +133,483 @@
  ],
  "others": [
   {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000399",
-   "found": "2026-12-27 00:10 UTC",
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112415",
+   "found": "2026-12-27 02:27 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110689",
-   "found": "2026-12-27 00:10 UTC",
+   "case": "6112427",
+   "found": "2026-12-27 02:27 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110693",
-   "found": "2026-12-27 00:10 UTC",
+   "case": "6112486",
+   "found": "2026-12-27 02:29 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110726",
-   "found": "2026-12-27 00:12 UTC",
+   "case": "6112519",
+   "found": "2026-12-27 02:31 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110723",
-   "found": "2026-12-27 00:12 UTC",
+   "case": "6112531",
+   "found": "2026-12-27 02:31 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110736",
-   "found": "2026-12-27 00:12 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110730",
-   "found": "2026-12-27 00:12 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110755",
-   "found": "2026-12-27 00:13 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110794",
-   "found": "2026-12-27 00:15 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110800",
-   "found": "2026-12-27 00:15 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110806",
-   "found": "2026-12-27 00:16 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110814",
-   "found": "2026-12-27 00:16 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110873",
-   "found": "2026-12-27 00:18 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110863",
-   "found": "2026-12-27 00:19 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110866",
-   "found": "2026-12-27 00:19 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110881",
-   "found": "2026-12-27 00:20 UTC",
+   "case": "6112538",
+   "found": "2026-12-27 02:31 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000438",
-   "found": "2026-12-27 00:20 UTC",
+   "version": "a16e6e53-1210",
+   "case": "6000053",
+   "found": "2026-12-27 02:33 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112599",
+   "found": "2026-12-27 02:34 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000434",
-   "found": "2026-12-27 00:20 UTC",
+   "version": "a16e6e53-1210",
+   "case": "6000062",
+   "found": "2026-12-27 02:34 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112646",
+   "found": "2026-12-27 02:35 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110919",
-   "found": "2026-12-27 00:20 UTC",
+   "case": "6112664",
+   "found": "2026-12-27 02:35 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110913",
-   "found": "2026-12-27 00:20 UTC",
+   "case": "6112677",
+   "found": "2026-12-27 02:36 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112674",
+   "found": "2026-12-27 02:36 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112680",
+   "found": "2026-12-27 02:36 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112697",
+   "found": "2026-12-27 02:36 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112696",
+   "found": "2026-12-27 02:37 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112755",
+   "found": "2026-12-27 02:38 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112757",
+   "found": "2026-12-27 02:38 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000050",
+   "found": "2026-12-27 02:40 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112822",
+   "found": "2026-12-27 02:42 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112831",
+   "found": "2026-12-27 02:42 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000080",
+   "found": "2026-12-27 02:42 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112842",
+   "found": "2026-12-27 02:43 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000092",
+   "found": "2026-12-27 02:43 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112885",
+   "found": "2026-12-27 02:45 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112886",
+   "found": "2026-12-27 02:45 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "beer-never-comes",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110930",
-   "found": "2026-12-27 00:21 UTC",
-   "same_when_repeated": true
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000388",
-   "found": "2026-12-27 00:21 UTC",
+   "case": "6112910",
+   "found": "2026-12-27 02:45 UTC",
    "same_when_repeated": true
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110923",
-   "found": "2026-12-27 00:21 UTC",
+   "case": "6112903",
+   "found": "2026-12-27 02:46 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110927",
-   "found": "2026-12-27 00:21 UTC",
+   "case": "6112918",
+   "found": "2026-12-27 02:46 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110940",
-   "found": "2026-12-27 00:22 UTC",
+   "case": "6112950",
+   "found": "2026-12-27 02:47 UTC",
    "same_when_repeated": null
   },
   {
-   "cls": "long-train-never-moves",
+   "cls": "beer-never-comes",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6110957",
-   "found": "2026-12-27 00:22 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110970",
-   "found": "2026-12-27 00:23 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6110975",
-   "found": "2026-12-27 00:23 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000441",
-   "found": "2026-12-27 00:25 UTC",
+   "case": "6112779",
+   "found": "2026-12-27 02:47 UTC",
    "same_when_repeated": true
   },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000462",
-   "found": "2026-12-27 00:25 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111030",
-   "found": "2026-12-27 00:26 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000461",
-   "found": "2026-12-27 00:26 UTC",
+   "version": "a16e6e53-1210",
+   "case": "6000107",
+   "found": "2026-12-27 02:49 UTC",
    "same_when_repeated": true
   },
   {
    "cls": "long-train-never-moves",
    "job": "map-stress-5",
    "version": "ee499000-97e9",
-   "case": "6111090",
-   "found": "2026-12-27 00:27 UTC",
+   "case": "6112985",
+   "found": "2026-12-27 02:49 UTC",
+   "same_when_repeated": null
+  },
+  {
+   "cls": "long-train-never-moves",
+   "job": "map-stress-5",
+   "version": "ee499000-97e9",
+   "case": "6112999",
+   "found": "2026-12-27 02:49 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000447",
-   "found": "2026-12-27 00:27 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111099",
-   "found": "2026-12-27 00:27 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111072",
-   "found": "2026-12-27 00:28 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111115",
-   "found": "2026-12-27 00:28 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111135",
-   "found": "2026-12-27 00:28 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111160",
-   "found": "2026-12-27 00:30 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111171",
-   "found": "2026-12-27 00:30 UTC",
-   "same_when_repeated": null
+   "version": "a16e6e53-1210",
+   "case": "6000113",
+   "found": "2026-12-27 02:52 UTC",
+   "same_when_repeated": true
   },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000468",
-   "found": "2026-12-27 00:30 UTC",
-   "same_when_repeated": null
+   "version": "a16e6e53-1210",
+   "case": "6000111",
+   "found": "2026-12-27 02:53 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000095",
+   "found": "2026-12-27 02:57 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000104",
+   "found": "2026-12-27 02:59 UTC",
+   "same_when_repeated": true
   },
   {
    "cls": "order-stuck-small-search",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000473",
-   "found": "2026-12-27 00:31 UTC",
-   "same_when_repeated": null
+   "version": "a16e6e53-1210",
+   "case": "6000134",
+   "found": "2026-12-27 02:59 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111200",
-   "found": "2026-12-27 00:32 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000154",
+   "found": "2026-12-27 03:05 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111202",
-   "found": "2026-12-27 00:32 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000083",
+   "found": "2026-12-27 03:06 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111215",
-   "found": "2026-12-27 00:32 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000150",
+   "found": "2026-12-27 03:08 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111236",
-   "found": "2026-12-27 00:33 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000160",
+   "found": "2026-12-27 03:10 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111235",
-   "found": "2026-12-27 00:33 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000169",
+   "found": "2026-12-27 03:10 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111260",
-   "found": "2026-12-27 00:33 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000170",
+   "found": "2026-12-27 03:12 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111243",
-   "found": "2026-12-27 00:35 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000178",
+   "found": "2026-12-27 03:15 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111285",
-   "found": "2026-12-27 00:36 UTC",
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000098",
+   "found": "2026-12-27 03:16 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "order-stuck",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000454",
-   "found": "2026-12-27 00:36 UTC",
-   "same_when_repeated": null
+   "version": "a16e6e53-1210",
+   "case": "6000186",
+   "found": "2026-12-27 03:17 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111291",
-   "found": "2026-12-27 00:36 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000180",
+   "found": "2026-12-27 03:17 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111298",
-   "found": "2026-12-27 00:37 UTC",
-   "same_when_repeated": null
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000157",
+   "found": "2026-12-27 03:18 UTC",
+   "same_when_repeated": true
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111308",
-   "found": "2026-12-27 00:37 UTC",
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000193",
+   "found": "2026-12-27 03:20 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000184",
+   "found": "2026-12-27 03:21 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000196",
+   "found": "2026-12-27 03:22 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000204",
+   "found": "2026-12-27 03:26 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000210",
+   "found": "2026-12-27 03:28 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000227",
+   "found": "2026-12-27 03:33 UTC",
+   "same_when_repeated": true
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000198",
+   "found": "2026-12-27 03:34 UTC",
    "same_when_repeated": null
   },
   {
    "cls": "order-stuck",
    "job": "planner-stress-5",
-   "version": "1c911a77-1210",
-   "case": "6000401",
-   "found": "2026-12-27 00:37 UTC",
+   "version": "a16e6e53-1210",
+   "case": "6000219",
+   "found": "2026-12-27 03:35 UTC",
    "same_when_repeated": null
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111316",
-   "found": "2026-12-27 00:37 UTC",
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000209",
+   "found": "2026-12-27 03:40 UTC",
    "same_when_repeated": null
   },
   {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111343",
-   "found": "2026-12-27 00:39 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111356",
-   "found": "2026-12-27 00:39 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111353",
-   "found": "2026-12-27 00:40 UTC",
-   "same_when_repeated": null
-  },
-  {
-   "cls": "long-train-never-moves",
-   "job": "map-stress-5",
-   "version": "ee499000-97e9",
-   "case": "6111379",
-   "found": "2026-12-27 00:40 UTC",
+   "cls": "order-stuck",
+   "job": "planner-stress-5",
+   "version": "a16e6e53-1210",
+   "case": "6000175",
+   "found": "2026-12-27 03:41 UTC",
    "same_when_repeated": null
   }
  ],
@@ -1276,199 +1276,168 @@
    }
   },
   {
-   "cls": "order-stuck",
-   "job": "planner-stress-3",
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-4",
    "version": "1c911a77-1210",
    "case": {
     "kind": "planner",
-    "seed": 5600311
+    "seed": 5800160
    },
    "result": {
-    "seed": 5600311,
-    "cls": "order-stuck",
+    "seed": 5800160,
+    "cls": "order-stuck-small-search",
     "phase": 2,
-    "mix": ">>",
+    "mix": "<<<",
     "cfg": "bcdn",
-    "err": 0,
+    "err": 0.3,
     "miss": 0.002,
-    "orders": 4,
-    "done": 2,
+    "orders": 6,
+    "done": 1,
     "helped": 0,
     "hours": 1.33,
     "quiet": 3600,
-    "plans": 769,
-    "refused": 5,
-    "search": "as today",
-    "mid": 872,
+    "plans": 887,
+    "refused": 1,
+    "search": "small",
+    "mid": 291,
     "what": [],
     "left": [
+     [
+      1,
+      "C",
+      "BEER-02",
+      2,
+      4576
+     ],
      [
       3,
       "C",
       "BEER-01",
       2,
-      4069
+      3760
      ],
      [
       4,
-      "B",
+      "C",
       null,
       0,
-      3734
-     ]
-    ],
-    "faults": {},
-    "where": "BEER-01 >WT v0 stands 3322 s: no plan yet: it holds | FREIGHT-01 >S1 v0 stands 4078 s: no plan yet: it holds",
-    "log": [
-     "212 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "220 nobody may use block NM",
-     "347 BEER-01 stopped by hand",
-     "440 order 1 to B",
-     "464 order 2 to B",
-     "731 order 3 to C",
-     "826 a foul sensor shows something: ['K3']",
-     "833 BEER-01 stopped by hand",
-     "947 FREIGHT-01 stopped by hand",
-     "1066 order 4 to B",
-     "1200 quiet from here, open orders: 3"
-    ]
-   }
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-3",
-   "version": "1c911a77-1210",
-   "case": {
-    "kind": "planner",
-    "seed": 5600329
-   },
-   "result": {
-    "seed": 5600329,
-    "cls": "order-stuck",
-    "phase": 1,
-    "mix": "><",
-    "cfg": "bcdn",
-    "err": 0.1,
-    "miss": 0,
-    "orders": 15,
-    "done": 14,
-    "helped": 0,
-    "hours": 1.5,
-    "quiet": 3600,
-    "plans": 635,
-    "refused": 1,
-    "search": "as today",
-    "mid": 846,
-    "what": [],
-    "left": [
-     [
-      2,
-      "B",
-      "BEER-02",
-      0,
-      5276
-     ]
-    ],
-    "faults": {},
-    "where": "BEER-01 >WT v0 stands 2159 s: stands by at its stop | BEER-02 <WQ v0 stands 5172 s: goes as far as WQ",
-    "log": [
-     "107 block NW shows a train nobody knows",
-     "124 order 1 to B",
-     "124 order 2 to B",
-     "124 order 3 to B",
-     "124 order 4 to B",
-     "196 nonsense in the report of BEER-01: {'standing': nan}",
-     "241 order 5 to B",
-     "330 order 6 to B",
-     "378 settings changed: fixed routes",
-     "481 block UT shows a train nobody knows",
-     "520 nonsense order ('B', nan, None, 0)",
-     "553 nonsense in the report of BEER-02: {'brake': -1.0}",
-     "864 nonsense order ('B', 0.0, None, 9)",
-     "955 order 7 to B",
-     "977 order 8 to B",
-     "977 order 9 to B",
-     "977 order 10 to B",
-     "977 order 11 to B",
-     "1246 nonsense in the report of BEER-02: {'brake': 0.0}",
-     "1280 BEER-02 stopped by hand",
-     "1346 nonsense in the report of BEER-01: {'covers': None}",
-     "1660 order 12 to B",
-     "1660 order 13 to B",
-     "1660 order 14 to B",
-     "1660 order 15 to B",
-     "1788 BEER-01 stopped by hand",
-     "1800 quiet from here, open orders: 8"
-    ]
-   }
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-3",
-   "version": "1c911a77-1210",
-   "case": {
-    "kind": "planner",
-    "seed": 5600326
-   },
-   "result": {
-    "seed": 5600326,
-    "cls": "order-stuck",
-    "phase": 3,
-    "mix": "<>><",
-    "cfg": "bcdn",
-    "err": 0,
-    "miss": 0.002,
-    "orders": 8,
-    "done": 3,
-    "helped": 3921,
-    "hours": 1.5,
-    "quiet": 3600,
-    "plans": 116,
-    "refused": 11,
-    "search": "as today",
-    "mid": 769,
-    "what": [],
-    "left": [
-     [
-      4,
-      "D",
-      "BEER-01",
-      2,
-      5010
+      3736
      ],
      [
       5,
-      "C",
-      "BEER-02",
+      "B",
+      null,
       0,
-      4908
+      3666
+     ],
+     [
+      6,
+      "C",
+      null,
+      0,
+      3666
+     ]
+    ],
+    "faults": {},
+    "where": "BEER-01 <WT v0 stands 3535 s: no plan yet: it holds | BEER-02 <WW v0 stands 3653 s: no plan yet: it holds | FREIGHT-01 <S1 v0 stands 4800 s: no plan yet: it holds",
+    "log": [
+     "224 order 1 to C",
+     "292 settings changed: fixed routes",
+     "335 a foul sensor shows something: ['P4']",
+     "360 nonsense in the report of BEER-01: {'head': 7}",
+     "396 a foul sensor shows something: ['P1']",
+     "397 nonsense order ('B', 0.0, None, 9)",
+     "533 nonsense order ('B', 0.0, None, 9)",
+     "538 nonsense in the report of BEER-01: {'kind': 7}",
+     "698 a foul sensor shows something: ['K2']",
+     "753 nonsense in the report of BEER-02: {'covers': None}",
+     "805 nonsense order ('B', 0.0, None, 9)",
+     "935 order 2 to B",
+     "980 a foul sensor shows something: ['P2']",
+     "998 settings changed: dispatcher picks routes",
+     "1029 a foul sensor shows something: ['TW']",
+     "1040 order 3 to C",
+     "1064 order 4 to C",
+     "1134 order 5 to B",
+     "1134 order 6 to C",
+     "1200 quiet from here, open orders: 6"
+    ]
+   }
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-4",
+   "version": "1c911a77-1210",
+   "case": {
+    "kind": "planner",
+    "seed": 5800183
+   },
+   "result": {
+    "seed": 5800183,
+    "cls": "order-stuck-small-search",
+    "phase": 3,
+    "mix": ">>><",
+    "cfg": "bd",
+    "err": 0,
+    "miss": 0.01,
+    "orders": 6,
+    "done": 0,
+    "helped": 4698,
+    "hours": 1.5,
+    "quiet": 3600,
+    "plans": 44,
+    "refused": 2,
+    "search": "small",
+    "mid": null,
+    "what": [],
+    "left": [
+     [
+      1,
+      "D",
+      "BEER-02",
+      2,
+      5144
+     ],
+     [
+      2,
+      "B",
+      "BEER-01",
+      0,
+      5144
+     ],
+     [
+      3,
+      "D",
+      null,
+      0,
+      5127
+     ],
+     [
+      4,
+      "D",
+      null,
+      0,
+      5127
+     ],
+     [
+      5,
+      "B",
+      null,
+      0,
+      5127
      ],
      [
       6,
       "D",
       null,
       0,
-      4600
-     ],
-     [
-      7,
-      "N",
-      null,
-      0,
-      4294
-     ],
-     [
-      8,
-      "C",
-      null,
-      0,
-      4143
+      5127
      ]
     ],
     "faults": {
      "PASS-01": "PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is"
     },
-    "where": "BEER-01 <SM v0 stands 4049 s: Every train holds: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is | BEER-02 >N1 v0 stands 4050 s: Every train holds: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is | FREIGHT-01 >NM v0 stands 4369 s: Every train holds: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is | PASS-01 <CM/E1/WE/WX v0 stands 4041 s: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is",
+    "where": "BEER-01 <ARRS v0 stands 4825 s: Every train holds: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is | BEER-02 <WW v0 stands 4826 s: Every train holds: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is | FREIGHT-01 >NM v0 stands 5400 s: Every train holds: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is | PASS-01 <CM/E1/WE/WX v0 stands 4818 s: PASS-01 should have been seen in WE long ago: it stops, and a person must say where it is",
     "log": [
      "5341 a person says where PASS-01 is",
      "5342 a person says where PASS-01 is",
@@ -1535,201 +1504,406 @@
   },
   {
    "cls": "order-stuck-small-search",
-   "job": "planner-stress-3",
+   "job": "planner-stress-4",
    "version": "1c911a77-1210",
    "case": {
     "kind": "planner",
-    "seed": 5600333
+    "seed": 5800164
    },
    "result": {
-    "seed": 5600333,
+    "seed": 5800164,
     "cls": "order-stuck-small-search",
-    "phase": 2,
-    "mix": "><>",
+    "phase": 3,
+    "mix": "<<><",
     "cfg": "bcdn",
-    "err": 0,
-    "miss": 0.002,
-    "orders": 5,
-    "done": 0,
+    "err": 0.3,
+    "miss": 0.01,
+    "orders": 12,
+    "done": 8,
     "helped": 0,
-    "hours": 1.5,
+    "hours": 1.33,
     "quiet": 3600,
-    "plans": 279,
-    "refused": 9,
+    "plans": 676,
+    "refused": 4,
     "search": "small",
-    "mid": null,
+    "mid": 939,
     "what": [],
     "left": [
      [
-      1,
+      9,
       "C",
       "BEER-02",
       2,
-      5290
+      3615
      ],
      [
-      2,
+      10,
       "C",
       "BEER-01",
-      0,
-      5290
+      2,
+      3615
      ],
      [
-      3,
+      11,
       "B",
       null,
       0,
-      5260
+      3615
      ],
      [
-      4,
-      "C",
-      null,
-      0,
-      5260
-     ],
-     [
-      5,
+      12,
       "B",
       null,
       0,
-      5146
+      3615
      ]
     ],
     "faults": {},
-    "where": "BEER-01 >N2 v0 stands 5265 s: stands at the end of its plan | BEER-02 <WT v0 stands 5171 s: stands at the end of its plan | FREIGHT-01 >WW/WA/WQ/WX/WE v0 stands 5123 s: goes as far as WE, then right of way: 3176 waits behind 645: no overtaking.",
+    "where": "BEER-01 <WW v0 stands 2725 s: goes as far as WW | BEER-02 <N1 v0 stands 2788 s: goes as far as N1 | FREIGHT-01 >NS v0 stands 4603 s: goes as far as NS | PASS-01 <S1 v0 stands 3525 s: goes as far as S1",
     "log": [
-     "110 order 1 to C",
-     "110 order 2 to C",
-     "140 order 3 to B",
-     "140 order 4 to C",
-     "254 order 5 to B",
-     "358 nonsense in the report of BEER-02: {'car_first': 'yes'}",
-     "478 BEER-02 stopped by hand",
-     "1050 nonsense order ('B', 0.0, 'FREIGHT-01', 0)",
-     "1520 nonsense in the report of FREIGHT-01: twice",
-     "1611 nobody may use block CR",
-     "1800 quiet from here, open orders: 5"
+     "27 order 1 to D",
+     "80 order 2 to C",
+     "80 order 3 to N",
+     "218 order 4 to B",
+     "218 order 5 to B",
+     "218 order 6 to N",
+     "218 order 7 to B",
+     "371 settings changed: dispatcher picks routes",
+     "508 nonsense order (None, 0.0, None, 0)",
+     "778 a foul sensor shows something: ['TN']",
+     "1117 order 8 to B",
+     "1134 nonsense in the report of BEER-01: {'cab': '645'}",
+     "1157 settings changed: dispatcher picks routes",
+     "1185 order 9 to C",
+     "1185 order 10 to C",
+     "1185 order 11 to B",
+     "1185 order 12 to B",
+     "1200 quiet from here, open orders: 8"
     ]
    }
   },
   {
    "cls": "order-stuck-small-search",
-   "job": "planner-stress-3",
+   "job": "planner-stress-4",
    "version": "1c911a77-1210",
    "case": {
     "kind": "planner",
-    "seed": 5600314
+    "seed": 5800190
    },
    "result": {
-    "seed": 5600314,
+    "seed": 5800190,
+    "cls": "order-stuck-small-search",
+    "phase": 1,
+    "mix": "<>",
+    "cfg": "bcdn",
+    "err": 0.3,
+    "miss": 0,
+    "orders": 11,
+    "done": 10,
+    "helped": 0,
+    "hours": 1.75,
+    "quiet": 3600,
+    "plans": 824,
+    "refused": 0,
+    "search": "small",
+    "mid": 800,
+    "what": [],
+    "left": [
+     [
+      2,
+      "B",
+      "BEER-02",
+      0,
+      5599
+     ]
+    ],
+    "faults": {},
+    "where": "BEER-01 <WT v0 stands 3203 s: goes as far as WT | BEER-02 >WQ v0 stands 5521 s: goes as far as WQ",
+    "log": [
+     "11 settings changed: fixed routes",
+     "47 nonsense in the report of BEER-02: {'since_seen': nan}",
+     "286 a foul sensor shows something: ['TW']",
+     "292 BEER-01 stopped by hand",
+     "461 settings changed: fixed routes",
+     "580 settings changed: fixed routes",
+     "630 settings changed: dispatcher picks routes",
+     "701 order 1 to B",
+     "701 order 2 to B",
+     "712 order 3 to B",
+     "731 order 4 to B",
+     "731 order 5 to B",
+     "748 a foul sensor shows something: ['TW']",
+     "834 nobody may use block NS",
+     "853 nobody may use block WC",
+     "1045 order 6 to B",
+     "1137 order 7 to B",
+     "1357 nobody may use block NM",
+     "1388 order 8 to B",
+     "1388 order 9 to B",
+     "1388 order 10 to B",
+     "1388 order 11 to B",
+     "1497 block NL shows a train nobody knows",
+     "1722 nonsense order ('B', 0.0, None, 9)",
+     "1834 nonsense in the report of BEER-01: {'standing': nan}",
+     "1929 settings changed: fixed routes",
+     "2054 BEER-01 stopped by hand",
+     "2112 nonsense in the report of BEER-01: {'length': 0.0}",
+     "2607 nonsense in the report of BEER-01: {'cab': None}",
+     "2629 BEER-01 stopped by hand",
+     "2669 block UT shows a train nobody knows",
+     "2700 quiet from here, open orders: 3"
+    ]
+   }
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-4",
+   "version": "1c911a77-1210",
+   "case": {
+    "kind": "planner",
+    "seed": 5800178
+   },
+   "result": {
+    "seed": 5800178,
     "cls": "order-stuck-small-search",
     "phase": 2,
     "mix": "<><",
     "cfg": "bcdn",
-    "err": 0,
-    "miss": 0.002,
-    "orders": 7,
-    "done": 1,
+    "err": 0.1,
+    "miss": 0.01,
+    "orders": 5,
+    "done": 0,
     "helped": 0,
-    "hours": 1.33,
+    "hours": 1.75,
     "quiet": 3600,
-    "plans": 849,
-    "refused": 6,
+    "plans": 1223,
+    "refused": 3,
     "search": "small",
-    "mid": 247,
+    "mid": null,
     "what": [],
     "left": [
      [
-      2,
+      1,
       "C",
       "BEER-02",
       2,
-      4226
+      6057
+     ],
+     [
+      2,
+      "C",
+      "BEER-01",
+      0,
+      5629
      ],
      [
       3,
       "C",
-      "BEER-01",
+      null,
       0,
-      4226
+      5629
      ],
      [
       4,
-      "B",
+      "C",
       null,
       0,
-      4226
+      5629
      ],
      [
       5,
       "C",
       null,
       0,
-      4226
-     ],
-     [
-      6,
-      "B",
-      null,
-      0,
-      3714
-     ],
-     [
-      7,
-      "B",
-      null,
-      0,
-      3714
+      5629
      ]
     ],
     "faults": {},
-    "where": "BEER-01 >WW v0 stands 3932 s: no plan yet: it holds | BEER-02 >WE v0 stands 3921 s: goes as far as WE | FREIGHT-01 <S1 v0 stands 4266 s: no plan yet: it holds",
+    "where": "BEER-01 <WQ v0 stands 6074 s: no plan yet: it holds | BEER-02 >WT v0 stands 5961 s: no plan yet: it holds | FREIGHT-01 <S1 v0 stands 6300 s: no plan yet: it holds",
     "log": [
-     "121 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "166 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "238 nonsense in the report of FREIGHT-01: {'standing': nan}",
-     "283 a foul sensor shows something: ['K3']",
-     "301 block S1 shows a train nobody knows",
-     "478 order 1 to B",
-     "574 order 2 to C",
-     "574 order 3 to C",
-     "574 order 4 to B",
-     "574 order 5 to C",
-     "601 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "656 BEER-02 stopped by hand",
-     "1086 order 6 to B",
-     "1086 order 7 to B",
-     "1118 settings changed: dispatcher picks routes",
-     "1200 quiet from here, open orders: 6"
+     "121 a foul sensor shows something: ['P3']",
+     "131 nonsense order ('B', 0.0, None, 9)",
+     "162 settings changed: dispatcher picks routes",
+     "243 order 1 to C",
+     "586 BEER-01 stopped by hand",
+     "671 order 2 to C",
+     "671 order 3 to C",
+     "671 order 4 to C",
+     "671 order 5 to C",
+     "831 nonsense order ('B', 0.0, None, 9)",
+     "978 settings changed: fixed routes",
+     "1192 a foul sensor shows something: ['FE']",
+     "1255 block WQ shows a train nobody knows",
+     "1745 a foul sensor shows something: ['K4']",
+     "1747 BEER-01 stopped by hand",
+     "1751 BEER-02 stopped by hand",
+     "2012 nonsense in the report of BEER-02: {'since_seen': -5.0}",
+     "2030 settings changed: dispatcher picks routes",
+     "2178 settings changed: fixed routes",
+     "2347 nobody may use block WQ",
+     "2460 nonsense order (None, 0.0, None, 0)",
+     "2536 nobody may use block SM",
+     "2700 quiet from here, open orders: 5"
     ]
    }
   },
   {
    "cls": "order-stuck",
-   "job": "planner-stress-3",
+   "job": "planner-stress-4",
    "version": "1c911a77-1210",
    "case": {
     "kind": "planner",
-    "seed": 5600271
+    "seed": 5800197
    },
    "result": {
-    "seed": 5600271,
+    "seed": 5800197,
     "cls": "order-stuck",
     "phase": 2,
-    "mix": ">>>",
-    "cfg": "bcdn",
-    "err": 0.1,
+    "mix": "><>",
+    "cfg": "bd",
+    "err": 0,
+    "miss": 0,
+    "orders": 10,
+    "done": 9,
+    "helped": 0,
+    "hours": 1.75,
+    "quiet": 3600,
+    "plans": 813,
+    "refused": 12,
+    "search": "as today",
+    "mid": 791,
+    "what": [],
+    "left": [
+     [
+      5,
+      "B",
+      "BEER-02",
+      0,
+      4585
+     ]
+    ],
+    "faults": {},
+    "where": "BEER-01 >WT v0 stands 2822 s: stands by at its stop | BEER-02 <WQ v0 stands 4322 s: no plan yet: it holds | FREIGHT-01 >S1 v0 stands 4114 s: no plan yet: it holds",
+    "log": [
+     "338 nonsense order ('', 0.0, 7, 0)",
+     "343 a foul sensor shows something: ['FE']",
+     "421 order 1 to B",
+     "546 nobody may use block CM",
+     "566 block WC shows a train nobody knows",
+     "779 nonsense in the report of FREIGHT-01: {'kind': 7}",
+     "906 nonsense in the report of BEER-01: {'covers': None}",
+     "1160 order 2 to B",
+     "1161 nobody may use block N1",
+     "1460 settings changed: fixed routes",
+     "1583 FREIGHT-01 stopped by hand",
+     "1638 order 3 to B",
+     "1638 order 4 to B",
+     "1715 order 5 to B",
+     "1725 order 6 to B",
+     "1748 order 7 to B",
+     "1748 order 8 to B",
+     "1748 order 9 to B",
+     "1748 order 10 to B",
+     "1765 settings changed: dispatcher picks routes",
+     "2029 nobody may use block NL",
+     "2034 nobody may use block WT",
+     "2221 settings changed: dispatcher picks routes",
+     "2479 a foul sensor shows something: ['P3']",
+     "2625 nonsense in the report of BEER-02: {'top': nan}",
+     "2700 quiet from here, open orders: 5"
+    ]
+   }
+  },
+  {
+   "cls": "order-stuck",
+   "job": "planner-stress-4",
+   "version": "1c911a77-1210",
+   "case": {
+    "kind": "planner",
+    "seed": 5800187
+   },
+   "result": {
+    "seed": 5800187,
+    "cls": "order-stuck",
+    "phase": 3,
+    "mix": ">><>",
+    "cfg": "bd",
+    "err": 0.3,
+    "miss": 0.01,
+    "orders": 12,
+    "done": 11,
+    "helped": 0,
+    "hours": 1.9,
+    "quiet": 5025,
+    "plans": 462,
+    "refused": 22,
+    "search": "as today",
+    "mid": 1246,
+    "what": [],
+    "left": [
+     [
+      12,
+      "D",
+      "BEER-02",
+      2,
+      3600
+     ]
+    ],
+    "faults": {},
+    "where": "BEER-01 >WW v6 stands 0 s: goes as far as WT | BEER-02 >ARRS v0 stands 3144 s: goes as far as ARRS | FREIGHT-01 <SM v0 stands 3365 s: goes as far as SM | PASS-01 >S1 v0 stands 3116 s: goes as far as S1",
+    "log": [
+     "53 order 1 to B",
+     "135 order 2 to D",
+     "135 order 3 to B",
+     "135 order 4 to B",
+     "135 order 5 to D",
+     "162 nobody may use block S1",
+     "371 nonsense in the report of FREIGHT-01: {'head': 7}",
+     "465 order 6 to D",
+     "480 block CM shows a train nobody knows",
+     "495 settings changed: fixed routes",
+     "743 settings changed: dispatcher picks routes",
+     "775 nonsense order ('B', nan, None, 0)",
+     "850 nonsense in the report of BEER-02: {'cab': None}",
+     "1139 a foul sensor shows something: ['TW']",
+     "1167 order 7 to D",
+     "1167 order 8 to B",
+     "1167 order 9 to D",
+     "1167 order 10 to D",
+     "1355 BEER-02 stopped by hand",
+     "1436 a foul sensor shows something: ['TS']",
+     "1574 block NL shows a train nobody knows",
+     "1652 FREIGHT-01 stopped by hand",
+     "1800 quiet from here, open orders: 5",
+     "3225 one more order to every place"
+    ]
+   }
+  },
+  {
+   "cls": "order-stuck-small-search",
+   "job": "planner-stress-4",
+   "version": "1c911a77-1210",
+   "case": {
+    "kind": "planner",
+    "seed": 5800213
+   },
+   "result": {
+    "seed": 5800213,
+    "cls": "order-stuck-small-search",
+    "phase": 2,
+    "mix": "><>",
+    "cfg": "all",
+    "err": 0.05,
     "miss": 0,
     "orders": 6,
-    "done": 0,
+    "done": 2,
     "helped": 0,
-    "hours": 1.5,
+    "hours": 1.33,
     "quiet": 3600,
-    "plans": 1064,
-    "refused": 2,
-    "search": "as today",
-    "mid": null,
+    "plans": 805,
+    "refused": 3,
+    "search": "small",
+    "mid": 566,
     "what": [],
     "left": [
      [
@@ -1737,253 +1911,45 @@
       "C",
       "BEER-01",
       2,
-      5338
-     ],
-     [
-      2,
-      "C",
-      "BEER-02",
-      2,
-      5216
-     ],
-     [
-      3,
-      "B",
-      null,
-      0,
-      4980
+      4237
      ],
      [
       4,
       "C",
-      null,
+      "BEER-02",
       0,
-      4980
+      4237
      ],
      [
       5,
       "B",
       null,
       0,
-      4980
+      4098
      ],
      [
       6,
       "C",
       null,
       0,
-      4980
+      3891
      ]
     ],
     "faults": {},
-    "where": "BEER-01 >WE v0 stands 5230 s: goes as far as WE | BEER-02 >WT v0 stands 5220 s: no plan yet: it holds | FREIGHT-01 >S1 v0 stands 5400 s: no plan yet: it holds",
+    "where": "BEER-01 >WQ v0 stands 3698 s: no plan yet: it holds | BEER-02 >N2 v0 stands 3599 s: no plan yet: it holds | FREIGHT-01 >S1 v0 stands 4800 s: no plan yet: it holds",
     "log": [
-     "62 order 1 to C",
-     "139 block SS shows a train nobody knows",
-     "178 settings changed: fixed routes",
-     "184 order 2 to C",
-     "420 order 3 to B",
-     "420 order 4 to C",
-     "420 order 5 to B",
-     "420 order 6 to C",
-     "515 block WQ shows a train nobody knows",
-     "589 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "620 BEER-01 stopped by hand",
-     "708 nonsense in the report of BEER-02: {'head': ('NOWHERE', True)}",
-     "841 block CM shows a train nobody knows",
-     "947 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "1084 settings changed: fixed routes",
-     "1088 settings changed: fixed routes",
-     "1317 settings changed: dispatcher picks routes",
-     "1800 quiet from here, open orders: 6"
-    ]
-   }
-  },
-  {
-   "cls": "order-stuck-small-search",
-   "job": "planner-stress-3",
-   "version": "1c911a77-1210",
-   "case": {
-    "kind": "planner",
-    "seed": 5600339
-   },
-   "result": {
-    "seed": 5600339,
-    "cls": "order-stuck-small-search",
-    "phase": 3,
-    "mix": ">><<",
-    "cfg": "bd",
-    "err": 0.1,
-    "miss": 0,
-    "orders": 12,
-    "done": 5,
-    "helped": 0,
-    "hours": 1.75,
-    "quiet": 3600,
-    "plans": 393,
-    "refused": 16,
-    "search": "small",
-    "mid": 843,
-    "what": [],
-    "left": [
-     [
-      5,
-      "D",
-      "BEER-01",
-      2,
-      5699
-     ],
-     [
-      7,
-      "D",
-      "BEER-02",
-      0,
-      5037
-     ],
-     [
-      8,
-      "D",
-      null,
-      0,
-      4998
-     ],
-     [
-      9,
-      "B",
-      null,
-      0,
-      4285
-     ],
-     [
-      10,
-      "D",
-      null,
-      0,
-      4285
-     ],
-     [
-      11,
-      "D",
-      null,
-      0,
-      4285
-     ],
-     [
-      12,
-      "D",
-      null,
-      0,
-      4285
-     ]
-    ],
-    "faults": {},
-    "where": "BEER-01 >WQ v0 stands 3999 s: goes as far as WQ, then waits until FREIGHT-01 has passed | BEER-02 <N2 v0 stands 3844 s: stands at the end of its plan | FREIGHT-01 <WX/WT/WA/WW v0 stands 3827 s: goes as far as WW, then right of way: 3176 waits behind 688: no overtaking. | PASS-01 <SS v0 stands 3938 s: goes as far as SS",
-    "log": [
-     "67 a foul sensor shows something: ['P1']",
-     "305 order 1 to D",
-     "417 order 2 to D",
-     "575 order 3 to B",
-     "582 order 4 to D",
-     "590 settings changed: dispatcher picks routes",
-     "601 order 5 to D",
-     "601 order 6 to B",
-     "611 nobody may use block WB",
-     "767 settings changed: dispatcher picks routes",
-     "768 BEER-02 stopped by hand",
-     "1018 nobody may use block WE",
-     "1263 order 7 to D",
-     "1274 nonsense in the report of BEER-02: {'brake': -1.0}",
-     "1302 order 8 to D",
-     "1302 nonsense in the report of BEER-02: {'top': nan}",
-     "1390 nobody may use block WQ",
-     "1397 nonsense order ('B', 0.0, 'GHOST-01', 0)",
-     "1713 nonsense order ('B', 0.0, 'FREIGHT-01', 0)",
-     "2015 order 9 to B",
-     "2015 order 10 to D",
-     "2015 order 11 to D",
-     "2015 order 12 to D",
-     "2375 nonsense order ('B', 0.0, None, 9)",
-     "2502 a foul sensor shows something: ['P4']",
-     "2538 nonsense in the report of BEER-02: {'since_seen': -5.0}",
-     "2674 settings changed: dispatcher picks routes",
-     "2700 quiet from here, open orders: 7"
-    ]
-   }
-  },
-  {
-   "cls": "order-stuck",
-   "job": "planner-stress-3",
-   "version": "1c911a77-1210",
-   "case": {
-    "kind": "planner",
-    "seed": 5600330
-   },
-   "result": {
-    "seed": 5600330,
-    "cls": "order-stuck",
-    "phase": 3,
-    "mix": "<><>",
-    "cfg": "bcdn",
-    "err": 0.3,
-    "miss": 0,
-    "orders": 7,
-    "done": 4,
-    "helped": 0,
-    "hours": 1.75,
-    "quiet": 3600,
-    "plans": 529,
-    "refused": 46,
-    "search": "as today",
-    "mid": 1008,
-    "what": [],
-    "left": [
-     [
-      5,
-      "N",
-      "BEER-02",
-      2,
-      5079
-     ],
-     [
-      6,
-      "N",
-      "BEER-01",
-      0,
-      3727
-     ],
-     [
-      7,
-      "D",
-      null,
-      0,
-      3727
-     ]
-    ],
-    "faults": {},
-    "where": "BEER-01 >N2 v0 stands 3761 s: waits until FREIGHT-01 has passed | BEER-02 <WQ v0 stands 3773 s: holds until it is set to run with its other end first | FREIGHT-01 <NW/E2/CM/E1/WE v0 stands 3702 s: goes as far as WE, then right of way: 3176 waits behind 688: no overtaking. | PASS-01 >NS v0 stands 6018 s: stands at the end of its plan",
-    "log": [
-     "80 nonsense in the report of BEER-01: {'since_seen': inf}",
-     "145 nobody may use block NL",
-     "223 settings changed: fixed routes",
-     "224 order 1 to N",
-     "224 order 2 to B",
-     "450 nonsense in the report of BEER-01: gone",
-     "692 order 3 to D",
-     "795 nonsense order ('', 0.0, 7, 0)",
-     "855 nonsense in the report of PASS-01: {'head': 7}",
-     "961 BEER-01 stopped by hand",
-     "1126 order 4 to D",
-     "1202 a foul sensor shows something: ['K2']",
-     "1221 order 5 to N",
-     "1225 nobody may use block ARRS",
-     "1313 nonsense in the report of PASS-01: twice",
-     "1332 nonsense order ('MOON', 0.0, None, 0)",
-     "1921 nobody may use block UT",
-     "2266 nonsense order (None, 0.0, None, 0)",
-     "2493 nonsense order ('MOON', 0.0, None, 0)",
-     "2573 order 6 to N",
-     "2573 order 7 to D",
-     "2700 quiet from here, open orders: 3"
+     "141 FREIGHT-01 stopped by hand",
+     "214 nobody may use block N1",
+     "491 a foul sensor shows something: ['K2']",
+     "514 a foul sensor shows something: ['K1']",
+     "563 order 1 to C",
+     "563 order 2 to B",
+     "563 order 3 to B",
+     "563 order 4 to C",
+     "702 order 5 to B",
+     "909 order 6 to C",
+     "1175 nonsense in the report of BEER-01: {'length': 0.0}",
+     "1200 quiet from here, open orders: 4"
     ]
    }
   }

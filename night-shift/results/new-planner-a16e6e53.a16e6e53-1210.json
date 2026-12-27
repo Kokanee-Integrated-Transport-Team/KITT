@@ -1,0 +1,200 @@
+{
+ "job": "new-planner-a16e6e53",
+ "title": "Stress test of the planner now on the main branch, version a16e6e53",
+ "version": "a16e6e53-1210",
+ "updated": "2026-12-27 02:38 UTC",
+ "state": "finished: 320 runs",
+ "runs": 320,
+ "simulated_hours": 357.5,
+ "processor_hours": 8.6,
+ "classes": {
+  "order-stuck": 26,
+  "order-stuck-small-search": 18
+ },
+ "orders": 3437,
+ "phases": {
+  "phase 2": 51,
+  "phase 1": 72,
+  "phase 3": 197
+ },
+ "faults": [
+  [
+   4600007,
+   "order-stuck"
+  ],
+  [
+   4600018,
+   "order-stuck"
+  ],
+  [
+   4600026,
+   "order-stuck-small-search"
+  ],
+  [
+   4600010,
+   "order-stuck"
+  ],
+  [
+   4600003,
+   "order-stuck"
+  ],
+  [
+   4600053,
+   "order-stuck-small-search"
+  ],
+  [
+   4600048,
+   "order-stuck"
+  ],
+  [
+   4600055,
+   "order-stuck"
+  ],
+  [
+   4600067,
+   "order-stuck"
+  ],
+  [
+   4600073,
+   "order-stuck"
+  ],
+  [
+   4600080,
+   "order-stuck-small-search"
+  ],
+  [
+   4600025,
+   "order-stuck"
+  ],
+  [
+   4600087,
+   "order-stuck-small-search"
+  ],
+  [
+   4600079,
+   "order-stuck-small-search"
+  ],
+  [
+   4600019,
+   "order-stuck-small-search"
+  ],
+  [
+   4600113,
+   "order-stuck-small-search"
+  ],
+  [
+   4600034,
+   "order-stuck-small-search"
+  ],
+  [
+   4600083,
+   "order-stuck"
+  ],
+  [
+   4600047,
+   "order-stuck"
+  ],
+  [
+   4600046,
+   "order-stuck"
+  ],
+  [
+   4600115,
+   "order-stuck"
+  ],
+  [
+   4600130,
+   "order-stuck-small-search"
+  ],
+  [
+   4600135,
+   "order-stuck-small-search"
+  ],
+  [
+   4600159,
+   "order-stuck"
+  ],
+  [
+   4600096,
+   "order-stuck-small-search"
+  ],
+  [
+   4600146,
+   "order-stuck"
+  ],
+  [
+   4600089,
+   "order-stuck-small-search"
+  ],
+  [
+   4600167,
+   "order-stuck"
+  ],
+  [
+   4600133,
+   "order-stuck"
+  ],
+  [
+   4600147,
+   "order-stuck-small-search"
+  ],
+  [
+   4600160,
+   "order-stuck"
+  ],
+  [
+   4600129,
+   "order-stuck-small-search"
+  ],
+  [
+   4600164,
+   "order-stuck"
+  ],
+  [
+   4600237,
+   "order-stuck-small-search"
+  ],
+  [
+   4600213,
+   "order-stuck-small-search"
+  ],
+  [
+   4600223,
+   "order-stuck"
+  ],
+  [
+   4600273,
+   "order-stuck-small-search"
+  ],
+  [
+   4600228,
+   "order-stuck"
+  ],
+  [
+   4600161,
+   "order-stuck"
+  ],
+  [
+   4600243,
+   "order-stuck"
+  ],
+  [
+   4600303,
+   "order-stuck"
+  ],
+  [
+   4600315,
+   "order-stuck"
+  ],
+  [
+   4600306,
+   "order-stuck-small-search"
+  ],
+  [
+   4600264,
+   "order-stuck"
+  ]
+ ],
+ "first_seed": 4600000,
+ "next_seed": 4600320
+}

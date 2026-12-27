@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-27 00:41 UTC** (17:41 Vancouver).
+Written by a program, not by Claude, at **2026-12-27 03:42 UTC** (20:42 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,9 +8,9 @@ Written by a program, not by Claude, at **2026-12-27 00:41 UTC** (17:41 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-5** (500 of 1280 runs), **map-stress-5** (1404 of 3000 runs).
-- Since the first start on 2026-12-25 23:50 UTC: 111202 cases, 377.8 hours of processor time, 5 starts, round 5 of the list.
-- Uses 14 of 20 threads at the lowest priority; 28 GB of memory free; 0.1 GB on disk.
+- Works on: **planner-stress-5** (258 of 1280 runs), **tune-drawn-5** (try 2 of at most 56, 2 in a row without gain (ends at 6)).
+- Since the first start on 2026-12-25 23:50 UTC: 115939 cases, 422.9 hours of processor time, 5 starts, round 5 of the list.
+- Uses 14 of 20 threads at the lowest priority; 31 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
@@ -34,15 +34,26 @@ Written by a program, not by Claude, at **2026-12-27 00:41 UTC** (17:41 Vancouve
 
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-5`, version `1c911a77-1210`: running, 500 of 1280 runs.
-- 500 runs, 575 simulated hours, 5478 orders.
-- Faults: 47 x an order never arrives (only with a smaller search or older rules than today) (9.4 %), 24 x an order never arrives (4.8 %). Unsafe: **0**.
+- Job `planner-stress-5`, version `a16e6e53-1210`: running, 258 of 1280 runs.
+- 258 runs, 302 simulated hours, 2812 orders.
+- Faults: 26 x an order never arrives (only with a smaller search or older rules than today) (10.1 %), 14 x an order never arrives (5.4 %). Unsafe: **0**.
+
+### Better settings for the dispatcher, layout: as drawn
+
+- Job `tune-drawn-5`, version `study-ef8c7cc7`: running, try 2 of at most 56, 2 in a row without gain (ends at 6).
+- No better settings found so far (2 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
-- Job `map-stress-5`, version `ee499000-97e9`: running, 1404 of 3000 runs.
-- 1404 runs, 4995 simulated hours, 40165 orders.
-- Faults: 91 x a long train never moves again (6.5 %), 1 x a beer never arrives (0.1 %). Unsafe: **0**.
+- Job `map-stress-5`, version `ee499000-97e9`: finished (3000 runs), 3000 of 3000 runs.
+- 3000 runs, 10646 simulated hours, 86334 orders.
+- Faults: 176 x a long train never moves again (5.9 %), 5 x a beer never arrives (0.2 %), 1 x the program of the run stops with an error (0.0 %). Unsafe: **0**.
+
+### Stress test of the planner now on the main branch, version a16e6e53
+
+- Job `new-planner-a16e6e53`, version `a16e6e53-1210`: finished (320 runs), 320 of 320 runs.
+- 320 runs, 358 simulated hours, 3437 orders.
+- Faults: 26 x an order never arrives (8.1 %), 18 x an order never arrives (only with a smaller search or older rules than today) (5.6 %). Unsafe: **0**.
 
 ### Safety test of the new map ee499000 from GitHub, all phases
 
@@ -564,7 +575,6 @@ Written by a program, not by Claude, at **2026-12-27 00:41 UTC** (17:41 Vancouve
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-drawn-5`: Better settings for the dispatcher, layout: as drawn
 - `tune-noC-5`: Better settings for the dispatcher, layout: no siding at C
 - `tune-leg-5`: Better settings for the dispatcher, layout: short leg
 - `compare-against-5`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
@@ -582,10 +592,12 @@ Written by a program, not by Claude, at **2026-12-27 00:41 UTC** (17:41 Vancouve
 ## Versions
 
 - Map: `ee499000`, in use since 2026-12-26 23:39 UTC.
-- Planner: `1c911a77`, the same as on the main branch. Main branch, commit 3e7817e7: planner version 1c911a77.
+- Planner: `a16e6e53`, the main branch. Main branch, commit e60094dd: planner version a16e6e53.
 - Settings search: works on a copy of the map logic of 2026-12-25 (`study-ef8c7cc7`). A new map does not change it; a Ron has to rebuild it then.
 
 ## What changed
 
+- 2026-12-27 02:02 UTC: Planner a16e6e53 from the main branch: 320 runs, 0 unsafe, 0 program errors. All later stress tests use it.
+- 2026-12-27 00:59 UTC: The main branch has a new planner (version a16e6e53). It is stress tested first.
 - 2026-12-26 23:39 UTC: New map ee499000 passed the safety test (200 runs, none unsafe). All later jobs use it. Jobs that were not finished start again with it; old results keep the version they belong to.
 - 2026-12-26 23:29 UTC: A new map came to GitHub (version ee499000). It is tested first; until then the older map stays in use.
