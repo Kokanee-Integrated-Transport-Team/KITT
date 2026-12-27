@@ -18,7 +18,7 @@ rows = ['Safety',
         'Detection',
         ('wheel resistors', '3.3 kohm, four per car', 'decided by the owners; an older draft with 10 kohm is withdrawn', 'settled'),
         ('feeder turns through the train detector', 'not settled', 'one turn: two axles give 9.1 mA against an 8 mA threshold', 'bench test')]
-left = [('Simulated beer delivery times', 'are provisional: 12 unsafe cases in the map logic and 3 in the train planner, found by the night shift, are not repaired.'),
+left = [('Simulated beer delivery times', 'are provisional: the 12 unsafe cases in the map logic and 3 in the train planner found by the night shift were repaired in simulation on 26 December, after most runs shown; layouts without an office siding are to be run again.'),
         ('Bench tests', 'need power on the test track, which stays off until the conditions for re-energizing are met.')]
 right = [('Prices', 'are on Prices With a Source; anything not listed there has no price yet.'),
          ('Decisions', 'that depend on these values are on Decisions Required.')]

@@ -32,7 +32,7 @@ rows=[('Output A','on','on','feeds the short','on','on','on'),
 left=[('Two trains on the two gaps at once:','they need opposite settings, no flip can cure it. The dispatcher books each gap with its setting and refuses the second train. If it errs: one flip, then all track off. No wire prevents it.'),
 ('Real short, for example a derailed wheel:','the chip opens in 3 µs and retries every 2 ms. The program switches the output off after 5 to 100 ms and latches. Output B first tries one flip.'),
 ('15 V plug pulled and returned:','relays K-V1, K-V2 drop SR-T. Track stays off until RESET T.')]
-right=[('Hatch cut with a train on a gap:','K4 opens output B, but the wheels carry voltage in from A. Only the cut of all track, 0.2 s, counts there.'),
+right=[('Hatch cut with a train on a gap:','K4 opens output B, but the wheels bring voltage in from A. Only the cut of all track, 0.2 s, counts there.'),
 ('Not proven: the flip itself.','It must come before output A trips at 5 ms. Release notes of 2025 call it beta on this board. The short may also pull down the common 5 A supply.'),
 ('Not settled: trip limit.','Reversing needs 3.0 A for two trains. With hatch and lift contacts in the line, 1 V loss is kept only if each contact has 0.010 ohm or less; else 2.0 A.'),
 ('Not settled: surge after RELEASE at a lift','could flip B. A resistor for the first 0.1 s is chosen, not drawn.')]

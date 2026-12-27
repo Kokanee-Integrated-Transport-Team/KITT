@@ -11,7 +11,7 @@ W = (26, 210, None, 170)
 A = ['Layout and walls',
      ('1', 'Track pieces 1 to 8', 'each in or out; price not known yet, beer delivery time on Layout Options', 'rail cuts, Phase 1 track'),
      ('2', 'Track arrangement at hatch 2', '1, 2a, 2b, 2c, 3, 4b, 5a or 6; see Hatch 2 pages', 'south wall framed'),
-     ('3', 'Hatch state when power is lost', 'spring opens: hand freed, track clear, privacy ends at every power cut or master stop; or stays shut: privacy kept, a hand can be held, track blocked', 'Phase 1 design'),
+     ('3', 'Hatch state when power is lost', 'spring opens: hand freed, track clear, privacy ends at every power cut or master stop; or stays shut: privacy kept, a hand can be held, track blocked. The lift designer proposed on 27 December a belt drive both ways with no spring', 'Phase 1 design'),
      ('4', 'Reversing sections', 'two sections, wellness room and Port Line, counter-clockwise trains back up; or add the short legs (pieces 5, 6) so every train turns forward; or cut the rails only', 'Phase 1 track'),
      ('5', 'Ceiling material test and shelving calculation', 'who orders the test of the textured ceiling; who calculates and who checks the shelving', 'any drilling'),
      ('6', 'Track above window desk chairs and private offices', 'not permitted; or permitted with a raised edge that holds a derailed train', 'Phase 3 design'),

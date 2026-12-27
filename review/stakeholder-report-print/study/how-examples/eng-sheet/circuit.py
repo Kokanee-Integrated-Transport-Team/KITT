@@ -21,7 +21,7 @@ y=232; x,c=line(y,'Coil of K-P','24 V',[('','K-R1','rest contact',0),('','K-R2',
 y=286; x,c=line(y,'Motor, brake','24 V',[('','K-P','working contact',0)],'',1); s.r(x,y-13,150,26,GY if 0 else '#ececef',GR,1.4); s.t(x+75,y+4.5,'motor off, brake shut',12.5,GR,600,'middle',0)
 # mechanical links
 T=lambda ls,x0,y0: s.tt(x0,y0,ls,12.5,dy=15)
-T(['One force-guided bar per relay','K-R1 and K-R2 each carry a working contact','(rails) and a rest contact (lift) on one bar.','Rails on and lift released cannot','happen together: the bar is in one','position or the other. If a rail contact','welds, the bar stays and the rest','contact never closes: no lift.'],694,40)
+T(['One force-guided bar per relay','K-R1 and K-R2 each have a working contact','(rails) and a rest contact (lift) on one bar.','Rails on and lift released cannot','happen together: the bar is in one','position or the other. If a rail contact','welds, the bar stays and the rest','contact never closes: no lift.'],694,40)
 heads=['','Can waiting, trains pass','Train stopped','Cart above the wait point','Cart back at the wait point']
 rows=[('Switches closed','waiting, lower stop','waiting, lower stop','none above -110 mm','waiting, lower stop'),
 ('K-R1, K-R2','in','out: RELEASE withdrawn','out, cannot pull in','in, after RELEASE'),

@@ -26,7 +26,7 @@ box = ('<div style="border:1.4px solid #6c6d6f;border-radius:4px;padding:7px 10p
        + '</div>')
 p4n, k = re.subn(r'<div style="border:1.6px solid #1a7f37.*?</div>(?=</div>)', box, p4, count=1, flags=re.S)
 assert k == 1, 'box not found'
-p4n = p4n.replace('Costs: 1.15 m and 0.66 m of track at $20.83 to $33.10 per metre, rates on record.', 'Costs: 1.15 m and 0.66 m of track at $20.83 to $33.10 per metre, rates on record. Simulation: optimization study simulator, 30 s stops, 25 December; the night shift found unsafe cases in the map logic since, not repaired yet.')
+p4n = p4n.replace('Costs: 1.15 m and 0.66 m of track at $20.83 to $33.10 per metre, rates on record.', 'Costs: 1.15 m and 0.66 m of track at $20.83 to $33.10 per metre, rates on record. Simulation: optimization study simulator, 30 s stops, 25 December; the night shift found unsafe cases in the map logic since; they were repaired in simulation on 26 December, after these runs.')
 finish(__file__, p2)
 os.makedirs(os.path.join(H, '..', '26-hatch2b'), exist_ok=True)
 finish(os.path.join(H, '..', '26-hatch2b', 'page.py'), p4n)
