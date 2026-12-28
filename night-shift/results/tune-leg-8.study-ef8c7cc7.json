@@ -2,43 +2,44 @@
  "job": "tune-leg-8",
  "title": "Better settings for the dispatcher, layout: short leg",
  "version": "study-ef8c7cc7",
- "updated": "2026-12-28 04:48 UTC",
- "state": "running or waiting",
- "runs": 4291,
- "simulated_hours": 2973.9,
- "processor_hours": 7.32,
+ "updated": "2026-12-28 06:16 UTC",
+ "state": "finished: no more gain in 6 tries in a row",
+ "runs": 11904,
+ "simulated_hours": 8212.7,
+ "processor_hours": 19.89,
  "layout": "short leg",
  "best_settings": {
   "det": 122.0,
   "roam": 0,
   "wberth": 0.0481,
   "depth": 12.0,
-  "avsid": 20.9
+  "avsid": 0.0,
+  "avtb": 59.2
  },
  "check": {
   "n": 288,
-  "beer": 97.0,
-  "laps": 101,
-  "score": 96.9,
+  "beer": 99.9,
+  "laps": 378,
+  "score": 94.9,
   "bad": 0,
   "miss": 0,
   "missref": 0,
   "dead": 0,
   "deadref": 0,
   "beerR": [
-   94.6,
-   99.4
+   95.9,
+   104.9
   ],
   "scoreR": [
-   94.6,
-   99.2
+   90.9,
+   99.9
   ],
-  "ms": 19.76,
-  "msref": 18.14,
+  "ms": 21.44,
+  "msref": 19.79,
   "allowed": true,
-  "gen": 1
+  "gen": 4
  },
- "tries": 3,
+ "tries": 11,
  "steps": [
   {
    "gen": 1,
@@ -48,8 +49,35 @@
     101.4
    ],
    "taken": false
+  },
+  {
+   "gen": 3,
+   "check": 94.5,
+   "range": [
+    90.7,
+    100.2
+   ],
+   "taken": false
+  },
+  {
+   "gen": 4,
+   "check": 94.9,
+   "range": [
+    90.9,
+    99.9
+   ],
+   "taken": true
+  },
+  {
+   "gen": 10,
+   "check": 97.0,
+   "range": [
+    92.0,
+    104.6
+   ],
+   "taken": false
   }
  ],
- "refused_by_check": 1,
+ "refused_by_check": 3,
  "note": "Score as in the training study: 100 = today, lower is better, beer first, laps count at most 5 points."
 }

@@ -1,0 +1,64 @@
+{
+ "job": "compare-phase2-8",
+ "title": "Phase 2: one or two beer trains",
+ "version": "ee499000-97e9",
+ "updated": "2026-12-28 07:32 UTC",
+ "state": "finished: more runs do not change the answer",
+ "runs": 240,
+ "simulated_hours": 224.3,
+ "processor_hours": 0.09,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "one": {
+   "kind": "one",
+   "n": 3
+  },
+  "four": {
+   "kind": "burst",
+   "n": 4
+  },
+  "h20": {
+   "kind": "rate",
+   "perH": 20,
+   "hours": 2
+  }
+ },
+ "table": [
+  {
+   "setup": "1 beer train",
+   "runs": 120,
+   "beers": 1871,
+   "middle_min": 22.98,
+   "slow_tenth_min": 74.1,
+   "held_pct": 70.5,
+   "long_trains_km_per_hour": 27.7,
+   "not_delivered": 63,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 120,
+    "mid": 107.4,
+    "low": 69.3,
+    "high": 154.0
+   }
+  },
+  {
+   "setup": "2 beer trains",
+   "runs": 120,
+   "beers": 1934,
+   "middle_min": 4.7,
+   "slow_tenth_min": 8.13,
+   "held_pct": 22.4,
+   "long_trains_km_per_hour": 17.44,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  }
+ ],
+ "first_seed": 6700000
+}

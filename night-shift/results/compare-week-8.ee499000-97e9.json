@@ -1,0 +1,128 @@
+{
+ "job": "compare-week-8",
+ "title": "A day at the office, over and over: quiet mornings, busy evenings",
+ "version": "ee499000-97e9",
+ "updated": "2026-12-28 07:31 UTC",
+ "state": "finished: the most runs that were planned (160 per set-up and kind of order)",
+ "runs": 800,
+ "simulated_hours": 9600.0,
+ "processor_hours": 8.29,
+ "note": "The same orders, directions and seeds for every set-up. slower_than_best_pct: 99 % range.",
+ "demands": {
+  "day": {
+   "kind": "day",
+   "perH": [
+    0.5,
+    0.5,
+    1,
+    2,
+    1,
+    1,
+    2,
+    4,
+    8,
+    12,
+    10,
+    6
+   ]
+  }
+ },
+ "table": [
+  {
+   "setup": "2 beer trains, stops 30 s",
+   "runs": 160,
+   "beers": 7715,
+   "middle_min": 2.7,
+   "slow_tenth_min": 9.5,
+   "held_pct": 8.3,
+   "long_trains_km_per_hour": 21.61,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 160,
+    "mid": 2.6,
+    "low": -1.7,
+    "high": 7.0
+   }
+  },
+  {
+   "setup": "1 beer train",
+   "runs": 160,
+   "beers": 7715,
+   "middle_min": 10.47,
+   "slow_tenth_min": 40.02,
+   "held_pct": 13.6,
+   "long_trains_km_per_hour": 22.66,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 160,
+    "mid": 238.3,
+    "low": 208.7,
+    "high": 270.6
+   }
+  },
+  {
+   "setup": "3 beer trains",
+   "runs": 160,
+   "beers": 7715,
+   "middle_min": 2.87,
+   "slow_tenth_min": 9.02,
+   "held_pct": 12.8,
+   "long_trains_km_per_hour": 20.82,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": null
+  },
+  {
+   "setup": "no siding at C",
+   "runs": 160,
+   "beers": 7715,
+   "middle_min": 2.75,
+   "slow_tenth_min": 9.55,
+   "held_pct": 8.8,
+   "long_trains_km_per_hour": 21.64,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 160,
+    "mid": 3.3,
+    "low": -1.1,
+    "high": 8.0
+   }
+  },
+  {
+   "setup": "short leg",
+   "runs": 160,
+   "beers": 7715,
+   "middle_min": 2.35,
+   "slow_tenth_min": 9.68,
+   "held_pct": 6.1,
+   "long_trains_km_per_hour": 19.34,
+   "not_delivered": 0,
+   "unsafe": 0,
+   "locked": 0,
+   "cannot_run": 0,
+   "program_error": 0,
+   "slower_than_best_pct": {
+    "n": 160,
+    "mid": 0.9,
+    "low": -3.6,
+    "high": 5.7
+   }
+  }
+ ],
+ "first_seed": 6690000
+}
