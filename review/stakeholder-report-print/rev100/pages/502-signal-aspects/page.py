@@ -52,7 +52,7 @@ bl = ul(['<b>Wholly dark</b> signal: read as 439 (CROR 27(a)). Some lamps out: C
          '<b>A plate:</b> without it, the single red would read 437 Stop and Proceed. 405 and 411 under a fixed A plate: KITT reading, not confirmed as CROR intent.',
          '<b>Power-up:</b> every lamp dark, then 439 until a fresh aspect arrives.'])
 body = s.html() + f'<div class="row" style="margin-top:8px;gap:26px"><div style="flex:1.05">{tb}</div><div style="flex:1;padding-top:2px">{bl}</div></div>'
-foot = ('Lights per set: green top, yellow middle, red bottom ' + st('proposed') + '. Rays: flashing lamp. CROR: Transport Canada, version of January 28, 2025. '
+foot = ('Aspects at the triangles, the wye and the kitchen beer sidings: next page (proposed). Lights per set: green top, yellow middle, red bottom ' + st('proposed') + '. Rays: flashing lamp. CROR: Transport Canada, version of January 28, 2025. '
         'DCC codes computed from the aspect table of the reference program on the main branch, which still assumes three sets on every mast and needs a change for these forms. '
         'Sources: host decisions of 23 and 25 December; CROR signal design document (open, not approved); signal figure of 25 December.')
 finish(__file__, land('Signals: Aspects', body, foot=foot))

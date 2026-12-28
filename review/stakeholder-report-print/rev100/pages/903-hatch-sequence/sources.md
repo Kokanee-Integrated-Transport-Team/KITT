@@ -30,3 +30,13 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn).
 | GFCI trip of G3: machines rest, hatches open, all track dead | G-192 |
 | Master stop or power loss opens the hatch, ends privacy: owners to accept | G-267 |
 | Keep-alive locos barred from the wellness loop until run-on measured | G-239 |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Spring drive "kept in revision 10" until the owners decide | PR #290 docs/wall-hatches.md b3e1cd34 lines 3 to 5, 65, 152 ("Section 5's numbers assume a spring and are kept until the owners decide 2A.4") |
+| "Lift designer, 27 December: belt both ways, no spring" | G-015; G-271; PR #290 lines 75 to 77 |
+| Requirement in force (owner decision): passive safe state proven with power removed; spring meets it; belt drive as proposed does not; owners decide | G-271; PR #290 lines 113 to 126 (D-540) |
+| "24 V lost or a master stop: machines rest, hatches open (spring design), all track dead" replaces "GFCI trip of G3" (groups not set for one 24 V main) | G-192; G-193; G-196; host decision of 27 December (one 24 V main) |
+| Sketch of the two drives, no power: spring opens (clutch 20 N, spring 10 N); lift designer: door B stays put, belt slips at 20 N both ways | G-033; G-035; G-034; G-249 |

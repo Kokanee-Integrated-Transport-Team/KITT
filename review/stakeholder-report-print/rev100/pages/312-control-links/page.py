@@ -13,7 +13,7 @@ s.t(8, 214, 'Inside the Pi: programs (boxes),', 12.5, INK, 600); s.t(8, 230, 'Un
 pg(s, 10, 30, 178, 46, 'Supervised lap, drive', ['the only senders today'])
 pg(s, 10, 130, 178, 46, 'Drive guardian', ['stop sequence if the drive dies'])
 pg(s, 262, 130, 150, 46, 'mega_feed', ['sole owner of hut 0 port'])
-pg(s, 506, 30, 200, 46, 'KITT LINK window', ['view only; opens no port'])
+pg(s, 506, 30, 200, 46, 'KITT LINK window', ['today view only; opens no port'])
 pg(s, 262, 206, 150, 46, 'Kernel USB monitor', ['copy of CH340 traffic'])
 pg(s, 506, 136, 200, 114, 'Files in services/data', ['read by KITT LINK:', 'estop_status.json, stop_status', '.json: nothing writes them yet', 'last_known.json: never used', 'for a decision'], GR, '4 3')
 lg(s, [(188, 46), (504, 46)], '4 3', GR); s.t(346, 40, 'kitt-link.sock: copy of each sent line', 12, GR, 400, 'middle')
@@ -40,5 +40,6 @@ rows = [('Pi to command station', 'DCC-EX text, 115200 baud', 'drive: link error
 tbl = table(['Link', 'What passes', 'On loss or silence', 'Status'], rows, (146, 238, 386, None))
 body = h + f'<div style="margin-top:6px">{tbl}</div>'
 foot = ('Unix socket: a local channel between two programs on the Pi, with no network port. DTR: a USB serial control line that resets the Mega. No stop passes through any of these links. '
+        'Train and turnout control from KITT LINK: not barred, not designed yet. '
         'Sources: link monitor, kitt_mega, dispatch and supervised drive documents on main; host decisions on CAN, occupancy and USB; test-oval and communications drafts (proposed); fact sheet H with corrections.')
 finish(__file__, land('Links: Serial, CAN, USB and Sockets', body, foot=foot))

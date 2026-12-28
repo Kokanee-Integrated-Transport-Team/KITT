@@ -33,3 +33,13 @@ Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.correcti
 | GFCI required for the full layout only; none fitted | C-18; D-451; S-44 |
 
 Not sourced, left as not known: track voltage under load; whether the insulated joiners are in hand; motor shield condition.
+
+## Revision of 27 December (host marks on the 219-page sample)
+
+| Change on the page | Source |
+|---|---|
+| Cuts "placed where the final layout needs them" | host mark p9: rail cuts "WILL JUST DEPEND ON THE FINAL LAYOUT AND IS NOT A BIG DECIOSN" |
+| Row "Hut supplies": oval PSU-A, PSU-B 12 V; full size one 24 V main, bucks to 12 V, ratings not known | A P-11, P-12 (D-633); host marks p184, p187 ("24V MAIN AND BUCK CONVERTOR") |
+| Full-size stop and 24 V row: safety relays, K-T, K-S; 24 V main and bucks | A H-29, H-30, H-72; host marks p184, p187 |
+| Table heading "what the oval proves before the shelves" | host mark p50 (every table says why it matters) |
+| Return conditions and node bullet shortened, same facts | as above (S-31 to S-34; D-412) |

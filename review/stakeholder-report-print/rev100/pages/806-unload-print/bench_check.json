@@ -1,0 +1,350 @@
+{
+ "note": "Glacier Station bench set. Layout checks on the STL bounding boxes. Slicer figures are estimates. Nothing printed or tested.",
+ "checks": [
+  {
+   "name": "every bench part is in the file in the README quantity",
+   "result": "pass",
+   "value": "bench_ramp x1, carriage_r x1, carriage_w x1, outline_gauge x1, pinion_p2 x1, room_plate x1, room_stand x1, setting_gauge x1, tie_bar x2, tower x1, wall_plate x1, wall_stand x1",
+   "note": "wanted: bench_ramp x1, carriage_r x1, carriage_w x1, outline_gauge x1, pinion_p2 x1, room_plate x1, room_stand x1, setting_gauge x1, tie_bar x2, tower x1, wall_plate x1, wall_stand x1. electronics_bay left out on purpose"
+  },
+  {
+   "name": "electronics bay is not in the file",
+   "result": "pass",
+   "value": true,
+   "note": "owner decision"
+  },
+  {
+   "name": "every part is on the 256 x 256 bed",
+   "result": "pass",
+   "value": 3.0,
+   "note": "smallest distance from a part to the bed edge; target 3"
+  },
+  {
+   "name": "every part is under the 250 build height",
+   "result": "pass",
+   "value": 117.0,
+   "note": "tallest part in print pose"
+  },
+  {
+   "name": "clear of the front left corner the X1 keeps free (18 x 28)",
+   "result": "pass",
+   "value": 4.0,
+   "note": "smallest distance from a part bounding box to that corner; target 4"
+  },
+  {
+   "name": "no part overlaps another",
+   "result": "pass",
+   "value": 0.0,
+   "note": "largest overlap of two bounding boxes on a plate, mm2"
+  },
+  {
+   "name": "at least 4 between parts",
+   "result": "pass",
+   "value": 4.4,
+   "note": "smallest distance between bounding boxes (plate 1, Bench ramp to Wall carriage); between the real outlines seen from above the smallest is 4.40"
+  },
+  {
+   "name": "every part keeps the print orientation of the P3 build",
+   "result": "pass",
+   "value": true,
+   "note": "same face down, same height and volume as the P3 STL; Setting gauge turned 90 degrees flat on the bed"
+  },
+  {
+   "name": "every mesh is watertight",
+   "result": "pass",
+   "value": true,
+   "note": "checked on the loaded STL with merged vertices"
+  },
+  {
+   "name": "Bambu Studio command line slices every plate with no error, no warning and no supports",
+   "result": "pass",
+   "value": 3,
+   "note": "plate 1: 169 g, 233 min, warnings none; plate 2: 300 g, 405 min, warnings none; plate 3: 212 g, 268 min, warnings none"
+  },
+  {
+   "name": "saved file keeps the plate names and the per-part settings",
+   "result": "pass",
+   "value": {
+    "plate_names": true,
+    "part_settings": true
+   },
+   "note": "tower, both carriages and wall stand 4 walls 30%; pinion 4 walls 100%; file default 2 walls 15%"
+  }
+ ],
+ "layout": [
+  {
+   "plate": "1 Wall carriage, bench ramp, two tie bars, pinion",
+   "parts": [
+    {
+     "part": "bench_ramp",
+     "name": "Bench ramp with fences, stop and beam 2 posts (bench only)",
+     "x": [
+      3.0,
+      100.1
+     ],
+     "y": [
+      32.0,
+      219.0
+     ],
+     "high": 49.5,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "As used"
+    },
+    {
+     "part": "carriage_w",
+     "name": "Wall carriage with the long rack",
+     "x": [
+      104.5,
+      248.5
+     ],
+     "y": [
+      3.0,
+      219.0
+     ],
+     "high": 53.0,
+     "turned_90": false,
+     "settings": "4 walls, 30% infill",
+     "printed": "Top face down, pin bosses up"
+    },
+    {
+     "part": "tie_bar",
+     "name": "Tie bar and wire route (1 of 2)",
+     "x": [
+      30.0,
+      226.0
+     ],
+     "y": [
+      223.5,
+      236.0
+     ],
+     "high": 3.4,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "On its side"
+    },
+    {
+     "part": "tie_bar",
+     "name": "Tie bar and wire route (2 of 2)",
+     "x": [
+      30.0,
+      226.0
+     ],
+     "y": [
+      240.5,
+      253.0
+     ],
+     "high": 3.4,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "On its side"
+    },
+    {
+     "part": "pinion_p2",
+     "name": "Pinion, 14 teeth, collar pocket",
+     "x": [
+      40.0,
+      64.0
+     ],
+     "y": [
+      4.0,
+      27.6
+     ],
+     "high": 18.0,
+     "turned_90": false,
+     "settings": "4 walls, 100% infill",
+     "printed": "Gear down, hub up"
+    }
+   ]
+  },
+  {
+   "plate": "2 Room tower, wall stand, room stand",
+   "parts": [
+    {
+     "part": "tower",
+     "name": "Room tower with deck, motor seat and rod blocks",
+     "x": [
+      3.0,
+      120.0
+     ],
+     "y": [
+      32.0,
+      249.2
+     ],
+     "high": 84.0,
+     "turned_90": false,
+     "settings": "4 walls, 30% infill",
+     "printed": "On its back: deck and rod bores upright"
+    },
+    {
+     "part": "wall_stand",
+     "name": "Wall stand: land, two rod posts, switch pedestals, beam post",
+     "x": [
+      124.5,
+      179.5
+     ],
+     "y": [
+      16.0,
+      240.0
+     ],
+     "high": 117.0,
+     "turned_90": false,
+     "settings": "4 walls, 30% infill",
+     "printed": "As used"
+    },
+    {
+     "part": "room_stand",
+     "name": "Room stand with switch pedestals and beam post",
+     "x": [
+      184.0,
+      226.5
+     ],
+     "y": [
+      16.0,
+      240.0
+     ],
+     "high": 66.0,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "As used"
+    }
+   ]
+  },
+  {
+   "plate": "3 Room carriage, room plate, wall plate, two gauges",
+   "parts": [
+    {
+     "part": "carriage_r",
+     "name": "Room carriage with the short rack",
+     "x": [
+      3.0,
+      87.0
+     ],
+     "y": [
+      32.0,
+      248.0
+     ],
+     "high": 58.0,
+     "turned_90": false,
+     "settings": "4 walls, 30% infill",
+     "printed": "Top face down, pin bosses up"
+    },
+    {
+     "part": "room_plate",
+     "name": "Room plate",
+     "x": [
+      91.5,
+      139.5
+     ],
+     "y": [
+      3.0,
+      186.0
+     ],
+     "high": 27.0,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "As used, edge up"
+    },
+    {
+     "part": "wall_plate",
+     "name": "Wall plate",
+     "x": [
+      144.0,
+      192.0
+     ],
+     "y": [
+      3.0,
+      186.0
+     ],
+     "high": 27.0,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "As used, edge up"
+    },
+    {
+     "part": "outline_gauge",
+     "name": "Train outline gauge 45 x 80",
+     "x": [
+      196.5,
+      241.5
+     ],
+     "y": [
+      3.0,
+      84.5
+     ],
+     "high": 40.0,
+     "turned_90": false,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "On its end"
+    },
+    {
+     "part": "setting_gauge",
+     "name": "Setting gauge",
+     "x": [
+      91.5,
+      167.5
+     ],
+     "y": [
+      190.5,
+      253.0
+     ],
+     "high": 3.5,
+     "turned_90": true,
+     "settings": "standard: 2 walls, 15% infill",
+     "printed": "Lugs up"
+    }
+   ]
+  }
+ ],
+ "slice": [
+  {
+   "plate": 1,
+   "name": "1 Wall carriage, bench ramp, two tie bars, pinion",
+   "parts": [
+    "Bench ramp with fences, stop and beam 2 posts (bench only)",
+    "Wall carriage with the long rack",
+    "Tie bar and wire route (1 of 2)",
+    "Tie bar and wire route (2 of 2)",
+    "Pinion, 14 teeth, collar pocket"
+   ],
+   "minutes": 233,
+   "grams": 169.1,
+   "supports": [
+    "false"
+   ],
+   "warnings": []
+  },
+  {
+   "plate": 2,
+   "name": "2 Room tower, wall stand, room stand",
+   "parts": [
+    "Room tower with deck, motor seat and rod blocks",
+    "Wall stand: land, two rod posts, switch pedestals, beam post",
+    "Room stand with switch pedestals and beam post"
+   ],
+   "minutes": 405,
+   "grams": 299.5,
+   "supports": [
+    "false"
+   ],
+   "warnings": []
+  },
+  {
+   "plate": 3,
+   "name": "3 Room carriage, room plate, wall plate, two gauges",
+   "parts": [
+    "Room carriage with the short rack",
+    "Room plate",
+    "Wall plate",
+    "Train outline gauge 45 x 80",
+    "Setting gauge"
+   ],
+   "minutes": 268,
+   "grams": 212.1,
+   "supports": [
+    "false"
+   ],
+   "warnings": []
+  }
+ ]
+}

@@ -79,3 +79,10 @@ Keys: `F x.y` = fact sheet rev100/facts/F-unload-order.md section and row; `C n`
 
 ## Not sourced, shown as not known
 - Mains circuit, breaker, cord fuse (host); branch fuse at the strip (lift designer); BDT USB-to-serial adapter model (lift designer); train-side destination of TRAIN OK (coordinator); top and pick-up beam stock (lift designer).
+
+## Revision of 27 December
+| Fact | Source |
+|---|---|
+| 24 V supply: one 24 V main with buck converters (host); rating and model not known; tag NOT KNOWN | host decision of 27 December (host marks p184, p187) |
+| Designer's list names a Mean Well LRS-75-24, 75 W, not bought | corrections, 24 V supply (issue 173 comment 8110654576) |
+| Foot shortened; same facts as before | |

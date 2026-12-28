@@ -55,3 +55,18 @@ Keys as in 801/sources.md: `F x.y` fact sheet section, `C n` corrections item (f
 |---|---|
 | Nothing printed, built, wired or tested; nothing measured | F 1.4 rows BDT-1 and measured values |
 | Rev H: one ESP32-S3-Zero and one TMC2209 | F 2.4 rows MCU module, Motor driver |
+
+## Revision of 27 December (host mark on sample page 166, "BUILD IT")
+| Fact | Source |
+|---|---|
+| KITT LINK shows B as "not built yet"; order for B accepted and held | host mark p166; F 4.4 item 4 (places file ELEV-UNLOAD-01 `exists = false`; link_order_places.py:16) |
+| Step 1: price list $234.60 (CAD) = 41.00 + 164.04 + 19.75 + 9.81, before tax and shipping, plus about 170 g filament; brakes, guards, floor frames not designed, no price | corrections, "MISSING: Designer's price list of 2026-12-27" (PR 189 comment 8124401935); sum calculated |
+| Step 1: 10 Rev H boards on order, none in hand | corrections, Rev H boards (issue 153 comment 8111804375) |
+| Step 1: 24 V supply not bought | corrections, 24 V supply (issue 173 comment 8110654576) |
+| Step 2: bench set 13 pieces, 681 g, 15 h 06 min; no motor runs before the emergency stop is finished | F 2.1 row Printed parts; F 7 conflict 7 (D-756 newer) |
+| Step 3: spring, brake or the three conditions, drop test T5 | F 3.1 power-off holding; corrections D-754 conditions; F 8 items 8, 9 |
+| Step 4: button and contacts from the stop design; relay contact in J2 | corrections, STOP button and J2 (issue 173; emergency-stop-design) PROPOSED |
+| Step 5: station firmware, board to Pi messages, tap intake, rail cut and unloader-clear switch | F 8 items 4, 5, 11, 21 |
+| Step 6: rail planning height about 2300 mm; site measurement before the C-beam is cut; wall studs | corrections, rail height (D-523); F 8 items 16, 17 |
+| Foot: one 24 V main supply with buck converters; rating and model not known yet | host decision of 27 December (host marks p184, p187) |
+| Removed: Assemblies table (statuses are on 801 and 803); rule row "Full tray" (on 802 and 804 step 10); TAKEN clause of train release (on 811) | |

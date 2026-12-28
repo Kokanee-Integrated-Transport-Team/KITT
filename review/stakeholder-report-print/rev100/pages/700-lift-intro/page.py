@@ -40,30 +40,31 @@ for q, to, ls in L:
     s.lead(to[0] - 4, to[1] - 4, q[0], q[1]); s.tt(to[0], to[1], ls, 12, INK, dy=14)
 s.t(0, 14, 'Can path, schematic, not to scale', 12.5, GR, 600)
 
-rows = [('Machine with foam pads', 'lift designer&rsquo;s design: &ldquo;built and it works&rdquo;; no test record', st('built')),
-        ('Rev G bench board, motor', 'in part: motor runs 20 mm/s up and down; driver current not set; sequence not confirmed', st('built')),
-        ('Stepper motor', 'TMC2209 driver; type not recorded', st('unknown')),
-        ('Drive', 'GT2 belt, 2 mm pitch, 20-tooth pulley, 1:1; 1/16 step, 80 steps/mm', st('designed')),
-        ('Switches (5)', 'limits NC, beer on cart, beer on train, reset NO, as coded; types not known', st('unknown')),
-        ('Lamps', '202 WS2812 LEDs in one chain; FLOW panel about 1.1 A at full white (est.)', st('designed')),
-        ('Loader at the top', 'the owner&rsquo;s existing loader, tested', st('built')),
-        ('Power-off brake', 'none fitted; required, not waived; part not chosen', st('unknown')),
-        ('Control board', 'Rev H, ten ordered, not received', st('bought')),
-        ('Card, station stop, rail relays', 'coordinator&rsquo;s paper design', st('proposed'))]
-tab = table(['Part', 'Data', 'Status'], rows, (170, 450, None))
-how = ul(['<b>Fill:</b> one can from the fridge barrel; beer-on-cart held 1 s within 30 s of GO.',
+rows = [('Machine, foam pads', '&ldquo;built and it works&rdquo;; no test record', 'the foam is the only drop protection today', st('built')),
+        ('Rev G bench board', 'motor 20 mm/s; driver current not set', 'runs the program below; Rev H replaces it', st('built')),
+        ('Stepper motor', 'TMC2209 driver; type not recorded', 'no rear shaft for a brake (not confirmed)', st('unknown')),
+        ('Drive', 'GT2 belt, 20-tooth pulley, 1:1; 80 steps/mm', 'position by step count between the limits', st('designed')),
+        ('Switches (5)', 'limits NC; can on cart, on train, reset NO', 'each one proves a step; types not known', st('unknown')),
+        ('Lamps', '202 WS2812; FLOW panel 1.1 A (est.)', 'the panel needs its own 5 V converter', st('designed')),
+        ('Loader at the top', 'the owner&rsquo;s existing loader, tested', 'moves the can onto the car', st('built')),
+        ('Power-off brake', 'none fitted; part not chosen', 'required; without it the cart drops on reset', st('unknown')),
+        ('Control board', 'Rev H, ten ordered, not received', 'proposed: one per machine, ten boards', st('bought')),
+        ('Card, stop, rail relays', 'coordinator&rsquo;s paper design', 'the wired proofs; see Rails at A', st('proposed'))]
+tab = table(['Part', 'Data', 'Why it matters', 'Status'], rows, (122, 238, 262, None))
+how = ul(['<b>Power-up:</b> both limits on: FAULT; else homes down at 50 mm/s by itself.',
+          '<b>Fill:</b> one can from the fridge barrel; beer-on-cart held 1 s within 30 s of GO.',
           '<b>Lift:</b> first trip 50 mm/s measures the shaft (500 to 3500 mm); then 150 mm/s, 25 mm/s for the last 100 mm.',
-          '<b>Load:</b> the loader moves the can onto the car; sensor 4 sees it 300 ms within 10 s.',
-          '<b>Return:</b> down to the bottom limit; beer-on-cart off 0.5 s after arrival.',
-          '<b>Hold:</b> driver enabled at all times, also in FAULT and STOPPED: full current holds the cart.',
-          '<b>Supply lost or reset:</b> driver off, cart drops to the foam pads. The lift designer asks for a waiver; the decision stands.'])
-dec = ul(['<b>Brake:</b> holds a full can without power; needed before the Pi link and live tests.',
-          '<b>Stop:</b> station e-stop removes motor power directly; master e-stop; none through the Pi.',
-          '<b>Pi link:</b> USB through J5 and an isolated adapter; no wireless; stop on a lost heartbeat.',
+          '<b>Load, return:</b> sensor 4 sees the can on the car 300 ms within 10 s; down to the bottom; can-on-cart off 0.5 s after arrival.',
+          '<b>Stop:</b> STOP wire low or message: halt; RESET or button 1 s restarts and homes.',
+          '<b>Hold:</b> driver enabled at all times, also in FAULT and STOPPED: full current holds the cart; on supply loss or reset it drops to the foam.'])
+dec = ul(['<b>Brake:</b> holds a full can without power; required before the link and live tests; waiver asked, not granted.',
+          '<b>Stop:</b> station e-stop removes motor power directly; master e-stop; none through the main computer.',
+          '<b>Main computer link:</b> USB through J5 and an isolated adapter; no wireless; stop on a lost heartbeat.',
           '<b>Train:</b> held until BOTTOM; a wait below the track with a can and an earlier departure allowed, each subject to a safety check.',
-          '<b>Track:</b> a fail-safe relay in the section feed, driven by the cart-at-bottom switch.'])
+          '<b>Track:</b> a fail-safe relay in the section feed, driven by the cart-at-bottom switch.',
+          '<b>Supply:</b> one 24 V main supply with buck converters; model and rating not known.'])
 body = (s.html() + f'<div style="margin-top:10px">{tab}</div>'
-        + f'<div class="row" style="gap:20px"><div style="flex:1"><h2>How a can is lifted</h2>{how}</div><div style="flex:1"><h2>Decided by the host</h2>{dec}</div></div>')
-foot = ('ELEV-LOAD-01 at place A, on the bypass track beside the fridge (Phase 1). Track straight 193 mm from the wall in the model (an earlier host figure: about 183 mm; open); the lift is placed on site to meet it. '
-        'Rail height: about 2.30 m (host), 2.40 m in the models: not measured. Sources: lift designer&rsquo;s comments of 22 to 27 December; order station branch firmware; host decisions of 20 to 25 December.')
+        + f'<div class="row" style="gap:20px"><div style="flex:1"><h2>Lift program, as coded</h2>{how}</div><div style="flex:1"><h2>Decided by the host</h2>{dec}</div></div>')
+foot = ('ELEV-LOAD-01 at A, on the bypass track beside the fridge (Phase 1). Track 193 mm from the wall in the model (host figure about 183 mm, open); rail height about 2.30 m (host), 2.40 m in the models: not measured. '
+        'Sources: lift designer&rsquo;s comments of 22 to 27 December; order station branch firmware; host decisions of 20 to 27 December.')
 finish(__file__, port('Loading Lift at A', body, foot=foot))

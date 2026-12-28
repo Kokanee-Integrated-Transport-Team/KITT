@@ -1,0 +1,15 @@
+# Sources, page 108 South Triangle Aligned With the Fort Langley Wye (new, 27 December)
+
+| Fact | Source |
+|---|---|
+| Host: add a south triangle and shift it so it aligns with the Fort Langley wye; red triangle on the kitchen west side | host marks cover, p17, p27 (reading to be confirmed, stated on page) |
+| Drawn with leg TS: straight from (568, 446) to (568, 500), 1.50 m, on the line of the wye stem x 568; turnout T5 at (568, 500); TS turnout moved to (592, 469.8); arrival bend M568 500 A35.75 ... | [VAR] line 22 (TSL, ARA, WLOW, ARRS, S1) and ENDS (T5); [TD] section 3.2 (TS) |
+| 2.60 m between WY.S (568, 352) and CS (568, 446) | calc (94 map units / 36.1) |
+| Legs 0.66 m (26 in) radius (0.35 m today); turnout 0.17 m east; arrival half circle 0.99 m (39 in); lowest point 0.24 m towards the suite entry, 0.52 m from the wall line | [TD] section 3.2 (TS) |
+| Changes direction counter-clockwise to clockwise (U7, U8); both ways forward in Phase 3 | [TD] sections 3.1 to 3.3 |
+| Port Line lap 34.8 m (114 ft), passes no lift or hatch | [TD] section 3.2 laps table |
+| One more cut place P-G4, both rails, setting Y; no third reversing section | [TD] section 3.2 (TS, Power) |
+| Simulated: Phase 3 -2 s (-6 to +2); 12 of 12 long trains about 9 to 10 min; with TB too -12 s (-15 to -8) | study/layout-study/result.md (via 105 notes.md, [RES]) |
+| Price 800 to 970 CAD, middle 890 | review/layout-study-2026-12-25/prices.md; cost-book OLDP short_leg_TS 890 |
+| Night shift: no job for this leg | night-shift/README.md job list (layouts: as drawn, no siding at C, short leg, no north siding, no south siding) |
+| Site checks | [TD] section 3.2 (TS) |

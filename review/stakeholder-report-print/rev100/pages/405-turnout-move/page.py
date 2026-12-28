@@ -4,7 +4,7 @@ from rk import *
 s = S(960, 340)
 s.t(0, 13, 'EX-RAIL on the CSB1: throw request', 13, INK, 600); s.t(282, 13, 'one request per command; nothing is sent twice', 12, GR)
 E = [('Move lock', 'IFRESERVE(7); taken:', 'refuse, event 25'), ('Gate', 'STOPPED, power not proven or', 'throw-allowed latch clear: refuse'),
-     ('Already lined?', 'wanted lined latch set:', 'free the lock, done'), ('Send once', 'THROW or CLOSE on the rails', 'within 29.5 ms'), ('Wait for lined', 'up to 5 s; none: event 20,', 'no re-send; free the lock')]
+     ('Lined already', 'wanted lined latch set:', 'free the lock, done'), ('Send once', 'THROW or CLOSE on the rails', 'within 29.5 ms'), ('Wait for lined', 'up to 5 s; none: event 20,', 'no re-send; free the lock')]
 x = 0
 for i, (a, b, c) in enumerate(E):
     w = 184; s.r(x, 22, w, 52, BLF if i in (0, 1, 2, 4) else '#fff', BL if i in (0, 1, 2, 4) else GR, 1.5, 4)
@@ -23,7 +23,7 @@ S_ = [('1', 'Hold check', ['no head above Stop now', 'or in the last 30 s;', 'no
       ('9', 'Servo off', ['D6 low within 2 s', 'whatever happens;', 'spring holds'], 0),
       ('10', 'Wait', ['duration not', 'recorded'], 0),
       ('11', 'Frog on', ['D8 high: K-FE closes;', 'K-RT already follows', 'wire B'], 0),
-      ('12', 'Report', ['CAN state frame;', 'Pi sets the lined', 'latch; train may go'], 1)]
+      ('12', 'Report', ['CAN state frame;', 'R.O.N.A.L.D. sets the', 'lined latch; train goes'], 1)]
 W, Hb, G = 148, 88, 14
 for i, (n, a, ls, chk) in enumerate(S_):
     r, c = divmod(i, 6); x = c * (W + G) + (0 if r == 0 else 0); y = 110 + r * (Hb + 30)

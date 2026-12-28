@@ -22,3 +22,13 @@ Pictures: crops of HUT hut.png ("Closed" and "Open: long wall off" panels). Badg
 | One 100 x 160 mm perfboard drawn; hardware check: does not fit the hut; split not designed | TH-51; TC-13 (FHC: NOT POSSIBLE in that hut) |
 | Plugs: 16 needed, 15 drawn; 10 mm slot too narrow to grip them | TH-57 |
 | Hut 48 x 236 x 97 mm, two-storey signal tower, where the second track would be, 61 mm to the next track centre, 32 mm kept clear; proposal, fit not verified | TH-56 (DEC D-736 L533) |
+
+## Revision of 27 December (host marks)
+
+HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample).
+
+| Change | Source |
+|---|---|
+| CAN interface "reports to R.O.N.A.L.D." | HM p12 |
+| Slot is in the shelf, not the floor | TH-57; TH-56 ("cables down through a slot in the shelf") |
+| Pointer to the new print page 411 | HM p127 ("SHOW THE 3DP BED") |

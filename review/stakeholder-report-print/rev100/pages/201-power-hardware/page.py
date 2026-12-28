@@ -50,10 +50,10 @@ for i, l in enumerate(['Barrel plug into J201, lead uncut;', 'no fuse in the 15 
 # ---------- top band: Pi, isolator 1, hut 0 ----------
 dev(215, 32, 160, 52, 'USB isolator 1', ['Adafruit 2107'], 'bought')
 s.t(339, 63, '', 12)
-dev(470, 32, 130, 52, 'Pi 5', ['main computer'], 'bought')
+dev(470, 32, 150, 52, 'Pi 5, R.O.N.A.L.D.', ['replacement ordered'], 'bought')
 dev(690, 32, 270, 66, 'Hut 0: Arduino Mega, track lamp', ['D33 green: track power proven on', 'D32 red flashing: anything else'], 'built', 'before the fault')
 s.l(470, 55, 375, 55, LG_, 1.4); s.t(422, 50, 'USB 1', 12, LG_, 400, 'middle', 0); s.t(422, 70, 'DCC-EX text', 12, GR, 400, 'middle', 0)
-s.l(600, 55, 690, 55, LG_, 1.4); s.t(645, 50, 'USB 3', 12, LG_, 400, 'middle', 0); s.t(645, 70, 'isolator 3', 12, GR, 400, 'middle', 0)
+s.l(620, 55, 690, 55, LG_, 1.4); s.t(655, 50, 'USB 3', 12, LG_, 400, 'middle', 0); s.t(655, 70, 'isolator 3', 12, GR, 400, 'middle', 0)
 s.l(295, 84, 295, 110, LG_, 1.4); s.t(302, 102, 'J114 USB-C: lead with no 5 V conductor, 500 mm', 12, LG_, 400, 'start', 0)
 
 # ---------- column 2: the two boards ----------
@@ -126,6 +126,6 @@ s.l(700, 550, 700, 512, GR, 1.6, '5 4'); s.p('M700 512 A6 6 0 0 0 700 498', GR, 
 s.t(480, 590, 'A2 plug left out until the south-straight shorts are fixed and recorded', 12, RD, 400, 'start', 0)
 
 foot = ('Test oval, system definition revision 4 (draft): designed, nothing wired. The stop cuts the 120 V side; the stop design (proposed) cuts the 15 V outputs instead (see Power Distribution From the Wall). '
-        'Taps: one per node per output, drawn once. BD20: occupancy detector, a current transformer on the red feeder. (E): estimate from the draft. Trip settings are not settled: 3.0 or 2.0 A is a host decision. Rail gaps for this split: insulated joiners, in hand or not, not known. '
+        'Taps: one per node per output, drawn once. PSU-A, PSU-B (12 V) feed the nodes on the oval; the full size uses one 24 V main supply with buck converters (host decision, 27 December). BD20: occupancy detector, a current transformer on the red feeder. (E): estimate from the draft. Trip settings are not settled: 3.0 or 2.0 A is a host decision. '
         'Sources: test oval system definition (24 December); EX-CSB1 part file; host decisions to 27 December; host expense list.')
 finish(__file__, land('Track Power: Hardware, Power and Logic', s.html(), foot=foot))

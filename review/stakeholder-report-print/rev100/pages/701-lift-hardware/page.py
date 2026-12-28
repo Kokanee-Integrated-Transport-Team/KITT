@@ -3,7 +3,7 @@ from rk import *
 
 SC = {'built': (GN, 'BUILT, TESTED'), 'bought': (AMD, 'BOUGHT'), 'designed': (BL, 'DESIGNED'), 'proposed': (GR, 'PROPOSED'), 'unknown': (RD, 'NOT KNOWN')}
 PW, LO, TR = INK, BL, GN
-s = S(960, 604)
+s = S(960, 598)
 
 def dev(x, y, w, h, head, k, lines=(), dash='', tag=None):
     c, t = SC[k]
@@ -18,7 +18,7 @@ def lo(d, dash=''): s.p(d, LO, 1.4, dash=dash)
 
 # ---- row 1: supply chain
 dev(0, 6, 104, 66, '120 V outlet', 'proposed', ['GFCI group G3'])
-dev(124, 6, 204, 66, '24 V supply, one per machine', 'unknown', ['3.5 to 4.2 A, floating (coordinator)', 'or LRS-75-24, 75 W (lift designer)'], tag='NOT KNOWN: two proposals')
+dev(124, 6, 204, 66, '24 V main supply, one only', 'unknown', ['buck converters in place of', 'separate 12 V supplies (host)'], tag='NOT KNOWN: model and rating')
 dev(348, 6, 128, 66, 'Master stop', 'proposed', ['4 A fuse', 'contacts K-S1, K-S2'])
 dev(612, 6, 162, 66, 'Terminal block at A', 'proposed', ['100 uF 50 V and clamp', 'below 38 V, plus to minus'])
 dev(796, 6, 164, 96, 'FLOW panel, 18 LEDs', 'designed', ['own 24 to 5 V, 1.5 A+; 1 A fuse', 'W39: 0.52 mm2 (20 AWG)', '5 V side: 0.82 mm2 (18 AWG)', 'about 1.1 A at full white (est.)'])
@@ -39,11 +39,11 @@ for i, k in enumerate(['built', 'bought', 'designed', 'proposed', 'unknown']):
     c, t = SC[k]; s.r(0, ly + 96 + 19 * i, 14, 12, '#fff', c, 1.8); s.t(22, ly + 107 + 19 * i, t, 12, c, 600)
 
 # ---- Pi chain
-dev(206, 122, 124, 50, 'Main computer (Pi)', 'unknown', [], tag='NOT KNOWN')
+dev(206, 122, 124, 50, 'Main computer', 'bought', [], tag='ORDERED (host)')
 dev(206, 196, 124, 50, 'USB isolator, rated', 'unknown', [], tag='NOT CHOSEN')
 dev(206, 270, 124, 64, 'USB-serial adapter', 'unknown', ['FTDI or CP2102N class'], tag='NOT CHOSEN')
 lo('M268 196V172'); lo('M268 270V246'); s.t(274, 188, 'USB', 12, GR); s.t(274, 262, 'USB', 12, GR)
-lo('M268 334V384', '5 4'); s.t(0, 344, 'Dashed: J5 to the card, then', 12, GR); s.t(0, 359, 'an RS-485 station bus to the Pi;', 12, GR); s.t(0, 374, 'link choice not settled', 12, GR)
+lo('M268 334V384', '5 4'); s.t(0, 344, 'Dashed: J5 to the card, then', 12, GR); s.t(0, 359, 'RS-485 to the main computer;', 12, GR); s.t(0, 374, 'link choice not settled', 12, GR)
 
 # ---- Rev H board
 bx0, by0, bw, bh = 352, 122, 300, 214
@@ -101,14 +101,14 @@ pw(f'M560 {by0 + bh}V{cy0}'); pw(f'M612 {by0 + bh}V{cy0}')
 # ---- row 3 right: brake, node, rails
 dev(690, 384, 270, 84, 'Power-off brake', 'unknown', ['24 V release, 0.5 Nm+, 0.5 A or less', 'W20: 2 x 0.52 mm2 (20 AWG), 2 m, 1 A'], tag='NOT FITTED; REQUIRED; PART NOT CHOSEN')
 pw('M652 430H690')
-dev(690, 478, 270, 70, 'Zone node A (Arduino Mega)', 'proposed', ['K-R1, K-R2 rail relays; CS photorelay', 'W11: RD and CS lines to the card'])
+dev(690, 478, 270, 70, 'Zone node A (Arduino Mega)', 'proposed', ['12 V by buck converter, 24 V main', 'W11: RD and CS lines to the card'])
 lo('M652 512H690'); lo('M652 528H690')
 s.t(671, 506, 'RD', 12, LO, 600, 'middle'); s.t(671, 543, 'CS', 12, LO, 600, 'middle')
 s.l(690, 568, 960, 568, TR, 2.2); s.l(690, 574, 960, 574, TR, 2.2)
 s.t(690, 592, 'Rails at A, DCC 15 V: K-R1, K-R2 working contacts', 12, INK, 400, 'start')
 lo('M800 548V566')
 
-foot = ('Machine: built and working by the lift designer&rsquo;s statement, no test record; firmware runs on the earlier Rev G board on a breadboard (motor at 20 mm/s, driver current not set, full sequence not confirmed). '
-        'Rev H: designed, not built or tested. Everything else: coordinator&rsquo;s paper design. Brake is required by the host and not waived. 24 V worst case 3.0 A (est., coordinator). '
-        'Sources: lift control board files of 20 December; order station branch firmware; lift and hatch design (proposed); stop design (proposed); host decisions of 25 December; designer&rsquo;s comments of 27 December.')
+foot = ('Machine: built and working by the lift designer&rsquo;s statement, no test record; program runs on the Rev G bench board. '
+        'Rev H: designed, not built or tested. Everything else: coordinator&rsquo;s paper design. Brake is required by the host and not waived. 24 V: one main supply with buck converters in place of separate supplies (host); lift worst case 3.0 A (est., coordinator). Main computer runs R.O.N.A.L.D.; replacement ordered (host). '
+        'Sources: lift control board files; order station branch firmware; lift and hatch design and stop design (proposed); host decisions of 25 and 27 December; designer&rsquo;s comments.')
 finish(__file__, land('Loading Lift: Hardware, Power and Logic', s.html(), foot=foot))

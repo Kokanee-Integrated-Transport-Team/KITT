@@ -37,3 +37,9 @@ BKD = C:review/stakeholder-report-print/study/backing-design/backing-design.md (
 | Foot: T_creep = 2 x siding length / creep speed + 2 s (estimate) | BDR section 6.1 backstop 1 |
 
 Left as not known: needed stop accuracy at A (lift designer, N19); oval IR model and command station input (coordinator, N29).
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+| Change | Source |
+|---|---|
+| "a train standing the other way round" changed to "a train facing the other way" | host mark p43 (no "turn round" wording) |

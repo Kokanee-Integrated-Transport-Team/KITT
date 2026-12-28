@@ -67,7 +67,7 @@ rows = [
     ('J1', 'MKDS 1,5', 'V24, GND', '24 V supply, 1.31 mm2 (16 AWG)', ''),
     ('J2', 'XH 2', 'VIN, VM', 'motor supply loop', 'no motor supply'),
     ('J3', 'XH 4', 'B1, B2, A1, A2', 'stepper coils', ''),
-    ('J5', 'XH 4', 'VISO, GND_ISO, TXO, RXI', 'adapter to the Pi, 115200 8N1', 'idle high'),
+    ('J5', 'XH 4', 'VISO, GND_ISO, TXO, RXI', 'adapter to the main computer, 115200 8N1', 'idle high'),
     ('J6', 'XH 2', 'STOP_V, STOP_C', 'stop button, or SR opto', X('STOP (program)')),
     ('J7', 'XH 2', '+5V, FAN_N', 'fan; proposed: K-RUN pulses', 'fan on'),
     ('J8, J9', 'XH 3', '+5V, LED out, GND', 'LED chain; J9 proposed: brake', 'data low'),
@@ -75,7 +75,7 @@ rows = [
     ('J24', 'XH 3', 'VSENS, IN4, GND', 'beer on train; JP2 open as made', 'reads high'),
     ('J25, J26', 'XH 2', 'IN5, IN6', 'IN5 not connected; IN6 reset', 'reads high'),
 ]
-tab = table(['Socket', 'Part', 'Pins, pin 1 first', 'Lift use (Rev G code)', 'Cut wire, reset'], rows, (64, 64, 140, 190, None))
+tab = table(['Socket', 'Part', 'Pins, pin 1 first', 'Lift use (Rev G code)', 'Cut wire or reset: result'], rows, (64, 64, 140, 190, None))
 F = [('Back legends reversed:', 'count from the square pad (pin 1); on J5 the &ldquo;V&rdquo; sits at pin 4.'),
      ('Driver socket holes 0.8 mm:', 'a 0.64 mm square leg is 0.91 mm across corners; it does not fit.'),
      ('Driver fitted reversed:', '24 V reaches the 3V3 rail; the controller is lost.'),

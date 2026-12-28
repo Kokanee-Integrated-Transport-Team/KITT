@@ -32,13 +32,13 @@ for (x, h, ty, t) in ((190, 2610, 2640, ['2 anchors a post, 100 apart,', 'hole 6
                       (200, 2165, 2180, ['trapeze 41 x 41; nuts and', 'shims set the level'])):
     s.lead(LX - 4, Y(ty) - 4, X(x), Y(h)); s.tt(LX, Y(ty), t, 12, INK, dy=13, head=0)
 
-heads = ['Type', 'What it is', 'Phase 1', 'Status']
-rows = [('H, beam hanger', '4 posts, 2 trapezes, a diagonal each side; H1: 2 posts, 1 trapeze', 'H1 to H3', st('designed')),
-        ('R, cross rail', 'strut 41 x 82, 2330 mm between beam sides; 2 posts, 1 trapeze, knee brace. R8: posts 650 apart for both hatch 2 tracks', 'R1 to R8', st('designed')),
-        ('S and D, deck', '250 wide on two carrier rails; double deck 350 wide for tracks 61 apart', '13 pieces, 16.1 m', st('designed')),
-        ('J, hatch joint', 'shelf ends 20 mm before the hatch frame; nothing in the panel path; at hatch 2 the deck end widens to 290', '2', st('designed') + ' no drawing'),
-        ('W, wall passage', 'kitchen west wall, framed 650 wide, 2110 to 2490 above the floor; touches nothing', 'Phase 2', st('designed')),
-        ('Anchors', 'wanted: 4 kN pull, 2 kN sideways, cracked concrete, earthquake, overhead; hole 60 mm max', '52', st('unknown') + ' none found')]
+heads = ['Type', 'What it is', 'Phase 1', 'Why it matters', 'Status']
+rows = [('H, beam hanger', '4 posts, 2 trapezes, a diagonal each side; H1: 2 posts, 1 trapeze', 'H1 to H3', 'where the track crosses under a beam', st('designed')),
+        ('R, cross rail', 'strut 41 x 82, 2330 mm between beam sides; 2 posts, 1 trapeze, knee brace', 'R1 to R8', 'spans the 3 m between beams with no floor posts; R8 posts 650 apart pass both hatch 2 tracks', st('designed')),
+        ('S and D, deck', '250 wide on two carrier rails; double deck 350 wide for tracks 61 apart; edges 100 high', '13 pieces, 16.1 m', 'edges catch a derailed car at 2.3 m, as accepted over the pool table', st('designed')),
+        ('J, hatch joint', 'shelf ends 20 mm before the hatch frame; at hatch 2 the deck end widens to 290', '2', 'nothing in the panel path: the hatch closes freely', st('designed') + ' no drawing'),
+        ('W, wall passage', 'kitchen west wall, framed 650 wide, 2110 to 2490 above the floor', 'Phase 2', 'track passes the wall and touches nothing', st('designed')),
+        ('Anchors', '4 kN pull, 2 kN sideways, cracked concrete, earthquake, overhead; hole 60 mm max', '52', 'every load reaches the beams through them', st('unknown') + ' none found')]
 frames = ul([
     '<b>Lounge and east side:</b> cross rails R1 to R7 between beams 3 m apart. <b>Under a beam:</b> hangers H1 to H3.',
     '<b>At the hatches:</b> the shelf stops at the frame and does not touch it. R8, H2 and H3 hold the two tracks outside hatch 2.',
@@ -50,12 +50,12 @@ loads = ul([
     '<b>Paper check, not sealed.</b> A second engineer checks it before anything is fixed.'])
 more = ul([
     '<b>Beams</b> 2591 mm above the floor as stated by the support designer, 2616 on the drawings; not measured. 3.05 m apart, 710 wide.',
-    '<b>Steel, Phase 1:</b> 91.9 m, about 350 kg. Priced lines $4,929.26 (back-to-back rails) or $9,219.06 (deep rails): not the full cost.'])
-more2 = ul(['<b>Tolerances proposed:</b> rail step 0.25 mm at a joint; level 1 mm per metre; sag 1 mm.',
-    '<b>Free height</b> under a beam about 211 mm; 44 mm kept beside every track centre (33 mm needed on straight track).'])
+    '<b>Steel, Phase 1:</b> 91.9 m, about 350 kg. Priced lines $4,929.26 (back-to-back rails) or $9,219.06 (deep rails) CAD: not the full cost.'])
+more2 = ul(['<b>Not designed yet:</b> supports for the hatch 2 triangle corner (shelf about 1.1 x 1.1 m), the south triangle, the kitchen sidings and a second track on the kitchen south-east. They follow the chosen layout.',
+    '<b>Tolerances proposed:</b> rail step 0.25 mm at a joint; level 1 mm per metre; sag 1 mm.'])
 body = (f'<div style="margin:0 0 3px">Status: track supports {st("designed")} on paper by the track supports designer; not approved, nothing bought or fixed. Section to scale, mm above the floor.</div>'
         + f'<div class="row" style="gap:12px;align-items:flex-start">{s.html()}<div style="flex:1"><h2 style="margin-top:0">Where the frames stand</h2>{frames}<h2>Loads and results</h2>{loads}</div></div>'
-        + f'<div style="margin-top:4px">{table(heads, rows, (110, 520, 110, None))}</div>'
+        + f'<div style="margin-top:4px">{table(heads, rows, (104, 330, 92, 270, None))}</div>'
         + f'<div class="row" style="gap:22px;margin-top:4px"><div style="flex:1">{more}</div><div style="flex:1">{more2}</div></div>')
 foot = ('Anchor type and strut connection ratings: not known (track supports designer, second engineer). '
         'Sources: track supports design and materials list of 26 December (drawing script TS-2, load check); owner decision of 22 December (second engineer).')

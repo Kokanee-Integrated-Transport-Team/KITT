@@ -43,7 +43,7 @@ for i, (a, b) in enumerate(P):
 heads = ['b1 b2 b3 b4', 'With the ordered car\'s own tag']
 rows = [('0 1 1 1', 'at the mark, locomotive on side 2 (cases 1 and 2)'), ('1 1 1 0', 'at the mark, locomotive on side 1 (cases 3 and 4)'),
         ('0 1 1 0', 'car alone: coupler open, no permission'), ('0 0 1 1, or 1 1 1 1', 'not at the mark'),
-        ('same picture, wrong tag', 'a locomotive without its car, or a train standing the other way round: caught by the tag, the can beam and the order of events')]
+        ('same picture, wrong tag', 'a locomotive without its car, or a train facing the other way: caught by the tag, the can beam and the order of events')]
 left = '<h2>Beam pictures <span>(1 = blocked, 0 = light; not verified, bench T2)</span></h2>' + table(heads, rows, (128, None)) + '<h2 style="margin-top:8px">Oval arrival check <span>(Pi, after the leg; any one missing: HOLD and alert)</span></h2>' + ul(['far beam blocked; near beam blocked or the train long enough to be past it', 'B4 detector occupied, fresh, commissioned; B4 reader read the beer train tag', 'command station reports speed 0; no block outside the siding occupied'])
 right = '<h2>Limits and status</h2>' + ul([
     '<b>Overrun, more than 8 mm:</b> any further beam change at the mark; the zone node cuts the rails itself, up to 70 ms (figure accepted for the report, not measured).',

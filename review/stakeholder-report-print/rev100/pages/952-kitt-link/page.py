@@ -3,45 +3,58 @@ from rk import *
 
 def pts(p): return 'M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in p)
 def lg(s, p, dash='', c=BL): s.p(pts(p), c, 1.3, dash=dash, ex=f'marker-end="url(#m{c[1:]})"')
-s = S(720, 168)
-src = [(0, 'Tap socket', 'copy of every line the lap, drive and guardian send'), (42, 'Kernel USB monitor', 'command station traffic, whoever has the port'),
-       (84, 'mega_feed', 'every line from hut 0'), (126, 'Files', 'stop states (nothing writes them yet), orders')]
+
+# data flow and what the screen may do
+s = S(720, 160)
+src = [(0, 'Tap socket', 'every line the lap, drive and guardian send'), (36, 'Kernel USB monitor', 'command station traffic, whoever has the port'),
+       (72, 'mega_feed', 'every line from hut 0'), (108, 'Files', 'stop states (nothing writes them yet), orders')]
 for y, a, b2 in src:
-    s.r(0, y, 270, 36, '#fff', GR, 1.3); s.t(8, y+15, a, 12.5, INK, 600, 'start', 0); s.t(8, y+30, b2, 12, GR, 400, 'start', 0)
-    lg(s, [(270, y+18), (318, y+18), (340, 84)], '4 3', GR)
-s.r(342, 44, 170, 80, BLF, BL, 1.6); s.t(427, 72, 'KITT LINK', 13.5, INK, 600, 'middle', 0); s.t(427, 90, 'view only; opens no', 12, GR, 400, 'middle', 0); s.t(427, 104, 'serial port', 12, GR, 400, 'middle', 0)
-s.r(560, 10, 160, 58, '#fff', GR, 1.3); s.t(568, 32, 'to a board: nothing', 12.5, RD, 600, 'start', 0); s.t(568, 48, 'no command changes', 12, GR, 400, 'start', 0); s.t(568, 60, 'power or motion', 12, GR, 400, 'start', 0)
-s.r(560, 82, 160, 72, '#fff', GR, 1.3); s.t(568, 100, 'to other programs', 12.5, INK, 600, 'start', 0)
-for i, l in enumerate(['MUTE: asks a running', 'lap to mute sound;', 'Test & routes starts the lap']): s.t(568, 116+13*i, l, 12, GR, 400, 'start', 0)
-lg(s, [(512, 108), (558, 118)])
-s.p('M512 60L558 40', RD, 1.4, dash='4 3')
-b = [ul(['<b>Not a safety device:</b> it shows what was last seen on a link, which can be stale or missing. Never used to decide that track power is off.']), s.html()]
-b.append('<h2>Tabs</h2>')
-b.append(table(['Tab', 'Shows', 'Who'], [
-    ('Monitor', 'track plan recoloured live, locos, blocks and turnouts, the two link panes', 'everyone'),
-    ('Alarms', 'stop panel: why, where, first step, who was called; Acknowledge resets nothing', 'everyone'),
-    ('Sensors, System', 'every sensor with readings; the system drawing of power and logic (a draft)', 'everyone'),
-    ('Schedule, Statistics', 'timed and automatic jobs; beers, deliveries, leaderboards', 'everyone'),
-    ('Orders', 'order beer (1 to 24), live beer queue, cancel', 'everyone'),
-    ('Run mode', 'commissioning only, a person at every run; normal mode LOCKED; nothing can be pressed', 'everyone'),
-    ('Console', 'a few KITT commands; not a shell; admin and developer mode are entered here', 'everyone'),
-    ('Users & totals, Roster', 'users, totals, backups; the four locos and priorities', 'admin'),
-    ('Test & routes, cirKITT Designer', 'routes and the supervised lap; pin-level wiring and checks', 'developer')], (166, 448, None)))
-m = S(720, 112)
-bx(m, 0, 0, 150, 50, ['Normal', 'everyone at the Pi'])
-bx(m, 270, 0, 190, 50, ['Admin', 'runs KITT; bypasses nothing'], BL)
-bx(m, 560, 0, 160, 50, ['Developer', 'admin plus switches'], BL)
-m.ar(150, 25, 268, 25, BL, 1.4); m.t(209, 19, '"admin" + Pi password', 12, BL, 400, 'middle')
-m.ar(460, 25, 558, 25, BL, 1.4); m.t(509, 19, '"dev" + password', 12, BL, 400, 'middle')
-m.t(2, 70, 'Admin: re-locks after 15 min idle. Developer: 10 min idle, 60 min limit; every switch on at entry, each flip logged, all back on at exit.', 12, GR)
-m.t(2, 86, 'Password checked by the Pi (sudo group); 3 wrong: locked 60 s. Any remote session (SSH, screen sharing): view only in every mode.', 12, GR)
-m.t(2, 104, 'Not settled: the permission document lets "dev" be typed in normal mode too; the safety rules say developer mode only from admin.', 12, RD)
+    s.r(0, y, 262, 32, '#fff', GR, 1.3); s.t(8, y+14, a, 12.5, INK, 600, 'start', 0); s.t(8, y+27, b2, 12, GR, 400, 'start', 0)
+    lg(s, [(262, y+16), (300, y+16), (318, 71)], '4 3', GR)
+s.r(320, 36, 130, 70, BLF, BL, 1.6); s.t(385, 62, 'KITT LINK', 13.5, INK, 600, 'middle', 0); s.t(385, 80, 'view only today;', 12, GR, 400, 'middle', 0); s.t(385, 94, 'opens no serial port', 12, GR, 400, 'middle', 0)
+for y, c, hd, l1, l2, dash in [(0, GN, 'Today', 'orders; MUTE of a running lap; Test &amp;', 'routes starts the lap; no power or motion', ''),
+        (56, BL, 'Not barred, not designed yet', 'moving a train on its own;', 'moving a turnout', '4 3'),
+        (112, RD, 'Never', 'replaces an emergency stop; proves', 'that track power is off', '')]:
+    s.r(482, y, 238, 48, '#fff', c, 1.3, 0, dash); s.t(490, y+16, hd, 12.5, c, 600, 'start', 0); s.t(490, y+31, l1, 12, GR, 400, 'start', 0); s.t(490, y+45, l2, 12, GR, 400, 'start', 0)
+    lg(s, [(450, 71), (480, y+24)])
+b = [ul(['<b>Not a safety device:</b> it shows what was last seen on a link, which can be stale or missing.']), s.html()]
+
+# orders panel, redrawn from the program
+o = S(720, 150)
+o.r(0, 0, 720, 150, '#fff', GR, 1.2); o.t(8, 16, 'ORDERS', 12.5, INK, 600, 'start', 0); o.t(66, 16, 'beer orders and the live queue, for everyone', 12, GR, 400, 'start', 0)
+o.r(8, 24, 196, 52, '#fff', LG, 1); o.t(14, 38, 'WHERE TO', 12, INK, 600, 'start', 0)
+o.r(16, 44, 132, 24, GYF, GR, 1, 3); o.t(82, 60, 'B · not built yet', 12, INK, 400, 'middle', 0)
+o.r(212, 24, 500, 52, '#fff', LG, 1); o.t(218, 38, 'ORDER BEER', 12, INK, 600, 'start', 0); o.t(296, 38, 'a saved name, or add a new one; 1 to 24 beers per order', 12, GR, 400, 'start', 0)
+o.t(220, 62, 'Name', 12, INK, 400, 'start', 0); o.r(256, 46, 190, 24, '#fff', GR, 1, 3); o.t(264, 62, 'name', 12, GR, 400, 'start', 0)
+o.t(460, 62, 'Beers', 12, INK, 400, 'start', 0); o.r(496, 46, 70, 24, '#fff', GR, 1, 3); o.t(504, 62, '1     −  +', 12, INK, 400, 'start', 0)
+o.r(578, 46, 60, 24, GYF, GR, 1, 3); o.t(608, 62, 'Order', 12, INK, 400, 'middle', 0)
+o.r(8, 84, 704, 58, '#fff', LG, 1); o.t(14, 98, 'ORDER CLOCKS', 12, INK, 600, 'start', 0); o.t(108, 98, 'time on the layout since a beer train started on the order', 12, GR, 400, 'start', 0)
+o.t(16, 117, '0:19', 13, BL, 600, 'start', 0); o.t(52, 117, 'name', 12, INK, 400, 'start', 0); o.t(92, 117, 'order 1', 12, GR, 400, 'start', 0); o.t(144, 117, 'to B', 12, GR, 400, 'start', 0)
+o.t(16, 134, '--:--', 13, GR, 600, 'start', 0); o.t(52, 134, 'name', 12, INK, 400, 'start', 0); o.t(92, 134, 'order 2', 12, GR, 400, 'start', 0); o.t(144, 134, 'to B', 12, GR, 400, 'start', 0)
+o.r(636, 104, 66, 18, GYF, GR, 1, 3); o.t(669, 117, 'Cancel…', 12, INK, 400, 'middle', 0)
+o.t(212, 117, 'special guests first, then first come, first served', 12, GR, 400, 'start', 0)
+b.append('<h2>Orders Panel <span>redrawn from the program on main; "name" stands for a saved name</span></h2>' + o.html())
+b.append(ul(['<b>B reads "not built yet":</b> no unloading place is constructed, so an order to B waits in the queue. Host mark: build it (unloader and wall lift at B).',
+             '<b>Cancel:</b> a beer once ordered is still delivered; no can returns to the fridge (host, 27 December). The program on main offers Cancel only while no can is loaded and is to be changed to match.',
+             '<b>Queue:</b> a special guest goes ahead of every open order, never ahead of a started one; one order is served at a time (one fridge, one lift).']))
+
+b.append('<div style="margin-top:8px"></div>'); b.append(table(['Tab', 'Shows', 'Who'], [
+    ('Monitor', 'track plan recoloured live: locos, blocks, turnouts; the two link panes', 'everyone'),
+    ('Alarms', 'what stopped, why and since when; Acknowledge records that it was seen and resets nothing', 'everyone'),
+    ('Sensors, System, Schedule, Statistics', 'readings; the system drawing (a draft); timed jobs; beers and deliveries', 'everyone'),
+    ('Orders, Run mode, Console', 'the panel above; commissioning only, normal mode locked; a few KITT commands, not a shell', 'everyone'),
+    ('Users &amp; totals, Roster', 'users, totals, backups; the four locos and priorities', 'admin'),
+    ('Test &amp; routes, cirKITT Designer', 'routes and the supervised lap; pin-level wiring and checks', 'developer')], (212, 420, None)))
+m = S(720, 84)
+bx(m, 0, 0, 150, 42, ['Normal', 'everyone at the Pi'])
+bx(m, 270, 0, 190, 42, ['Admin', 'runs KITT; bypasses nothing'], BL)
+bx(m, 560, 0, 160, 42, ['Developer', 'admin plus switches'], BL)
+m.ar(150, 21, 268, 21, BL, 1.4); m.t(209, 15, '"admin" + Pi password', 12, BL, 400, 'middle')
+m.ar(460, 21, 558, 21, BL, 1.4); m.t(509, 15, '"dev" + password', 12, BL, 400, 'middle')
+m.t(2, 60, 'Admin re-locks after 15 min idle; developer 10 min idle, 60 min limit, every switch back on at exit. Any remote session: view only.', 12, GR)
+m.t(2, 77, 'Not settled: the permission document lets "dev" be typed in normal mode; the safety rules say developer mode only from admin.', 12, RD)
 b.append('<h2>Permission Modes</h2>' + m.html())
-b.append(ul(['<b>Never bypassed in any mode:</b> hardware stop, stop sequence, power-off on a fault, 2 s deadman, audit, raw-command lists, nothing automatic on UNKNOWN, one owner of the command station port.',
-             '<b>Not a security boundary:</b> the Pi login is. Driving into an occupied block and throwing without the foul check are refused in every mode.',
-             '<b>Occupancy:</b> every block shows UNKNOWN until a live report. With no proof yet that a track output is live, a block not reported occupied shows UNKNOWN.']))
-foot = 'Status: merged on main with tests; not run on the replacement Pi. Sources: link monitor, permission modes and safety rules documents on main; host decisions on remote sessions and modes.'
-b.append('<h2>Stop States and Blind Spots</h2>')
-b.append(ul(['<b>Run mode reads stop circuits</b> A, B, H1, H2, T and M from a file: closed = ready; open = pressed or broken wire; anything else = not known. A reading counts for 5 s. Nothing writes the file yet.',
-             '<b>Cannot show:</b> traffic while no tapped program has the command station port open (between laps a restart or a short is not seen); hut 0 while mega_feed is not running; the real signal lamps; occupancy of blocks without a detector.']))
+b.append(ul(['<b>Never bypassed in any mode:</b> hardware stop, stop sequence, power-off on a fault, 2 s deadman, audit, nothing automatic on UNKNOWN, one owner of the command station port. The modes are not a security boundary; the Pi login is.',
+             '<b>Cannot show:</b> traffic while no tapped program has the command station port open; hut 0 while mega_feed is not running; the real signal lamps; blocks without a detector, which show UNKNOWN.']))
+foot = 'Status: merged on main with tests; not run on the replacement Pi. Sources: link monitor, permission modes and safety rules on main; host marks of 27 December.'
 finish(__file__, port('KITT LINK Operator Screen', ''.join(b), foot=foot))

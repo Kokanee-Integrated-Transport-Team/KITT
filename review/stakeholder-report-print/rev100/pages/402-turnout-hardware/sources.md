@@ -43,3 +43,13 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = review/drafts/test-oval-
 | Relays Omron G2R (G2R-1-E, G2R-2); DESIGNED draft, not ordered | TH-19, TH-38 |
 | Clock DS3231, one, TC-01 only; BOUGHT | TH-55; FIN F-12 |
 | Drawn for TC-01; four huts alike | TL section 4.1 heading ("same on all four oval huts"); TOS:455 |
+
+## Revision of 27 December (host marks)
+
+HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample).
+
+| Change | Source |
+|---|---|
+| Hut supply: one 24 V main with buck converters in place of separate 12 V supplies; ratings and models NOT KNOWN; draft value (12 V GST40A12 per two huts) kept as the draft | HM "Cost" p184 ("24v MAIN ???? BUCK CONVERTOR"), p187 ("24V MAIN AND BUCK CONVERTOR"); TH-60, TH-62 (draft) |
+| "Next hut; R.O.N.A.L.D. via SH-C30G" in place of the Pi | HM p12; TL-36 |
+| DCC tap plugs 3.81 mm, coded; reader plug JST XH 4-pin (moved here from the old table on page 404) | TP-29, TOS 6.6 (DCC-A, DCC-B coded keys; readers JST XH class) |

@@ -16,118 +16,64 @@
 .pp b{font-weight:600}.pp .bl{color:#0000dd}.pp .rd{color:#c8102e}.pp .gn{color:#1a7f37}.pp svg{display:block;flex:none}
 .st{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;padding:0 4px;border:1px solid;border-radius:2px;line-height:1.35;white-space:nowrap}
 .st.b{color:#1a7f37;border-color:#1a7f37}.st.o{color:#9a6206;border-color:#9a6206}.st.d{color:#0000dd;border-color:#0000dd}.st.p{color:#6c6d6f;border-color:#6c6d6f}.st.x{color:#c8102e;border-color:#c8102e}
-</style><div class="pg0"><h1>Loading Lift: Sequence</h1><svg width="960" height="452" viewBox="0 0 960 452" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m6c6d6f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#6c6d6f"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="14.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Lift program on the Rev G bench board, as coded</text>
-<text x="960.0" y="14.0" font-size="12.5" font-weight="600" fill="#0000dd" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Blue: a check that must pass</text>
-<rect x="0.0" y="26.0" width="222.0" height="82.0" rx="5" fill="#e6e6fb" stroke="#0000dd" stroke-width="1.6"/>
-<text x="10.0" y="45.0" font-size="15" font-weight="600" fill="#0000dd" text-anchor="start">0</text>
-<text x="30.0" y="45.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">Power-up</text>
-<text x="10.0" y="64.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">top and bottom limit both on:</text>
-<text x="10.0" y="78.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">FAULT</text>
-<rect x="246.0" y="26.0" width="222.0" height="82.0" rx="5" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
-<text x="256.0" y="45.0" font-size="15" font-weight="600" fill="#6c6d6f" text-anchor="start">1</text>
-<text x="276.0" y="45.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">Homing</text>
-<text x="256.0" y="64.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">not at bottom: down at 50 mm/s,</text>
-<text x="256.0" y="78.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">by itself, unless STOP is held</text>
-<path d="M224.0 67.0L243.0 67.0" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<rect x="492.0" y="26.0" width="222.0" height="82.0" rx="5" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
-<text x="502.0" y="45.0" font-size="15" font-weight="600" fill="#6c6d6f" text-anchor="start">2</text>
-<text x="522.0" y="45.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">BOTTOM, green</text>
-<text x="502.0" y="64.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">waits for GO from the Pi;</text>
-<text x="502.0" y="78.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">GO refused in any other state</text>
-<path d="M470.0 67.0L489.0 67.0" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<rect x="738.0" y="26.0" width="222.0" height="82.0" rx="5" fill="#e6e6fb" stroke="#0000dd" stroke-width="1.6"/>
-<text x="748.0" y="45.0" font-size="15" font-weight="600" fill="#0000dd" text-anchor="start">3</text>
-<text x="768.0" y="45.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">ARMED, blue</text>
-<text x="748.0" y="64.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">beer-on-cart held 1 s within 30 s;</text>
-<text x="748.0" y="78.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">else NOBEER, back to BOTTOM</text>
-<path d="M716.0 67.0L735.0 67.0" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<rect x="0.0" y="130.0" width="222.0" height="82.0" rx="5" fill="#e6e6fb" stroke="#0000dd" stroke-width="1.6"/>
-<text x="10.0" y="149.0" font-size="15" font-weight="600" fill="#0000dd" text-anchor="start">4</text>
-<text x="30.0" y="149.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">UP</text>
-<text x="10.0" y="168.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">first trip 50 mm/s, measures shaft</text>
-<text x="10.0" y="182.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">(500 to 3500 mm); then 150 mm/s,</text>
-<text x="10.0" y="197.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">25 mm/s for the last 100 mm</text>
-<rect x="246.0" y="130.0" width="222.0" height="82.0" rx="5" fill="#e6e6fb" stroke="#0000dd" stroke-width="1.6"/>
-<text x="256.0" y="149.0" font-size="15" font-weight="600" fill="#0000dd" text-anchor="start">5</text>
-<text x="276.0" y="149.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">TOP</text>
-<text x="256.0" y="168.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">beer on train held 300 ms</text>
-<text x="256.0" y="182.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">within 10 s, else FAULT;</text>
-<text x="256.0" y="197.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">then LOADED to the Pi</text>
-<path d="M224.0 171.0L243.0 171.0" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<rect x="492.0" y="130.0" width="222.0" height="82.0" rx="5" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
-<text x="502.0" y="149.0" font-size="15" font-weight="600" fill="#6c6d6f" text-anchor="start">6</text>
-<text x="522.0" y="149.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">DOWN</text>
-<text x="502.0" y="168.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">to the bottom limit</text>
-<path d="M470.0 171.0L489.0 171.0" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<rect x="738.0" y="130.0" width="222.0" height="82.0" rx="5" fill="#e6e6fb" stroke="#0000dd" stroke-width="1.6"/>
-<text x="748.0" y="149.0" font-size="15" font-weight="600" fill="#0000dd" text-anchor="start">7</text>
-<text x="768.0" y="149.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">DONE n</text>
-<text x="748.0" y="168.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">beer-on-cart off 0.5 s after</text>
-<text x="748.0" y="182.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">arrival, else FAULT;</text>
-<text x="748.0" y="197.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">n = total delivered</text>
-<path d="M716.0 171.0L735.0 171.0" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<path d="M849.0 108V119H111.0V128" fill="none" stroke="#6c6d6f" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m6c6d6f)"/>
-<rect x="0.0" y="222.0" width="960.0" height="40.0" rx="5" fill="#fff" stroke="#c8102e" stroke-width="1.4"/>
-<text x="10.0" y="238.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start"><tspan font-weight="600">Any state, STOP wire low or STOP message:</tspan> halt, STATE STOPPED, red flashing. Restart: RESET message (refused while the STOP wire is low)</text>
-<text x="10.0" y="254.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">or the reset button held 1 s. Every restart homes by itself. Start switch still on 1.5 s after leaving, or 50 mm past the measured shaft: FAULT.</text>
-<text x="0.0" y="286.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Coordinator&rsquo;s loading sequence at A, PROPOSED. T = car proven at its mark; times estimated</text>
-<path d="M40.0 362.0L920.0 362.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
-<path d="M40.0 358.0L40.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M80.0 358.0L80.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M120.0 358.0L120.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M160.0 358.0L160.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M200.0 358.0L200.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M240.0 358.0L240.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M280.0 358.0L280.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M320.0 358.0L320.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M360.0 358.0L360.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M416.0 358.0L416.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M472.0 358.0L472.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M528.0 358.0L528.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M584.0 358.0L584.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M640.0 358.0L640.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M696.0 358.0L696.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M752.0 358.0L752.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M808.0 358.0L808.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M864.0 358.0L864.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<path d="M920.0 358.0L920.0 366.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<text x="40.0" y="380.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T &minus; 80 s</text>
-<text x="640.0" y="380.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T + 10 s</text>
-<text x="500.0" y="380.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">after T: scale x7</text>
-<circle cx="40.0" cy="362.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
-<path d="M40.0 362.0L40.0 332.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<text x="40.0" y="318.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CAN to fridge</text>
-<text x="40.0" y="332.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">cart at bottom</text>
-<circle cx="80.0" cy="362.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
-<path d="M80.0 362.0L80.0 390.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<text x="80.0" y="402.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CAN ON CART</text>
-<text x="80.0" y="416.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">1 s steady</text>
-<circle cx="164.0" cy="362.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
-<path d="M164.0 362.0L164.0 332.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<text x="164.0" y="318.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">AT WAIT</text>
-<text x="164.0" y="332.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">brake proof, asleep</text>
-<circle cx="216.0" cy="362.0" r="4.0" fill="#1a7f37" stroke="#1a7f37" stroke-width="0"/>
-<path d="M216.0 362.0L216.0 390.0" fill="none" stroke="#1a7f37" stroke-width="1" stroke-linejoin="round" />
-<text x="216.0" y="402.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">RELEASE: rails live</text>
-<text x="216.0" y="416.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S1, S2 closed; 13 s reserve</text>
-<circle cx="360.0" cy="362.0" r="4.0" fill="#c8102e" stroke="#c8102e" stroke-width="0"/>
-<path d="M360.0 362.0L360.0 332.0" fill="none" stroke="#c8102e" stroke-width="1" stroke-linejoin="round" />
-<text x="360.0" y="318.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T: train stands</text>
-<text x="360.0" y="332.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">HOLD, rails dead</text>
-<circle cx="416.0" cy="362.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="0"/>
-<path d="M416.0 362.0L416.0 390.0" fill="none" stroke="#0000dd" stroke-width="1" stroke-linejoin="round" />
-<text x="416.0" y="402.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">GO</text>
-<text x="416.0" y="416.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CS on; lift wakes</text>
-<circle cx="752.0" cy="362.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="0"/>
-<path d="M752.0 362.0L752.0 332.0" fill="none" stroke="#0000dd" stroke-width="1" stroke-linejoin="round" />
-<text x="752.0" y="318.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">LOADED</text>
-<text x="752.0" y="332.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">can seen on the car</text>
-<circle cx="892.0" cy="362.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
-<path d="M892.0 362.0L892.0 390.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
-<text x="892.0" y="402.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">AT WAIT, DONE</text>
-<text x="892.0" y="416.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S1, S2 closed</text>
-<circle cx="920.0" cy="362.0" r="4.0" fill="#1a7f37" stroke="#1a7f37" stroke-width="0"/>
-<path d="M920.0 362.0L920.0 332.0" fill="none" stroke="#1a7f37" stroke-width="1" stroke-linejoin="round" />
-<text x="920.0" y="318.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rails live,</text>
-<text x="920.0" y="332.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">train leaves</text>
-<text x="0.0" y="448.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Time at A: 20 s, plan 23 s; 34 s if the cart goes back to the bottom; 47 s without the waiting place, also for an order later than 67 s before T.</text></svg><div class="row" style="margin-top:6px;gap:26px"><div style="flex:1"><h2 class="rd">Train release: sources disagree</h2><ul><li><b>Builder&rsquo;s protocol text:</b> on LOADED &ldquo;Restart the train&rdquo;.</li><li><b>Host decision:</b> the train is held until the lift reports BOTTOM.</li><li><b>Later host decision:</b> the train may leave once the empty cart is back at S-WAIT and a light beam proves the opening empty, subject to a second safety check. Until then the train waits for the bottom switch.</li></ul></div><div style="flex:1"><h2>Messages and time limits</h2><ul><li><b>Pi side, on the main branch:</b> ARMED within 2 s (est.); LOADED within 10 s, else FAULT; DONE and BOTTOM 15 s after LOADED (est.); the train is never started on LOADED alone.</li><li><b>Heartbeat:</b> the board sends HB once a second but checks none from the Pi; the Pi holds the train after 3 s without HB (est.). Final firmware not started.</li><li><b>Order of GO and fridge:</b> the protocol example sends GO and starts the fridge in the same step, before ARMED is reported.</li></ul></div></div><div class="ft"><span class="st d">DESIGNED</span> Lift program: as coded, not merged; the motor has run on the bench at 20 mm/s; full sequence not confirmed. <span class="st p">PROPOSED</span> Sequence at A: coordinator&rsquo;s paper design. Simulations use a 30 s loading stop until the lifts are built and timed. Sources: order station branch firmware and protocol; delivery run document on main; waiting-with-can design (proposed); lift and hatch design (proposed); host decisions of 20 to 25 December.</div></div></section>
+</style><div class="pg0"><h1>Loading Lift: Sequence and Proofs</h1><svg width="960" height="162" viewBox="0 0 960 162" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="13.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Loading at A, T = beer car proven at its mark; times estimated</text>
+<path d="M40.0 88.0L920.0 88.0" fill="none" stroke="#2f3034" stroke-width="1.6" stroke-linejoin="round" />
+<path d="M40.0 84.0L40.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M80.0 84.0L80.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M120.0 84.0L120.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M160.0 84.0L160.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M200.0 84.0L200.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M240.0 84.0L240.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M280.0 84.0L280.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M320.0 84.0L320.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M360.0 84.0L360.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M416.0 84.0L416.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M472.0 84.0L472.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M528.0 84.0L528.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M584.0 84.0L584.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M640.0 84.0L640.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M696.0 84.0L696.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M752.0 84.0L752.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M808.0 84.0L808.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M864.0 84.0L864.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<path d="M920.0 84.0L920.0 92.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<text x="40.0" y="104.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T &minus; 80 s</text>
+<text x="640.0" y="104.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T + 10 s</text>
+<text x="500.0" y="104.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">after T: scale x7</text>
+<circle cx="40.0" cy="88.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
+<path d="M40.0 88.0L40.0 60.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<text x="40.0" y="46.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CAN to fridge</text>
+<text x="40.0" y="60.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">cart at bottom</text>
+<circle cx="80.0" cy="88.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
+<path d="M80.0 88.0L80.0 112.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<text x="80.0" y="124.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CAN ON CART</text>
+<text x="80.0" y="138.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">1 s steady</text>
+<circle cx="164.0" cy="88.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
+<path d="M164.0 88.0L164.0 60.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<text x="164.0" y="46.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">AT WAIT</text>
+<text x="164.0" y="60.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">brake proof, asleep</text>
+<circle cx="216.0" cy="88.0" r="4.0" fill="#1a7f37" stroke="#1a7f37" stroke-width="0"/>
+<path d="M216.0 88.0L216.0 112.0" fill="none" stroke="#1a7f37" stroke-width="1" stroke-linejoin="round" />
+<text x="216.0" y="124.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">RELEASE: rails live</text>
+<text x="216.0" y="138.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S1, S2 closed</text>
+<circle cx="360.0" cy="88.0" r="4.0" fill="#c8102e" stroke="#c8102e" stroke-width="0"/>
+<path d="M360.0 88.0L360.0 60.0" fill="none" stroke="#c8102e" stroke-width="1" stroke-linejoin="round" />
+<text x="360.0" y="46.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T: train stands</text>
+<text x="360.0" y="60.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">HOLD, rails dead</text>
+<circle cx="416.0" cy="88.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="0"/>
+<path d="M416.0 88.0L416.0 112.0" fill="none" stroke="#0000dd" stroke-width="1" stroke-linejoin="round" />
+<text x="416.0" y="124.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">GO</text>
+<text x="416.0" y="138.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CS on; lift wakes</text>
+<circle cx="752.0" cy="88.0" r="4.0" fill="#0000dd" stroke="#0000dd" stroke-width="0"/>
+<path d="M752.0 88.0L752.0 60.0" fill="none" stroke="#0000dd" stroke-width="1" stroke-linejoin="round" />
+<text x="752.0" y="46.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">LOADED</text>
+<text x="752.0" y="60.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">can seen on the car</text>
+<circle cx="892.0" cy="88.0" r="4.0" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="0"/>
+<path d="M892.0 88.0L892.0 112.0" fill="none" stroke="#6c6d6f" stroke-width="1" stroke-linejoin="round" />
+<text x="892.0" y="124.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">AT WAIT, DONE</text>
+<text x="892.0" y="138.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S1, S2 closed</text>
+<circle cx="920.0" cy="88.0" r="4.0" fill="#1a7f37" stroke="#1a7f37" stroke-width="0"/>
+<path d="M920.0 88.0L920.0 60.0" fill="none" stroke="#1a7f37" stroke-width="1" stroke-linejoin="round" />
+<text x="920.0" y="46.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rails live,</text>
+<text x="920.0" y="60.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">train leaves</text>
+<text x="960.0" y="158.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="end" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Time at A: 20 s, plan 23 s; 34 s if the cart returns to the bottom; 47 s without the waiting place</text></svg><div style="margin-top:4px"><table><colgroup><col style="width:150px"><col style="width:330px"><col style="width:236px"><col></colgroup><tr><th>Step</th><th>Proven by (contact, relay or sensor)</th><th>Wire and input</th><th>If not proven: what stands</th></tr><tr><td class=" k">1 Fridge gives a can</td><td class="">lift bottom contact 3 and guard contact 3 in the fridge chain; fridge door contact</td><td class="">W22, 0.20 mm2 (24 AWG), fridge 24 V, 34 mA</td><td class=""><span class="rd">barrel cannot leave HOME;</span> no can released</td></tr><tr><td class=" k">2 Can on the cart</td><td class="">beer-on-cart switch closed 1 s; &ldquo;outlet jammed&rdquo; off</td><td class="">lift board IN2</td><td class="">cart stays at the bottom; NOBEER after 30 s</td></tr><tr><td class=" k">3 Cart to S-WAIT, A held</td><td class="">S-WAIT closed; brake holds 2 s with motor and brake off; feed read off</td><td class="">IN4 (S-WAIT); IN6 feed live (W57)</td><td class="">no AT WAIT sent; cart cannot pass Z2 without CS (wired)</td></tr><tr><td class=" k">4 Rails at A live</td><td class="">clear lines lit (T1, SR-3, S-CLR1 or S-WAIT; T2, SR-4, S-CLR2); K-H closed; K-R1, K-R2 in; tap 2 live; RDS off</td><td class="">W10a, W10b, own 4-core 0.20 mm2 (24 AWG); tap 2 on W5 to node A12</td><td class=""><span class="rd">section A stays dead:</span> a train stops at the dead track</td></tr><tr><td class=" k">5 Car at its mark</td><td class="">own tag read; inner beam blocked, outer clear 0.5 s</td><td class="">tag reader W12 to node D18, D19; beams W12 to D34, D35</td><td class="">CS stays off: the lift cannot rise past Z2 (wired)</td></tr><tr><td class=" k">6 Rails dead (HOLD)</td><td class="">K-R1, K-R2 rest contacts closed (RD); tap 2 dark within 250 ms</td><td class="">rest contacts to node D31, D4; RD on W11 to the card</td><td class=""><span class="rd">RD open: K-P has no supply;</span> welded relay: lift locked, also downward</td></tr><tr><td class=" k">7 Train still, CS on</td><td class="">RDS on, CSS off; train in place 0.5 s; then CS photorelay on, CSS on</td><td class="">CS from node D23 on W11, machine 24 V, 46 mA; optos to node A4, A5</td><td class="">RDS on while live, or CSS on while CS off: node FAULT</td></tr><tr><td class=" k">8 GO</td><td class="">GO for this order, from R.O.N.A.L.D.</td><td class="">J5 text frame; station link not settled</td><td class="">no GO: lift stays at S-WAIT, train held</td></tr><tr><td class=" k">9 Cart rises</td><td class="">K-P in: RD, CS above Z1 and Z2, guard shut, K-RUN alive</td><td class="">K-P chain W11, W40, W108; J7 alive pulses on W62</td><td class=""><span class="rd">K-P or K-RUN out: motor feed open, brake applies;</span> pulses lost 0.1 s: K-RUN drops</td></tr><tr><td class=" k">10 Can on the car</td><td class="">beam &ldquo;can on train&rdquo; (proposed); as coded: sensor 4 held 300 ms</td><td class="">lift board IN4</td><td class="">FAULT after 10 s; lift waits for RESET; train held</td></tr><tr><td class=" k">11 Cart below the track</td><td class="">Z2, S-WAIT, S1, S2 closed, each seen open after HOLD; opening beam clear</td><td class="">W10a, W10b; opening beam W109 to node A6</td><td class="">can stuck half way: beam blocked, CS not returned, no RELEASE, train held</td></tr><tr><td class=" k">12 Train leaves</td><td class="">DONE; RELEASE as step 4; block and next route free</td><td class="">as step 4; route from R.O.N.A.L.D.</td><td class="">train held at A</td></tr><tr><td class=" k">13 Dead again, cart down</td><td class="">detector and both beams clear 3 s; K-R1, K-R2 at rest; bottom switch; can-on-cart off</td><td class="">BD20 W13 to node D32; IN1, IN2</td><td class="">can still on the cart: FAULT</td></tr></table></div><div class="ft"><span class="st p">PROPOSED</span> Coordinator&rsquo;s paper design; the wait below the track and the earlier departure are decided by the host in principle, each subject to a safety check. Until those checks are met the train waits for the bottom switch. Red: held by wiring, without software. K-R1, K-R2 force-guided relays; K-H the node&rsquo;s hold relay; CS = car at its mark; RD = both rail relays at rest. Barrier arm contacts: see Barrier Arms at the Lifts. Sources: lift and hatch design (proposed); waiting-with-can design (proposed); order station branch lift program; host decisions of 20 to 25 December.</div></div></section>

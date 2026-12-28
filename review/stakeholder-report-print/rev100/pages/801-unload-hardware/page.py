@@ -24,7 +24,7 @@ def box(x, y, w, h, lines, k, dash=''):
 C0, CW = 22, 148
 box(C0, 0, CW, 62, ['Mains outlet', 'circuit, breaker'], 'unknown')
 s.l(40, 62, 40, 86, PW, 2.6); s.t(48, 79, 'fuse: not known', 12, RD)
-box(C0, 86, CW, 80, ['24 V supply', 'Mean Well LRS-75-24', '75 W, open frame', 'to buy'], 'designed')
+box(C0, 86, CW, 80, ['24 V supply', 'one 24 V main with', 'buck converters (host)'], 'unknown')
 s.l(40, 166, 40, 196, PW, 2.6); s.t(48, 178, 'P1: 2 x 0.52 mm²', 12, INK); s.t(48, 193, '(20 AWG), 600 mm', 12, INK)
 box(C0, 196, CW, 58, ['Terminal strip, 24 V', 'branch fuse: not known'], 'designed')
 # A1 to board A J1; B1 to board B J1, round the left of the stop box
@@ -92,8 +92,8 @@ for lab, col, sw, d in (('power', PW, 2.6, ''), ('logic', BL, 1.5, ''), ('track'
 x += 10
 for k in ('built', 'bought', 'designed', 'proposed', 'unknown'): x += tag(s, x, y, k, 'start') + 8
 
-foot = ('Switches normally open to ground at a 10 k pull-up to 3.3 V (a resistor that holds the input high): a wire off reads not made. '
-        'STOP is closed to run and is a firmware input only: it removes no power (logic stays on, J2 linked). '
-        'Leads to the wall lift end at junctions JS and JM; the runs down the C-beam are not sized. '
-        "Sources: lift designer's electronics, bench kit and lift kit files (draft, 26 December); Rev H board files of 20 December; lift designer's statements of 27 December; stop design draft (proposed).")
+foot = ('Switches normally open to ground, 10 k pull-up to 3.3 V: a wire off reads not made. '
+        'STOP is closed to run and is a firmware input only: it removes no power (logic stays on, J2 linked). Runs down the C-beam (junctions JS, JM) not sized. '
+        "24 V main: rating and model not known yet; the designer's list names a Mean Well LRS-75-24 (75 W, not bought). "
+        "Sources: lift designer's electronics, bench and lift kit files (draft, 26 December) and statements of 27 December; Rev H files of 20 December; stop design draft; host decisions of 27 December.")
 finish(__file__, land('Unloader and Wall Lift: Hardware, Power and Logic', s.html(), foot=foot))

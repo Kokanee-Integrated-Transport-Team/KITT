@@ -33,3 +33,12 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = review/drafts/test-oval-
 | Open contact wire, stuck switch, link unhooked: X low, frog dead in hardware, route refused | TF-06 (TOS:860); TL-12 |
 | 30 s hold is proposed | TS-01; TL-59 |
 | Node program not written | TN-31 |
+
+## Revision of 27 December (host marks)
+
+HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample).
+
+| Change | Source |
+|---|---|
+| Step 12: "R.O.N.A.L.D. sets the lined latch" in place of the Pi | HM p12; TS-12 |
+| Box "Already lined?" renamed "Lined already" (no questions) | HM "Rules for the whole report" (p3, p13 "NO QUESTIONS") |

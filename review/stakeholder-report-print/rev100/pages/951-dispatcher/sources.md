@@ -1,26 +1,29 @@
-# 951 Dispatcher and Traffic Planner: sources
+# 951 Dispatcher, Pre-Ordering and Traffic: sources
 
-TP = origin/main docs/traffic-planner.md; DD = origin/main docs/dispatch-design.md (main at e60094dd).
+Revised 27 December 2026 for host marks p156 ("MENTION PRE ORDERING HOW IT IS CONTROLLING TRAFFIC"), p158 ("EXPLORE ADDING THE DELIVERY SIDING"), p159 ("replacement not installed" struck). TP = origin/main docs/traffic-planner.md (last change 9e532554); DD = origin/main docs/dispatch-design.md; NS = night-shift/SUMMARY.md and night-shift/README.md on branch coordination (summary written 2026-12-27 22:46 UTC).
 
 | Fact on the page | Source |
 |---|---|
-| Order of control: traffic_planner (plan: order, times, speed, turnouts wanted), right_of_way (may this train go into this block now), dispatcher (checks and releases a command, dry run), EX-CSB1 (track power and motion) | TP "Order of control" table; fact sheet 5.3 |
-| Planner not connected to step 3; needs own design and owner's approval | TP "Order of control" last bullet (D-255); fact sheet 5.3 note (D-814) |
-| Planner status: code and tests, dry run only; plans and prints; opens no port; nothing tried on a real layout | TP status line |
-| Plans all trains together; beer before laps; any mix of directions; no normal direction | TP "What it is for" |
-| Inputs: length, block of head and direction, detectors, distance from speed steps; exact position never an input, never used to let a train go | TP "In and out" |
-| Outputs: go or hold and reason; reservations with times; speed in scale mph; speed step only with measured speed table; turnouts wanted | TP "In and out" |
-| Every move asked at step 2 block by block; refusal holds the train and causes a new plan; turnout passed only when confirmed set and IR foul sensor clear | TP "Order of control" bullets |
-| Car first at 20 scale mph at most, only for a loco reported reverse_tested; none is yet | TP rules table row 1 |
-| Long trains take turns, lap at most every 15 min (900 s); no lap while a beer is on order unless stood 25 min | TP rules table rows `lap_every`, `laps_wait` |
-| Long trains 30 scale mph where the track allows | TP rules table `long_top` |
-| One loaded beer train waits at D: off; for the owners | TP rules table `loaded_at`; "Which locomotives pass the test, whether cans may wait on a train at D ... are for the owners to decide" |
-| Simulation table: one order, four trains, 16 direction mixes; minutes middle / 90 % / worst; laps per hour of the two long trains: first rules 6.1/12.1/20.1, 2.9/2.6; new default 5.6/10.3/13.9, 2.0/1.8; loaded at D 2.2/6.7/9.5, 2.1/2.0; proposals 1 to 4 in the measuring tool only 2.0/2.2/2.2, 2.4/2.7 | TP "Numbers" tables |
-| Dispatcher: the command gate; code and 95 unit tests; dry run | DD section 1 file table; TP "Do not confuse it with dispatcher.py" |
-| States requested, validated, sent, confirmed, failed, cancelled; confirmed/failed/cancelled have no exits | DD section 4 |
-| Live mode starts HALTED; halt clears only through resume() after a reply on the current link and only while track power known ON | DD section 4; fact sheet 5.4 |
-| Partial write or timeout: unknown_outcome, never retried, because a second START could start the route twice | DD section 4 |
-| Checks P1 to P7 then T1 to T7 (summarised in plain words) | DD section 5 |
-| Only `</ START n>`, `<Q>`, `<S>` used; loco, turnout, power and emergency stop commands refused, never written | DD section 2 table |
-| Live serve: armed SerialTransport, store, and a yes typed at its console for each live serve | DD section 7 (armed transport, store); fact sheet 5.4 and 7 C6 (D-324 replaces the sign-off) |
-| Simulation takes for granted a train stops exactly at the end of its last block; without that stop 7 of 8 runs with speeds 30 % wrong ended unsafe | TP "What the simulation takes for granted" |
+| Order of control: planner (order, times, speed, turnouts wanted), right of way, dispatcher, EX-CSB1; planner not connected to step 3, needs its own design and the owner's approval | TP "Order of control"; fact sheet H 5.3 |
+| Replacement command station ordered | host marks p13 "ORDERED", p159 struck "replacement not installed" |
+| Pre-ordering: each plan gives every train go or hold with the reason, next reservations with their times, speed, turnouts wanted | TP "In and out", Out list |
+| A new plan after every order, delay and refusal | TP "When something is wrong" (late train: plans again; right of way refuses: plan made again); 951 old page (order arrives) |
+| Order goes to the train that delivers first by a whole plan, not the nearest; wider search while a beer is on order | TP rules table `choose_by_plan`, `beam_open` |
+| Each plan names the beer train that should get a can ahead of any order | TP "For all trains: the beer train that should get a can ahead of any order (`load_ahead`)" |
+| Long trains: no lap while a beer is on order unless stood 25 min; 30 scale mph; track only as far ahead as needed to brake; take turns, a lap at most every 15 min, the other rests in a siding | TP rules table `laps_wait`, `long_top`, `late_claims`, `lap_every` |
+| Right of way: refusal holds and causes a new plan; turnout passed only when confirmed set and IR foul sensor clear | TP "Order of control" bullets |
+| Schematic of the order of moves: drawn by the coordinator from the rules above; no times | TP rules; labelled "schematic: the order of moves, not simulated times" |
+| Reading of "pre ordering": the planner fixing the order of all moves ahead and naming the train that takes a can ahead of an order | coordinator's reading of host mark p156 (arrow to "It looks ahead"); to confirm |
+| Simulation table (one order, four trains, 16 direction mixes; minutes middle / 90 % / worst; laps freight / passenger) | TP "Numbers" tables |
+| Loaded beer train waits at D: off; for the owners | TP rules table `loaded_at`; "whether cans may wait on a train at D ... are for the owners to decide" |
+| Phase 1: freight with no rest 1.9 min middle, 5.2 min slow tenth, freight 19 scale km/h; rest 600 s 1.7 and 5.3 min, freight 6 scale km/h | NS "Phase 1, FREIGHT-01 against BEER-01", job compare-against-7, version ee499000-97e9 |
+| Freight laps without a break; trains pass only at A; A to B one train at a time | host decision of 25 December (decisions.md D-807, map v42); sample page 158 |
+| Delivery siding at B: to explore; not simulated yet | host mark p158; reading as stated on the page, to be confirmed |
+| Real planner: Phase 1 track description has no safe place for FREIGHT-01; tested with beer trains only | NS README "What it can do, and what not" (checked 2026-12-25 for both directions) |
+| Dispatcher: command gate; 95 unit tests; dry run; states; live mode starts HALTED; partial write never retried (second START could start the route twice) | DD sections 1, 4 |
+| Checks before a send (summary of P1 to P7, T1 to T7) | DD section 5 |
+| Only `</ START n>`, `<Q>`, `<S>`; loco, turnout, power and stop commands refused | DD section 2 |
+| Live: a yes typed at its console for each serve | fact sheet H 5.4, 7 C6 (D-324) |
+| Simulation assumes a train stops at the end of its last block | TP "What the simulation takes for granted" |
+
+Removed: the rules table (its content is in the pre-ordering bullets) and the line "7 of 8 runs with speeds 30 % wrong ended unsafe" (the condition is kept in the foot).

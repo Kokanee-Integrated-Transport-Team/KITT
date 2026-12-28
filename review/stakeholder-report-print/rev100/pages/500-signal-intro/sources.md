@@ -35,3 +35,13 @@ Fact sheet: `rev100/facts/C-signals.md` (row ids Fnnn); corrections `C-signals.c
 | Nothing printed, wired, flashed or powered | F001; sheet header |
 
 Not sourced, left as not known: DCC-EX version on the new command station (coordinator, bench).
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| R.O.N.A.L.D. throttle (name of the main computer software) | host marks of 27 December, sample p10 and p12 (host-marks-219.md) |
+| Triangles, wye and kitchen beer sidings: same rules, on their own page (proposed) | host mark sample p143 "SESIGN THEM"; page 507 (coordinator proposal) |
+| Masts: print bed on Printed Parts | host marks p138, p145; page 508 |
+| Status span: NOT KNOWN items settled before a signal is lit | F033 (resistor set on the bench per LED colour), F132 (DCC-EX 5.2.35 or later needed for ASPECT) |
+| Command station: ordered | host statement, sample p13 "ORDERED" (host-marks-219.md) |

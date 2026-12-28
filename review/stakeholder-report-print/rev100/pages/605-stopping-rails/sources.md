@@ -34,3 +34,10 @@ LHD = C:review/stakeholder-report-print/study/lift-design/lift-and-hatch-design.
 | Foot: guard beams 0.90 m from the lift centre at B cut all track by wire | fact sheet H72; BKD:12-13 |
 
 Left as not known: run-on of each locomotive (coordinator, N21); stop relay model (not chosen).
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+| Change | Source |
+|---|---|
+| Run-on bullet reworded: distance travelled after the rails go dead, 0.05 m from Slow 103 mm/s (estimate), simulated 9 to 300 mm, measured per locomotive (bench T9, T10), result sets the dead rail length | host mark p81 "REWORD" on the run-on line; values unchanged from the first draft (LHD 4.4, BKD 5; fact sheet N21) |
+| Node supply row: "buck converter, 24 V main to 12 V (replaces the GST40A12); rating, model not known", NOT KNOWN | host marks p184, p187 (24 V main and buck converters) |

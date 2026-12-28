@@ -49,3 +49,13 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file (correctio
 | Nothing built | | G-006 |
 | Hatch 1 and hatch 2 same parts | | section 2.2 heading |
 | Curtain and contact edge controller supply and wiring not designed | | G-198; G-307 |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| "24 V main supply, one for the layout; rating and model not known yet; host decision" replaces the per-hatch candidate GST90A24-P1M | host decision of 27 December (host marks p184 "24v MAIN ???? BUCK CONVERTOR", p187 "24V MAIN AND BUCK CONVERTOR"), as given in the chapter task |
+| "12 V buck converter from the 24 V main, both nodes; rating not known" replaces GST40A12-P1J | same host decision; G-059 (the replaced supply) |
+| 120 V label: GFCI group G3 dropped (groups were per supply in the coordinator's design and are not set for one main) | G-192 (groups G1 to G4 tied to separate supplies) |
+| 1 A fuse kept as the hatch branch fuse; floating branch not set | G-193 (1 A fuse, floating supply); G-213 (stop optos prove both poles); coordinator to settle (G-306, G-307 role) |
+| Drive text: design closes through a 20 N slip clutch, 10 N spring opens; lift designer belt both ways, slips at 20 N, no spring (open) | G-033; G-035; G-015; G-034; G-271 |

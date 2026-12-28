@@ -35,3 +35,10 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections; P160 = PR 1
 | 100 x 40 mm, 2 layers; designed 19 Dec, revised 20 Dec; DRC 0 unconnected; not reviewed by another person | sheet 2.3 header and "Board checks" |
 | Ten boards ordered, not received; proposed use elevator, fridge, unloader pusher, basket lift, spare | sheet 2.3 "Board order"; paragraph after table (I153 2026-12-21 03:24) |
 | No motor before the program stop is approved | sheet 3.3 item 12 (D-333) |
+
+## Revision of 27 December (host marks)
+
+| Change on the page | Source |
+|---|---|
+| "adapter to the main computer" in place of "adapter to the Pi" | host marks, sample page 12 ("Main computer" / R.O.N.A.L.D.); wording only, sheet 4.6 D-333 |
+| Table column renamed "Cut wire or reset: result" (why the row matters) | host marks, sample page 50; values unchanged (sheet 4.1) |

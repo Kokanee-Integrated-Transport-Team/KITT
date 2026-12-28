@@ -3,36 +3,29 @@ from rk import *
 R = lambda x: f'<span class="rd">{x}</span>'
 fail = [
     (R('Clutch seized'), 'edge force up to motor stall, about 40 N (A); the clutch alone does not cover it', 'contact edge, curtains; BT11'),
-    (R('Belt tension raised in service'), 'slip limit rises towards stall, about 40 N; a stretched belt may not close (safe)', 'BT2, edge, curtains'),
-    (R('Spring under 6.7 N / over 14.5 N'), 'push to open over 20 N, may not open unpowered / panel does not close (safe)', 'BT1, BT4 / BT2, BT8'),
-    (R('Clutch, magnet or friction set wrong'), 'edge force over 20 N (clutch over 26 N); push to open over 20 N (magnet over 25 N, friction over 5 N)', 'BT1, BT2, BT4; edge'),
+    (R('Belt tightened (belt drive)'), 'slip limit rises towards stall, about 40 N; a stretched belt may not close (safe)', 'BT2, edge, curtains'),
+    (R('A force set wrong'), 'push to open over 20 N: spring under 6.7 N, magnet over 25 N, friction over 5 N. Edge over 20 N: clutch over 26 N. Spring over 14.5 N: does not close (safe)', 'BT1, BT2, BT4, BT8; edge'),
     (R('Program or board fault'), 'force still set by the clutch; close timer and edge cut the feed', 'BT10'),
-    (R('K-MAG welded'), 'panel stays shut, loop dead; stop button or a push opens it', 'CLOSED does not end'),
-    (R('Hatch 24 V cable crushed'), 'fuse blows, or one stop pole is lost', 'each press with 24 V on'),
     (R('Hand in the opening, train passing'), 'curtains stop the panel, not the train; 25 mm finger gap, 110 mm height proposed; curtain trip may drop K4 (W9)', 'owners to decide'),
     (R('Operator at the pocket mouth'), 'panel opens without warning near the face', 'pocket guard; BT8'),
     (R('Train across a reversing gap'), 'it can feed the room until all track is off, under 0.2 s (estimate)', 'not covered')]
 conf = [
-    ('Opening on power loss', 'spring opens (hatch design, coordinator, owner decision)', 'lift designer: belt drive both ways, 20 N belt slip, no spring', 'owners decide'),
-    ('Magnet hold', '22 N start value', 'under 20 N; about 13 N if a 20 N push must open it fed', 'revision 10 newest'),
-    ('Hatch 1 wall', '&ldquo;north wall (W1)&rdquo;', 'north-south wall line on the map', 'site plan needed'),
-    ('Hatch 1 rough opening', '150 x 153 mm, sill 38 below rail', '200 x 200 mm, 50 below to 150 above', 'not resolved'),
-    ('Hatch 2, two tracks', '350 mm rough', '370 needed, 450 nominal (coordinator)', 'design frozen'),
-    ('Smallest curve at a hatch', '0.46 m (18 in)', '559 mm layout minimum; 900 mm asked', 'not resolved'),
-    ('24 V fuse with a motor', 'W30: 1 A fuse, 18 AWG', 'supply 3 A with a motor', 'not resolved')]
+    ('Opening on power loss', 'spring opens; meets the owner decision', 'lift designer: belt both ways, slips at 20 N, no spring', 'drive parts; the safe state. Owners decide'),
+    ('Hatch 1 wall; rough opening', '&ldquo;north wall (W1)&rdquo;; 150 x 153 mm, sill 38 below rail', 'north-south wall line on the map; 200 x 200 mm, 50 below to 150 above', 'where and how big the opening is framed; site plan needed'),
+    ('Smallest curve at a hatch', '0.46 m (18 in), basis of the widths', 'layout: 560 mm only where space limits it, 610 mm (24 in) elsewhere (host); 900 mm asked', 'clear width (130 mm near a curve); hatch design not updated'),
+    ('24 V with a motor', 'W30 hatch branch: 1 A fuse, 18 AWG', '3 A with a motor; supply now the 24 V main (host)', 'motor feed wiring; not resolved')]
 nk = [
-    ('Door type A or B at each location; how the panel passes the rails; deck piece on the sill', 'lift designer, on site'),
-    ('Spring or no spring; safe state of door B; hold of door A', 'owners, via the coordinator'),
-    ('Motor, belt, tensioner, magnet, damper, contact edge: no model', 'lift designer'),
-    ('Headroom at both hatches; studs and services at each opening', 'track supports designer, site'),
-    ('Curtain small enough with safety outputs; its fit at hatch 1', 'coordinator, hatch designer'),
-    ('Safety relay type; motor card, close timer, motor feed wire and fuse', 'coordinator'),
-    ('Car outline, tallest locomotive; run-on; trip current 2.0 or 3.0 A; backing in the walls', 'owners'),
-    ('Track arrangement at hatch 2; the &ldquo;new proposed triangle&rdquo; option', 'host')]
-body = (f'<h2 style="margin-top:0">Failure cases <span>(revision 9 drive unless stated; forces assumed)</span></h2>{table(["Case", "What happens", "Covered by"], fail, (190, 360, None))}'
-        f'<h2>Conflicts between sources</h2>{table(["Topic", "One source", "Other source", "State"], conf, (150, 200, 236, None))}'
-        f'<h2>Not known <span>(and who finds out)</span></h2>{table(["Item", "Who"], nk, (460, None))}'
-        '<h2>Open points named in the hatch design</h2><div class="row" style="gap:20px"><div style="flex:1">' + ul(['<b>Contact edge:</b> size and the gap g at CLOSED.', '<b>Magnet:</b> hold against the gap; residual hold.']) + '</div><div style="flex:1">' + ul(['<b>Curtain:</b> a small enough self-checking curtain, not verified.', '<b>Trains:</b> run-on and the 0.2 s cut; car outline, locomotive heights, pull.']) + '</div></div>')
-foot = ('BT1 to BT11: bench tests named in the hatch design. Cases K4 welded, OPEN switch stuck and RESET with a stored speed: see Wall Hatch: Track Interlock. '
-        'Sources: hatch design revision 10 of 27 December (sections 5, 8, open points); lift and hatch design of 25 December (proposed); hatch review of 25 December; coordinator check of the hatch design; hatch 2 width study.')
+    ('Door type A or B at each location; how the panel passes the rails; deck piece on the sill', 'framing of both openings', 'lift designer, on site'),
+    ('Spring or no spring; safe state of door B; hold of door A', 'drive parts; force values (they assume a spring)', 'owners, via the coordinator'),
+    ('Motor, belt, tensioner, damper; magnet hold (22 N start value, or 13 N or less to yield to a 20 N push); contact edge size and gap', 'bench tests BT1 to BT11', 'lift designer'),
+    ('Headroom at both hatches; studs and services at each opening', 'door type at hatch 1', 'track supports designer, site'),
+    ('Self-checking curtain small enough for the opening; its fit at hatch 1', 'closing with a hand in the path', 'coordinator, hatch designer'),
+    ('Safety relay type; motor card, close timer, motor feed wire and fuse; 24 V main and buck converter ratings and models; floating hatch branch', 'hatch wiring; 24 V and 12 V feeds', 'coordinator'),
+    ('Trip current 2.0 or 3.0 A', 'track voltage at A and B: 8 relay contacts in series, 0.010 ohm each allowed at 3.0 A, 0.031 at 2.0 A', 'owners'),
+    ('Car outline, tallest locomotive; run-on and the 0.2 s cut; backing in the walls', 'opening sizes; close wait; frame fixing', 'owners'),
+    ('Track arrangement at hatch 2; the &ldquo;new proposed triangle&rdquo; option', 'hatch 2 opening: 350 mm rough drawn, 370 needed, 450 nominal (coordinator check)', 'host')]
+body = (f'<h2 style="margin-top:0">Failure cases <span>(spring drive of the hatch design unless stated; forces assumed)</span></h2>{table(["Case", "What happens", "Covered by"], fail, (190, 360, None))}'
+        f'<h2 style="margin-top:5px">Conflicts between sources</h2>{table(["Topic", "One source", "Other source", "Holds up; state"], conf, (118, 170, 226, None))}'
+        f'<h2 style="margin-top:5px">Not known <span>(what it holds up, who finds out)</span></h2>{table(["Item", "Holds up", "Who"], nk, (296, 236, None))}')
+foot = ('BT1 to BT11: bench tests of the hatch design. Relay and stop faults: see Wall Hatch: Track Interlock. Sources: hatch design revision 10 of 27 December; lift and hatch design of 25 December (proposed); hatch review; coordinator check; hatch 2 width study; host decisions of 27 December.')
 finish(__file__, port('Wall Hatch: Failures, Conflicts, Not Known', body, foot=foot))

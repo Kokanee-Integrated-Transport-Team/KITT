@@ -1,4 +1,4 @@
-# Page 105 Hatch 2 triangle: facts ready for drawing (page not written)
+# Page 105 Hatch 2 triangle: facts for the page (page written 27 December with candidate A, TB, as read from the host's cover sketch; to be confirmed)
 
 The host has not said which triangle the "NEW PROPOSED TRIANGLE" option means (decisions.md D-824: "revised for a 'NEW PROPOSED TRIANGLE' option (source of the triangle asked of the host)"). No file read for the fact sheet names it (G-171). Two candidates near hatch 2 are on record. Every fact below has its source; nothing here is a decision.
 

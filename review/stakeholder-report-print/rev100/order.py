@@ -16,13 +16,13 @@ ORDER = [
     ('Overview', '011-system-diagram', 'System: Hardware, Power and Logic'),                        # L  Z
     ('Overview', '010-status', 'Status of Each Subsystem'),                                         # P  Z
     ('Overview', '004-outstanding', 'Outstanding Design Items'),                                    # P  Z new
-    ('Test Table', '020-test-table', 'Test Table as Built'),                                        # L  A new
-    ('Test Table', '021-test-table-l', 'Second Test Table: L-Shaped Test Layout'),                  # L  A new
+    ('Test Table', '020-test-table', 'Test Table: The Oval as It Stands'),                                        # L  A new
+    ('Test Table', '021-test-table-l', 'Proposed Second Test Layout: L-Shaped'),                  # L  A new
     ('Beer-Handling Equipment', '810-order-hardware', 'Order Station: Hardware, Power and Logic'),  # L  F
     ('Beer-Handling Equipment', '811-order-open', 'Order Station: Card Tap to Train'),               # P  F
-    ('Beer-Handling Equipment', '712-fridge-release', 'Fridge: One Can Out'),                       # L  E new
+    ('Beer-Handling Equipment', '712-fridge-release', 'Fridge: One Can per Order'),                       # L  E new
     ('Beer-Handling Equipment', '710-fridge', 'Fridge: Hardware, Power and Logic'),                 # L  E
-    ('Beer-Handling Equipment', '711-fridge-open', 'Fridge: Failures and Open Items'),              # P  E
+    ('Beer-Handling Equipment', '711-fridge-open', 'Fridge: Cold Box, Barrel Drive, Open Items'),              # P  E
     ('Beer-Handling Equipment', '700-lift-intro', 'Loading Lift at A'),                             # P  E
     ('Beer-Handling Equipment', '701-lift-hardware', 'Loading Lift: Hardware, Power and Logic'),    # L  E
     ('Beer-Handling Equipment', '702-revh-board', 'Lift Control Board Rev H'),                      # L  E
@@ -35,6 +35,7 @@ ORDER = [
     ('Beer-Handling Equipment', '803-wall-lift', 'Wall Lift: Drive, Hold and Drop'),                # L  F
     ('Beer-Handling Equipment', '804-unload-sequence', 'Unloader and Wall Lift: Sequence'),         # L  F
     ('Beer-Handling Equipment', '805-unload-open', 'Unloader and Wall Lift: Failures, Conflicts, Not Known'),  # P  F
+    ('Beer-Handling Equipment', '806-unload-print', 'Unloader and Wall Lift: Printed Parts'),  # L  F new
     ('Beer-Handling Equipment', '606-barrier-arms', 'Barrier Arms at the Lifts'),                   # L  D
     ('Beer-Handling Equipment', '604-stopping', 'Stopping the Beer Car at Its Mark'),               # L  D
     ('Beer-Handling Equipment', '605-stopping-rails', 'Dead Rails and Run-On at A and B'),          # L  D
@@ -63,11 +64,11 @@ ORDER = [
     ('Detection and Identification', '601-detect-hardware', 'Occupancy Detection: Hardware, Power and Logic'),  # L  D
     ('Detection and Identification', '602-rfid-hardware', 'Tag Readers: Hardware, Power and Logic'),  # L  D
     ('Detection and Identification', '603-rfid-places', 'Tag Readers and Detectors: Where They Sit'),  # L  D
-    ('Detection and Identification', '608-reader-print', 'Tag Reader Cover: Printed Parts'),         # L  D new
+    ('Detection and Identification', '608-reader-print', 'Tag Reader Cover: Print Bed and Parts'),         # L  D new
     ('Detection and Identification', '607-detect-open', 'Detection and Stopping: Failures, Conflicts, Not Known'),  # P  D
     ('Layout and Options', '100-layout-map', 'Layout Plan by Phase'),                               # L  G1
     ('Layout and Options', '109-single-track', 'Layout Without Double Track'),                      # L  G1 new
-    ('Layout and Options', '102-layout-options', 'Layout Options: Price and Beer Delivery Time'),    # L  G1
+    ('Layout and Options', '102-layout-options', 'Design Limitations: Beer Delivery Time'),    # L  G1
     ('Layout and Options', '103-hatch2-arrangements', 'Hatch 2: Track Arrangements Through the Wall'),  # L  G1
     ('Layout and Options', '104-hatch2-moves', 'Hatch 2: What Moves With Each Arrangement'),        # L  G1
     ('Layout and Options', '105-hatch2-triangle', 'Hatch 2: Triangle Option'),                      # L  G1
@@ -83,9 +84,9 @@ ORDER = [
     ('Track Power', '200-power-intro', 'Track Power and DCC'),                                      # P  A
     ('Track Power', '201-power-hardware', 'Track Power: Hardware, Power and Logic'),                 # L  A
     ('Track Power', '202-power-distribution', 'Power Distribution From the Wall'),                  # L  A
-    ('Track Power', '203-power-outputs', 'Track Outputs, Feeders and Rail Cuts'),                   # L  A
-    ('Track Power', '204-power-24v', '24 V Main Supply and Buck Converters'),                       # L  A
-    ('Track Power', '205-power-sequence', 'Track Power: Trip, Stop, Return and Open Items'),        # P  A
+    ('Track Power', '203-power-outputs', 'Track Outputs, Rail Cuts and the Polarity Change'),                   # L  A
+    ('Track Power', '204-power-24v', '24 V Main Supply to the Beer-Handling Equipment and Huts'),                       # L  A
+    ('Track Power', '205-power-sequence', 'Track Power: Trip, Stop and Return'),        # P  A
     ('Stops and Safety', '300-stop-intro', 'Stop Chain'),                                           # P  H1
     ('Stops and Safety', '301-stop-hardware', 'Stop Chain: Hardware, Power and Logic'),             # L  H1
     ('Stops and Safety', '302-stop-ladder', 'Stop Chain: Contacts and Relays'),                     # L  H1

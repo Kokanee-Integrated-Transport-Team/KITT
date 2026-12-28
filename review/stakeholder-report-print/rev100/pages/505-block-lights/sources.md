@@ -39,3 +39,18 @@ Diagram started from fact sheet section 9.2 and checked against the tables.
 | Data path for lights 3 and 4 (DCC at every change and every 10 s; status every 2 s; light 4 after 5 s silence): PROPOSED, not approved | F172, F295 (D-735, decisions.md line 532, opened) |
 
 Not sourced, left as not known: LED models for all six lights (host, coordinator); self-flashing LED type for light 5 (coordinator, bench); lamp fuse part; order of lights seen from the aisle (coordinator).
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Sample p136 "NEED TP EXPLAIN WHAT IS ACTUALLY MAKEING THE LIGHT DO ITS THING": table Lit when / Made to light by / Made to flash by / Dark when, per light | host-marks-219.md |
+| P: lamp +5 V via K-KA pole 1; 470 ohm to 0 V; steady; dark when K-KA released or lamp fuse open | F099, F101, F083, F238 |
+| 1: BD20 relay terminal 3 closes to 1, fed from terminal 4; 470 ohm; self-test D11 20 ms each second while clear; dark when clear or hut unpowered | F112, F164, F166, F167, F116, F219 |
+| 2: D32 low = occupied; D49 high, driver chip (TBD62083APG no. 2) sinks to 0 V; 470 ohm | F165, F168, F100, F146 |
+| Patterns of 2 and 3: fast flash = train approaching, short pulse = status unknown: PROPOSED | F173 (BLK:60-61); F295 |
+| 3: A0; 4: A1, computer silent 5 s or track off | F169, F170, F172 (D-735, proposed) |
+| 5: logic 5 V via K-KA pole 2 rest contact pins 6, 7; 220 ohm in hut; self-flashing LED, type NOT KNOWN; dark when K-KA pulled in or no power | F103, F104, F105, F107, F066, F274 |
+| Driver chip input on at 2.5 V; floating input = output off | F120, F121 |
+| 3D front view of the fixture: crop of `signal-parts/block.png` (block light sheet, BLK); its own label "power: cool white" covered and replaced with "P: lunar white" | F262: D-731 lunar white governs over BLK "cool white" |
+| K-KA releases about 0.1 s after the program stops pulsing it; no power: every light dark | F218, F219 |

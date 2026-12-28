@@ -62,24 +62,35 @@ steps = ul(['<b>1 Train stops</b> with the car at the plates. Light beam 1 (an i
 note = '<p style="color:#6c6d6f;font-size:12px;line-height:1.3;margin-top:4px">Heights from the lift designer&rsquo;s model, rail top 2400 mm. Planning value for the rail: about 2300 mm; the lift designer drafted two ways to lower the lift. Site measurement before the C-beam is cut.</p>'
 top = f'<div class="row" style="gap:16px">{s.html()}<div style="flex:1;margin-top:2px">{steps}{note}</div></div>'
 
-rows = [
-    ('Unloader (two-plate lifter)', 'Gantry on two 8 mm rods; one NEMA 17, one pinion between two racks; two plates', st('designed') + ' motor, switches ' + st('bought')),
-    ('Wall lift', 'C-beam 40 x 80 x 1500; T8 screw, 8 mm lead; cart; gondola; magnet catch', st('designed') + ' cart, motor ' + st('bought')),
-    ('Catch tray, option E', 'Slim printed tray on the C-beam; two M5 x 60 screw pegs; light bar', st('proposed') + ' draft, host&rsquo;s choice'),
-    ('Controls and power', 'Rev H board A (unloader) and B (wall lift); 24 V supply LRS-75-24', 'Rev H ' + st('bought') + ' supply ' + st('designed')),
-    ('Station firmware', 'Two bench scripts only, one mechanism each', st('unknown') + ' not written'),
-    ('Stop button', 'Type and contacts set by the stop design; 4 NC proposed at B', st('proposed'))]
-t1 = table(['Assembly', 'Main parts', 'Status'], rows, (156, 340, None))
+# ---- steps from "B, not built yet" to an order target that exists --------------------------
+SC = {'built': (GN, 'BUILT, TESTED'), 'bought': (AMD, 'BOUGHT'), 'designed': (BL, 'DESIGNED'), 'proposed': (GR, 'PROPOSED'), 'unknown': (RD, 'NOT KNOWN')}
+def tag(g, x, y, k):
+    c, t = SC[k]; w = len(t) * 7.3 + 10; g.r(x - w, y - 11.5, w, 16, '#fff', c, 1, 2); g.t(x - w / 2, y + 0.5, t, 12, c, 600, 'middle', 0)
+g = S(720, 218)
+BOX = [('1 Buy the parts', ['designer&rsquo;s list, 27 December: $234.60 (CAD)', 'before tax and shipping; 10 Rev H boards on', 'order; 24 V supply not bought'], 'designed'),
+       ('2 Print and bench test', ['unloader bench set: 13 pieces, 681 g,', '15 h 06 min; no motor runs until the', 'emergency stop is finished'], 'designed'),
+       ('3 Hold without power', ['spring that opens the plates; brake, or', 'all three conditions with drop test T5', '(full can, 24 V removed)'], 'unknown'),
+       ('4 Stop circuit at B', ['button and contacts from the stop design;', 'relay contact in the J2 motor feed', 'of each board'], 'proposed'),
+       ('5 Firmware and links', ['station firmware for both boards; board', 'to Pi messages; tap intake on the Pi;', 'rail cut and unloader-clear switch'], 'unknown'),
+       ('6 Install at B', ['rail height measured (planning 2300 mm),', 'C-beam cut, wall studs found; then B is', 'marked built in the places file'], 'unknown')]
+W, H, GX = 228, 84, 18
+for i, (ti, ln, k) in enumerate(BOX):
+    r, c = divmod(i, 3); x = c * (W + GX); y = 22 + r * (H + 14)
+    g.r(x, y, W, H, '#fff', SC[k][0], 1.4, 0, '' if k in ('designed', 'built', 'bought') else '5 3')
+    g.t(x + 7, y + 17, ti, 12.5, INK, 600); tag(g, x + W - 5, y + 17, k)
+    for j, l in enumerate(ln): g.t(x + 7, y + 35 + j * 15, l, 12, GR)
+    if c < 2: g.ar(x + W + 2, y + H / 2, x + W + GX - 2, y + H / 2, GR, 1.2)
+g.p(f'M{2 * (W + GX) + W / 2} {22 + H}V{22 + H + 7}H{W / 2}V{22 + H + 12}', GR, 1.2, ex='marker-end="url(#m6c6d6f)"')
+g.t(0, 13, 'KITT LINK shows B as &ldquo;not built yet&rdquo; and holds orders for it. Host, 27 December: &ldquo;build it&rdquo;. Work in order of dependency:', 12.5, INK)
 rules = [
     ('Plates open without power', 'A spring opens the plates', 'No spring; waiver asked for again (a request)'),
     ('Wall lift holds without power', 'Brake, or all three: fixed tray, drop test with a full can and 24 V off, platform lifts off by hand', 'Tray fixed (designer); drop test not run; third condition to be explained; no brake output on Rev H'),
     ('Stop removes motor power', 'Each station stop removes its motor power directly, not through the Pi', 'Firmware input only; stop design proposes a relay contact in J2'),
     ('Safe state', 'On link loss, stop or power loss: plates open, can lowered', 'Bench script: driver off, no opening move'),
     ('Hand-over', 'Plates let go only onto a gondola proven at the top and empty', 'The two wall lift switches not designed'),
-    ('Train release', 'When the unloader is proven clear and the rails are live; TAKEN typed at the Pi only closes the order', 'Unloader-clear switch, rail cut at B not designed'),
-    ('Full tray', 'Wall lift&rsquo;s own board holds it at the top until the tray reads empty', 'Firmware not written; tray beam not chosen')]
+    ('Train release', 'When the unloader is proven clear and the rails are live', 'Unloader-clear switch, rail cut at B not designed')]
 t2 = table(['Rule', 'Required by the host', 'State of the design'], rules, (156, 282, None))
-body = top + '<h2>Assemblies</h2>' + t1 + '<h2>Rules in Force and State of the Design</h2>' + t2
-foot = ("Design files only: nothing is printed, built, wired or tested; no force, current, speed or time is measured. Rev H: the project&rsquo;s 24 V controller board, one ESP32-S3-Zero microcontroller and one TMC2209 stepper driver. "
-        "Sources: lift designer's unloader, wall lift, catch tray and electronics files (draft, 26 December); lift designer's statements of 27 December; host decisions of 22 to 25 December.")
+body = top + '<h2>Steps to Build B</h2>' + g.html() + '<h2>Rules in Force and State of the Design</h2>' + t2
+foot = ("Design files only: nothing is printed, built, wired or tested. Parts total: unloader $41.00, wall lift $164.04, sensors and screws $19.75, catch tray $9.81 and about 170 g filament; brakes, guards and floor frames not designed or priced. 24 V: one main supply with buck converters (host, 27 December), rating and model not known yet. "
+        "Sources: lift designer's files (draft, 26 December), statements and price list of 27 December; places file on main; host decisions of 22 to 27 December.")
 finish(__file__, port('Unloader and Wall Lift at B', body, foot=foot))

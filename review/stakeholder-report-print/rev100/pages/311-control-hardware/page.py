@@ -25,7 +25,7 @@ pw(s, [(150, 252), (P, 252)]); s.t(182, 246, '5.1 V', 12, INK, 400, 'middle')
 dev(s, A, 300, 150, 74, 'Hut 0 supply', ['own, floating; 9 V 1 A', 'barrel 5.5 x 2.1 mm,', 'centre positive'], 'unknown', 'PROPOSED; NOT DECIDED')
 dev(s, A, 386, 150, 74, 'EX-CSB1 supplies', ['15 V 5 A, one per board,', 'through K-T contacts of', 'the stop chain'], 'bought')
 # Pi
-dev(s, P, 0, 168, 460, 'Raspberry Pi 5, 16 GB', ['PI-01, R.O.N.A.L.D.', 'replacement for the board', 'lost on 15 December', '', 'M.2 HAT+ on the 40-pin', 'header; NVMe 512 GB', '(in hand, reused after', 'its post-fault check)', '', 'Nothing of the layout', 'on the 40-pin header', '', 'USB budget (derived):', '3 isolators x 0.30 A', '+ keyboard 0.10 A', '= 1.00 A of 1.6 A', '', 'Wi-Fi client to the office', 'network, outbound only;', 'no SSH; firewall blocks', 'every incoming link', '', 'HDMI to the screen'], 'unknown', 'ORDER NOT RECORDED')
+dev(s, P, 0, 168, 460, 'Raspberry Pi 5, 16 GB', ['PI-01, R.O.N.A.L.D.', 'replacement for the board', 'lost on 15 December', '', 'M.2 HAT+ on the 40-pin', 'header; NVMe 512 GB', '(in hand, reused after', 'its post-fault check)', '', 'Nothing of the layout', 'on the 40-pin header', '', 'USB budget (derived):', '3 isolators x 0.30 A', '+ keyboard 0.10 A', '= 1.00 A of 1.6 A', '', 'Wi-Fi client to the office', 'network, outbound only;', 'no SSH; firewall blocks', 'every incoming link', '', 'HDMI to the screen'], 'bought', 'ORDERED (HOST)')
 # links
 R = [30, 96, 162, 216, 270, 334, 398]
 dev(s, C, 6, 200, 50, 'USB isolator 1, Adafruit 2107', ['ADuM4160; 5 V 100 mA out'], 'bought')

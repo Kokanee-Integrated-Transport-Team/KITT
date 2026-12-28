@@ -1,0 +1,258 @@
+[
+ {
+  "plate": 1,
+  "part": "bench_ramp",
+  "name": "Bench ramp with fences, stop and beam 2 posts (bench only)",
+  "n": 1,
+  "x": 97.1,
+  "y": 187.0,
+  "z": 49.5,
+  "fit_err": 0.02,
+  "mesh": [
+   97.1,
+   187.0,
+   49.5
+  ],
+  "printed": "As used"
+ },
+ {
+  "plate": 1,
+  "part": "carriage_w",
+  "name": "Wall carriage with the long rack",
+  "n": 2,
+  "x": 144.0,
+  "y": 216.0,
+  "z": 53.0,
+  "fit_err": 0.0,
+  "mesh": [
+   144.0,
+   216.0,
+   53.0
+  ],
+  "printed": "Top face down, pin bosses up"
+ },
+ {
+  "plate": 1,
+  "part": "tie_bar",
+  "name": "Tie bar and wire route (1 of 2)",
+  "n": 3,
+  "x": 196.0,
+  "y": 12.5,
+  "z": 3.4,
+  "fit_err": 0.0,
+  "mesh": [
+   196.0,
+   12.5,
+   3.4
+  ],
+  "printed": "On its side"
+ },
+ {
+  "plate": 1,
+  "part": "tie_bar",
+  "name": "Tie bar and wire route (2 of 2)",
+  "n": 3,
+  "x": 196.0,
+  "y": 12.5,
+  "z": 3.4,
+  "fit_err": 0.0,
+  "mesh": [
+   196.0,
+   12.5,
+   3.4
+  ],
+  "printed": "On its side"
+ },
+ {
+  "plate": 1,
+  "part": "pinion_p2",
+  "name": "Pinion, 14 teeth, collar pocket",
+  "n": 4,
+  "x": 24.0,
+  "y": 23.6,
+  "z": 18.0,
+  "fit_err": 0.03,
+  "mesh": [
+   24.0,
+   23.6,
+   18.0
+  ],
+  "printed": "Gear down, hub up"
+ },
+ {
+  "plate": 2,
+  "part": "tower",
+  "name": "Room tower with deck, motor seat and rod blocks",
+  "n": 5,
+  "x": 117.0,
+  "y": 217.2,
+  "z": 84.0,
+  "fit_err": 0.0,
+  "mesh": [
+   117.0,
+   217.2,
+   84.0
+  ],
+  "printed": "On its back: deck and rod bores upright"
+ },
+ {
+  "plate": 2,
+  "part": "wall_stand",
+  "name": "Wall stand: land, two rod posts, switch pedestals, beam post",
+  "n": 6,
+  "x": 55.0,
+  "y": 224.0,
+  "z": 117.0,
+  "fit_err": 0.0,
+  "mesh": [
+   55.0,
+   224.0,
+   117.0
+  ],
+  "printed": "As used"
+ },
+ {
+  "plate": 2,
+  "part": "room_stand",
+  "name": "Room stand with switch pedestals and beam post",
+  "n": 7,
+  "x": 42.5,
+  "y": 224.0,
+  "z": 66.0,
+  "fit_err": 0.0,
+  "mesh": [
+   42.5,
+   224.0,
+   66.0
+  ],
+  "printed": "As used"
+ },
+ {
+  "plate": 3,
+  "part": "carriage_r",
+  "name": "Room carriage with the short rack",
+  "n": 8,
+  "x": 84.0,
+  "y": 216.0,
+  "z": 58.0,
+  "fit_err": 0.0,
+  "mesh": [
+   84.0,
+   216.0,
+   58.0
+  ],
+  "printed": "Top face down, pin bosses up"
+ },
+ {
+  "plate": 3,
+  "part": "room_plate",
+  "name": "Room plate",
+  "n": 9,
+  "x": 48.0,
+  "y": 183.0,
+  "z": 27.0,
+  "fit_err": 0.0,
+  "mesh": [
+   48.0,
+   183.0,
+   27.0
+  ],
+  "printed": "As used, edge up"
+ },
+ {
+  "plate": 3,
+  "part": "wall_plate",
+  "name": "Wall plate",
+  "n": 10,
+  "x": 48.0,
+  "y": 183.0,
+  "z": 27.0,
+  "fit_err": 0.0,
+  "mesh": [
+   48.0,
+   183.0,
+   27.0
+  ],
+  "printed": "As used, edge up"
+ },
+ {
+  "plate": 3,
+  "part": "outline_gauge",
+  "name": "Train outline gauge 45 x 80",
+  "n": 11,
+  "x": 45.0,
+  "y": 81.5,
+  "z": 40.0,
+  "fit_err": 0.0,
+  "mesh": [
+   45.0,
+   81.5,
+   40.0
+  ],
+  "printed": "On its end"
+ },
+ {
+  "plate": 3,
+  "part": "setting_gauge",
+  "name": "Setting gauge",
+  "n": 12,
+  "x": 76.0,
+  "y": 62.5,
+  "z": 3.5,
+  "fit_err": 0.0,
+  "mesh": [
+   62.5,
+   76.0,
+   3.5
+  ],
+  "printed": "Lugs up"
+ },
+ {
+  "plate": 4,
+  "part": "top_mount",
+  "name": "Top end mount, with the catch nose",
+  "n": 13,
+  "x": 54.2,
+  "y": 98.7,
+  "z": 39.0,
+  "fit_err": 0.0,
+  "mesh": [
+   54.2,
+   98.7,
+   39.0
+  ],
+  "printed": "Top face (bearing side) down"
+ },
+ {
+  "plate": 4,
+  "part": "bottom_mount",
+  "name": "Bottom end mount with motor mount",
+  "n": 14,
+  "x": 52.0,
+  "y": 98.7,
+  "z": 95.8,
+  "fit_err": 0.05,
+  "mesh": [
+   52.0,
+   98.7,
+   95.8
+  ],
+  "printed": "Motor face down"
+ },
+ {
+  "plate": 4,
+  "part": "motor_cover",
+  "name": "Motor cover",
+  "n": 15,
+  "x": 54.4,
+  "y": 90.4,
+  "z": 63.0,
+  "fit_err": 0.0,
+  "mesh": [
+   54.4,
+   90.4,
+   63.0
+  ],
+  "printed": "Floor down"
+ }
+]

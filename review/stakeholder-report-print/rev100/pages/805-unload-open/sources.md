@@ -70,3 +70,9 @@ Keys: `F x.y` fact sheet; `C n` corrections item (file order, 1 = coverage note)
 | Fact | Source |
 |---|---|
 | Coordinator proposal: plate-open relays, two wall lift ready relays, rail relays at B, zone node; 24 V worst case 1.6 A unloader, 2.2 A wall lift (estimate); proposed, not decided | C 15 (coordinator wiring item); study/lift-design/lift-and-hatch-design.md:232-245 (chains), 716-724 (24 V table: unloader 1.6, wall lift 2.2) |
+
+## Revision of 27 December
+| Fact | Source |
+|---|---|
+| "Sources That Disagree": column State replaced by Why it matters (host: no table without why it matters); governing source kept in brackets where one governs | F 7 conflicts 4, 5, 6, 9, 10, 11, 14, 25; corrections rail height; host mark p50 |
+| Why-it-matters wording is the consequence named in the same source rows (creep until T5, stop removes no power, plates not reopened, J7 is 5 V, lamp colours open, plate fit from track centre, lead to buy, C-beam cut before site measurement, TRAIN CLEAR, TRAIN OK) | F 6.1 rows STOP; F 3.1 rows; corrections rail height |

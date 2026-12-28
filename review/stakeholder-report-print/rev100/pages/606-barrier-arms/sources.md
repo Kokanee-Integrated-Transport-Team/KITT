@@ -39,3 +39,18 @@ BAD = C:review/stakeholder-report-print/study/arms-design/barrier-arms-design.md
 | Foot: at most 0.5 N down, 5 N up (decided) | D-758 (cites D-646) |
 
 Left as not known: whether the unpowered servo holds the arm (bench T1, lift designer, N27) is not stated on the page; nothing else.
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+The page was redrawn from a 3D sheet built in this folder: `sheet/build_arms.py` (from study/signal-parts/arms_part.html of 25 December, copied as `sheet/arms_part_orig.html`; template, block_part.html, can.js and tower.js copied from drafts/host-questions-2026-12-25/signal-parts), rendered by `sheet/shot.py` to `sheet/arms.png`.
+
+| Change | Source |
+|---|---|
+| Whole scene mirrored across the siding: arm, signal, lamps, sign and equipment hut on the aisle side; main track on the wall side | host mark p91 "THIS STUFF NEEDS TO BE ON THE EDGE SIDE SO PEOPLE CAN SEE IT. REVISE."; page says "as read from the host's mark of 27 December; to be confirmed" |
+| Signal drawn from boxes (base, 3 mm mast, two-head housing, red over red); the original STL masts are not on disk | BAD section 5 (standard two-head mast, red over red = stop) |
+| Opened equipment hut: servo AD002, hub 20 dia. x 12 mm with switch cams and stops, soft spring 6 to 17 mN m, UP switch closed from 75 degrees, DOWN switch closed below 3 degrees, servo plug 3-pin 0.33 mm2 (22 AWG), switch cables 0.20 mm2 (24 AWG), lamp wires enamelled 0.1 mm (38 AWG), cables to the zone node up to 1 m | host mark p91 "SHOW INSIDE THIS"; BAD section 5 (per-arm table, wire table), section 6 (printed parts table, force table) |
+| Servo drawn 27 x 22 x 11 mm, marked not verified | drafts/test-oval-2026-12-24/oval-E-build.md:199 (22 x 11 x 27 mm on one seller listing, UNVERIFIED) |
+| Arrangement inside the hut, switch type and the fit of servo and hub in 34 x 30 x 36 mm: not designed / not checked (said in the foot) | BAD section 6 gives only the hut size and part list |
+| Bullets: rails live only with both UP switches and machine clear; servo power via K-ARM and K-R rest contacts; timing (rise 20 s ahead, up in 6 to 7 s, down in 10 s, up again 9 s before the machine is clear, 20 s stop: under 2 s down); faults; not settled items | as the first draft rows (BAD sections 1, 4.2, 5, 7; fact sheet S70-S78, F28-F30, C17, C18); "9 s before" = 97.2 - 88.2 s (BAD 4.2) |
+| "At A this puts the beer siding on the aisle side of the main track" | consequence of the mirrored drawing; BAD section 6: tip reaches 25 mm past the centre toward the next track at 61 mm centres |
+| Removed: the 2D end view, the K-ARM ladder and the plan at A; their numbers moved to the foot (0.45 m and 0.48 m, blade 113 mm, pivot 88 mm, 16 mm, 85 degrees, 0.5 N and 5 N) | as the first draft rows above |

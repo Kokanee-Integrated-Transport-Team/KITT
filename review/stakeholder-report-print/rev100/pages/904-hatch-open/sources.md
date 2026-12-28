@@ -32,3 +32,21 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn). Role mapping: the fact shee
 | Not known: track arrangement at hatch 2; the "new proposed triangle" option: host | G-300; G-171 |
 | Open points in the hatch design: contact edge size and gap g; magnet hold against gap, residual hold; small self-checking curtain unverified; run-on and 0.2 s cut; car outline, loco heights, pull | section 6 "Not covered" ([290] L444 to L448) |
 | BT1 to BT11 are bench tests named in the hatch design | G-251 to G-258 ("BT" items) |
+
+## Revision of 27 December (host marks: every table says why it matters)
+
+Removed from this page (now on Wall Hatch: Track Interlock, proof table): K-MAG welded (G-262), stop poles / cable crushed (G-213, G-264). Rows merged: spring, clutch, magnet, friction values into "A force set wrong"; hatch 1 wall and rough opening; hatch 2 width into the hatch 2 track arrangement row; "Open points named in the hatch design" folded into the Not known rows.
+
+| Change or fact | Source |
+|---|---|
+| A force set wrong: spring under 6.7 N, magnet over 25 N, friction over 5 N: push over 20 N; clutch over 26 N: edge over 20 N; spring over 14.5 N: does not close | G-252; G-253; G-254; G-256; G-257 |
+| Belt tightened (belt drive) | G-251 |
+| Opening on power loss: spring opens, meets the owner decision; lift designer belt both ways, slips at 20 N, no spring; owners decide | G-271; G-034 |
+| Smallest curve: 0.46 m basis of the widths; layout 560 mm only where space limits it, 610 mm (24 in) elsewhere (host decision of 27 December); 900 mm asked; clear width 130 near a curve; hatch design not updated | G-108; G-279; G-091; host marks p15 ("ONLY WHERE LIMITED BY SAPCE. 24" OTHERWISE") |
+| 24 V with a motor: W30 1 A fuse, 18 AWG vs 3 A with a motor; supply now the 24 V main | G-285; host decision of 27 December (24 V main, buck converters) |
+| Holds up, conflicts: drive parts and safe state (PR #290 2A.4); magnet choice and push-to-open force moved to Not known row 3 (G-274, PR #290 lines 127 to 131); framing (PR #290 line 156); clear width near a curve (G-091) | as listed |
+| Not known, holds up: framing of both openings (PR #290 line 156, G-293); force values assume a spring (PR #290 line 152); bench tests BT1 to BT11 need the parts (G-296, BT list in [290]); headroom decides the door type at hatch 1 (PR #290 lines 103 to 104); curtain covers a hand in the closing path (G-225, G-303) | as listed |
+| Magnet hold 22 N start value, or 13 N or less to yield to a 20 N push | G-274; G-037 |
+| 24 V main and buck converter ratings and models not known; floating hatch branch not set; coordinator | host decision of 27 December; G-193; G-306; G-307 |
+| Trip current 2.0 or 3.0 A: 8 relay contacts in series in the path to A and B, 0.010 ohm each allowed at 3.0 A, 0.031 ohm at 2.0 A | corrections file, last item (lift-and-hatch-design.md:697-712); G-310 |
+| Hatch 2 opening: 350 rough drawn, 370 needed, 450 nominal (coordinator check) | G-278 |

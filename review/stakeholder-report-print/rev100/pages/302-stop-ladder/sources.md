@@ -25,3 +25,9 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | 15 V supply fails and returns: K-V drops SR-T; stays dead until RESET T | ESD section 5; fact sheet 6.1 |
 | SR definition (compares two channels, finds a short, RESET only after press and release) | ESD 3.2 bullet SR |
 | No part chosen; nothing built or tested | ESD:3, 347 |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Safety relay inputs named by terminal: SR-M S11-S12, S21-S22; SR-T S11-S12, channel 2 S21-S22 (host mark sample page 79 "TOO VAGUE") | review/emergency-stop-design-2026-12-25.md 3.2 |

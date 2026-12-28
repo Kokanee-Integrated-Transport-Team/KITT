@@ -17,31 +17,29 @@ def gnd(s, x, y): s.l(x, y, x, y+6, INK, 1.4); s.l(x-7, y+6, x+7, y+6, INK, 1.6)
 def con(s, x, y, closed):
     s.c(x, y, 2.4, PW, PW); s.c(x+34, y, 2.4, PW, PW); s.l(x, y, x+34, y-(0 if closed else 11), PW, 2.2)
 
-s = S(960, 604)
-# ---------------- fixture, front view, and what each light means
-LBL = [('P', 'P: power', 'lunar white', ['lamp rail live and', 'program running'], 'K-KA pole 1'),
-       ('1', '1: current', 'red', ['BD20 senses current', 'in the block'], 'BD20 relay output'),
-       ('2', '2: sensor', 'red', ['same BD20 signal,', 'read by the hut'], 'Mega D49'),
-       ('3', '3: logic', 'white', ['train plan: a train', 'may be present'], 'Mega A0'),
-       ('4', '4: computer lost', 'yellow, flashing', ['computer silent', 'or track off'], 'Mega A1'),
-       ('5', '5: controller lost', 'yellow, self-flashing', ['hut program', 'stopped'], 'K-KA pole 2 rest')]
-XL = [25.5, 13.5, 4.5, -4.5, -16.5, -25.5]          # light centres, mm from the fixture centre (fourth draft)
-s.r(360, 112, 240, 48, '#2b2c30', '#2b2c30', 1, 3)
-for i, (k, a, b, c, d) in enumerate(LBL):
-    cx = 80 + 160*i; lx = 480 - XL[i]*4
-    s.t(cx, 14, a, 12.5, INK, 600, 'middle'); s.t(cx, 29, b, 12, GR, 400, 'middle')
-    s.t(cx, 44, c[0], 12, INK, 400, 'middle'); s.t(cx, 58, c[1], 12, INK, 400, 'middle'); s.t(cx, 73, d, 12, BL, 600, 'middle')
-    s.l(cx, 80, lx, 124, GR, .9); led(s, lx, 136, k, 10)
-    s.t(lx, 154, k, 12, '#fff', 600, 'middle', 0)
-s.r(424, 164, 112, 20, '#f3f3ef', GR, 1); s.t(480, 178, 'sign: block, line, mile', 12, INK, 400, 'middle', 0)
-s.r(477, 184, 6, 16, '#808183', '#808183', 1)
-s.tt(616, 162, ['60 mm (2 3/8 in) wide, 5 mm lights, hooded', 'mast 50 or 75 mm (2 or 3 in), nominal', 'one fixture per block, fourth draft'], 12, GR, dy=14, head=0)
-s.t(616, 204, 'DESIGNED: not printed', 12, BL, 600)
-s.tt(0, 170, ['Front view as drawn; the order', 'P to 5 seen from the aisle', 'is not checked'], 12, GR, dy=14, head=0)
-
+import base64, io as _io
+from PIL import Image, ImageDraw
+# 3D front view: crop of block.png, the block light sheet of 25 December (WebGL drawing of the fourth fixture draft).
+# The sheet's own label "power: cool white" is covered: P is lunar white (host decision of 25 December, later than that sheet's label).
+SRC = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'drafts', 'host-questions-2026-12-25', 'signal-parts', 'block.png'))
+im = Image.open(SRC).convert('RGB'); bg = im.getpixel((200, 360))
+ImageDraw.Draw(im).rectangle((118, 285, 335, 318), fill=bg)
+box = (62, 236, 858, 772); im = im.crop(box); IW = 284; IH = round(IW * im.height / im.width)
+_b = _io.BytesIO(); im.resize((IW * 2, IH * 2), Image.LANCZOS).save(_b, 'JPEG', quality=86); U = 'data:image/jpeg;base64,' + base64.b64encode(_b.getvalue()).decode()
+fx = S(IW, IH); fx.r(0, 0, IW, IH, '#f3f3f5', 'none', 0, 6); fx.add(f'<image x="0" y="0" width="{IW}" height="{IH}" href="{U}"/>')
+k = IW / (858 - 62); fx.t((128 - 62) * k, (302 - 236) * k, 'P: lunar white', 12, INK, 600)
+E = lambda t: f'<span style="color:#6c6d6f">{t}</span>'
+LT = [('<b>P</b> lunar white', 'lamp rail live, program running', 'lamp +5 V via <b>K-KA pole 1</b>; 470 ohm to 0 V', 'steady only', 'K-KA released; lamp fuse open'),
+      ('<b>1</b> red', 'BD20 senses track current', '<b>BD20 relay</b>: terminal 3 closes to 1, fed from 4; 470 ohm', 'BD20 self-test: D11, 20 ms each second, clear', 'block clear; hut unpowered'),
+      ('<b>2</b> red', 'hut reads the BD20 occupied (D32 low)', '<b>D49</b> high: driver chip output sinks to 0 V; 470 ohm', 'program: fast = approaching, pulse = unknown ' + st('proposed'), 'D49 low; K-KA released'),
+      ('<b>3</b> white', 'train plan: a train may be present', '<b>A0</b> high: driver chip sinks; 470 ohm', 'as light 2 ' + st('proposed'), 'A0 low; K-KA released'),
+      ('<b>4</b> yellow', 'computer silent 5 s, or track off', '<b>A1</b> high: driver chip sinks; 470 ohm', 'program toggles A1', 'computer heard; K-KA released'),
+      ('<b>5</b> yellow', 'hut program stopped; each start', 'logic 5 V via <b>K-KA pole 2</b> rest contact (pins 6, 7); 220 ohm in hut', 'the LED itself; type ' + st('unknown'), 'K-KA pulled in; no power')]
+lt = table(['Light', 'Lit when', 'Made to light by', 'Made to flash by', 'Dark when'], LT, (80, 112, 186, 150, None)).replace('<table>', '<table style="font-size:11.2px;line-height:1.12">', 1)
+s = S(960, 398)
 # ---------------- hut
 s.r(0, 210, 548, 390, '#fbfbfc', GR, 1.5, 4)
-s.t(540, 592, 'Turnout hut, same as for the signals', 12, GR, 600, 'end')
+s.t(540, 592, 'Turnout hut, same as for the signals; driver chip = TBD62083APG no. 2', 12, GR, 600, 'end')
 dev(s, 10, 218, 112, 48, ['OKI no. 1', 'logic 5 V, always on'], 'designed')
 pw(s, 'M122 242H140V300H258'); pw(s, 'M140 262H160')
 con(s, 160, 262, 0); pw(s, 'M194 262H240'); res(s, 240, 262, 30); pw(s, 'M270 262H760')
@@ -101,8 +99,8 @@ s.t(556, 518, 'ribbon 6 x 0.08 mm²', 12, GR); s.t(556, 532, '(28 AWG), with lig
 for i, (nm, f, k) in enumerate((('power', lambda y: pw(s, f'M146 {y}H170'), 'bought'), ('logic', lambda y: lo(s, f'M146 {y}H170'), 'designed'), ('track', lambda y: s.p(f'M146 {y}H170', TR, 3.2), 'unknown'))):
     y = 390 + i*15; f(y); s.t(176, y+4, nm, 12); s.r(232, y-6, 12, 11, '#fff', SC[k], 1.5); s.t(250, y+4, SL[k].lower(), 12, SC[k], 600)
 s.t(350, 394, 'Block clear: light 1 may flash', 12, GR); s.t(350, 408, 'once per second (self-test)', 12, GR)
-body = s.html()
-foot = ('Light 1 pair 0.08 mm² (28 AWG) to the BD20; BD20 feed 4-core 0.20 mm² (24 AWG), to 1.1 m. Program stops: K-KA releases in about 0.1 s; P, 2, 3, 4 dark; light 5 flashes. Power on: light 5 flashes until the program pulses K-KA. No power: all dark, light 1 included. '
+body = (f'<div class="row" style="gap:14px;margin-bottom:2px"><div>{fx.html()}</div><div style="flex:1">{lt}</div></div>' + s.html().replace('viewBox="0 0 960 398"', 'viewBox="0 206 960 398"'))
+foot = ('Light 1 pair 0.08 mm² (28 AWG) to the BD20; BD20 feed 4-core 0.20 mm² (24 AWG), to 1.1 m. K-KA releases about 0.1 s after the program stops pulsing it. No power at the hut: every light dark. '
         'Data for lights 3 and 4 (DCC at every change and every 10 s, status every 2 s, light 4 after 5 s of silence): ' + st('proposed') + ', not approved. '
-        'Sources: host decisions of 25 December; block light sheet and fourth fixture draft; pin-by-pin hut check; test oval system draft (proposed); BD20 part file.')
+        '<br>Sources: host decisions of 25 December; block light sheet (picture) and fourth fixture draft; pin-by-pin hut check; test oval system draft (proposed); BD20 part file.')
 finish(__file__, land('Block Lights: Hardware, Power and Logic', body, foot=foot))

@@ -20,3 +20,12 @@ Picture: crop of review/drafts/host-questions-2026-12-25/signal-parts/overview.p
 | Move chain: EX-RAIL sends the packet once; DCC accessory on the rails; hut checks then moves; servo; two switches prove the end; CAN state frame to the Pi; Pi sets lined latch; EX-RAIL lets the train go | TL-30 (once, never re-sent); TS-01 to TS-12; TL-34; TL-49 (DEC D-249 L680) |
 | Test oval today: four Peco turnouts laid T1 to T4, four servos fitted, wires not connected | Overall status paragraph; TH-65; DEC D-730, D-732 |
 | Place of the hut against the tie bar is a sketch, not decided | TN-16; DEC D-732 L529 ("The place of the box on the board is Ron's sketch, not decided") |
+
+## Revision of 27 December (host marks)
+
+HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample).
+
+| Change | Source |
+|---|---|
+| Move chain: "to R.O.N.A.L.D.", "R.O.N.A.L.D. sets the lined latch" in place of the Pi | HM p12; design call of 27 December |
+| Pointer to the new page Turnout and Frog Polarity (410) | HM p125 |

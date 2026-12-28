@@ -47,11 +47,11 @@ pin(252, 'D30', '4 3'); pin(276, 'A6', '4 3'); pin(300, 'A7', '4 3')
 lg(s, [(R+18, 252), (R+60, 252)], '4 3', GR); lg(s, [(R+60, 276), (R+18, 276)], '4 3', GR); lg(s, [(R+60, 300), (R+18, 300)], '4 3', GR)
 box(s, R+60, 240, 186, 72, 'Call card, through optos', ['D30: pulses to K-CALL timer', 'A6: K-CALL pulled in', 'A7: IN USE key switch'], 'proposed', '')
 s.t(R+252, 258, 'W67: 4-core 24 AWG, 1 m', 12, GR); s.t(R+252, 272, 'W68: 2-core 24 AWG, 1 m', 12, GR); s.t(R+252, 290, 'pulses stop: call lamps on', 12, GR)
-pin(338, 'pin ?', '4 3'); pin(362, 'pin ?', '4 3')
+pin(338, 'pin TBC', '4 3'); pin(362, 'pin TBC', '4 3')
 lg(s, [(R+60, 338), (R+18, 338)], '4 3', GR); lg(s, [(R+60, 362), (R+18, 362)], '4 3', GR)
 box(s, R+60, 326, 186, 48, 'Stop status optos', ['across K-S1 coils; K-T1 coil'], 'proposed', '')
 s.t(R+252, 342, 'W87: 3 x 0.20 mm2 (24 AWG)', 12, GR); s.t(R+252, 356, 'dark or cut wire = stop', 12, GR)
-pin(398, 'pin ?', '4 3'); lg(s, [(R+18, 398), (R+60, 398)], '4 3', GR)
+pin(398, 'pin TBC', '4 3'); lg(s, [(R+18, 398), (R+60, 398)], '4 3', GR)
 box(s, R+60, 386, 186, 36, 'LIVE TEST hold, opto', [], 'designed', '')
 s.t(R+252, 402, 'toggling holds the Unknown', 12, GR); s.t(R+252, 416, 'LED dark; ribbon pin 10', 12, GR)
 pin(446, 'A14', '4 3'); lg(s, [(R+18, 446), (R+60, 446)], '4 3', GR)
@@ -69,10 +69,10 @@ for k in range(10):
     if col == 0: r.t(x-6, y+16, pins[k], 12, GR, 400, 'end')
     else: r.t(x+30, y+16, pins[k], 12, GR)
 r.t(2, 160, 'Panel 114 x 114 mm: temperature bar,', 12, GR); r.t(2, 174, 'LIVE TEST, track power G R Y top', 12, GR)
-r.t(2, 188, 'right, EPICAC 8 x 8, beer-order row', 12, GR); r.t(2, 206, 'PROPOSED (concept, not approved)', 12, GR, 600)
+r.t(2, 188, 'right, EPICAC 8 x 8, beer-order row', 12, GR); r.t(2, 206, 'PROPOSED', 12, GR, 600)
 right = r.html() + '<div style="margin-top:6px">' + ul(['<b>Lamp watchdog:</b> no letter for 3 s: red flashing.', '<b>Bar watchdog:</b> no letter for 5 s: unknown.',
-    '<b>Enclosure, test table:</b> printed "Columbia Brewery", power storey to 100 mm, electronics 100 to 230 mm. ' + st('proposed'),
-    '<b>Full size:</b> place not decided.']) + '</div>'
+    '<b>Mega silent:</b> mega_feed resets it by DTR after 3 s; after 3 resets in 60 s the letters stay held.',
+    '<b>Enclosure:</b> Columbia Brewery, proposed on top of the fridge; see Control Enclosure.']) + '</div>'
 lt = table(['Pi sends', 'Panel shows', 'Pi sends', 'Panel shows'], [
     ('G', 'green steady: track power on', 'a to m', 'bar: 0 to 12 LEDs lit'),
     ('B', 'green blinking: on, a train known to run', 'n to y', 'bar: 1 to 12 lit, the top one blinking'),
@@ -84,4 +84,4 @@ note = ('<p style="margin:3px 0 0"><b class="rd">Not settled:</b> the test-oval 
 body = f'<div class="row" style="gap:20px"><div>{h}</div><div style="width:240px">{right}</div></div><div style="margin-top:4px">{lt}</div>' + note
 foot = ('Hut 0 is the Mega on the Pi side, not a turnout hut. I2C: a two-wire bus between chips on one board or cable. OE: output enable. Dashed: proposed, pin not chosen or not wired. '
         'Sources: kitt_mega firmware and README on main; lift and hatch design 3.6 (proposed); stop design 3.5 (proposed); LIVE TEST light design (open); enclosure concept of 12 December (not on main).')
-finish(__file__, land('Hut 0 and the Control Enclosure', body, foot=foot))
+finish(__file__, land('Hut 0 and Its Inputs', body, foot=foot))

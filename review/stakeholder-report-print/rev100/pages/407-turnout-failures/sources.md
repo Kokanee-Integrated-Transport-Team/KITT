@@ -1,27 +1,59 @@
-# Sources, page 407 Turnout: Controller, Cable and Supply Failures
+# Sources, page 407 Turnout: Failures, Conflicts, Not Known
 
-Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = test-oval system draft (marked do not build). FHC = hardware-check-2026-12-25/hut.md (lead, finding not re-verified). PR280 = open turnout confirmation proposal (docs/turnout-confirmation.md, head eddaa0e, updated 24 December). PR193 = open clearance sensor proposal.
+Revised 27 December. Takes in page 409 (conflicts and not known), which is dropped. The three designed responses at the top answer the host's "DESIGN IT" marks on sample page 81 (turnout hut failure, network cable break; turnout motor jam on the same table). Each open item now says why it matters (host, sample page 50).
+
+Fact sheet: rev100/facts/B-turnouts.md and B-turnouts.corrections.md (row ids). TOS = test-oval system draft (marked do not build). PR280 = turnout confirmation proposal. FHC = hardware check of 25 December.
+
+## Designed responses (drawing)
 
 | Fact on the page | Source |
 |---|---|
-| Keep-alive: D7 edge every loop pass keeps K-KA closed; edges stop: K-KA opens after about 100 ms; servo, lamps, frog-enable and route relay lose power together | TL-06 (TOS:464, 856); TH-39 |
-| Signals dark = Stop | TP-32 (DEC D-329 L625) |
-| Mega hangs: dead frog stalls a loco; live route ends in a full stop within about 0.45 s; restarts with throw hold on | TF-03 (TOS:856) |
-| Mega in reset: D6 and D8 float; 10 kohm pull-downs keep servo off and frog dead | TL-05 (OBN:253; TOS:463); TL-07 (TOS:465, 503) |
-| Logic rail low: TL7705A holds timer reset below 4.46 to 4.64 V; opens keep-alive at or before 4.3 V brown-out | TH-40; TF-04 (TOS:857); TP-35 |
-| K-KA welds: hung node keeps lamps and frog-enable as they were; residual risk; D29 readback at start-up | TF-13 (TOS:876) |
-| D7 floats into the timer in reset (fix 10 kohm pull-down); K-SV second-pole check on D22 proves nothing | TF-34 (FHC:681-683, finding) |
-| Pi lost (open proposal): all locos e-stopped in about 1.1 s; all lined latches clear; no route can start | TF-19 (PR280:459) |
-| Contact wire open, switch stuck, link unhooked: route refused; moving train full stop (967); frog dead in hardware; X low, UNKNOWN | TF-06 (TOS:860); TL-12 |
-| A and B shorted: X high both ways; K-RT wrong polarity possible; only firmware protects; bench test | TF-07 (TOS:861) |
-| IR: broken OUT, VS or GND reads FOULED via 33 kohm internal pull-up; OUT shorted to ground caught by emitter-off test | TL-11 (TOS:478; PR193:105-107, 132-138); TF-23 (PR193:105-110); TH-29 (33 kohm pull-up) |
-| Check finding: D34 to D36 have no pull-up, a cut receiver wire may float low (clear); conflict not settled | TF-34 (FHC:681-683) |
-| DCC tap A open: node reports CS-MAIN dead; Pi clears the latch after 500 ms; all off, STOPPED | TF-11 (TOS:865) |
-| DCC tap B open: facing head stays at Stop | TF-12 (TOS:866) |
-| Controller dies or cable cut: turnout expires; whole block counts occupied | TF-20 (PR280:462; DEC D-567 L364 JQ-5, decision) |
-| Wrong plug: cannot seat (different families); tested at step 7 | TF-15 (TOS:883, 563) |
-| PSU-A or B fails or 12 V fault: two huts dark; servos, lamps, frogs lose power; blocks occupied; one hut's fault may drop both; 2 A fuse 1.75 to 2.5 times below hiccup start | TF-10 (TOS:855) |
-| Accessory rail lost: X low, UNKNOWN, frog dead, lamps dark; node still reports on CAN | TF-05 (TOS:858) |
-| Track power stop: points stay; frog relays keep state; nodes report both track outputs dead; nodes stay powered | TF-18 (TOS:833); TP-40 |
-| Mains outage and return: nodes reboot, nothing moves, lamps dark then Stop | TF-17 (TOS:848) |
-| Servo stall above 1.00 A: accessory regulator must be a 2 A part; AD002 stall not known | TP-11 (TOS:319); TN-01 |
+| Hut fails: D7 pulses stop, K-KA opens in about 100 ms, servo, lamps, K-FE and K-RT lose power together; signals dark = Stop | TF-03 (TOS:856); TL-06; TP-32 |
+| Logic 5 V under 4.46 V: TL7705A opens K-KA | TF-04; TH-40 |
+| State frame every 100 ms; receiver timeout 250 ms | TL-34 (TOS:400, 769, 786) |
+| Turnout not lined, block counts occupied while its node is silent | TF-22 (DEC D-567 JQ-5); TF-20 |
+| Live route over it ends in a full stop within about 0.45 s; hut restarts with the throw hold on | TF-03 |
+| Moves only on a fresh command | TF-01 (DEC D-413) |
+| CAN cable break: each hut keeps its own checks; nodes do not depend on the gateway; CAN is for feedback, commands start only in EX-RAIL | TL-36 (DEC D-400); TL-31 (DEC D-228, D-207); TS-01 (hold in the hut) |
+| Frames older than 250 ms count as occupied; controller dead or cable cut: turnout expires, whole block occupied | TL-37; TF-20 (PR280:462) |
+| What stops when one turnout's proof is lost: that train only, or full stop, all off: owner question open | TC-04 |
+| Lined set again only on a fresh record from the expected controller | TL-54 (PR280:124-132) |
+| Points jam: D6 off within 2 s; position UNKNOWN; event 20 after 5 s; no re-send; a person commands again | TF-08 (TOS:862); TS-17 |
+| Frog stays dead: D8 low from move step 3, high only after the far end is proven | TS-03, TS-08, TS-11 |
+| Servo on its own 5 V supply (accessory rail apart from logic) | TP-07, TP-08; HUT build_hut.py row 5 ("A controller restart caused by a jammed servo") |
+| Not built or tested | Fact sheet overall status |
+
+## Other failure cases
+
+| Row | Source |
+|---|---|
+| Logic rail low | TF-04 (TOS:857); TH-40 |
+| K-KA contact welds | TF-13 (TOS:876) |
+| Contact wire open | TF-06 (TOS:860) |
+| Wires A and B shorted | TF-07 (TOS:861) |
+| IR receiver wire cut: draft FOULED; check: no pull-up on D34 to D36, may float low | TF-23 (PR193:105-110); TF-34 (FHC:681-683); page 409 row "IR wire broken" |
+| DCC tap A or B open | TF-11, TF-12 (TOS:865, 866) |
+| Supply for two huts fails; one hut's fault can drop both | TF-10 (TOS:855); TP-36 |
+| TRACK POWER STOP | TF-18 (TOS:833); TP-40 |
+| R.O.N.A.L.D. lost (PR 280 design): e-stop in about 1.1 s, lined latches clear | TF-19 (PR280:459) |
+| Mains outage and return | TF-17 (TOS:848) |
+| Hut supply at full size: one 24 V main with buck converters, ratings not known | Host's marks of 27 December (sample pages 184, 187), host-marks-219.md "Cost" |
+
+## Open items (from page 409, with why it matters)
+
+| Row | Source |
+|---|---|
+| Lined latch expiry: per-turnout task 1.0 s, or one guard loop 500 ms; no automated run before it expires on its own | TC-03; TL-51 (DEC D-400; SAF:43) |
+| What a lost proof stops | TC-04 |
+| PASS state: host decided none; PR 280 still has it | TC-01 (DEC D-709); TN-20 |
+| Copies per packet 3 or 4; direction bit read as thrown | Corrections ("Conflict on copies per accessory packet"); TN-17 |
+| Frog relay rating: NO 16 A read; NC not verified; 5 A short until the trip | TH-20, TH-26; TN-10 |
+| Relays fit no socket; one board does not fit the hut | TC-12 (DEC D-735); TC-13 |
+| Servo data not found; stall above 1.00 A needs a 2 A regulator | TN-01; TP-11 |
+| Spring and switch forces; blade held at both ends | TN-03, TN-04 |
+| Hut supply: 24 V main with buck converters, ratings and models not known | Host's marks of 27 December; replaces TN-24 (12 V supplies) |
+| Huts for roughed-in turnouts; 4 straps give 15 ids, about 20 needed | TN-22, TN-23 |
+| Polarity of each turnout not metered; siding frog rail joiner | TN-09; page 410 |
+| Triangle and wye polarity-swap section | TN-26; TH-68 |
+| Node program not written | TN-31 |
+| Settled by (roles) | Section 8 of the fact sheet, "Who finds out" column |

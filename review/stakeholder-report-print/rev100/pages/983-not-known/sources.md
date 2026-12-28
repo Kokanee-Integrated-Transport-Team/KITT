@@ -44,3 +44,11 @@ Role mapping: "hut designer (Ron)" and "stop designer" = coordinator (C F277; E 
 | **Bench** BD20 hole size, supply current, release time | A N-15; D N02, N03, N04 |
 | Tag read range, 30 mm zone, cross-reads, tag number length | D N10, N11, N13 |
 | Locomotive currents; rail resistance; track voltage against supply voltage | A N-13, N-14, N-04 |
+
+## Revision of 27 December after the host's marks
+
+| Change | Source |
+|---|---|
+| Replacement main computer ordered; its supply not known | rev100/host-marks-219.md p13 |
+| Geometry of the south and hatch 2 triangles; new line names (host) | rev100/host-marks-219.md cover, p17 |
+| Machine load currents set the 24 V main rating; 24 V main and bucks: rating, model, place, fusing (coordinator) | rev100/host-marks-219.md p184, p187; E corrections (LH sums 3.0 A and 1.6 A, not checked) |

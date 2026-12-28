@@ -41,3 +41,10 @@ Fact sheet = rev100/facts/D-detection.md (row ids). TOS = C:review/drafts/test-o
 | Foot: tags 50 stickers 25 mm S50 1K due 29 December | fact sheet H36 |
 
 Not known, left so on the page: reader wire size (N12); Pi replacement order (not recorded).
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+| Change | Source |
+|---|---|
+| PSU-A replaced by 24 V main supply and buck converter (ratings, models, place not known); fuse and 12 V feed: not set | host marks p184, p187; see 601 sources |
+| Raspberry Pi 5: "runs R.O.N.A.L.D.; replacement ordered", BOUGHT | host marks p13 "ORDERED", p12 "R.O.N.A.L.D." |

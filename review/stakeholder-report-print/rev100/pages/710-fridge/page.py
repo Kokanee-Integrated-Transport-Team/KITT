@@ -3,7 +3,7 @@ from rk import *
 
 SC = {'built': (GN, 'BUILT, TESTED'), 'bought': (AMD, 'BOUGHT'), 'designed': (BL, 'DESIGNED'), 'proposed': (GR, 'PROPOSED'), 'unknown': (RD, 'NOT KNOWN')}
 PW, LO, MN = INK, BL, '#7a1fa2'
-s = S(960, 604)
+s = S(960, 600)
 
 def dev(x, y, w, h, head, k, lines=(), dash='', tag=None):
     c, t = SC[k]
@@ -16,7 +16,7 @@ def mn(d, dash=''): s.p(d, MN, 2.6, dash=dash)
 def lo(d, dash=''): s.p(d, LO, 1.4, dash=dash)
 
 # row 1: 24 V chain
-dev(0, 6, 190, 66, '24 V supply, own', 'unknown', ['master stop group a, with the', 'loading lift and hatch 1'], tag='NOT CHOSEN')
+dev(0, 6, 190, 66, '24 V main supply, one only', 'unknown', ['buck converters (host); fridge in', 'stop group a with lift, hatch 1'], tag='NOT KNOWN: model, rating')
 dev(212, 6, 140, 66, 'Master stop', 'proposed', ['4 A fuse', 'contacts K-S1, K-S2'])
 dev(510, 6, 150, 66, 'Terminal block', 'proposed', ['24 V worst case 2.0 A', '(est.)'])
 pw('M190 39H212'); pw('M352 39H510')
@@ -34,7 +34,7 @@ for i, k in enumerate(['built', 'bought', 'designed', 'proposed', 'unknown']):
     c, t = SC[k]; s.r(0, ly + 94 + 19 * i, 14, 12, '#fff', c, 1.8); s.t(22, ly + 105 + 19 * i, t, 12, c, 600)
 
 # station link
-dev(184, 270, 136, 64, 'Link to the Pi', 'unknown', ['J5 to an adapter, or', 'RS-485 via the card'], tag='NOT SETTLED')
+dev(184, 270, 136, 64, 'Station link', 'unknown', ['J5 to an adapter, or', 'RS-485 via the card'], tag='NOT SETTLED')
 lo('M320 304H352', '5 4')
 
 # board
@@ -95,6 +95,6 @@ dev(690, 530, 270, 68, '120 V outlet, own circuit, GFCI', 'unknown', ['not in th
 mn('M690 566H682V446H690'); mn('M944 466V458')
 
 foot = ('Whole fridge: concept designed, parked until a cooling unit is chosen; nothing printed or built. Barrel, motor and the HOME and LOAD switches: lift designer&rsquo;s design. '
-        'Card, chain, input use and supply: coordinator&rsquo;s paper design. Can path: barrel, outlet door pushed open by the can, ramp 5&deg;, lift cart; the beer-on-cart switch is read by the lift board. '
+        'Card, chain and input use: coordinator&rsquo;s paper design. Release sequence: see Fridge: One Can per Order. Control enclosure (Columbia Brewery) proposed on top of the fridge (host); the small-fridge cooling option also sits on top: to be coordinated. '
         'Sources: fridge issue comments of 20 to 27 December; lift control board order comments of 21 December; lift and hatch design (proposed); stop design (proposed); host decisions.')
 finish(__file__, land('Fridge: Hardware, Power and Logic', s.html(), foot=foot))

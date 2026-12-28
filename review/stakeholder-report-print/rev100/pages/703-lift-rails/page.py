@@ -37,6 +37,6 @@ ub = lambda q: ul([f'<b>{a}</b> {b}' for a, b in q])
 body = s.html() + f'<div style="margin-top:4px">{table(heads, rows, (138, 160, 236, 200, None))}</div><div class="row" style="margin-top:5px;gap:26px"><div style="flex:1">{ub(left)}</div><div style="flex:1">{ub(right)}</div></div>'
 foot = (st('proposed') + ' Coordinator&rsquo;s paper design; not decided. Drawn with a can waiting at S-WAIT and a train passing; green has voltage. '
         '<b>Conflicts:</b> the host decided one relay in the section feed driven by the cart-at-bottom switch; this design uses two relays and K-H, which changes that decision. '
-        'K-R1, K-R2: Omron G7SA-2A2B 12 V, 30 mA, or G7SA-3A3B 12 V, 41.7 mA with barrier arms: not settled. Wires: 2.08 mm2 (14 AWG) loop bus, 1.31 mm2 (16 AWG) to the relays, feeders 0.52 mm2 (20 AWG); clear lines and K-P chain 0.20 mm2 (24 AWG). Track trip 2.0 or 3.0 A: not settled. '
+        '12 V coil supply: buck converter on the 24 V main (host), rating not known. K-R1, K-R2: Omron G7SA-2A2B 12 V, 30 mA, or G7SA-3A3B 12 V, 41.7 mA with barrier arms: not settled. Wires: 2.08 mm2 (14 AWG) loop bus, 1.31 mm2 (16 AWG) to the relays, feeders 0.52 mm2 (20 AWG); clear lines and K-P chain 0.20 mm2 (24 AWG). Track trip 2.0 or 3.0 A: not settled. '
         'Sources: lift and hatch design (proposed); waiting-with-can design (proposed); barrier arm changes (proposed); host decisions of 24 and 25 December.')
 finish(__file__, land('Rails at A and the Lift Lock', body, foot=foot))

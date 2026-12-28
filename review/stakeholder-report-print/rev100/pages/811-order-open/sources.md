@@ -57,3 +57,16 @@ Keys: `F x.y` fact sheet; `P:` = PR 189 head c06d8f4 firmware/bos1/BOS1_PROTOCOL
 | Fact | Source |
 |---|---|
 | Order 12 and tag ID are the protocol example | P: "One order" block |
+
+## Revision of 27 December (host marks on sample pages 73 and 166)
+| Fact | Source |
+|---|---|
+| Title now "Order Station: Card Tap to Train" (as in order.py) | order.py |
+| Ring states drawn as 24-LED rings; colours and patterns per state, entry and exit | F 5.2 (all rows); F 2.5 row LED ring (24 LEDs); F 3.2 row LED ring (300 mA cap) |
+| QUEUED, asked: circling green; "requested by the host, 27 December; not yet changed by the lift designer" | host mark p73 "TELL RILEY TO CHANGE THIS TO CIRCLING GREEN" (host-marks-219.md, Equipment); firmware unchanged: F 5.2 row QUEUED (amber spin) |
+| Accepted and queued both green after the change; how they differ is for the designer | consequence of the mark and F 5.2 row ACCEPTED; not designed |
+| Lane name "R.O.N.A.L.D. on the Pi" | host decision of 27 December (main computer software named R.O.N.A.L.D.); host mark p12 |
+| Web or mobile ordering explored later | host marks p10, p13, p14 (host-marks-219.md) |
+| Order cancelled: still delivered, no return to the fridge; CANCEL line use not designed | host mark p10 "NO RETURN A CANCELLED BEER AFTER BEING ORDERED IS STILL DELIVERED"; F 4.3 message table row CANCEL |
+| B shown as not built; order held | F 4.4 item 4 (places file `exists = false`; link_order_places.py:16) |
+| Removed: ring table (replaced by the drawing); row "junk on the serial line" (still in F 6.2) | |

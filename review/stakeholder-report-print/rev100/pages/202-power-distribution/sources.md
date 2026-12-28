@@ -37,3 +37,13 @@ Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.correcti
 | Wire size conversion 18 AWG = 0.82 mm2; 3 m = 10 ft; 1.2 m = 3.9 ft | standard conversion |
 
 Not sourced, left as not known: breaker size of the wall circuits; whether the old Pi supply passes its check; display and bench PC ratings; GFCI device models.
+
+## Revision of 27 December (host marks on the 219-page sample)
+
+| Change on the page | Source |
+|---|---|
+| G1 no longer lists "4 x 12 V"; G3 = one 24 V main supply: bucks to 12 V huts, fused machine branches | host marks p184, p187 (one 24 V main with buck converters in place of separate 12 V supplies); A P-56 (groups G1 to G4) |
+| Mains sums 4.5 A and 7.8 A were for six 24 V and four 12 V supplies; to be recalculated; 24 V main rating not known | A P-54 (LH:734), P-56; host marks p184, p187 |
+| Hut supplies stay on after every stop so huts report dead track | A P-43 (FS:426) |
+| Oval PSU-A, PSU-B: whether it changes to the 24 V main is to be confirmed | no source states it either way |
+| Table heading: load against rating, what a stop removes | host mark p50 |

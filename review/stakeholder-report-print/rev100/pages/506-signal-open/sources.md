@@ -57,3 +57,12 @@
 | Data path for lights 3 and 4: host approves | F295 |
 
 Note: the sheet names "arm designers" for arm signals; the report's role list has no arm designer, so the table names the coordinator and the foot says only that arm and hatch signals are not designed. Who designs the barrier arm signals is for the host to confirm.
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Track output cuts: cuts go where the final layout needs them (host, 27 December) | host marks sample p9 (rail cuts not a decision) |
+| Signals at arms and hatches: arm and hatch designers; junction signals proposed on page 507 | F286; page 507 |
+| Not known: junction signals, whether a train may stop on a triangle leg (coordinator); 24 V supply and buck converters, models (coordinator) | page 507 foot (G-149 legs 1.56 to 1.97 m; longest Phase 1 train 1.8 m, page 100); host marks p184, p187 |
+| Table spans saying why each table matters | host mark p50 ("DONT ELL US SOMETHING UNLESS WE KNOW WHY IT MATTERS") |

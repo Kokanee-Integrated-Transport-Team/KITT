@@ -41,3 +41,18 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | 22 loss of one turnout's proof: only that train (PR 280) or full stop (oval draft); open | B TC-04 |
 | 23 cleaning rule: four outputs (rule in force) or five plugs (oval draft) | A C-13, N-29 |
 | Decided and left out (early departure, arms, motorized hatches, walls not fire-rated) | short40 foot; E 4.6 (D-811, D-758); G G-003, G-009 |
+
+## Revision of 27 December after the host's marks
+
+Renumbered 1 to 26 (items 24 to 26 moved here from the second page). Removed: Phase 1 budget, ceiling material test, rail cuts, right-of-way rules (rev100/host-marks-219.md p9). Rail cuts: "will be cut where they need to be cut" (rev100/host-marks-219.md p9).
+
+| New or changed item | Source |
+|---|---|
+| 1 Single or double track | rev100/host-marks-219.md p17 "PROPSE VERSIONS WITHOUT THE DOUBLE TRACK", p24 "EVAL THESE", p45 "NEED TO EXPLORE THIS VS ADDING DOUBLE TRACK WITH HANDOVER" |
+| 2 South triangle | rev100/host-marks-219.md cover, p16 "DESIGN THIS.", p17 |
+| 3 Rough-in of later junctions | rev100/host-marks-219.md p19, p20 |
+| 4 Hatch 2 triangle option as read | rev100/host-marks-219.md cover red curve (Reading) |
+| 6 Radius 560 mm only where space limits it | rev100/host-marks-219.md p15 |
+| 8 Reversing sections without the rail cut and owner remarks | rev100/host-marks-219.md p9 (rail cuts not a decision) |
+| 9 Support check without the ceiling test | rev100/host-marks-219.md p9 (ceiling test struck) |
+| 11 Delivery points: siding at C only as a second delivery point; Creston, Nelson unloading as options; loading only at A; delivery siding at B | rev100/host-marks-219.md p16, p19, p38, p158 |

@@ -7,8 +7,10 @@ T = [
  ('BD20', 'occupancy detector: one rail feeder passes through its current transformer'),
  ('Block', 'track section with its own detector; a train enters only a clear block'),
  ('Booster', 'second EX-CSB1 board: more track outputs on the same DCC signal'),
+ ('Buck converter', 'DC to DC converter that steps the 24 V main supply down to 12 V or 5 V'),
  ('CAN', 'one shared data cable chaining the node boards; read by the main computer'),
  ('Class 2 supply', 'power supply whose output power is limited by its design'),
+ ('Columbia Brewery', 'the control enclosure; proposed on top of the fridge'),
  ('Command station', 'EX-CSB1 board that turns commands into DCC on its track outputs'),
  ('CROR', 'Canadian Rail Operating Rules; source of the signal aspects'),
  ('DCC', 'digital command control: power and commands on the same two rails'),
@@ -29,8 +31,8 @@ T = [
  ('J2', 'motor switch plug of the Rev H board; open, the motor has no supply'),
  ('Keep-alive (hut)', 'relay held only while the program pulses a timer; drops servo and lamp power'),
  ('Keep-alive (loco)', 'stored energy that drives a locomotive over dead rail'),
- ('KITT', 'the whole railway'),
- ('KITT LINK', 'operator screen program; view only, not a safety device'),
+ ('KITT', 'Kokanee Integrated Transport Team: the whole railway'),
+ ('KITT LINK', 'operator screen program: layout state, ordering; train controls not designed yet; not a safety device'),
  ('Lined', 'turnout proven in position by its two end-of-travel contacts'),
  ('MAIN_AUTO', 'output mode that swaps polarity after a short in a reversing section'),
  ('Mega', 'Arduino Mega 2560 controller board'),
@@ -38,10 +40,10 @@ T = [
  ('Opto', 'optocoupler: passes a signal as light, no electrical connection'),
  ('Power ban', 'no power to the layout until the conditions set after the fault of 15 December are met'),
  ('Programming track', 'separate output for reading and setting locomotive decoders'),
- ('R.O.N.A.L.D.', 'Railway Operations Network for Automated Lager Delivery: main computer, hut 0, control network'),
+ ('R.O.N.A.L.D.', 'Railway Operations Network for Automated Lager Delivery: the main computer software'),
  ('RailSync', 'DCC signal fed from the command station into the booster'),
  ('Rev H', 'controller board for the machines: ESP32-S3-Zero, stepper driver, 24 V input'),
- ('Reversing section', 'track whose polarity is swapped so a train can turn'),
+ ('Reversing section', 'track whose polarity is swapped so a train can change its direction of travel'),
  ('RFID tag, reader', 'sticker under each vehicle; reader beside the track names the train'),
  ('RS-485', 'two-wire data bus, proposed for the machine boards'),
  ('Safety relay (SR)', 'module that compares two channels, finds a short between them, resets only on press and release'),
@@ -51,12 +53,12 @@ T = [
  ('Traffic planner', 'program that plans the order and times of trains; dry run'),
  ('Turnout', 'track switch; points thrown by a servo, held by the Peco spring'),
  ('Watchdog', 'timer that restarts a controller whose program has stopped'),
- ('Wye, triangle', 'three turnouts laid so a train can turn'),
+ ('Wye, triangle', 'three turnouts laid so a train can change its direction of travel'),
  ('Zone node', 'Mega at lift A or B that drives the rail relays there'),
 ]
-n = 25
+n = 27
 tab = lambda q: table(['Term', 'Meaning'], q, (110, None))
-body = ('<style>.pp table{font-size:12px;line-height:1.2}.pp td{padding-top:2px;padding-bottom:2px}</style>'
+body = ('<style>.pp table{font-size:11.6px;line-height:1.18}.pp td{padding-top:2px;padding-bottom:2px}</style>'
         f'<div class="row" style="gap:20px"><div style="flex:1">{tab(T[:n])}</div><div style="flex:1">{tab(T[n:])}</div></div>')
 foot = 'Terms as used in this report. Sources: fact sheets A to H; report style rules; host decisions on names.'
 finish(__file__, port('Terms and Abbreviations', body, foot=foot))

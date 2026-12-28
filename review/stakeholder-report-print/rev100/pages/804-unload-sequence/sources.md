@@ -44,3 +44,16 @@ Keys: `S:` = PR 282 head 16cd15d hardware/bdt1/SEQUENCE.md (opened with git show
 | Power-up: plates never close, open slowly to HOME (6000 ms); lift homes up at 10 mm/s; can aboard not defined | S:69 |
 | Not defined: messages and link, missed heartbeat, STOP with a can aboard, input split | S:76-79 |
 | Host rules: train leaves when the unloader is proven clear and rails live; lift held at the top while the tray is full | D-744 (decisions.md line 541); D-756 (line 553) |
+
+## Revision of 27 December (host mark on sample page 158, "EXPLORE ADDING THE DELIVERY SIDING")
+| Fact | Source |
+|---|---|
+| Option shown as PROPOSED, not designed or priced | host mark p158 (host-marks-219.md, Software) |
+| As drawn, the beer train stands on the line at B during steps 1 to 8 | this page, steps 1 to 8; sample p158 ("the track belongs to one train at a time") |
+| Effect on beer delivery times not simulated | no simulation of a siding at B found in the fact sheets |
+| A turnout and turnout hut at each end; one controller per turnout | B-turnouts fact sheet TC-22 (D-387 in force) |
+| Stub siding: beer train changes its direction of travel to leave | track logic of a stub siding; wording per host mark p43 |
+| Unloader, dead rail section, guard beams, detector and tag reader at B | D-detection fact sheet H21, H47, H72, H80 |
+| Unloader 285 mm deep from wall to room side; room tower on the room side of the track | F 2.1 mechanism (p3/README.md:141) |
+| Spacing at B, siding length, signals not set | not in any fact sheet |
+| Legend moved to the title row; bullets "power-up after a loss" (in 805 failure table) and "not defined" (in 805 Not Known) removed; "rules in every step" moved to the foot | F 5.1 rules line |

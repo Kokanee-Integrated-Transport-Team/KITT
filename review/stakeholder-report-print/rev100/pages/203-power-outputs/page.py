@@ -1,89 +1,59 @@
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
 from rk import *
 
-s = S(960, 312)
-CM, A1, A2, PG = GN, BL, AMD, GR
+RED, BLK = '#c8102e', '#2f3034'
+s = S(960, 262)
+g, R = 5, 74            # half gauge and leg radius, drawing units
 
-# ---------------- left: test oval plan ----------------
-s.t(1, 15, 'Test oval: track outputs and rail cuts (north up; not to scale)', 13.5, INK, 600)
-oy = 40      # top straight y
-R = 80
-def seg(d, c, dash=''): s.p(d, c, 4.2, dash=dash)
-by, sy = oy + 2 * R, oy + 2 * R - 30          # bottom straight, south bypass
-ny = oy + 30                          # north bypass
-# CS-MAIN: both curves and the turnout zones
-seg(f'M175 {oy}L120 {oy}A{R} {R} 0 0 0 120 {by}L175 {by}', CM)
-seg(f'M270 {oy}L320 {oy}A{R} {R} 0 0 1 320 {by}L270 {by}', CM)
-seg(f'M140 {oy}L178 {ny}L195 {ny}', CM); seg(f'M300 {oy}L262 {ny}L245 {ny}', CM)
-seg(f'M140 {by}L178 {sy}L195 {sy}', CM); seg(f'M300 {by}L262 {sy}L245 {sy}', CM)
-# A1 north, A2 south (plug out)
-seg(f'M175 {oy}L270 {oy}', A1); seg(f'M195 {ny}L245 {ny}', A1)
-seg(f'M175 {by}L270 {by}', A2, '7 4'); seg(f'M195 {sy}L245 {sy}', A2, '7 4')
-# programming track
-seg(f'M175 {oy+R}L265 {oy+R}', PG)
-# gaps: both rails cut
-for x, y in ((175, oy), (270, oy), (195, ny), (245, ny), (175, by), (270, by), (195, sy), (245, sy)):
-    s.l(x - 2.5, y - 8, x - 2.5, y + 8, INK, 1.6); s.l(x + 2.5, y - 8, x + 2.5, y + 8, INK, 1.6)
-# feeders
-for x, y in ((120 - R, oy + R), (320 + R, oy + R), (222, oy), (220, ny), (222, by), (220, sy)):
-    s.c(x, y, 4.5, '#fff', INK, 1.6)
-s.t(222, oy - 10, 'B3 north main', 12.5, INK, 600, 'middle'); s.t(220, ny + 20, 'B4 north bypass', 12, INK, 400, 'middle')
-s.t(220, sy - 11, 'B6 south bypass', 12, INK, 400, 'middle'); s.t(222, by + 21, 'B5 south main', 12.5, INK, 600, 'middle')
-s.t(220, oy + R - 6, 'programming track', 12, GR, 400, 'middle'); s.t(220, oy + R + 17, '300 mm (12 in)', 12, GR, 400, 'middle')
-s.t(120 - R + 10, oy + R + 4.5, 'B1', 12.5, INK, 600); s.t(320 + R - 10, oy + R + 4.5, 'B2', 12.5, INK, 600, 'end')
-s.t(54, oy + R + 24, 'west curve', 12, GR); s.t(386, oy + R + 24, 'east curve', 12, GR, 400, 'end')
-for x, y, n, a in ((128, oy - 8, 'T1', 'end'), (312, oy - 8, 'T2', 'start'), (312, by + 18, 'T3', 'start'), (128, by + 18, 'T4', 'end')): s.t(x, y, n, 12, INK, 600, a)
-# legend for the plan
-L = [(CM, '', 'CS-MAIN: command station A; B1, B2'), (A1, '', 'A1: booster A; B3, B4'), (A2, '7 4', 'A2: booster B; B5, B6; plug out'), (PG, '', 'CS-PROG: command station B')]
-for i, (c, d, t) in enumerate(L):
-    y = 238 + 15 * (i // 2); x = 0 if i % 2 == 0 else 236
-    s.l(x, y - 4, x + 22, y - 4, c, 4.2, d); s.t(x + 28, y, t, 12, INK)
-s.l(2, 270, 2, 282, INK, 1.6); s.l(7, 270, 7, 282, INK, 1.6); s.t(14, 280, 'cut, both rails (8 places)', 12, INK)
-s.c(186, 276, 4.5, '#fff', INK, 1.6); s.t(195, 280, 'feeder, red leg through a BD20', 12, INK)
-s.t(0, 302, 'Every cut between CS-MAIN and A1 or A2; B1 never touches B2', 12, GR)
+def rail(d, c, w=2.6, dash=''): s.p(d, c, w, dash=dash)
+def cut(x, y):          # cut across both rails of a vertical track
+    for dy in (-2.2, 2.2): s.l(x - 11, y + dy, x + 11, y + dy, INK, 1.4)
+def wye(px, state):
+    y0 = 52; x1 = px + 48; x2 = x1 + 2 * R; xm = x1 + R; yj = y0 + R; yc = yj + 10; yb = 214
+    # main line: red north rail, black south rail
+    rail(f'M{px} {y0 - g}H{px + 300}', RED); rail(f'M{px} {y0 + g}H{px + 300}', BLK)
+    lined = 'A' if state == 1 else 'B'
+    fa, fb = (1, .28) if lined == 'A' else (.28, 1)
+    # leg A from the west turnout, leg B from the east turnout
+    s.add(f'<g opacity="{fa}">'); rail(f'M{x1} {y0 - g}A{R + g} {R + g} 0 0 1 {xm + g} {yj}L{xm + g} {yc}', RED); rail(f'M{x1} {y0 + g}A{R - g} {R - g} 0 0 1 {xm - g} {yj}L{xm - g} {yc}', BLK); s.add('</g>')
+    s.add(f'<g opacity="{fb}">'); rail(f'M{x2} {y0 - g}A{R + g} {R + g} 0 0 0 {xm - g} {yj}L{xm - g} {yc}', RED); rail(f'M{x2} {y0 + g}A{R - g} {R - g} 0 0 0 {xm + g} {yj}L{xm + g} {yc}', BLK); s.add('</g>')
+    # the tail: reversing section, polarity per state
+    e, w_ = (RED, BLK) if state in (1, 2) else (BLK, RED)
+    s.r(xm - 22, yc + 3, 44, yb - yc + 2, BLF, BL, 1.2, 3, '4 3')
+    rail(f'M{xm + g} {yc + 4}V{yb}', e); rail(f'M{xm - g} {yc + 4}V{yb}', w_)
+    cut(xm, yc + 1.5)
+    s.t(x1 - 6, y0 + 22, 'leg A', 12, GR, 400, 'end'); s.t(x2 + 6, y0 + 22, 'leg B', 12, GR, 400, 'start')
+    s.t(xm + 26, yb - 4, 'tail: own output', 12, BL, 600, 'start'); s.t(xm + 26, yb + 10, 'that reverses', 12, BL, 400, 'start')
+    # train on the tail
+    ty = 150 if state != 3 else 118
+    s.r(xm - 7, ty, 14, 52, '#fff', INK, 1.6, 3)
+    if state == 1: s.ar(xm + 16, yj - 30, xm + 16, yj + 4, INK, 1.6); s.t(px + 2, y0 + 44, 'enters by leg A', 12, INK, 600, 'start')
+    if state == 2:
+        s.c(xm + g, yc + 1.5, 9, 'none', RD, 2); s.l(xm + 13, yc + 6, xm + 40, yc + 30, RD, 1.2); s.t(xm + 43, yc + 32, 'wheel bridges the cut:', 12, RD, 600, 'start'); s.t(xm + 43, yc + 46, 'red meets black', 12, RD, 400, 'start')
+        s.t(px + 2, y0 + 44, 'stopped inside;', 12, INK, 600, 'start'); s.t(px + 2, y0 + 58, 'points lined to leg B', 12, INK, 400, 'start')
+    if state == 3: s.ar(xm - 16, yj + 4, xm - 16, yj - 30, INK, 1.6); s.t(px + 2, y0 + 44, 'leaves by leg B,', 12, INK, 600, 'start'); s.t(px + 2, y0 + 58, 'direction of', 12, INK, 400, 'start'); s.t(px + 2, y0 + 72, 'travel changed', 12, INK, 400, 'start')
+for i, (st_, hd) in enumerate(((1, '1  Tail matches leg A'), (2, '2  Short at the cut, under 5 ms'), (3, '3  Tail reversed: matches leg B'))):
+    px = 4 + i * 326; s.t(px, 14, hd, 13, INK, 600, 'start'); wye(px, st_)
+s.t(4, 256, 'Rail colour = polarity: red and black are the two poles of the output. Faded leg = points not lined. The main line between the turnouts never changes.', 12, GR, 400, 'start')
 
-# ---------------- right: TS-MAIN and one feeder and tap ----------------
-X = 470
-s.l(X - 14, 0, X - 14, 312, LG, 1)
-s.t(X, 15, 'TS-MAIN: six positions, two joined screws each, one wire per screw', 13.5, INK, 600)
-P = [('J101', 'red', 'west arm', 'red'), ('east arm', 'red', '1.8 kohm', ''), ('free', '', 'free', ''), ('J101', 'black', 'west arm', 'black'), ('east arm', 'black', 'RailSync', 'black'), ('1.8 kohm', '', 'RailSync', 'red')]
-px, pw_, py = X + 6, 78, 56
-for i, (a1, a2, b1, b2) in enumerate(P):
-    x = px + i * pw_
-    s.r(x, py, pw_ - 8, 46, '#fff', INK, 1.4); s.c(x + (pw_ - 8) / 2, py + 12, 5, '#fff', GR, 1.2); s.c(x + (pw_ - 8) / 2, py + 34, 5, '#fff', GR, 1.2)
-    s.t(x + (pw_ - 8) / 2, py - 20, a1, 12, INK, 400, 'middle'); s.t(x + (pw_ - 8) / 2, py - 6, a2, 12, GR, 400, 'middle')
-    s.t(x + (pw_ - 8) / 2, py + 62, b1, 12, INK, 400, 'middle'); s.t(x + (pw_ - 8) / 2, py + 76, b2, 12, GR, 400, 'middle')
-    s.t(x + 5, py + 15, str(i + 1), 12, GR, 600, 'start', 0)
-s.r(px + 4, py + 21, 3 * pw_ - 16, 4, RD, 'none'); s.t(px + 1.5 * pw_ - 4, py + 96, 'red comb, 1 to 3', 12, RD, 600, 'middle')
-s.r(px + 3 * pw_ + 4, py + 21, 2 * pw_ - 16, 4, INK, 'none'); s.t(px + 4 * pw_ - 4, py + 96, 'black comb, 4 and 5', 12, INK, 600, 'middle')
-s.t(px + 5.5 * pw_ - 4, py + 96, 'isolated', 12, GR, 600, 'middle')
-
-def ch(y, items, gap=18):
-    x = X; bs = []
-    for w, ls in items: bs.append((x, w, ls)); x += w + gap
-    chain(s, y, 46, bs)
-s.t(X, 174, 'Feeder: arm to rail', 12.5, INK, 600)
-ch(182, [(80, ['Bus arm', '1.31 mm2', '(16 AWG)']), (88, ['Tee', 'splice for', 'three 16 AWG']), (116, ['Feeder', '0.52 mm2', '(20 AWG), 300 mm']), (72, ['BD20', 'red leg', 'once']), (50, ['Rail'])])
-s.t(X, 250, 'Tap: bus end to node, 13.3 to 14.0 mA in service', 12.5, INK, 600)
-ch(258, [(80, ['Bus end', 'tap strip,', '6-way']), (112, ['32 mA fast fuse', '5 x 20 mm', '250 V AC, red leg']), (84, ['510 ohm', 'each leg,', 'flameproof']), (124, ['Twisted pair', '0.33 mm2 (22 AWG)', 'under 500 mm'])])
-
-rows = [
-    ('CS-MAIN tail', 'J101 to TS-MAIN', '0.82 (18)', '150 mm (6 in)', 'if 16 AWG will not enter the plug', st('designed')),
-    ('CS-MAIN arms', 'TS-MAIN to curve feeders and node boxes', '1.31 (16) pair', '2 x 2.45 m (8.0 ft) (E)', 'trip 3000 mA (draft)', st('designed')),
-    ('A1, A2 buses', 'to mid-straight, then west and east', '1.31 (16) pair', '1.7 m (5.6 ft) each (E)', 'trip 2000 mA (draft)', st('designed')),
-    ('Feeders', 'tee to rail', '0.52 (20)', '300 mm (12 in) (E)', 'rating to be read', st('bought')),
-    ('Programming', 'J103, TS-PROG, track', '0.52 (20) pair', '1 m (3.3 ft) (E)', '250 mA idle trip', st('designed')),
-    ('Taps, RailSync', 'to node; TS-MAIN to J110', '0.33 (22) twisted', 'under 500 mm (20 in)', 'tap fuse not selected', st('designed')),
-    ('Frog', 'curve-block feeder, track side of the BD20, to node relays', '0.82 (18)', 'not given', 'track output trip', st('designed')),
-]
-tbl = table(['Circuit', 'From, to', 'mm2 (AWG)', 'Length', 'Protection, note', 'Status'], rows, (88, 178, 78, 112, 124, None))
-right = ul(['<b>Phase rule:</b> red = inner rail, black = outer rail, every block. A swapped pair shorts at each cut.',
-            '<b>Short-circuit loop, CS-MAIN:</b> 2.50 ohm or less (15 V / 6 A, the driver minimum hardware trip); rail resistance not known (coin test).',
-            '<b>Full size (draft):</b> bus 2.08 mm2 (14 AWG), 1.31 mm2 (16 AWG) tail under 300 mm into the plug; feeders 0.52 mm2 (20 AWG) every 1.5 m (4.9 ft); drop limit 1 V at the trip current.',
-            '<b>Relay contacts to the lift spots:</b> eight, at 0.1 ohm each (Omron limit) lose 2.4 V at 3 A, 1.6 V at 2 A.',
-            '<b>Reversing sections (proposed):</b> Windermere, 11.4 m (37 ft), cuts W-G1 to W-G4; Port, 30.2 m (99 ft), P-G1 to P-G4, Phase 3. Fed by an output set to swap polarity on an overload.'])
-body = s.html() + f'<div class="row" style="margin-top:8px;gap:18px"><div style="width:650px">{tbl}</div><div style="flex:1">{right}</div></div>'
-foot = ('Test oval: system definition revision 4 (draft); nothing wired. (E): estimate from the draft. Insulated joiners for the eight cuts (16 and spares): in hand or not, not known. '
-        'Tap current from 15 V across 1,020 ohm, without the fuse. BD20 count: 4 in hand, 3 more bought. Full size: Phase 1 draft (older than the current phase order) and lift and hatch design; turning design, proposed. '
-        'Sources: test oval system definition (24 December); EX-CSB1 part file; installation manual on main; host decisions to 27 December.')
-finish(__file__, land('Track Outputs, Feeders and Rail Cuts', body, foot=foot))
+rules = ul(['<b>Cut both rails at both ends</b> of the reversing section, opposite each other, about 1 mm, filled so it cannot close. Nothing is wired across a cut.',
+            '<b>Section longer than any train:</b> a train across both cuts at once needs two polarities. The first wye leg drawn, about 1.7 m, is shorter than the freight train with 6 cars, 1.84 m; the turning design reverses whole lengths of line instead: the Windermere loop, 11.4 m (37 ft), and the Port Line, 30.2 m (99 ft).',
+            '<b>The output reverses itself:</b> an output in MAIN_AUTO reverses at the first overcurrent check. It must do so within 5 ms, or the neighbouring output trips first and every train on it stops. Maturity of MAIN_AUTO on this board and its flip time: bench test outstanding.',
+            '<b>Frogs</b> take power from the output that feeds their turnout. <b>Each detector</b> watches track of one output only: the wye needs at least one more.'])
+where = ul(['<b>Where the cuts go is not a decision.</b> Rails are cut where the final layout needs them for a working system; positions follow the final track plan.',
+            '<b>Test oval:</b> 8 cuts between CS-MAIN and A1, A2 (see Test Table). No reversing section.',
+            '<b>Phase rule:</b> red = inner rail, black = outer rail, every block. A swapped pair shorts at each cut.'])
+feed = S(960, 62); feed.t(2, 14, 'One block, fed and watched (test oval, designed)', 12.5, INK, 600)
+chain(feed, 22, 40, [(0, 120, ['Output plug', 'J101, 16 AWG']), (136, 104, ['Strip', 'TS-MAIN']), (256, 132, ['Bus arm', '1.31 mm2 (16 AWG)']), (404, 140, ['Feeder', '0.52 mm2 (20 AWG)']),
+                     (560, 116, ['BD20', 'red leg through']), (692, 60, ['Rail']), (768, 192, ['Tap to the hut: 32 mA fuse,', '2 x 510 ohm, proves it live'], BL)])
+cond = table(['Conductor or limit', 'Value', 'Why it is set so'], [
+    ('Bus, test oval', '1.31 mm2 (16 AWG)', 'largest size the board plug takes (16 to 28 AWG)'),
+    ('Bus, full size (draft)', '2.08 mm2 (14 AWG), 16 AWG tail under 300 mm', 'drop limit 1 V at the trip current: 20 m at 3 A gives 1.00 V'),
+    ('Feeders', '0.52 mm2 (20 AWG), under 300 mm', '20 AWG accepted at the board trip (owner decision); cable rating to be read when bought'),
+    ('Short-circuit loop, CS-MAIN', '2.50 ohm or less', 'a short must still reach the driver trip (15 V / 6 A); rail resistance not known'),
+    ('Relay contacts to a lift spot', '8 in series, 0.1 ohm each (Omron limit)', '2.4 V lost at 3 A, 1.6 V at 2 A: breaks the 1 V rule; trip 2.0 A advised')], (180, 270, None))
+body = (s.html() + f'<div class="row" style="margin-top:4px;gap:22px"><div style="flex:1.45">{rules}</div><div style="flex:1">{where}</div></div>'
+        + feed.html().replace('<svg ', '<svg style="margin-top:2px" ', 1) + f'<div style="margin-top:4px">{cond}</div>')
+foot = ('Wye drawn to show the principle; the wye and triangle themselves: Reversing Sections: Wye Polarity. MAIN_AUTO, 5 ms, section lengths, frog and detector rules: turning design (proposed, 25 December). 1.7 m and 1.84 m: estimates in the host decisions. '
+        'Test oval feed: system definition revision 4 (draft); nothing wired. Sources: fact sheet A (H-64 to H-67, P-04, P-09, P-28, F-26); host marks of 27 December (rail cuts).')
+finish(__file__, land('Track Outputs, Rail Cuts and the Polarity Change', body, foot=foot))

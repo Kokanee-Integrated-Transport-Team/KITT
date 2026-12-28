@@ -61,6 +61,6 @@ rows = [('Mast to track centre, straight', '32 mm (1 1/4 in), nearest mast edge;
         ('Addresses, test oval', st('proposed') + ' hut number x 10 + 1 to 3: 11, 12, 13 at TC-01 to 41, 42, 43 at TC-04')]
 tb = f'<div style="flex:1;margin-top:2px"><h2>Placement Data</h2>{table(["Item", "Value"], rows, (196, None))}</div>'
 body = s.html() + f'<div class="row" style="margin-top:6px;gap:24px"><div><h2>Two Turnouts Joined Directly (Crossover)</h2>{c.html()}</div>{tb}</div>'
-foot = ('Drawn at 439 Stop, all lights red. Names: entry, main, siding on drawings; F, M, S in the signal design document. Not to scale; heads drawn about twice their width. Heights computed from the formulas of the mast CAD draft (not printed). '
+foot = ('Junctions (triangles, wye, beer sidings): see Signals at the Triangles, the Wye and Kitchen Sidings. Drawn at 439 Stop, all lights red. Names: entry, main, siding on drawings; F, M, S in the signal design document. Not to scale; heads drawn about twice their width. Heights computed from the formulas of the mast CAD draft (not printed). '
         'Sources: host decisions of 24 and 25 December; mast CAD draft of 25 December; CROR signal design document (open, not approved); check of the signal paper; test oval system draft (proposed).')
 finish(__file__, land('Signals: Where They Stand', body, foot=foot))

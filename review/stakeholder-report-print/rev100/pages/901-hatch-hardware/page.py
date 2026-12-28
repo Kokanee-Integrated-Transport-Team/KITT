@@ -1,8 +1,8 @@
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
 from rk import *
 # status colours, as the st() marks
-SC = {'built': GN, 'bought': AMD, 'designed': BL, 'proposed': GR, 'unknown': RD}
-SW = {'built': 'built, tested', 'bought': 'bought', 'designed': 'designed', 'proposed': 'proposed', 'unknown': 'not designed'}
+SC = {'built': GN, 'bought': AMD, 'designed': BL, 'proposed': GR, 'unknown': RD, 'decided': INK}
+SW = {'built': 'built, tested', 'bought': 'bought', 'designed': 'designed', 'proposed': 'proposed', 'unknown': 'not designed', 'decided': 'host decision'}
 PW, LGC, TK = BL, INK, GN   # power, logic, track line colours
 s = S(960, 606)
 def dev(x, y, w, h, title, lines, k, note=''):
@@ -21,9 +21,9 @@ def contact(x, y, c=TK):  # normally open contact symbol on a horizontal line
     s.l(x, y, x + 8, y, c, 2.4); s.c(x + 9, y, 2.2, c, c); s.l(x + 9, y, x + 27, y - 7, c, 2); s.c(x + 28, y, 2.2, c, c); s.l(x + 28, y, x + 36, y, c, 2.4)
 
 # ---------- power chain, left column ----------
-s.t(2, 12, '120 V circuit N17, GFCI group G3', 12, INK, 600)
-dev(0, 18, 168, 62, '24 V hatch supply n', ['GST90A24-P1M, 90 W, floating', '1 A now, 3 A with a motor'], 'proposed', 'candidate')
-pw((75, 80), (75, 124)); fuse(75, 90); lab(86, 92, ['1 A fuse', 'W84 16 AWG', '1.3 mm², 0.5 m'])
+s.t(2, 12, '120 V circuit N17, GFCI-protected', 12, INK, 600)
+dev(0, 18, 168, 62, '24 V main supply', ['one for the layout; rating', 'and model not known yet'], 'decided')
+pw((75, 80), (75, 124)); fuse(75, 90); lab(86, 92, ['1 A branch fuse', 'W84 16 AWG', '1.3 mm², 0.5 m'])
 dev(0, 124, 168, 48, 'K-S1, K-S2 contacts', ['G7SA-3A1B; coils from SR-M'], 'proposed')
 pw((75, 172), (75, 214)); lab(86, 184, ['W30: 2 x 2-core', '18 AWG, 0.82 mm²', '12 m, sleeve L'])
 dev(0, 214, 168, 76, 'ES3 or ES4 stop button', ['latching, 2 NC: one pole in', 'plus, one in minus; XB5AS8442'], 'proposed', 'candidate')
@@ -61,7 +61,7 @@ pw((192, 496), (208, 496), dash='6 4'); s.t(200, 490, 'J2', 12, GR, 400, 'middle
 dev(208, 474, 112, 58, 'Rev H board', ['one per stepper'], 'bought', '10 ordered')
 pw((320, 496), (336, 496)); s.t(328, 490, 'J3', 12, GR, 400, 'middle')
 dev(336, 474, 100, 58, 'NEMA 17', ['no model, 1.2 A'], 'designed', 'A')
-lab(444, 490, ['drives the panel by belt or cord,', '20 N slip; a 10 N spring opens', 'it (revision 9 only)'], INK)
+lab(444, 482, ['design: closes through a 20 N slip', 'clutch, a 10 N spring opens.', 'Lift designer: belt both ways,', 'slips at 20 N, no spring (open)'], INK)
 # safety devices that open the motor feed
 pw((75, 554), (75, 554))
 lg((142, 532), (142, 552)); lg((142, 552), (520, 552))
@@ -88,7 +88,7 @@ lg((366, 326), (NX, 326)); pin(326, 'D22, D23, D24'); s.t(372, 320, 'W32', 12, G
 lg((233, 362), (233, 354), (NX, 354)); pin(354, 'D6'); s.t(372, 348, 'coil, via K-KA', 12, GR)
 lg((436, 384), (NX, 384)); pin(384, 'D5'); s.t(442, 400, 'opto', 12, GR)
 # 12 V supply above the node
-dev(470, 0, 150, 58, '12 V supply, both nodes', ['GST40A12-P1J, group G1'], 'designed', 'type')
+dev(470, 0, 150, 58, '12 V buck converter', ['from the 24 V main, both', 'nodes; rating not known'], 'decided')
 pw((545, 58), (545, NY)); fuse(545, 66); lab(556, 76, ['2 A fuse; W7', '18 AWG (0.82 mm²)'])
 
 # ---------- right column ----------
@@ -122,6 +122,7 @@ for i, (k, t) in enumerate((('bought', 'bought'), ('designed', 'designed'), ('pr
 lab(LX, LY + 196, ['Nothing built.', 'cand. = part', 'named, not', 'chosen.'])
 s.t(958, 12, 'One hatch shown', 12.5, INK, 600, 'end'); s.t(958, 26, 'Hatch 1 and 2: same parts', 12, GR, 400, 'end')
 
-foot = ('Wire names W.. as in the coordinator&rsquo;s lift and hatch design (paper). Motor values are assumptions (A). Curtain and contact edge controllers: supply and wiring not designed. '
+foot = ('24 V main and buck converter (host decision of 27 December) replace the per-hatch 24 V and the 12 V node supplies; whether the hatch branch stays floating, as the two-pole stop assumes, is not set (coordinator). '
+        'Wire names W.. from the coordinator&rsquo;s lift and hatch design. Motor values assumed (A). '
         'Sources: hatch design revision 10 of 27 December; lift and hatch design and stop design of 25 December (proposed); hatch materials list; project expense record (command stations).')
 finish(__file__, land('Wall Hatch: Hardware, Power and Logic', s.html(), foot=foot))

@@ -31,8 +31,8 @@ MX, MW = 210, 136
 ME = MX + MW
 
 # ---------- left column ----------
-dev(s, 0, 0, 172, 60, 'PSU-A, MEAN WELL', ['GST40A12-P1J, 12 V 3.34 A'], 'designed', 'not bought')
-s.tt(0, 76, ['12 V feed to the hut', 'from the always-on power bar', '2 A fast fuse, 5 x 20, at supply', '0.82 mm2 (18 AWG) pair, to 3 m', 'PSU-A also feeds one more hut'], 12, GR, dy=13.5)
+dev(s, 0, 0, 172, 60, 'Hut supply', ['24 V main, buck converter'], 'unknown', 'ratings, models')
+s.tt(0, 76, ['Feed to the hut: one 24 V main', 'with buck converters (host);', 'draft: 12 V GST40A12 per 2 huts', '2 A fast fuse, 5 x 20, at supply', '0.82 mm2 (18 AWG) pair, to 3 m'], 12, GR, dy=13.5)
 pw(s, (172, 26), (HX + 12, 26)); fuse(s, 174, 26, '2 A')
 dev(s, 0, 146, 180, 58, 'CSB1 command station', ['CS-MAIN trip 3000 mA', 'same bus feeds the stock rails'], 'bought', 'two')
 tk(s, (180, 156), (MX, 156)); tk(s, (186, 166), (MX, 166), dash='6 4')
@@ -59,7 +59,7 @@ pw(s, (BA, 70), (BA, 80)); dev(s, BA - 70, 80, 168, 40, 'K-KA keep-alive, G2R-2'
 pw(s, (BA, 120), (BA, 472)); pw(s, (BG, 70), (BG, 568)); pw(s, (BR, 70), (BR, 520))
 
 # ---------- DCC taps and Mega ----------
-dev(s, MX, 120, MW, 50, 'DCC taps A, B', ['6N137 to D3, A12', 'B: far track output'], col=INK)
+dev(s, MX, 120, MW, 50, 'DCC taps A, B', ['6N137 to D3, A12', '3.81 mm plugs, coded'], col=INK)
 lg(s, (MX + 50, 170), (MX + 50, 182))
 s.r(MX, 182, MW, 422, '#fff', INK, 1.6, 4)
 cy = 400
@@ -109,13 +109,13 @@ dev(s, RX, p - 14, RW, 44, '16 lamps: 12 signal, 4 block light', ['20-way ribbon
 p = 534
 pw(s, (BR, 520), (BR, p), (RX, p)); fuse(s, 532, p, '0.75 A')
 lg(s, (ME, p + 16), (RX, p + 16)); pin(p + 16, 'D14 to D19'); s.t(570, p + 30, 'Serial 3, 2, 1', 12, BL)
-dev(s, RX, p - 14, RW, 44, '3 x PN532 RFID reader', ['4-core shielded, 0.3 to 0.8 m'], 'bought', '15 in hand')
+dev(s, RX, p - 14, RW, 44, '3 x PN532 RFID reader', ['4-core shielded, JST XH 4-pin'], 'bought', '15 in hand')
 # r8 CAN
 p = 580
 pw(s, (BG, 568), (BG, p), (560, p))
 lg(s, (ME, p + 10), (560, p + 10)); pin(p + 10, 'D2, D50 to D53')
 dev(s, 560, p - 8, 132, 26, 'MCP2515, ISO1042', [], col=INK); lg(s, (692, p + 5), (RX, p + 5))
-dev(s, RX, 568, RW, 44, 'Next hut; Pi via SH-C30G', ['Cat5e UTP, 2 x RJ45, 125 kbit/s'], 'designed', 'draft')
+dev(s, RX, 568, RW, 44, 'Next hut; R.O.N.A.L.D. via SH-C30G', ['Cat5e UTP, 2 x RJ45, 125 kbit/s'], 'designed', 'draft')
 # notes, top right
 s.tt(RX, 14, ['Turnout hut (dashed outline)', 'one per turnout, 48 x 236 x 97 mm'], 12.5, INK, dy=14); tag(s, RX, 46, 'proposed', 'fit not verified')
 s.tt(RX, 70, ['Controller Mega 2560 (KS0002)', 'with KS0006 sensor shield'], 12.5, INK, dy=14); tag(s, RX, 102, 'designed', 'purchase approved')
@@ -123,4 +123,4 @@ s.tt(RX, 126, ['Regulators OKI-78SR-5/1.5; relays G2R'], 12.5, INK); tag(s, RX, 
 tag(s, RX, 170, 'bought', 'clock DS3231 (1), TC-01 only')
 
 finish(__file__, land('Turnout Hut: Hardware, Power and Logic', s.html(),
-    foot='Drawn for hut TC-01 of the test oval; the four huts are alike. Hut values come from the test-oval system draft, marked do not build. The stop cuts track power only; the hut stays powered. No hut exists; the servos are fitted on the test oval, not connected.<br>Sources: test-oval system draft of 24 December (sections 4, 6); host decisions of 22 to 25 December; part sheets; purchase record.'))
+    foot='Drawn for hut TC-01 of the test oval; the four huts are alike; values from the test-oval system draft, marked do not build. Hut supply: one 24 V main with buck converters in place of separate 12 V supplies (host, 27 December); converter output, ratings and models not known yet. The stop cuts track power only. No hut exists.<br>Sources: test-oval system draft of 24 December (sections 4, 6); host decisions of 22 to 27 December; part sheets; purchase record.'))

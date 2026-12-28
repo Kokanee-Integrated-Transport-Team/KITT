@@ -13,7 +13,7 @@ for y, a, b2, d in T:
 s.r(0, 168, 380, 40, RDF, RD, 1.4); s.t(10, 184, 'Stop buttons: wired to relays at the supplies.', 12.5, RD, 600, 'start', 0); s.t(10, 200, 'No stop path passes through the Pi.', 12, INK, 400, 'start', 0)
 s.t(2, 229, 'Every link from the Pi is USB. Rev H boards isolate at J5; the other layout links pass a USB isolator.', 12, GR)
 b = ['<p><b>R.O.N.A.L.D.</b> (Railway Operations Network for Automated Lager Delivery) is the central control system: the Pi, hut 0 and the control network they run. KITT is the whole railway.</p>', s.html()]
-rows = [('Raspberry Pi 5, 16 GB, replacement', 'lost in the 120 V fault of 15 December; approved; order not recorded', st('unknown')),
+rows = [('Raspberry Pi 5, 16 GB, replacement', 'lost in the 120 V fault of 15 December; replacement ordered (host)', st('bought')),
         ('Pi supply, Raspberry Pi 27 W', 'approved unless the old one passes its check; replace anyway: open', st('unknown')),
         ('M.2 HAT+; NVMe 512 GB', 'HAT approved, order not recorded; NVMe in hand, reused after its check', st('bought')),
         ('Screen, EDID "AVC VTF-6510"', 'in hand; position not decided', st('bought')),
@@ -23,7 +23,7 @@ rows = [('Raspberry Pi 5, 16 GB, replacement', 'lost in the 120 V fault of 15 De
         ('USB-to-CAN adapter, DSD TECH SH-C30G', 'listen only; decided, not ordered', st('designed')),
         ('USB-to-serial adapters', 'FTDI or CP2102N class with serial number; model not chosen', st('designed')),
         ('EX-CSB1, 2, with 15 V 5 A supplies', 'command station and booster; delivery estimated 4 to 12 January 2027', st('bought')),
-        ('Control enclosure', 'test table: printed concept; full size: position not decided', st('proposed'))]
+        ('Control enclosure, Columbia Brewery', 'proposed on top of the fridge (host); model drawn for the test table', st('proposed'))]
 b.append('<h2>Parts</h2>' + table(['Part', 'State', 'Status'], rows, (236, 370, None)))
 b.append('<h2>Rules Decided by the Host</h2>')
 b.append(ul(['<b>USB only:</b> nothing of the layout on the Pi\'s 40-pin header.',
@@ -32,7 +32,7 @@ b.append(ul(['<b>USB only:</b> nothing of the layout on the Pi\'s 40-pin header.
              '<b>Fixed device names</b> keyed on serial number; identity checked before the first write. Rules not written yet.',
              '<b>Radios off</b> on every layout board, checked at commissioning.',
              '<b>Network:</b> Wi-Fi client only; no SSH; firewall blocks every incoming connection; no screen sharing. Outbound only: code fetch, network time, assistant sessions.',
-             '<b>No web ordering:</b> orders at KITT LINK in person or at the order station.',
+             '<b>Ordering:</b> KITT LINK in person or the order station. Web or mobile ordering: to be explored later.',
              '<b class="rd">Power ban:</b> no power until isolators are fitted, post-fault checks and the code audit are passed, and all are recorded. None is met.']))
 foot = 'Sources: host decisions on the Pi, USB, supplies, network and ordering; hardware reference, inventory and safety rules on main; purchase record; control and safety fact sheet with corrections.'
 finish(__file__, port('Control Hardware and Communications', ''.join(b), foot=foot))

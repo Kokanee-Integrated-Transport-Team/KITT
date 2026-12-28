@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KITT turnout reader cover</title>
+<style>@font-face{font-family:"D-DIN";font-weight:400;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-400-Regular.woff2) format("woff2")}
+@font-face{font-family:"D-DIN";font-weight:500;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-500-Medium.woff2) format("woff2")}
+@font-face{font-family:"D-DIN";font-weight:600;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-600-SemiBold.woff2) format("woff2")}
+@font-face{font-family:"D-DIN";font-weight:700;font-display:block;src:url(https://cdn.jsdelivr.net/npm/@sarap422/font-d-din@1.0.6/D-DIN-PRO-600-SemiBold.woff2) format("woff2")}
+
+@page{size:11in 8.5in;margin:0}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#3f4043;font:14px/1.35 D-DIN,Bahnschrift,"Segoe UI",Arial,sans-serif;width:1100px;height:850px;position:relative;overflow:hidden}
+h1{font-size:24px;font-weight:400;color:#6c6d6f;margin:0;position:absolute;left:30px;top:20px}
+.sub{position:absolute;left:30px;top:52px;font-size:15px}
+.card{position:absolute;background:#f7f7f9;border:1px solid #d9dade;border-radius:5px}.card h2{font-size:15px;font-weight:600;margin:0;position:absolute;left:16px;top:10px}
+.card p{position:absolute;left:16px;top:30px;margin:0;font-size:13.5px}
+canvas,svg.o{position:absolute;left:0;top:0}
+table{border-collapse:collapse;position:absolute;left:14px;top:34px;width:530px;font-size:12.6px}td,th{text-align:left;padding:3.5px 6px;border-top:1px solid #e3e4e8;vertical-align:middle}th{font-weight:600;border:0;padding-bottom:4px}td:first-child{width:26px}td,th{white-space:nowrap}
+.n{display:inline-block;width:19px;height:19px;border-radius:50%;background:#0000dd;color:#fff;font-weight:600;font-size:12px;line-height:19px;text-align:center}
+.f{position:absolute;left:30px;bottom:10px;font-size:13px;margin:0;width:1040px}
+</style></head><body>
+<h1>TAG READER COVER</h1><div class="sub">From reader_cover.scad. Draft, nothing printed.</div>
+<div class="card" style="left:30px;top:84px;width:520px;height:420px;overflow:hidden"><canvas id="ca"></canvas><h2 style="z-index:2">Exploded: Tray, Reader Board, Lid</h2><svg class="o" id="oa"></svg></div>
+<div class="card" style="left:560px;top:84px;width:510px;height:420px;overflow:hidden"><canvas id="cb"></canvas><h2 style="z-index:2">Print Bed: Three Readers' Sets</h2><p style="z-index:2;top:32px">Grid: 10 mm (0.4 in).</p><svg class="o" id="ob"></svg></div>
+<script>
+const STL={};
+const TAU=Math.PI*2,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+const hex=s=>[1,3,5].map(i=>Math.pow(parseInt(s.substr(i,2),16)/255,2.2));
+const BLK=hex('#5a5c66'),GRY=hex('#cdd0d9'),WHT=hex('#ffffff'),PCB=hex('#2f8a5a'),RES=hex('#d8b07a'),LIT={r:hex('#ff2a36'),y:hex('#ffc21a'),g:hex('#19d267')},DIM={r:hex('#8a2a30'),y:hex('#8d7430'),g:hex('#1f6b40')};
+const tri={};for(const k in STL){const b=atob(STL[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);tri[k]=new Float32Array(u.buffer)}
+// one instance: part, axes (columns), offset, colour, glow
+function put(A,part,o,c,m=[[1,0,0],[0,1,0],[0,0,1]],glow=0){const t=tri[part],f=p=>[0,1,2].map(i=>m[0][i]*p[0]+m[1][i]*p[1]+m[2][i]*p[2]+o[i]);for(let i=0;i<t.length;i+=9){const a=f([t[i],t[i+1],t[i+2]]),b=f([t[i+3],t[i+4],t[i+5]]),d=f([t[i+6],t[i+7],t[i+8]]);const n=cross(b.map((x,k)=>x-a[k]),d.map((x,k)=>x-a[k])),l=Math.hypot(...n)||1;for(const p of [a,b,d])A.push(...p,n[0]/l,n[1]/l,n[2]/l,...c,glow)}}
+const I=[[1,0,0],[0,1,0],[0,0,1]],UP=[[1,0,0],[0,0,1],[0,-1,0]];          // housing and cover: print pose back to standing: x=x, y=-z', z=y'
+const FLIP=[[1,0,0],[0,-1,0],[0,0,-1]],TO=[[1,0,0],[0,0,-1],[0,1,0]];       // foot turned over; lamp axis along y
+const lz=(s,i)=>5.5+s*25.1+6.7*(i+.5);
+// housings are exported rotated +90 about x: (x,y,z) -> (x,-z,y). Undo: (x,y,z) = (X, Z, -Y)
+const HB=[[1,0,0],[0,0,-1],[0,1,0]];
+function head(A,x,y,z,n,lit,ex=0){put(A,'housing'+n,[x,y,z],BLK,HB);put(A,'cover'+n,[x,y-1.2-ex,z],BLK,HB);for(let s=0;s<n;s++)for(let i=0;i<3;i++){const c='ryg'[i],on=lit[s]===c;put(A,'led',[x,y+3.5+ex*.95,z+lz(s,i)],on?LIT[c]:DIM[c],[[1,0,0],[0,0,-1],[0,1,0]],on?1:0)}}
+function mastAt(A,x,n,part,len,lit,plate){put(A,'base',[x,0,0],GRY);put(A,'foot',[x,0,17],GRY,FLIP);put(A,part,[x,0,13],GRY);const z=13+len-3.5;head(A,x,-3.5,z,n,lit);if(plate){put(A,'a_plate',[x,3.3,z-7],WHT,[[1,0,0],[0,0,1],[0,-1,0]]),put(A,'a_paint',[x,3.38,z-7],hex('#1c1d22'),[[1,0,0],[0,0,1],[0,-1,0]])}}
+
+function box(A,a,b,c){const F=[[0,-1,0,[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[0,1,0,[[1,1,0],[0,1,0],[0,1,1],[1,1,1]]],[-1,0,0,[[0,1,0],[0,0,0],[0,0,1],[0,1,1]]],[1,0,0,[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[0,0,1,[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[0,0,-1,[[0,1,0],[1,1,0],[1,0,0],[0,0,0]]]];for(const [x,y,z,q] of F)for(const i of [0,1,2,0,2,3])A.push(...q[i].map((t,k)=>t?b[k]:a[k]),x,y,z,...c,0)}
+function tube(A,pts,r,c,m=10){let P=pts;for(let q=0;q<3;q++){const N=[P[0]];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];N.push(a.map((x,k)=>x*.78+b[k]*.22),a.map((x,k)=>x*.22+b[k]*.78))}N.push(P[P.length-1]);P=N}
+ let u=null;const R=P.map((p,i)=>{const d=nz(P[Math.min(i+1,P.length-1)].map((x,k)=>x-P[Math.max(i-1,0)][k]));if(!u)u=nz(cross(d,Math.abs(d[2])>.9?[1,0,0]:[0,0,1]));else{const k=dot(u,d);u=nz(u.map((x,j)=>x-d[j]*k))}const v=cross(d,u);return Array.from({length:m},(_,j)=>{const t=TAU*j/m,n=[0,1,2].map(k=>u[k]*Math.cos(t)+v[k]*Math.sin(t));return[p.map((x,k)=>x+n[k]*r),n]})});
+ const V=([p,n])=>A.push(...p,...n,...c,0);for(let i=0;i<R.length-1;i++)for(let j=0;j<m;j++){const k=(j+1)%m;V(R[i][j]);V(R[i+1][j]);V(R[i+1][k]);V(R[i][j]);V(R[i+1][k]);V(R[i][k])}}
+
+const P={out_x: 46.9, out_y: 44.6, tray_h: 5.5, lid_h: 2.6, box_h: 6.5, notch: 8, notch_x: 10.93, tab_x: 21.15, lid_offset: 52.9};
+const PLA=hex('#e9e6dc'),PLA2=hex('#d6d2c4'),PCB2=hex('#1f6b45'),CU=hex('#c98a3a'),CHIP=hex('#1b1c20'),PIN=hex('#c9c9c9'),CAB=hex('#2b2c31');
+const disc=(A,x,y,z,r,c,s=1)=>{const n=24;for(let i=0;i<n;i++){const a=TAU*i/n,b=TAU*(i+1)/n;for(const q of [[x,y,z],[x+r*Math.cos(a),y+r*Math.sin(a),z],[x+r*Math.cos(b),y+r*Math.sin(b),z]])A.push(...q,0,0,s,...c,0)}};
+// rounded plate: centre (cx,cy), size sx x sy, corner radius r, from z0 to z1
+const rr=(A,cx,cy,sx,sy,r,z0,z1,c)=>{box(A,[cx-sx/2+r,cy-sy/2,z0],[cx+sx/2-r,cy+sy/2,z1],c);box(A,[cx-sx/2,cy-sy/2+r,z0],[cx+sx/2,cy+sy/2-r,z1],c);
+ for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=cx+dx*(sx/2-r),y=cy+dy*(sy/2-r);tube(A,[[x,y,z0],[x,y,z1]],r,c,16);disc(A,x,y,z1,r,c,1);disc(A,x,y,z0,r,c,-1)}};
+const OX=P.out_x,OY=P.out_y,IX=OX-3.2,IY=OY-3.2;
+// tray: floor 1.0, walls 1.6 up to 5.5, cable notch 8 mm in the -y wall at x = +in/4
+function tray(A,cx,cy,z){rr(A,cx,cy,OX,OY,2,z,z+1,PLA);const H=z+P.tray_h,w=1.6,n0=cx+P.notch_x-P.notch/2,n1=cx+P.notch_x+P.notch/2;
+ box(A,[cx-OX/2+1.5,cy+OY/2-w,z+1],[cx+OX/2-1.5,cy+OY/2,H],PLA);box(A,[cx-OX/2,cy-OY/2+1.5,z+1],[cx-OX/2+w,cy+OY/2-1.5,H],PLA);box(A,[cx+OX/2-w,cy-OY/2+1.5,z+1],[cx+OX/2,cy+OY/2-1.5,H],PLA);
+ box(A,[cx-OX/2+1.5,cy-OY/2,z+1],[n0,cy-OY/2+w,H],PLA);box(A,[n1,cy-OY/2,z+1],[cx+OX/2-1.5,cy-OY/2+w,H],PLA);
+ for(const [dx,dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const x=cx+dx*(OX/2-2),y=cy+dy*(OY/2-2);tube(A,[[x,y,z+1],[x,y,H]],2,PLA,16);disc(A,x,y,H,2,PLA,1)}
+ box(A,[cx-OX/2+w,cy-OY/2+w,z+1],[cx+OX/2-w,cy+OY/2-w,z+1.02],PLA2)}
+// lid: plate 1.0 with two clip tabs 1.0 x 11 x 1.6 and beads; s=1 tabs up (print), s=-1 tabs down (assembled)
+function lid(A,cx,cy,z,s){const z1=s>0?z+1:z,zt=s>0?z+1:z-1.6;rr(A,cx,cy,OX,OY,2,s>0?z:z,z+1,PLA);
+ for(const d of [-1,1]){const x=cx+d*P.tab_x;box(A,[x-.5,cy-5.5,s>0?z+1:z-1.6],[x+.5,cy+5.5,s>0?z+2.6:z],PLA);const zb=s>0?z+2.2:z-1.2;tube(A,[[x+d*.45,cy-5.5,zb],[x+d*.45,cy+5.5,zb]],.45,PLA,10)}}
+// reader board as given in the .scad (42.7 x 40.4 x 4.0 envelope): board, antenna loop, chip, four header pins
+function pcb(A,cx,cy,z){box(A,[cx-21.35,cy-20.2,z],[cx+21.35,cy+20.2,z+1.6],PCB2);for(const k of [0,1.6,3.2])box(A,[cx-19+k,cy-18+k,z+1.6],[cx+3-k,cy+18-k,z+1.75],CU),box(A,[cx-17.6+k,cy-16.6+k,z+1.6],[cx+1.6-k,cy+16.6-k,z+1.76],PCB2);
+ box(A,[cx+8,cy-4,z+1.6],[cx+15,cy+3,z+2.8],CHIP);for(let i=0;i<4;i++)box(A,[cx+18.6,cy-5.4+i*2.54,z+1.6],[cx+19.4,cy-4.6+i*2.54,z+4],PIN)}
+const A=[],B=[];
+tray(A,0,0,0);pcb(A,0,0,16);lid(A,0,0,38,-1);
+tube(A,[[P.notch_x,-OY/2+1,3],[P.notch_x,-OY/2-6,2.5],[P.notch_x,-OY/2-26,1.5]],2.2,CAB,12);
+for(let i=0;i<3;i++){const y=i*(OY+6);tray(B,OX/2,y,0);lid(B,OX/2+P.lid_offset,y,0,1)}
+let GZ=0;
+function view(id,w,h,sc,az,elv,ctr,V0,grid){const c=document.getElementById(id),k=4,Wd=w*k,Hd=h*k;c.width=Wd;c.height=Hd;c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});if(!g.getExtension('EXT_color_buffer_float'))throw Error('no float target');
+ const V=V0.slice(),G=(x0,y0,x1,y1)=>{for(const p of [[x0,y0],[x1,y0],[x1,y1],[x0,y0],[x1,y1],[x0,y1]])V.push(p[0],p[1],GZ,0,0,1,1,1,1,-1)};G(-3000,-3000,3000,3000);const N=V.length/10;
+ const a=az*Math.PI/180,e=elv*Math.PI/180,F=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),-Math.sin(e)],U=nz(cross(F,[0,0,1])),Y=cross(U,F);
+ const prog=(v,f)=>{const P=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const x=g.createShader(t);g.shaderSource(x,'#version 300 es\nprecision highp float;precision highp sampler2DShadow;\n'+s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));g.attachShader(P,x)}g.linkProgram(P);if(!g.getProgramParameter(P,g.LINK_STATUS))throw Error(g.getProgramInfoLog(P));return P};
+ const cam=`uniform vec3 C,U,Y,F;uniform vec2 S;vec4 pj(vec3 p){vec3 q=p-C;return vec4(dot(q,U)*S.x,dot(q,Y)*S.y,dot(q,F)/600.,1.);}`,lgt=`uniform vec3 LC,LU,LY,L;uniform float LR;vec3 lj(vec3 p){vec3 q=p-LC;return vec3(dot(q,LU)/LR,dot(q,LY)/LR,-dot(q,L)/(LR*3.));}`;
+ const pS=prog(`layout(location=0)in vec3 p;${lgt}void main(){gl_Position=vec4(lj(p),1.);}`,`void main(){}`);
+ const pL=prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;${cam}${lgt}out vec3 w,m,s;out vec4 k;void main(){gl_Position=pj(p);w=p;m=n;k=c;s=lj(p+n*.12+L*.05)*.5+.5;}`,
+ `in vec3 w,m,s;in vec4 k;out vec4 o;uniform vec3 L,E;uniform float I;uniform sampler2DShadow T;void main(){vec3 n=normalize(m);float d=dot(n,L),v=d>0.?((any(lessThan(s,vec3(0)))||any(greaterThan(s,vec3(1))))?1.:texture(T,vec3(s.xy,s.z-.0006))):0.;if(k.a<-.5){o=vec4(vec3(d*v*I),1.);return;}float sp=pow(max(dot(n,normalize(L+E)),0.),24.)*.35;o=vec4((k.rgb*d+sp*step(0.,d))*v*I,1.);}`);
+ const pF=prog(`void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`,`uniform sampler2D T;out vec4 o;void main(){o=texelFetch(T,ivec2(gl_FragCoord.xy),0);o=vec4(pow(o.rgb,vec3(1./2.2)),1.);}`);
+ const pG=prog(`layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;${cam}out vec3 w;out vec4 k;void main(){gl_Position=pj(p);w=p;k=c;}`,`in vec3 w;in vec4 k;out vec4 o;uniform vec4 Q;void main(){if(k.a>.5){o=vec4(mix(vec3(1),k.rgb*1.15,1.),1.);return;}if(k.a>-.5)discard;vec3 b=vec3(.931,.931,.946);if(Q.z>0.&&w.x>Q.x&&w.y>Q.y&&w.x<Q.z&&w.y<Q.w){vec2 q=abs(fract(w.xy/10.+.5)-.5)*10.;b=mix(vec3(.78,.795,.84),vec3(.52,.54,.62),smoothstep(.2,.08,min(q.x,q.y)));}o=vec4(b,1.);}`);
+ const buf=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,buf);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);[[0,3,0],[1,3,12],[2,4,24]].forEach(([i,n,o])=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,40,o)});
+ const SZ=2048,dt=g.createTexture();g.bindTexture(g.TEXTURE_2D,dt);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT32F,SZ,SZ);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.NEAREST);const fs=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fs);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,dt,0);g.drawBuffers([g.NONE]);
+ const ct=g.createTexture();g.bindTexture(g.TEXTURE_2D,ct);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA16F,Wd,Hd);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.NEAREST);const rb=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,rb);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT32F,Wd,Hd);const fc=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,fc);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,ct,0);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,rb);
+ const u=(P,n)=>g.getUniformLocation(P,n),setCam=P=>{g.uniform3fv(u(P,'C'),ctr);g.uniform3fv(u(P,'U'),U);g.uniform3fv(u(P,'Y'),Y);g.uniform3fv(u(P,'F'),F);g.uniform2f(u(P,'S'),2*sc/w,2*sc/h)};
+ g.viewport(0,0,Wd,Hd);g.clearColor(.893,.893,.912,1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);
+ const key=nz(U.map((x,i)=>-.55*x-.5*F[i]+[0,0,1.25][i])),LS=[],kU=nz(cross(key,[0,0,1])),kY=cross(kU,key);for(let i=0;i<24;i++){const r=.09*Math.sqrt((i+.5)/24),t=i*2.39996;LS.push([nz(key.map((x,j)=>x+kU[j]*r*Math.cos(t)+kY[j]*r*Math.sin(t))),.5/24])}
+ const n2=120;for(let i=0;i<n2;i++){const z=Math.sqrt((i+.5)/n2),r=Math.sqrt(1-z*z),t=i*2.39996;LS.push([[r*Math.cos(t),r*Math.sin(t),z],.5/n2])}
+ let sum=0;for(const [l,i] of LS)sum+=l[2]*i;
+ LS.forEach(([L,i],q)=>{const LU=nz(cross(Math.abs(L[2])>.99?[0,1,0]:[0,0,1],L)),LY=cross(L,LU),LC=[ctr[0],ctr[1],ctr[2]*.6],LR=grid?95:100;const sl=P=>{g.uniform3fv(u(P,'LC'),LC);g.uniform3fv(u(P,'LU'),LU);g.uniform3fv(u(P,'LY'),LY);g.uniform3fv(u(P,'L'),L);g.uniform1f(u(P,'LR'),LR)};
+  g.bindFramebuffer(g.FRAMEBUFFER,fs);g.viewport(0,0,SZ,SZ);g.disable(g.BLEND);g.depthFunc(g.LESS);g.depthMask(true);g.clear(g.DEPTH_BUFFER_BIT);g.useProgram(pS);sl(pS);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.5,2);g.drawArrays(g.TRIANGLES,0,N-6);g.disable(g.POLYGON_OFFSET_FILL);
+  g.bindFramebuffer(g.FRAMEBUFFER,fc);g.viewport(0,0,Wd,Hd);g.useProgram(pL);setCam(pL);sl(pL);g.uniform3fv(u(pL,'E'),F.map(x=>-x));g.uniform1f(u(pL,'I'),i/sum);g.bindTexture(g.TEXTURE_2D,dt);g.uniform1i(u(pL,'T'),0);g.enable(g.BLEND);
+  if(!q){g.disable(g.BLEND);g.drawArrays(g.TRIANGLES,0,N);g.finish();return}g.blendFunc(g.ONE,g.ONE);g.depthFunc(g.LEQUAL);g.depthMask(false);g.drawArrays(g.TRIANGLES,0,N);g.finish()});
+ g.useProgram(pG);setCam(pG);g.uniform4fv(u(pG,'Q'),grid||[0,0,0,0]);g.disable(g.BLEND);
+ // ground: multiply the light on it by its own colour; lit lamps: flat colour on top
+ g.enable(g.BLEND);g.blendFunc(g.DST_COLOR,g.ZERO);g.drawArrays(g.TRIANGLES,N-6,6);g.disable(g.BLEND);g.drawArrays(g.TRIANGLES,0,N-6);
+ g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.DEPTH_TEST);g.useProgram(pF);g.bindTexture(g.TEXTURE_2D,ct);g.drawArrays(g.TRIANGLES,0,3);g.finish();
+ return p=>{const q=p.map((x,i)=>x-ctr[i]);return[w/2+dot(q,U)*sc,h/2-dot(q,Y)*sc]}}
+const svg=(id,w,h,s)=>{const o=document.getElementById(id);o.setAttribute('width',w);o.setAttribute('height',h);o.innerHTML=s};
+const num=(q,n)=>`<circle cx="${q[0]}" cy="${q[1]}" r="9.5" fill="#0000dd"/><text x="${q[0]}" y="${q[1]+4.3}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">${n}</text>`;
+const tx=(x,y,t,a='middle',z=13,b=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${z}" font-weight="${b}" fill="#3f4043">${t}</text>`;
+const lead=(f,p,dx,dy,n)=>{const q=f(p),r=[q[0]+dx,q[1]+dy];return `<path d="M${q[0]} ${q[1]}L${r[0]} ${r[1]}" stroke="#0000dd" stroke-width="1.2"/>`+num(r,n)};
+
+try{
+ const a=view('ca',518,418,4.6,58,32,[16,-16,16],A,null);let s='';
+ const lb=(p,x,y,h,sub,al)=>{const q=a(p),e=al==='start'?-4:4;s+=`<path d="M${q[0]} ${q[1]}L${x+e} ${y}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(x,y+5,h,al,14.5,600)+(sub?tx(x,y+22,sub,al,13.5):'')};
+ lb([OX/2-6,OY/2-6,39],300,70,'Lid, 1.0 mm plate','clip tabs and beads, no screws','start');
+ lb([4,-16,17.7],300,160,'PN532 V3 reader board','42.7 x 40.4 x 4.0 mm, not verified','start');
+ lb([OX/2-0.8,0,4.5],300,262,'Tray: floor 1.0, wall 1.6 mm','0.5 mm free on every side','start');
+ lb([P.notch_x,-OY/2-14,2],300,350,'Cable notch, 8 mm','reader lead to the node','start');
+ svg('oa',518,418,s);
+ const b=view('cb',508,418,2.7,-64,48,[50,48,4],B,[-4,-28,104,126]);let t='';
+ const nb=(p,dx,dy,n)=>{const q=b(p);t+=`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/>`+num([q[0]+dx,q[1]+dy],n)};
+ nb([OX/2-12,2*(OY+6)+10,5.5],-26,-22,1);nb([OX/2+P.lid_offset+P.tab_x,2*(OY+6),2.6],22,-24,2);
+ svg('ob',508,418,t);document.title='ok'}catch(e){document.body.append(e.stack);document.title='error'}
+</script></body></html>

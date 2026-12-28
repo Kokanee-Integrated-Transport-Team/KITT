@@ -34,3 +34,15 @@ finances = `KITT-coordination/finances.md` (expense record). cost book = `review
 | No price: fridge, cooling unit, relay box; brakes; guards; floor frames | price list footer ("fridge is parked... no price. Brakes, guards and floor frames are not designed and have no price"); E N18, N22 |
 | No price: stop relays and buttons; other 24 V supplies; layout track and turnouts; hut enclosures; anchors | H 2.6 (stop parts not chosen); A N-18; G G-075; B TH-56 |
 | Fridge controls $154.98 paid; no fridge bought | finances line 64; E 2.4 |
+
+## Revision of 27 December after the host's marks
+
+| Change | Source |
+|---|---|
+| Currency written as CAD, "$ (CAD)" | rev100/host-marks-219.md p185 "(CAD)" |
+| Replacement main computer moved to "ordered by the host's statement, not on the expense record" | rev100/host-marks-219.md p13 "ORDERED", p178 "computer" struck |
+| Peco SL-100 code 100 flex track, 25 x 914 mm (36 in), 22.9 m (75 ft), $204.99 before shipping and tax; $8.97 per metre, $2.73 per foot; host buys only this pack | rev100/host-marks-219.md p184; task text (host's invoice of 12 January 2026); calc. 204.99 / 22.86 = 8.97, 204.99 / 75 = 2.73 |
+| Packs for the network 1; 2; 5 | calc. 16.5, 44.0, 94.0 m (001-summary calculation) / 22.86 m, rounded up |
+| Second 12 V node supply row removed; LRS-75-24 marked as replaced by the 24 V main; 24 V main and buck converters without a price | rev100/host-marks-219.md p184, p187; task text |
+| Signals, controller boxes and block lights: can be added later | rev100/host-marks-219.md p184 "MENTION. CAN BE ADDED LATER" |
+| Parts list by phase: to be included following design finalization | rev100/host-marks-219.md p202 |

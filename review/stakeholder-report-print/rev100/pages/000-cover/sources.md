@@ -1,17 +1,16 @@
-# 000-cover: sources
+# 000-cover: sources (revised 27 December after the host's marks)
 
 Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.md`.
 
 | Fact on the page | Source |
 |---|---|
-| Title KITT, Kokanee Integrated Transport Team, Stakeholder report, Revision of 28 December 2026 | task text (chapter Z, cover) |
-| Automated DCC model railway, HO scale (1:87), delivers cans of beer in the office | task text; short/pages/00-cover/page.py line 7 |
-| Can 66 mm (product size) | E-load-lift-fridge.md 2.4 row "Can" (66 mm diameter, assumed 355 mL, not measured) |
-| Beer car, "mark" (where the beer car must stand) | draft/STYLE.md rule 17 |
-| Status mark meanings: BUILT, TESTED = a source records a test on bench or track; BOUGHT = in hand or on order by decision or expense record; DESIGNED = drawn or written in a design file or decided, not built; PROPOSED = proposal or open option, no decision adopts it; NOT KNOWN = no source | A-track-power.md header "Status words"; D-detection.md header "Status words"; H-control-safety-software.md header; rev100/lib/rk.py ST |
-| Role host = owner, decides and buys | host-preferences.md "Ask before shopping" (host buys); decisions.md D-663 (host) |
-| Lift designer scope: loading lift, fridge, unloader, wall lift, order station, Rev H board | host-preferences.md "Respect scopes" (lifts, unloader, fridge, order station, lift control board); PR 160, 189, 282 authors (gh pr view) |
-| Lift designer: hatch mechanics and motor board | G-hatches-layout.md G-012 (D-536: mechanics and motor board are the lift designer's area) |
-| Hatch designer: wall hatch design and track supports | host-preferences.md "Respect scopes" (track supports PR 289, wall hatches PR 267); PR 290 and PR 289 author (gh pr view 290, 289) |
-| Coordinator: paper designs (test oval, huts, wiring, stops), this report | C-signals.md F277 ("hut designer (Ron)"); E-load-lift-fridge.md 1.2 (LH, WC: coordinator's paper design); G-005 (wiring, relays, stops stay in Ron's designs) |
-| Nothing powered; power ban conditions | A-track-power.md header (power ban D-215 as amended by D-451); H corrections (power ban conditions on main docs/SAFETY.md:50-57) |
+| KITT, Kokanee Integrated Transportation Team | main repository README.md line 1 and GitHub repository description ("Kokanee Integrated Transportation Team"); ONBOARDING.md line 3. The earlier cover and glossary had "Transport"; the organization slug is Kokanee-Integrated-Transport-Team. Spelling to be confirmed by the host |
+| Stakeholder Report, Revision of 28 December 2026 | task text; order.py STAMP |
+| Automated DCC model railway, HO scale (1:87), delivers cans of beer in the office | task text; main README ("DCC-controlled model railroad ... deliver a can of Kokanee Lager") |
+| Map: track paths and phase sets | layout-map/index.html `const P` (read at run time), phase sets as 100-layout-map/page.py (KIT, OFF); rooms, labels, A, B and scale bar as 100-layout-map/page.py |
+| G1's 100-layout-map was not yet revised with the south triangle when this page was made; the cover redraws its drawing and adds its own reading | 100-layout-map/page.py (27 December 17:22, no south triangle) |
+| South triangle: mirror of the Fort Langley wye (WYE, WTOP) about the middle of the kitchen west side (map y 382.9); "as read from the host's sketch, to be confirmed" | rev100/host-marks-219.md cover "ADD SOUTH TRIANGLE AND SHIFT SO ALIGHNED", p17 "ADD TRIANGLE AND ALIGN WITH FORT LANGLEY"; geometry is the coordinator's reading, not designed |
+| Hatch 2 triangle: turn-back leg TB, arc centre map (852, 335), radius 39 units, from E1 (891, 335) to N2 (852, 296) | rev100/host-marks-219.md cover red curve (Reading: short link outside hatch 2); 105-hatch2-triangle/notes.md candidate A (turning-design.md lines 113 to 115; G-157) |
+| Status mark meanings | rk.py ST; fact sheet headers A, D, H |
+| Roles and scopes | host-preferences.md "Respect scopes", "Ask before shopping"; G G-012 |
+| Flow header added by the build | task text |

@@ -26,12 +26,12 @@ rows2 = [('K-R1, K-R2', 'Omron G7SA-2A2B 12 V, 30 mA; arms design: G7SA-3A3B, 41
          ('T1, T2', 'Toshiba TLP241A photorelay, fed from the K-KA switched 5 V', st('proposed')),
          ('K4a, K4b', 'Omron G7SA-3A3B 24 V, 20.8 mA; hatch relays, see the hatch pages', st('proposed')),
          ('SR-3, SR-4', 'contacts of the machine stop relay (24 V, two channels); model not chosen', st('proposed')),
-         ('Node supply', 'MEAN WELL GST40A12, one each for node A and B; type decided', st('designed'))]
+         ('Node supply', 'buck converter, 24 V main to 12 V (replaces the GST40A12); rating, model not known', st('unknown'))]
 left += '<div style="margin-top:8px">' + table(heads2, rows2, (90, 330, None)) + '</div>'
 right = '<h2>How the cut works, and run-on</h2>' + ul([
     '<b>K-H opens within 20 ms</b> on HOLD, a clear line opening, tap 1 or tap 2 dark for 250 ms, FAULT, or a start; at A also when the opening beam is blocked 50 ms. Only RELEASE closes it.',
     '<b>Overrun cut: up to 70 ms</b> (K-H 20 ms, relay release under 50 ms, bench B29); figure accepted for the report. Backing design estimate: 20 to 40 ms. Neither measured.',
-    '<b>Run-on</b> after the rails die: 0.05 m from Slow, 103 mm/s (estimate); worst cases simulated with 9 to 300 mm. Each locomotive: bench T9, T10.',
+    '<b>Run-on</b>, distance travelled after the rails go dead: 0.05 m from Slow, 103 mm/s (estimate); simulated 9 to 300 mm. Measured per locomotive (bench T9, T10); the result sets the dead rail length.',
     '<b>Stored power:</b> a 3 s keep-alive adds 0.26 m; such locomotives are barred until measured.',
     '<b>Pushed cars:</b> dead rails stop the locomotive, not a car ahead of it. A, 1.00 m, car leading: 68 % stop before the arm, worst 0.14 m before the machine (simulated).',
     '<b>States:</b> only LIVE (both relays in, tap 2 live) counts as free; a detector on dead rails reads empty.'])

@@ -25,7 +25,7 @@ dev(s, B, 82, 178, 62, 'SR-T safety relay', ['channels: see Contacts page', 'typ
 dev(s, C, 0, 178, 62, 'Loop supply', ['24 V 1 A, Class 2, floating', 'always on; 1 A fuse'], 'proposed')
 dev(s, C, 82, 178, 62, 'Two status optos', ['across coils K-S1a, K-S1b;', 'across coil K-T1'], 'proposed')
 dev(s, D, 0, 218, 62, 'Hut 0: Arduino Mega 2560', ['two stop inputs, pins not chosen', 'board: pin test 67 of 68 pass'], 'proposed')
-dev(s, D, 82, 218, 62, 'Raspberry Pi 5 (R.O.N.A.L.D.)', ['indication only; cannot reset', 'replacement: order not recorded'], 'unknown')
+dev(s, D, 82, 218, 62, 'Raspberry Pi 5 (R.O.N.A.L.D.)', ['indication only; cannot reset', 'replacement ordered (host)'], 'bought')
 lg(s, [(168, 22), (B-2, 22)]); s.t(200, 16, 'W80', 12, BL, 600, 'middle')
 lg(s, [(168, 104), (B-2, 104)]); s.t(200, 98, 'W85, W86', 12, BL, 600, 'middle')
 lg(s, [(300, 62), (300, 80)]); s.t(306, 75, 'contacts 3, 4', 12, BL)
@@ -87,5 +87,6 @@ for i, k in enumerate(['built', 'bought', 'designed', 'proposed', 'unknown']):
 leg.t(0, 146, 'No stop path passes through the Pi.', 12, RD, 600)
 body = h + f'<div class="row" style="margin-top:8px;gap:22px"><div style="flex:1">{tbl}</div><div style="width:250px">{leg.html()}</div></div>'
 foot = ('Stop design draft of 25 December, second version, paper only: no part chosen, nothing built or tested, no safety rating claimed. Bought: the two EX-CSB1 boards and their 15 V supplies. '
+        'Host decision of 27 December: one 24 V main supply with buck converters in place of separate 12 V supplies; ratings and models not known yet; how the machine feeds and K-S sit on it is not drawn. '
         'Lengths are estimates. Sources: stop design draft (proposed); lift and hatch design (proposed); control and safety fact sheet with corrections.')
 finish(__file__, land('Stop Chain: Hardware, Power and Logic', body, foot=foot))

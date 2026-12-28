@@ -24,3 +24,12 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = test-oval system draft (
 | Hut 48 mm wide beside a single track; not constructed, fit not verified | TH-56 |
 | Triangle and wye need a polarity-swap section, not designed | TH-68 (DEC D-734 L531; D-703 L500) |
 | Spring holding the blade against the switch at both ends not tested; spring and switch forces not known | TN-03, TN-04 |
+
+## Revision of 27 December (host marks)
+
+HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample).
+
+| Change | Source |
+|---|---|
+| "Pi" replaced by R.O.N.A.L.D. (main computer software) in the control loop, the CAN term and the lined latch term; R.O.N.A.L.D. added to the terms | HM "Rules for the whole report" (design calls: call the main computer software R.O.N.A.L.D.); HM p12 ("Main computer" struck, "R.O.N.A.L.D." written) |
+| Triangle and wye: "changes the direction of travel of a train" in place of "turns a train" | HM p43 ("CHANGE ITS DIRECITON OF TRAVEL") |

@@ -27,3 +27,9 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md. LH = study/lift-design/lift-and
 | G7SA-2A2B 12 V 30 mA or G7SA-3A3B 12 V 41.7 mA: not settled | sheet 2.2 K-R1/K-R2; C15 |
 | Wires: 14 AWG loop bus, 16 AWG to relays, feeders 20 AWG, clear lines 24 AWG (W10a, W10b), K-P chain 24 AWG (W11) | sheet 3.1 Rails row (W1 to W3, feeders); 4.5 L1, L8 |
 | Trip 2.0 or 3.0 A not settled | sheet 3.1 Rails row; N27 (D-822) |
+
+## Revision of 27 December (host marks)
+
+| Change on the page | Source |
+|---|---|
+| 12 V coil supply from a buck converter on the 24 V main, rating not known | host marks, sample pages 184 and 187 ("24V MAIN AND BUCK CONVERTOR"); task decision list of 27 December |

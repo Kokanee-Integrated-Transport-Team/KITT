@@ -2,40 +2,49 @@ import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
 from rk import *
 
 b = []
-b.append('<h2 style="margin-top:2px">Status</h2>')
-b.append(ul(['<b>Nothing in the stop chain is built.</b> No button, safety relay, force-guided relay or stop wire exists. ' + st('proposed'),
-             '<b>The stop design is a coordinator proposal:</b> second version of 25 December, paper only. No part is chosen. No safety rating is claimed.',
-             '<b>The host decided the requirements</b> in the table below. The circuit that meets them is not decided.']))
-reqs = [('1', 'A stop button at every station: loading lift, unloader, wall lift, fridge, hatches, order station', 'decided; not built'),
-        ('2', 'A master stop for layout power: drops track power and station power', 'decided; not built'),
-        ('3', 'No stop runs through the Pi; each station stop removes that station\'s motor power directly', 'decided; not built'),
-        ('4', 'A stop inside the wellness room', 'decided; not built'),
-        ('5', 'Test track: a latching TRACK POWER STOP, fitted and proven on the bench before the first live run, wired so that release cannot restore stored speeds', 'decided; not fitted'),
-        ('6', 'KITT LINK shows stop states as indication only', 'decided; nothing writes the state yet'),
-        ('7', 'A person starts every run: no automatic start after a power cut, restart or stop', 'decided')]
-b.append(table(['', 'Requirement set by the host', 'Status'], reqs, (18, 462, None)))
-s = S(720, 74)
-chain(s, 4, 66, [(0, 124, ['button', '2 NC contacts,', 'forced open']), (148, 132, ['safety relay', 'compares the', 'two channels']),
-                 (304, 138, ['two relays', 'force-guided,', 'in series']), (466, 112, ['supply output', '15 V or 24 V,', 'plus line']),
-                 (602, 118, ['load', 'boards, motors,', 'hatch magnets'])])
-b.append('<h2>How the Proposed Chain Works</h2>' + s.html())
-b.append(ul(['<b>Closed to run:</b> a broken wire or a lost supply acts as a press. <b>Two channels:</b> one welded contact defeats no stop.',
-             '<b>Safety relay:</b> a module that compares the two channels, finds a short between them and accepts RESET only after press and release.',
-             '<b>Force-guided relay:</b> a welded working contact holds its rest contact open; that rest contact sits in the RESET path.',
-             '<b>The master cuts at the supply outputs</b>, not on the 120 V side: 0.1 to 2 s there is too slow (estimate).',
-             '<b>Release starts nothing.</b> RESET starts no machine. R.O.N.A.L.D. is only told, through optocouplers that pass light, not current.',
-             '<b class="rd">Not covered:</b> a stop does not free a trapped hand. The fridge 120 V, the turnout huts and the zone nodes stay energized.']))
+b.append(ul(['<b>Nothing in the stop chain is built</b>, and no part is chosen. The circuit is a coordinator proposal (second version, 25 December); no safety rating is claimed. The requirements below are decided. ' + st('proposed')]))
+reqs = [('1', 'A stop at every station: loading lift, unloader, wall lift, fridge, hatches, order station', 'not built'),
+        ('2', 'A master stop: drops track power and station power', 'not built'),
+        ('3', 'No stop through the Pi; a station stop removes its motor power directly', 'not built'),
+        ('4', 'A stop inside the wellness room', 'not built'),
+        ('5', 'Test track: latching TRACK POWER STOP before the first live run; release restores no stored speed', 'not fitted'),
+        ('6', 'KITT LINK shows stop states as indication only', 'nothing writes them yet'),
+        ('7', 'A person starts every run; no automatic start after a power cut, restart or stop', 'decided')]
+b.append(table(['', 'Requirement (decided)', 'Status'], reqs, (18, 530, None)))
+def nc(s, x, y):
+    s.l(x, y, x+8, y, INK, 1.2); s.c(x+9, y, 1.6, INK, INK, 0); s.l(x+9, y+2, x+20, y-1, INK, 1.4); s.c(x+21, y, 1.6, INK, INK, 0); s.l(x+21, y, x+29, y, INK, 1.2)
+s = S(720, 214)
+s.t(0, 12, 'Example: stop ES1 at A, one station loop as proposed. Drawn released: every contact closed, both safety relays in.', 12, GR)
+s.r(0, 26, 150, 182, '#fff', GR, 1.4); s.t(8, 44, 'ES1 at A', 12.5, INK, 600); s.t(8, 58, 'red latching mushroom', 12, GR); s.t(8, 72, '4 NC blocks, forced open', 12, GR)
+Y = [96, 124, 162, 188]
+for k, y in enumerate(Y):
+    s.t(8, y+4, f'ES1.{k+1}', 12.5, INK, 600); nc(s, 70, y); s.l(99, y, 150, y, INK, 1.2)
+s.r(222, 26, 168, 120, '#fff', GR, 1.4); s.t(230, 44, 'SR track lift', 12.5, INK, 600); s.t(230, 58, 'safety relay, type not chosen', 12, GR)
+s.r(222, 154, 168, 54, '#fff', GR, 1.4); s.t(230, 172, 'SR fridge', 12.5, INK, 600); s.t(230, 186, 'same circuit; ES1.3 on S11-S12,', 12, GR); s.t(230, 200, 'ES1.4 on S21-S22', 12, GR)
+for (y0, y1, lab) in [(96, 82, 'S11-S12, channel 1'), (124, 104, 'S21-S22, channel 2')]:
+    s.p(f'M150 {y0}L180 {y0}L180 {y1}L220 {y1}', BL, 1.3, ex=f'marker-end="url(#m{BL[1:]})"'); s.t(230, y1+4, lab, 12, BL)
+for y in (162, 188): s.p(f'M150 {y}L220 {y}', BL, 1.3, ex=f'marker-end="url(#m{BL[1:]})"')
+s.t(156, 145, 'RESET A', 12, INK, 600); s.p('M204 141L210 141L210 130L220 130', BL, 1.3, ex=f'marker-end="url(#m{BL[1:]})"'); s.t(230, 134, 'start: via K-RUN rest contact', 12, BL)
+O = [(40, 'contact 1', 'Rev H J2: motor feed. Motor off in under 0.1 s'), (66, 'contact 2', 'brake feed: brake grips; opto to J6: STOP reported'),
+     (92, 'contact 3', '"clear" line 1: rail relay K-R1 drops'), (118, 'contact 4', '"clear" line 2: rail relay K-R2 drops; rails at A dead')]
+for y, c, t2 in O:
+    s.l(390, y, 448, y, INK, 2.0); s.t(394, y-4, c, 12, GR); s.t(454, y+4, t2, 12, INK)
+s.t(454, 140, 'Fridge SR: contacts 1 and 2 as above; contacts 3', 12, GR); s.t(454, 154, 'and 4 serve only the track lift and the unloader.', 12, GR)
+s.t(454, 180, 'A stop removes power by contact. The program on', 12, GR); s.t(454, 194, 'Rev H only reads J6; no message clears a STOP.', 12, GR)
+b.append('<h2>How a Stop Works <span>named circuit, proposed</span></h2>' + s.html())
+b.append(ul(['<b>Two channels per stop:</b> each channel is one NC contact of the same button. A broken wire or a lost supply drops the safety relay, as a press does.',
+             '<b>Safety relay (SR):</b> compares S11-S12 with S21-S22, finds a short between them, accepts RESET only after press and release.',
+             '<b>Master and track stops</b> cut at the 15 V and 24 V supply outputs (next pages). A stop does not free a trapped hand; the fridge 120 V, turnout huts and zone nodes stay energized.']))
 btn = [('ES1', 'A: fridge and track lift', '4', 'station: both motors, rails at A'),
        ('ES2a, ES2b', 'B: wall lift; unloader', '4 each', 'station: both machines, rails at B'),
        ('ES3, ES4', 'hatch 1; hatch 2', '2', 'hatch magnet and all track'),
        ('EST', 'control enclosure', '2', 'all track'),
-       ('MS1, ES5, MS2, ES6', 'enclosure; wellness room; lounge side; order station', '2', 'master: all track, machines, hatches')]
+       ('MS1, ES5, MS2, ES6', 'enclosure; wellness room; lounge side; order station', '2', 'master: all track, machines, hatches'),
+       ('more master', 'one within 6 m (20 ft) of each work place (estimate)', '2', 'as MS1')]
 b.append('<h2>The Ten Buttons <span>red latching mushroom; none chosen ' + st('proposed') + '</span></h2>')
 b.append(table(['Button', 'Place', 'NC blocks', 'Removes'], btn, (118, 300, 66, None)))
-b.append('<p>More master buttons join the same loop: one within 6 m (20 ft) of each work place (estimate).</p>')
 b.append('<h2>What Exists Today: Software Stops Only</h2>')
-b.append(ul(['<b>Supervised drive, test track:</b> a fixed stop sequence ends with track power off, confirmed only by the reply &lt;p0. Code on main; live runs refused today.',
-             '<b>Throttle window:</b> STOP and EMERGENCY STOP always work. The window is a dry run and sends nothing.',
-             '<b>On-screen stop in KITT LINK:</b> not an emergency stop. It needs a working computer and stops no machine.']))
+b.append(ul(['<b>Supervised drive, test track:</b> a fixed stop sequence ends with track power off, confirmed only by the reply &lt;p0. Live runs refused today.',
+             '<b>Throttle window and KITT LINK:</b> STOP buttons send commands; they need a working computer and stop no machine. Not emergency stops.']))
 foot = 'Sources: host decisions on stops and restarts; stop design draft of 25 December, second version (proposed); supervised drive and throttle documents on main; control and safety fact sheet.'
 finish(__file__, port('Stop Chain', ''.join(b), foot=foot))

@@ -21,3 +21,13 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | Not known: kit supply in a short; maker, model, Canadian mark, earthing; host reads the label | fact sheet 8 N9 |
 | Not known: TRACK POWER STOP part; whether the test-oval candidate stays off after a mains cut | fact sheet 8 N11 |
 | Not known: who writes stop_status.json and estop_status.json | fact sheet 8 N19 |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Retitled "Stop Chain: Conflicts and Not Known" (order.py); 314-control-open folded in: its supervised-drive failure (weak places), conflicts (condensed; settled ones in one row) and not-known rows | fact sheet H 6.1 (CL:69-73, SD:221-239), 7 C1, C2, C7, C12, C15, C16, C18, C19, C20, C21; 8 N2 to N24 |
+| "Faults the circuit handles" table removed: welded contacts, broken wire, RESET held and 15 V loss are on the Contacts page; R.O.N.A.L.D. dead, loop supply and machine 24 V on Failure Modes and Responses |  |
+| Not Covered list moved to Failure Modes and Responses (residual weaknesses) | fact sheet H 6.2 |
+| Enclosure place: proposed on top of the fridge | host mark sample page 120 |
+| Not known no longer lists whether the replacement Pi is ordered (host: ordered) | host decision of 27 December |

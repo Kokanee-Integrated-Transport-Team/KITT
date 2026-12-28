@@ -30,3 +30,11 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections file.
 | Wi-Fi client only; no SSH; firewall blocks incoming; no screen sharing; outbound git fetch, NTP, assistant sessions | fact sheet 2.9 (D-544 (1)-(3); D-553 (3)) |
 | No web ordering; orders from KITT LINK in person or BOS-1 | fact sheet 2.9 (D-501 (1)) |
 | Power ban conditions; none met | origin/main docs/SAFETY.md:50-63; corrections MISSING |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Replacement Pi: ordered (host statement), status BOUGHT | host decision of 27 December |
+| Control enclosure row: Columbia Brewery, proposed on top of the fridge; model drawn for the test table | host mark sample page 120; FE README |
+| Ordering: KITT LINK in person or the order station; web or mobile ordering to be explored later (replaces "No web ordering") | host marks sample pages 10, 13, 14; D-501 (1) |

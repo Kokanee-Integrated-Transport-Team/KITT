@@ -33,3 +33,9 @@ Fact sheet = rev100/facts/H-control-safety-software.md (section 9.1 diagram as s
 | Every Arduino its own supply, USB data only | fact sheet 3 rule set (D-242) |
 | Radios off on every layout board; ENABLE_WIFI false, ENABLE_ETHERNET false | fact sheet 2.8 (D-553 (1); CFG:21-22) |
 | Power ban: isolators fitted, H6 checks passed, main audit passed, recorded; none met | SAFETY:50-63; corrections MISSING (power ban conditions) |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Pi box status: ordered (host), BOUGHT colour | host decision of 27 December |

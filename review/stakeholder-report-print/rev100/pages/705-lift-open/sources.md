@@ -30,3 +30,15 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections.
 | Not covered: hand in upper opening; derailment; foot shock 14 mm about 150 g, 50 mm foot; HOME A; can lost A to B | sheet 6.2 items 1, 2, 8, 4, 3 |
 | Not known rows and roles | sheet 8 N1, N2, N3, N4, N5/N6, N7, N11, N9/N10, N14 |
 | Board review confirmed by the lift designer | sheet 1.2 R160 row |
+
+## Revision of 27 December (host marks)
+
+| Change on the page | Source |
+|---|---|
+| Failures that a sequence step proves (NOBEER, can not on train, can left on cart, can stuck half way, K-R welded, K-P welded) moved to 704 Sequence and Proofs | host marks, sample page 83 ("ELABORATE"); sheet 6.1 |
+| No heartbeat from the lift for 3 s (est.): R.O.N.A.L.D. holds the train; the run never sends RESET (moved from 704) | sheet 4.7 "Lost heartbeat" (beer-delivery-runs.md:248-250) |
+| FAULT waits for RESET | sheet 4.3 STATE row (PI_PROTOCOL.md:28-33) |
+| 24 V supply conflict removed: host decided one 24 V main supply with buck converters (sample pages 184, 187); now under Not known: model and rating, coordinator and lift designer (loads), host buys | host marks; sheet N4 (roles) |
+| "Station link" in place of "Pi link" | sheet N17 wording; C14 |
+| "Track cut-out at A" in place of "Rail cut-out" (rail cuts in the layout are not a decision, host sample page 9) | sheet C16 |
+| Not covered: shaft sketch with markers 1 to 5 in place of a bullet list (host: no page of bullets without a drawing) | sheet 6.2 items 1, 2, 8, 4, 3 (unchanged facts) |

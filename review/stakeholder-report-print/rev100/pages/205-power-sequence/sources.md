@@ -30,3 +30,23 @@ Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.correcti
 | Trip levels 3000, 2000 mA not settled | C-03; D-822 |
 
 Not sourced, left as not known: coast time after the stop (supply drain time); keep-alive run-on distance.
+
+## Revision of 27 December: content of 206-power-open folded in (206 is dropped)
+
+| Fact on the page | Source |
+|---|---|
+| TRACK POWER STOP row: supplies lose 120 V, coast time not known, ON restarts STOPPED | F-01; OV:833 |
+| Train on a cut as CS-MAIN drops: steady DC ended by the 100 ms rule | F-13; OV:879 |
+| Booster processor hangs: steady DC possible, screen can show track off; only the stop and a watchdog | F-09; OV:869 |
+| Booster out of phase: short at the first wheel; phase test | F-10; OV:870; S-42 |
+| Ordinary USB lead on isolator 1 keeps logic alive; lead with no 5 V conductor | F-11; OV:874 |
+| Stop contact welds: stop plug out, then five board plugs | F-12; OV:878; OV:453 |
+| Supply folds back: board restarts STOPPED, booster stays off, broker alarm | F-14; OV:880 |
+| Mains on one rail: 120 V to earth; floating protects equipment only | F-15, F-30; OV:898, 894 |
+| Mains across both rails: tap fuses open at 94 to 118 mA | F-16; OV:899-900 |
+| K-T closes onto about 330 uF, surge not limited; relay switches 6 A at most | F-25 (HC finding 2, lead; ES:351) |
+| Open between sources: where the stop cuts; trip 3.0 or 2.0 A; RailSync source; loss handler (D-440) vs none on purpose (OV); four or five plugs; retry 40 ms or 10 s | C-01, C-03, C-05, C-13, C-14; corrections (D-440 vs OV:689, 695) |
+| Not covered: steady DC not seen; no screen text means safe to touch | F-31; OV:60 |
+| Not known items: pointer to the Not Known page (983-not-known) | A section 8 (N-01 to N-29) |
+| Dropped from the 206 table (left to the Not Known page and the stop chapter): wellness route owners' conflict (C-08), "a stop does not free a trapped hand" (F-33) | C-08; F-33 |
+| Power-on boxes shortened to two lines; same steps | S-01 to S-06 |

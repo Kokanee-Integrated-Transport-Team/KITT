@@ -38,13 +38,26 @@ opening = steps('Opening and reset', [
 obst = ('<div style="border:1px solid #d9dade;border-left:3px solid #c8102e;padding:2px 6px;font-size:12px;line-height:14px;margin-top:2px">'
         '<b class="rd">Hand or car in the way:</b> a curtain, the contact edge or the close timer cuts the motor feed and latches it until a reset; the spring takes the panel back to OPEN (revision 9).</div>')
 power = ('<h2 style="margin:0 0 3px">Power loss</h2>'
-         '<div style="border:1px solid #d9dade;border-left:3px solid #0000dd;padding:2px 6px;font-size:12px;line-height:14px;margin-bottom:3px"><b>Revision 9, spring:</b> ' + st('designed') + '<br>'
+         '<div style="border:1px solid #d9dade;border-left:3px solid #0000dd;padding:2px 6px;font-size:12px;line-height:14px;margin-bottom:3px"><b>Hatch design, spring:</b> ' + st('designed') + ' kept in revision 10<br>'
          'magnet and motor lose power together; the spring opens the panel; track stays dead; nothing moves when power returns.</div>'
-         '<div style="border:1px solid #d9dade;border-left:3px solid #c8102e;padding:2px 6px;font-size:12px;line-height:14px;margin-bottom:3px"><b class="rd">Belt drive both ways, no spring:</b> ' + st('proposed') + '<br>'
+         '<div style="border:1px solid #d9dade;border-left:3px solid #c8102e;padding:2px 6px;font-size:12px;line-height:14px;margin-bottom:3px"><b class="rd">Lift designer, 27 December: belt both ways, no spring:</b> ' + st('proposed') + '<br>'
          'Door B stays where it was, free to push (the unpowered stepper back-drives). Trains stay safe: track is dead while the hatch is not proven open. &ldquo;No power means open&rdquo; no longer holds.<br>'
          'Door A tends to fall shut: weight about 1.5 N against a detent of about 2 N (assumed, not verified); may fall onto a hand or a car; curtains and edge cannot stop a fall. Needs a counterweight, self-locking stage or brake.</div>'
-         + ul(['<b>Owner decision:</b> a passive safe state, proven with power removed. It stands until the owners decide on the belt drive.',
-               '<b>GFCI trip of G3 or a master stop:</b> machines rest, hatches open, all track dead. An opened hatch ends privacy: owners to accept.']))
+         + ul(['<b>Requirement in force (owner decision):</b> every machine has a passive safe state, proven with power removed. The spring meets it; the belt drive as proposed does not. Open: the owners decide.',
+               '<b>24 V lost or a master stop:</b> machines rest, hatches open (spring design), all track dead. An opened hatch ends privacy: owners to accept.']))
+# two drives, power off (type B panel, plan along the wall)
+d = S(300, 78)
+for k, (x0, head, sub, col) in enumerate(((0, 'Hatch design', 'spring opens', BL), (154, 'Lift designer', 'B stays put', RD))):
+    d.t(x0, 12, head + ', no power:', 12, INK, 600); d.t(x0, 26, sub, 12, col, 600)
+    y = 50; d.c(x0 + 8, y, 7, '#fff', INK, 1.2); d.t(x0 + 8, y + 4, 'M', 12, INK, 600, 'middle', 0)
+    d.l(x0 + 8, y - 7, x0 + 128, y - 7, INK, 1); d.l(x0 + 8, y + 7, x0 + 128, y + 7, INK, 1); d.c(x0 + 128, y, 7, '#fff', INK, 1.2)
+    d.r(x0 + 50, y - 12, 46, 24, BLF, BL, 1.2); d.t(x0 + 73, y + 4, 'panel', 12, BL, 600, 'middle', 0)
+    if k == 0:
+        d.p(f'M{x0 + 96} {y}' + ''.join(f'L{x0 + 100 + i*3} {y - 5 if i % 2 else y + 5}' for i in range(6)) + f'L{x0 + 120} {y}', INK, 1.2)
+        d.ar(x0 + 92, 22, x0 + 124, 22, BL, 1.6); d.t(x0, 74, 'clutch 20 N, spring 10 N', 12, GR)
+    else:
+        d.t(x0, 74, 'belt slips at 20 N both ways', 12, GR)
+power += '<div style="margin-top:2px">' + d.html() + '</div>'
 switch = ('<h2 style="margin:6px 0 2px">Switching on</h2>' + ul(['Electronics on: nodes report the track dead.', 'Stops released, throttles 0, RESET M: machines have 24 V, stand still.', 'RESET 1, RESET 2: both hatches proven open. RESET T: station starts STOPPED.']))
 body = (f'<div style="margin:0 0 2px">Status: sequence {st("designed")} in the hatch design (closing) and {st("proposed")} in the coordinator&rsquo;s designs (opening, reset). Times are assumptions; nothing measured.</div>'
         + s.html() + f'<div class="row" style="gap:14px;margin-top:4px"><div style="flex:1.05">{close}</div><div style="flex:1">{opening}{obst}{switch}</div><div style="flex:1">{power}</div></div>')

@@ -29,3 +29,13 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; LH = study/lift-design/lift-and
 | 120 V outlet own circuit GFCI; not in fit-out scope yet; stays on in master stop | sheet 3.1 compressor and GFCI rows (D-542, D-451; LH 4.6) |
 | Foot: nothing printed or built; parked | sheet 2.4 Whole unit (I172 2026-12-27 04:20) |
 | Can path: barrel, outlet door pushed open by the can, ramp 5 degrees, lift cart; beer-on-cart switch on lift board | sheet 2.4 Outlet door, Outlet ramp; 5.3 step 4; 9.4 last line |
+
+## Revision of 27 December (host marks)
+
+| Change on the page | Source |
+|---|---|
+| 24 V main supply, one only, buck converters; model and rating not known; fridge in stop group a with lift and hatch 1 | host marks, sample pages 184 and 187 ("24V MAIN AND BUCK CONVERTOR"); group a: sheet 3.1 fridge row (LH 4.6) |
+| "Station link" in place of "Link to the Pi" | sheet N17 wording; C14 |
+| Release sequence moved to the new page 712 | host marks, sample page 59 |
+| Control enclosure (Columbia Brewery) proposed on top of the fridge | host marks, sample page 120 ("PROPOSED TO BE LCOATED ON TOP OF FRIDGE") |
+| Small-fridge cooling option also on top: to be coordinated | sheet 2.4 Cooling row (b) (I173 2026-12-22 item 8; I172 2026-12-23 18:28 item 3) |

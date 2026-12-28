@@ -1,0 +1,9 @@
+// the turnout hut as a narrow two-storey railway building: 48 wide, 236 long, 97 tall, in mm. (x0, y0) = corner nearest the camera
+const BRICK=hex('#9a5f4a'),CREAM=hex('#d9cfb4'),SLATE=hex('#50555e'),TRIM=hex('#f0ece0'),GLASS=hex('#6f93b0'),DOORG=hex('#3f5f4a'),CON=hex('#c4c1b8'),LID=hex('#d9d5cb'),WARM=hex('#ffe08a'),TL_=236,TW_=48,TH_=92;
+const tower=(A,x0,y0)=>{const b=(x,y,z,x2,y2,z2,c)=>box(A,[x0+x,y0+y,z],[x0+x2,y0+y2,z2],c);b(0,0,0,TL_,TW_,44,BRICK);b(0,0,44,TL_,TW_,46.5,TRIM);b(0,0,46.5,TL_,TW_,TH_,CREAM);b(-.8,-.8,TH_,TL_+.8,TW_+.8,TH_+3,TRIM);b(1.5,1.5,TH_+3,TL_-1.5,TW_-1.5,TH_+5,SLATE);
+ for(let i=0;i<9;i++){const x=10+i*25;b(x,-.7,58,x+15,0,80,TRIM);b(x+1.3,-1.1,59.3,x+13.7,-.6,78.7,GLASS);b(x+7,-1.5,59.3,x+8,-1,78.7,TRIM)}
+ for(const x of [14,120]){b(x,-.7,0,x+22,0,31,TRIM);b(x+1.5,-1.2,0,x+10.7,-.6,29.5,DOORG);b(x+11.3,-1.2,0,x+20.5,-.6,29.5,DOORG)}
+ for(const x of [50,82,158,192])for(let k=0;k<5;k++)b(x,-.9,16+k*3,x+20,-.1,17.6+k*3,SLATE);
+ for(const y of [8,28]){b(TL_,y,58,TL_+.7,y+13,80,TRIM);b(TL_+.6,y+1.3,59.3,TL_+1.1,y+11.7,78.7,GLASS)}for(let k=0;k<5;k++)b(TL_,14,16+k*3,TL_+.9,34,17.6+k*3,SLATE);for(const x of [40,150])b(x,18,TH_+5,x+14,30,TH_+10,SLATE)};
+const lampRow=(A,xs,y,x1,x2)=>{box(A,[x1,y-5,-.2],[x2,y+5,1],CON);for(let x=x1;x<x2-8;x+=12.4)box(A,[x+.4,y-5.6,1],[x+11.6,y+5.6,2.3],LID);for(const x of xs){tube(A,[[x,y,2],[x,y,56],[x+3,y,64],[x+9,y,66.5],[x+14,y,66]],1,DARK2,10);box(A,[x+11,y-2.4,63.6],[x+21,y+2.4,66.4],DARK2);const n=A.length;box(A,[x+12,y-2,62.6],[x+20,y+2,63.6],WARM);for(let k=n+9;k<A.length;k+=10)A[k]=1}};
+const track=(A,x1,x2,yc=0)=>{for(let x=x1+1;x<x2-3;x+=7.4)box(A,[x,yc-15,0],[x+2.8,yc+15,1.8],hex('#3a3634'));for(const s of [-1,1])tube(A,[[x1,yc+s*8.25,2.9],[(x1+x2)/2,yc+s*8.25,2.9],[x2,yc+s*8.25,2.9]],.95,hex('#cfd3da'),8)};

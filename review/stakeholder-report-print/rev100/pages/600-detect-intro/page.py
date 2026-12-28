@@ -39,7 +39,7 @@ rows = [('Train detector, NCE BD20', 'current in one rail feeder of a block: 8 m
 body = s.html() + table(heads, rows, (142, 238, 192, None))
 body += '<h2>Where each one reports</h2>' + ul([
     '<b>Test oval:</b> each turnout node (an Arduino Mega beside its turnout) reads up to two detectors and three readers and reports on CAN, one shared data cable, to the Pi.',
-    '<b>Pi:</b> the occupancy engine turns readings into "occupied", "clear" or "unknown" and pairs readers for direction; it runs dry today and sends nothing.',
+    '<b>Pi, main computer (R.O.N.A.L.D.):</b> the occupancy engine turns readings into "occupied", "clear" or "unknown" and pairs readers for direction; it runs dry today and sends nothing.',
     '<b>Command station:</b> runs the train scripts (EX-RAIL) and reads the oval stop beam itself; occupancy reaches it only as an expiring "block clear" latch from the Pi.',
     '<b>Full size, lifts A and B:</b> a zone node per beer siding reads its own beams, reader and detector, and cuts the rails itself.'])
 body += '<h2>Rules for every sensor</h2>' + ul([

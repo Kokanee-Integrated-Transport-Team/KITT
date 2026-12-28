@@ -1,31 +1,34 @@
 # 950 Software: What Runs Where: sources
 
-Fact sheet = rev100/facts/H-control-safety-software.md (section 9.4 as start). Main = origin/main e60094dd.
+Revised 27 December 2026 for the host marks (p159, p173) and to take in the dropped page 953. Fact sheet = rev100/facts/H-control-safety-software.md (section 9.4 as start) with its corrections file. Main = origin/main e60094dd.
 
 | Fact on the page | Source |
 |---|---|
+| R.O.N.A.L.D. spelled out: Railway Operations Network for Automated Lager Delivery; the main computer software | host marks p11, p12 ("FIRST MENTION OF RONALD"); computed task (host decision of 27 December); fact sheet H line 5 (D-767) |
+| Replacement main computer and command station are ordered | host marks p13 "ORDERED" twice; p159 "replacement not installed" struck (host statement) |
 | Pi programs are Python standard library only | fact sheet 9.4; 7 C9 (CL:104) |
-| KITT LINK: operator screen, GTK, view only, sends nothing to a board | origin/main docs/link-monitor.md:1-3, 29-31, 993-994; fact sheet 9.4 |
-| Throttle window: dry run, sends nothing; STOP and EMERGENCY STOP always work | origin/main docs/throttle-design.md:3-4, 20-22; fact sheet 9.4 |
-| Occupancy engine: unknown counts occupied; HALT latch | link-monitor.md "Occupancy and the HALT banner"; fact sheet 9.4 |
-| Orders service: SQLite services/data/orders.db | fact sheet 9.4 |
-| Supervised lap and drive merged; live refused today; guardian runs the stop sequence if the drive dies | fact sheet 9.4 (D-302, D-323); supervised-drive.md guardian paragraph |
-| Person types CHECKED, ON and GO | fact sheet 5.2 (SSD:184-191, 207-210; D-306) |
-| prog_reader: programming track read only; a person types YES per read | fact sheet 9.4 |
-| mega_feed: sole owner of the hut 0 port | fact sheet 9.4; kitt_mega README |
-| Order of control: traffic_planner, right_of_way, dispatcher, EX-CSB1; planner asks right of way block by block; planner not connected to the dispatcher | origin/main docs/traffic-planner.md "Order of control"; fact sheet 5.3 |
-| Traffic planner: dry run, plans and prints | traffic-planner.md status line |
-| Dispatcher: checks and releases one command; dry run | dispatch-design.md sections 1, 4, 7 |
-| Dispatcher live: armed SerialTransport, a store, and a yes typed at the console for each serve | fact sheet 5.4 (D-324); dispatch-design.md section 7 |
-| Only `</ START n>`, `<Q>`, `<S>` used; others refused | dispatch-design.md section 2; fact sheet 5.4 |
-| Scaffolds train_orchestrator, sensor_gateway, loadcell_monitor, display_dashboard: MQTT names only; no MQTT client | fact sheet 9.4; 4.4 P7; 7 C9 |
-| Test-oval draft programs to write: broker, CAN reader, station bus service, Pi-alive sender | fact sheet 9.4; 8 N20 (TOS P6, P7, P15-P17) |
-| Command station: CommandStation-EX; EX-RAIL routes 1, 2, 3, 101 and sequence 201; Wi-Fi and Ethernet off; written on main, flashed later | fact sheet 2.8 (CFG:21-22; D-553 (2)); 6.2 (EXR read 2026-12-27) |
-| Not built on the command station: Pi-alive expiry, lined latch expiry, trip latch | fact sheet 9.4; 6.2 |
-| Hut 0: kitt_mega 2 merged, not flashed; lamp, temperature bar, old BD20 and RFID inputs | fact sheet 2.3 |
-| AVR watchdog 2 s in an open change, not merged; bench test first | fact sheet 2.3 |
-| Rev H firmware tasks: heartbeat from the Pi, stop latching until RESET, no motion at power-up until RESET; Pi service not written | fact sheet 4.1 L4 (P160 README:17, 34-37) |
-| BOS-1: text lines 9600 8N1, HB once a second | fact sheet 4.1 L5 |
-| "Merged" means code on main with unit tests or simulation; not run on hardware since the fault | fact sheet status key (line 3: BUILT = merged, not tested on hardware since the fault); traffic-planner.md "Tests"; dispatch-design.md file table (95 unit tests) |
-| Gate table: only a person typing ON powers the main track; nothing at login or timer; CHECKED, ON, GO typed before every lap and drive; clear step: speed 0 forward set for each loco with power off, emergency stop, last report must be forward e-stop, else stop before ON | fact sheet 5.2 (SSD:145-210) |
+| KITT LINK view only; Throttle window dry run, STOP and EMERGENCY STOP work | origin/main docs/link-monitor.md:1-3, 984-985; docs/throttle-design.md:3-4, 20-22 |
+| Occupancy engine: unknown counts occupied | link-monitor.md "Occupancy and the HALT banner"; fact sheet 9.4 |
+| Orders service: queue, SQLite services/data/orders.db | fact sheet 9.4; link-monitor.md Orders tab |
+| Supervised lap and drive merged; live refused; guardian runs the stop sequence if the drive dies | fact sheet 9.4 (D-302, D-323); 6.1 (SD:204-209) |
+| prog_reader: a person types YES per read; mega_feed sole owner of the hut 0 port | fact sheet 9.4 |
+| Planner plans all trains ahead, asks right of way per block, not connected to the dispatcher; dispatcher releases one command; dry run | origin/main docs/traffic-planner.md "What it is for", "Order of control"; fact sheet 5.3 |
+| Scaffolds: MQTT topic names only; real links are Unix sockets and serial | fact sheet 4.4 P7; 7 C9 |
+| Central control programs to write: broker with Pi-alive sender, CAN reader, station bus service | fact sheet 8 N20; 9.4 (TOS) |
+| Gates: dispatcher live needs armed serial transport, store, a yes typed per serve; only START, Q, S; lap and drive: a person types CHECKED, ON, GO; only ON in that run powers the main track | fact sheet 5.4 (D-324; DD:26-36); 5.2 (SSD:184-210; D-306) |
+| Command station: CommandStation-EX; EX-RAIL routes 1, 2, 3, 101 and sequence 201; Wi-Fi and Ethernet off; Pi-alive expiry and self-expiring latch not built | fact sheet 2.8; 6.2 (EXR read 2026-12-27; D-400 (1)) |
+| Hut 0: kitt_mega 2 merged, not flashed; lamp, temperature bar; AVR watchdog 2 s in an open change, bench test first | fact sheet 2.3; corrections (PR #143 conflicting) |
+| Turnout hut: no hut exists; no hut program written | fact sheet B line 7; B TN-31 |
+| Rev H: Pi heartbeat, latched STOP, no motion at power-up until RESET required; final firmware not started; Pi service not written | fact sheet E 4.3 (D-664 (1); builder on I173 2026-12-27 03:17 "Final firmware has not been started"); H 4.1 L4 |
+| BOS-1: text lines 9600 8N1, heartbeat every 1 s; protocol designed | fact sheet H 4.1 L5 |
+| Table "Not written yet", turnout hut row: hut hardware drawings and bench build, DCC library loop check (two DCC inputs, three serial ports, 5 ms), latch ids, firmware version of the replacement command station; finds out: hut designer | fact sheet B TN-07, TN-11, TN-12, TN-15, TN-18, TN-19, TN-21, TN-31 |
+| Why: the planner lets no train over an unconfirmed turnout | traffic-planner.md "Order of control" (turnout confirmed set and IR foul sensor clear); "A turnout is not confirmed: the train waits before it" |
+| Lift and fridge board row: final firmware not started; no Rev H motor before the firmware stop is approved and merged; none before the emergency stop is finished; fridge cooling and controller not chosen | fact sheet E 4.3; E item 12 (D-333, D-756); E conflict C17 |
+| Why: Orders tab shows "queued: delivery not built yet" | link-monitor.md Orders tab, "Live queue" |
+| Central control programs row: station bus medium open (CAN or RS-485); test-oval definition has not passed its review | fact sheet H 7 C18, 8 N12; 6.2 (TOC:5) |
+| Planner to dispatcher link row: own design and owner's approval; stop point at the end of each block; measured lengths and speed tables | traffic-planner.md "Before it can be used on a real layout" |
+| Pi-alive expiry required before any automated run; stop state writer is "a later program"; stop parts not chosen | fact sheet H 6.2 (D-441, D-670, D-400 (1)); 8 N19; 4.4 P9; 6.2 (ESD:347) |
+| "Merged" = on main with unit tests or simulation, not run on hardware since the fault | fact sheet status key (line 3) |
 | Network: Wi-Fi client, outbound only; no SSH; no screen sharing; reading to confirm: no listener off the Pi | fact sheet 2.9 (D-544, D-553) |
+
+Dropped from the old page: the clear-step row of the gate table (it is in the stop chapter). From page 953 (dropped): the program status table is merged into the drawing; the "Not known" rows are in the "Finds out" column; the conflicts table was left out (no decision hangs on it here); the developer-mode conflict stays on page 952 and the dispatcher sign-off rule on page 951.

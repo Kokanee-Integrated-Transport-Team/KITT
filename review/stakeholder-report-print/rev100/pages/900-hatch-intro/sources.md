@@ -40,3 +40,19 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file applied (G
 | Owner decision: passive safe state proven with power removed; spring meets it; stands until owners decide | G-271 (D-540 passive safe state; [290] L48; [LH] L20); task instruction of the coordinator for this chapter |
 | Hatch 1 wall conflict (north wall W1 vs north-south wall line on the map) | G-275 |
 | Hatch 1 rough 150 x 153 vs 200 x 200 coordinator check | G-276 |
+
+## Revision of 27 December (host marks)
+
+| Change or fact | Source |
+|---|---|
+| "Hatch design at revision 10" | PR #290 docs/wall-hatches.md at b3e1cd34, line 3 (status, revision 10) |
+| Why the sizes matter now: openings framed with the walls, not cut later; walls not built yet | PR #290 docs/wall-hatches.md line 156 |
+| Headroom at hatch 1 decides the door type | PR #290 docs/wall-hatches.md lines 83, 103 to 104; G-099 |
+| Lift designer, 27 December: NEMA 17 belt drive both ways, belt slips at 20 N, no spring | G-015; G-034; PR #290 lines 75 to 77 |
+| Owner decision: every machine has a passive safe state, proven with power removed; spring opens the hatch; the belt drive does not meet it (stays put or falls shut); owners decide | G-271; PR #290 lines 113 to 126 (D-540) |
+| 24 V from the one 24 V main supply, 12 V for the hatch node from a buck converter; ratings and models not known | host decision of 27 December (host marks p184, p187: "24V MAIN AND BUCK CONVERTOR"), as given in the chapter task |
+| 3D view, hatch 1 type B, panel open: clear 125 x 143 (z -33 to 110 about the rail), wall 117.5, panel 165 laps 20 each side and 10 above and below, parks 75 past the opening edge, frame about 465 along the wall, 60 mm of it for drive, clutch, spring (closing side), top and bottom guides 40 deep, contact edge on the fixed jamb, OPEN-A and OPEN-B at the open end, can car 66 wide 80 high | G-091; G-092; G-081; G-020; G-094; G-019; G-023; G-027; G-038; G-085 |
+| Drive box on the closing side: 465 = 260 (side room) + 125 (opening) + 80; 80 = 20 lap + 60 drive | calculated from G-094 |
+| Panel passing the rails: not designed (bottom guide drawn only beside the opening) | G-301 |
+| Guide and drive box thicknesses, rail section: schematic, not labelled (no source size) | none (stated in the foot) |
+| Removed from this page: hatch 1 wall and rough opening conflict (stands on page 904) | G-275; G-276 |

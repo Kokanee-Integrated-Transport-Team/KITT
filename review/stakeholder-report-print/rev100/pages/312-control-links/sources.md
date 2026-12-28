@@ -31,3 +31,9 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections file. Main =
 | BOS-1: 9600 8N1, HB once a second; offline after 3.5 s, ignores taps | fact sheet 4.1 L5 (BOS1_PROTOCOL.md) |
 | Station bus RS-485 19,200 baud, each station every 0.5 s, 3 s silence unknown, not a safety path; proposed | fact sheet 4.1 L6 (FS1:525-544) |
 | No stop passes through any of these links | fact sheet 4.3 rule (D-509) |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| KITT LINK box "today view only"; foot: train and turnout control from KITT LINK not barred, not designed yet | host mark sample page 162 (struck "moves a train", "moves a turnout") |

@@ -28,3 +28,12 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections file. KMR = 
 | Full-size position not decided | fact sheet 2.5 (D-543, D-746), 8 N4 |
 | Test-oval draft sends only G and F; no lamp state means off or safe to touch | fact sheet 7 C14 (TOS:753) |
 | Reserved D0, D1 USB; D18, D19 kept free | fact sheet 4.2 last row; KMR pin table |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Retitled "Hut 0 and Its Inputs" (order.py); enclosure content moved to 315-brewery | order.py |
+| Ribbon caption "PROPOSED" (host struck "Concept only, not approved") | host mark sample page 120 |
+| Bullet "Mega silent: DTR reset after 3 s, after 3 resets in 60 s letters held" folded in from 314 | fact sheet H 6.1 (KMR:136-146) |
+| Enclosure: proposed on top of the fridge | host mark sample page 120 |

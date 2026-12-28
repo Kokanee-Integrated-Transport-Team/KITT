@@ -53,3 +53,11 @@ Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.correcti
 | AWG to mm2 (16 = 1.31, 20 = 0.52, 22 = 0.33, 24 = 0.20) | standard AWG table (ASTM B258), conversion only |
 
 Not sourced, left as not known on the page: whether the programming track is laid; whether the insulated joiners for the gaps are in hand; breaker size of the wall circuit.
+
+## Revision of 27 December (host marks on the 219-page sample)
+
+| Change on the page | Source |
+|---|---|
+| Pi 5 box: "R.O.N.A.L.D.", "replacement ordered" | host marks p12 (R.O.N.A.L.D. for the main computer), p13 ("ORDERED") |
+| Foot: PSU-A, PSU-B feed the oval nodes; full size uses one 24 V main supply with buck converters | A P-11, P-12; host marks p184, p187 |
+| Removed from the foot: insulated joiners note (now on 020-test-table) | A H-50 |

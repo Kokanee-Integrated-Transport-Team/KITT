@@ -55,3 +55,14 @@ Fact sheets: `rev100/facts/<X>.md`. STYLE = `draft/STYLE.md`.
 | Watchdog | H 2.3 (AVR watchdog, PR 143) |
 | Wye, triangle | A H-62, H-63; B TH-68 |
 | Zone node | D H65; E 2.2 row "Zone node A" |
+
+## Revision of 27 December after the host's marks
+
+| Change | Source |
+|---|---|
+| Buck converter | rev100/host-marks-219.md p184, p187 |
+| Columbia Brewery: control enclosure, proposed on top of the fridge | draft/STYLE.md section titles (47-brewery); rev100/host-marks-219.md p120 |
+| KITT: Kokanee Integrated Transportation Team | main README.md line 1 |
+| KITT LINK: train controls not designed yet | rev100/host-marks-219.md p162; task text |
+| R.O.N.A.L.D.: the main computer software | task text; rev100/host-marks-219.md p12 |
+| "change its direction of travel" | rev100/host-marks-219.md p43 |

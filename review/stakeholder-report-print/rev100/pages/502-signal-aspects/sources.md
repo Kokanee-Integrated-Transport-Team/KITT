@@ -24,3 +24,9 @@
 | Reference program still assumes three sets (HEADS = 3), change needed | F250; cror_aspects.py line 47 on main |
 
 Nothing left as not known on this page beyond what is marked (flash rate proposed; A plate reading unverified).
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Pointer to the junction page (sample p143 "SESIGN THEM") | host-marks-219.md; page 507 |

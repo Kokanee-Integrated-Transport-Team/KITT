@@ -62,3 +62,12 @@ The fact sheet names "detection designer" for many items; that role is not one o
 | Model of the IR beam sensors bought | N26 |
 | Command station inputs for the oval beams | N29 |
 | Rail cut on the main beside A | N30 |
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+| Change | Source |
+|---|---|
+| New failure row: unexpected tag on a live route: full stop | fact sheet L28, F12 (TOS:752); host mark p81 "DESIGN IT" (unexpected RFID tag) |
+| New failure row: car detached: a car counts only when its first and last axles draw current; last car not read: track behind stays reserved | fact sheet F07 (TOS:58; PR263 cror-signals 3.9); rfid sheet of 25 December, failure response row (build_rfid.py); host mark p81 "DESIGN IT" (detached car) |
+| Conflicts table: older and newer source merged into one column; new column "What it decides" | host mark p50 "DONT ELL US SOMETHING UNLESS WE KNOW WHY IT MATTERS"; each entry is the consequence of the conflict row in fact sheet section 7 (C02, H04 correction, C14, C12, C05, C32, C29, C22, C16, C24, corrections note on BAD:325, C31); first lap: S96 (TOS:958) |
+| Not-known list: rows merged to fit (same items, same owners) | fact sheet section 8 |

@@ -1,55 +1,83 @@
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
 from rk import *
 
-s = S(960, 132)
-boxes = [(0, 138, ['Order station', 'steps 1, 2, 15'], INK),
-         (172, 152, ['Main computer', 'steps 2 to 4, 6, 9, 15'], INK),
-         (358, 160, ['Fridge, loading lift A', 'steps 5 to 9'], INK),
-         (552, 160, ['Unloader, wall lift B', 'steps 10 to 14'], INK),
-         (746, 120, ['Pick-up tray', 'steps 14, 15'], INK),
-         (900, 60, ['Recipient', 'step 15'], INK)]
-chain(s, 6, 50, boxes)
-s.t(141, 76, 'serial 9600 baud', 12, BL, 400, 'start')
-s.t(420, 76, 'USB to each machine board', 12, BL, 400, 'end')
-d = 'M300 112L720 112'; s.p(d, GN, 5.2); s.p(d, '#fff', 2.2)
-s.r(470, 96, 70, 12, '#fff', INK, 1.4); s.c(484, 110, 4, '#fff', INK, 1.4); s.c(526, 110, 4, '#fff', INK, 1.4)
-s.r(494, 86, 22, 10, '#fff', BL, 1.6, 4)
-s.t(300, 128, 'beer train: legs run by the command station; each leg starts only when the main computer allows it', 12, INK)
-s.l(438, 56, 438, 104, GR, 1, '3 3'); s.l(632, 56, 632, 104, GR, 1, '3 3')
-s.t(444, 100, 'A', 12.5, INK, 600); s.t(638, 100, 'B', 12.5, INK, 600)
+# Elevation from A to B. Rail and pickup heights to scale (250 px for 2.3 m), all else schematic.
+s = S(960, 352)
+FL, RA = 330, 80; PU = FL - round(1.05 / 2.3 * (FL - RA))           # floor, rail, pickup
+def num(x, y, n, c=BL):
+    s.c(x, y, 10, c, c, 0); s.t(x, y + 4.3, str(n), 12, '#fff', 600, 'middle', 0)
+def lock(x, y, k):
+    pts = ' '.join(f'{x + 10*dx:.1f},{y + 10*dy:.1f}' for dx, dy in ((-.41, -1), (.41, -1), (1, -.41), (1, .41), (.41, 1), (-.41, 1), (-1, .41), (-1, -.41)))
+    s.add(f'<polygon points="{pts}" fill="{RD}"/>'); s.t(x, y + 4.3, k, 12, '#fff', 600, 'middle', 0)
+def man(x, top):
+    s.c(x, top + 12, 12, '#fff', INK, 1.4); s.l(x, top + 24, x, FL - 52, INK, 1.4)
+    s.l(x, FL - 52, x - 14, FL, INK, 1.4); s.l(x, FL - 52, x + 14, FL, INK, 1.4); s.l(x - 16, top + 52, x + 16, top + 44, INK, 1.4)
+# heights
+for y, a, b in ((RA, 'rail', '2.3 m (7 ft 6 in)'), (PU, 'pickup', '1.05 m (3 ft 6 in)'), (FL, 'floor', '')):
+    s.t(0, y - 3, a, 12, GR); s.t(0, y + 11, b, 12, GR)
+s.l(0, FL, 960, FL, INK, 1.4)
+s.r(270, RA, 690, 7, LG, INK, 1)                                    # shelf and rail
+# step 0
+s.r(80, 4, 196, 44, BG, GR, 1); num(96, 26, 0, GR)
+s.t(112, 21, 'No beer ordered', 12.5, INK, 600); s.t(112, 37, 'beer train waits; lift down', 12, GR)
+# beer train at A
+def train(x):
+    s.r(x, RA - 16, 64, 11, '#fff', INK, 1.3); s.c(x + 12, RA - 3, 3.5, '#fff', INK, 1.2); s.c(x + 52, RA - 3, 3.5, '#fff', INK, 1.2)
+    s.r(x + 70, RA - 22, 74, 17, LG, INK, 1.3); s.c(x + 84, RA - 3, 3.5, '#fff', INK, 1.2); s.c(x + 130, RA - 3, 3.5, '#fff', INK, 1.2)
+train(296); s.r(316, RA - 28, 22, 12, '#fff', BL, 1.5, 5)
+s.t(318, RA - 34, 'A', 12.5, INK, 600, 'end'); num(456, RA - 14, 3); num(480, RA - 14, 4); num(504, RA - 14, 7); lock(282, RA - 12, 'b')
+# fridge and loading lift at A
+s.r(214, 236, 70, 94, BG, INK, 1.3); s.t(249, 254, 'fridge', 12, INK, 400, 'middle')
+s.r(304, RA + 7, 34, FL - RA - 7, '#fff', INK, 1.3); s.t(346, 196, 'loading', 12, INK); s.t(346, 210, 'lift at A', 12, INK)
+s.r(230, 300, 20, 9, '#fff', BL, 1.5, 4); s.r(311, 300, 20, 9, '#fff', BL, 1.5, 4)
+s.ar(258, 304, 308, 304, BL, 1.6); num(262, 280, 5)
+s.ar(321, 296, 321, RA + 16, BL, 1.6); num(321, 160, 6); lock(352, 120, 'c')
+# travel to B
+s.ar(500, 44, 660, 44, BL, 1.8); num(580, 44, 8); s.t(580, 28, 'travel to B', 12, INK, 400, 'middle')
+# train at B, unloader, wall lift
+train(700); s.r(720, RA - 28, 22, 12, '#fff', BL, 1.5, 5); s.t(722, RA - 34, 'B', 12.5, INK, 600, 'end')
+s.r(700, 6, 70, 26, '#fff', INK, 1.3); s.t(735, 23, 'unloader', 12, INK, 400, 'middle'); num(782, 19, 10); lock(686, 19, 'e')
+num(862, RA - 14, 9); s.t(890, 30, 'train returns', 12, INK, 400, 'middle'); num(890, 48, 11)
+s.r(722, RA + 7, 30, PU - RA + 20, '#fff', INK, 1.3); lock(770, 104, 'd')
+s.ar(737, RA + 30, 737, PU - 8, BL, 1.6); num(737, 156, 12); s.r(727, PU - 4, 20, 9, '#fff', BL, 1.5, 4)
+s.t(712, 188, 'wall lift', 12, INK, 400, 'end'); s.t(712, 202, 'at B', 12, INK, 400, 'end')
+s.r(752, PU + 5, 46, 6, LG, INK, 1); s.t(775, PU + 26, 'tray', 12, GR, 400, 'middle')
+man(880, 196); s.l(864, 240, 790, PU + 2, INK, 1.4); num(840, 212, 13); s.t(860, 270, 'recipient', 12, INK, 400, 'end'); s.t(860, 284, 'takes the can', 12, INK, 400, 'end')
+# order station and person
+man(104, 196); s.r(140, 214, 34, 34, '#fff', INK, 1.3); s.c(157, 231, 9, '#fff', INK, 1.2); s.l(120, 240, 140, 232, INK, 1.4)
+num(157, 196, 1); s.t(0, 150, 'order station or', 12, INK); s.t(0, 164, 'KITT LINK dashboard', 12, INK)
+# command station and R.O.N.A.L.D.
+s.r(430, 132, 210, 42, '#fff', INK, 1.3); s.t(535, 149, 'Command station', 12.5, INK, 600, 'middle'); s.t(535, 165, 'moves trains; only through lined turnouts', 12, GR, 400, 'middle')
+s.r(430, 210, 210, 54, '#fff', BL, 1.6); s.t(535, 228, 'R.O.N.A.L.D.', 12.5, INK, 600, 'middle')
+s.t(535, 243, 'holds the order, plans the run,', 12, GR, 400, 'middle'); s.t(535, 257, 'releases each step', 12, GR, 400, 'middle')
+num(416, 237, 2); lock(654, 237, 'a'); s.l(535, 210, 535, 174, BL, 1.3, '5 3'); s.l(535, 132, 535, RA + 7, BL, 1.3, '5 3')
+s.p(f'M157 248V316H737V{PU + 11}', BL, 1.3, dash='5 3'); s.l(321, 316, 321, 310, BL, 1.3, '5 3'); s.l(535, 316, 535, 264, BL, 1.3, '5 3')
+s.t(600, 342, 'dashed: wired data links, radios disabled', 12, BL, 400, 'start')
 
-B, O, D, P, X = st('built'), st('bought'), st('designed'), st('proposed'), st('unknown')
-heads = ['', 'Step', 'Device', 'Check that proves it', 'Limit', 'Status']
-rows = [
- ('1', 'Card tap', 'order station: tag reader', 'tag number read, TAP sent; no reply: ring shows REJECTED', '4 s', B),
- ('2', 'Order accepted', 'main computer, order queue', 'reply OK, QUEUED or NO; tap intake on the main computer not written', 'QUEUED 300 s', D),
- ('3', 'Ready check', 'main computer; lift board', 'lift reports STATE BOTTOM, heartbeat live; fridge not known empty', 'heartbeat 3 s', D),
- ('4', 'Train to A', 'command station; turnout huts', 'two end-of-travel contacts per turnout prove the route; blocks clear', 'not built', D),
- ('5', 'Train held at A', 'zone node A, beams, K-R1, K-R2', 'own tag read; inner beam blocked, outer clear 0.5 s; rails at A dead', '250 ms', P),
- ('6', 'Lift armed', 'main computer to lift board', 'GO sent; lift answers ACK GO and STATE ARMED', '2 s (est.)', D),
- ('7', 'Can on cart', 'fridge barrel; lift cart', 'beer-on-cart switch held 1 s, else NOBEER; then BEER 1, STATE UP', '30 s', D),
- ('8', 'Can on car', 'lift cart; loader at the top', 'top limit; beer-on-train sensor on 300 ms, else FAULT; then LOADED', '10 s', D),
- ('9', 'Train leaves A', 'lift board; main computer', 'DONE and STATE BOTTOM; never on LOADED alone', '15 s (est.)', D),
- ('10', 'Train held at B', 'main computer; sensor at B', 'block detection and the car-in-position sensor (not designed) both', '5 s', P),
- ('11', 'Can off car', 'unloader plates, board A', 'can-on-car sensor stable 0.5 s; plates close and lift; sensor clears', '1.5 s', P),
- ('12', 'Can in cart', 'wall lift cart, board B', 'top beam blocked 400 ms', '3 s', P),
- ('13', 'Train released', 'unloader board A', 'both plate HOME switches made, can-on-car clear; rails at B live again', '20 s', P),
- ('14', 'Can to the tray', 'wall lift, 1350 mm at 30 mm/s', 'cart-empty beam clear, tray beam blocked; no descent onto a full tray', '62 s', P),
- ('15', 'Can taken', 'recipient; tray beam; keyboard', 'tray clear 5 s; TAKEN at the keyboard closes the order, frees the lift', 'none', P),
-]
-L = [('TAP not answered in 4 s:', 'REJECTED; no order.'),
-     ('Order station hears nothing for 3.5 s:', 'shows offline, ignores taps.'),
-     ('Lift heartbeat lost for 3 s (est.):', 'run on HOLD; the run never sends RESET.'),
-     ('Beer-on-cart not seen in 30 s:', 'NOBEER; lift back to waiting for GO.')]
-R = [('Beer-on-train not seen in 10 s:', 'FAULT reported to the main computer.'),
-     ('No can on the car at B:', 'train released, NO CAN reported.'),
-     ('Any unloader or wall lift limit:', 'motor stops first, reports second; one retry at most.'),
-     ('Alarm at B:', 'holds until reset.')]
-ub = lambda q: ul([f'<b>{a}</b> {b}' for a, b in q])
-fails = f'<h2 class="rd" style="margin:8px 0 3px">If a step fails</h2><div class="row" style="gap:28px"><div style="flex:1">{ub(L)}</div><div style="flex:1">{ub(R)}</div></div>'
-body = s.html() + '<div style="margin-top:6px">' + table(heads, rows, (24, 108, 196, 442, 92, None)) + '</div>' + fails
-foot = ('Limit: time after which the step fails and the run holds; est.: estimate in the source. Step 4: the lined report must expire by itself (required, not built). '
-        'Step 5: full-size proposal (coordinator); the test oval stops at siding-end beams. Step 7: the fridge is parked. '
-        'Step 9: the train may leave once the empty cart is below the track (host decision), after the second safety check; until then it waits for the bottom switch. '
-        'Simulations use a 30 s loading stop (assumption until the lifts are timed). Sources: order station firmware and protocol; delivery-run design on main; loading lift program and unloader sequence (lift designer); lift and hatch design (proposed); host decisions of 25 December.')
-finish(__file__, land('Beer Delivery Sequence', body, foot=foot))
+# interlocks a to e
+L = [('a', 'Before the run starts', ['route blocks clear; lift at the', 'bottom, heartbeat live'], 'R.O.N.A.L.D., from detector', 'and lift reports', 'order stays queued'),
+     ('b', 'Before the lift rises', ['own tag read at the mark;', 'beams set; rails at A dead'], 'tag reader, beams,', 'zone node A', 'lift stays below the track'),
+     ('c', 'Before leaving A', ['can on the car; cart below', 'the track'], 'lift board: beer-on-train', 'sensor, bottom switch', 'train held, rails at A dead'),
+     ('d', 'Before unloading at B', ['car in position; wall lift cart', 'at the top and empty'], 'sensor at B (not designed),', 'wall lift top beam', 'unloader waits, train held'),
+     ('e', 'Before leaving B', ['plates home; no can left', 'on the car'], 'unloader board: HOME', 'switches, can-on-car sensor', 'train held; alarm holds')]
+q = S(960, 120); w = 184
+for i, (k, head, cond, by1, by2, no) in enumerate(L):
+    x = i * (w + 10); q.r(x, 0, w, 118, '#fff', GR, 1.2)
+    pts = ' '.join(f'{x + 16 + 9*dx:.1f},{15 + 9*dy:.1f}' for dx, dy in ((-.41, -1), (.41, -1), (1, -.41), (1, .41), (.41, 1), (-.41, 1), (-1, .41), (-1, -.41)))
+    q.add(f'<polygon points="{pts}" fill="{RD}"/>'); q.t(x + 16, 19.3, k, 12, '#fff', 600, 'middle', 0); q.t(x + 31, 19.5, head, 12.5, INK, 600, 'start', 0)
+    for j, c in enumerate(cond): q.t(x + 8, 38 + 14*j, c, 12, INK, 400, 'start', 0)
+    q.t(x + 8, 72, by1, 12, BL, 400, 'start', 0); q.t(x + 8, 86, by2, 12, BL, 400, 'start', 0)
+    q.t(x + 8, 108, 'If not: ' + no, 12, RD, 400, 'start', 0)
+ops = (f'<div class="row" style="gap:24px;margin-top:6px"><div style="flex:1.15"><h2>Operator: testing and commissioning, until acceptance</h2>' + ul([
+        'Attends every run, within reach of a stop button.',
+        'Types CHECKED, then ON and GO, on the wired keyboard of the main computer; only ON typed in that run powers the track (built).',
+        'After a stop: removes the cause, resets the stop relays in order, then types clear stop and power on (stop design).']) +
+       '</div><div style="flex:1"><h2>Normal operation: after Phase 1 integration and acceptance</h2>' + ul([
+        'R.O.N.A.L.D. starts each run from the order queue; no operator at the run (decided).',
+        'Interlocks a to e are set by sensors and relays, never by a person or a timer.',
+        'A stop is reset only by a person at the reset buttons; no message can reset it.']) + '</div></div>')
+body = s.html() + '<div style="margin-top:4px"></div>' + q.html() + ops
+lead = 'Steps 0 to 13, as listed on the preceding page. Blue: step. Red: interlock; each one is released by the device named in blue.'
+foot = ('Rail and pickup heights to scale; all else schematic. Preliminary; not constructed or tested as a system. Step 13: TAKEN typed at the keyboard closes the order (proposed). '
+        'Sources: delivery-run design on main; loading lift program and unloader sequence (lift designer); lift and hatch design and stop design (proposed); host decisions to 27 December.')
+finish(__file__, land('Beer Delivery Sequence: Elevation', body, lead=lead, foot=foot))

@@ -29,3 +29,19 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn) and corrections file (correc
 | Keep-alive locomotives barred until run-on measured | G-239; G-270 |
 | Trip current 2.0 or 3.0 A not settled | G-310; D-822 |
 | Times are design allowances, not measured | G-006; G-235 ("(E)") |
+
+## Revision of 27 December (host marks: "ELABORATE" on "Proven by" and "If not proven", sample page 83)
+
+Ladder row "All track" removed (now a row of the proof table); "Times" note replaced by "Why one pair and all track" (times stay in the state table). Failure bullets folded into the proof table's last column. Voltage-drop note moved to page 904 (trip current row).
+
+| Proof table row | Source |
+|---|---|
+| Panel fully back: OPEN-A contact 1, OPEN-B contact 1, separate switches and actuators; W31 4-core 22 AWG, hatch 24 V; SR n channels 1, 2; one stuck: other drops SR, found at the next closing | G-038; G-205; G-206; G-261 |
+| Both hatches proven open: SR1 contacts 1, 2 in series with SR2 contacts 1, 2; W33 20 AWG; K4a, K4b coils; K4 welded: other cuts the loop, resets refused | G-196; G-209; G-260 |
+| Hatches open, to SR-T: K4a contact 3 with K-V1, K4b contact 3 with K-V2; W89a, W89b 2 x 0.33 mm2 (22 AWG); SR-T channels 1, 2; K-T1, K-T2 cut 15 V | G-211; G-201 |
+| SR n may start: RESET n 1 NO in series with K4a, K4b rest; W36 2-core 22 AWG, hatch 24 V; refused if panel not back or K4 welded | G-208; G-209; corrections (three rest contacts per K4) |
+| Track proven dead: rest contacts of K4a, K4b, SR-T; requirement W3, circuit not designed; motor feed enable after 1.5 s | G-224; G-235; G-306 |
+| Panel shut: CLOSED 1 contact on the hard stop; W35 6-core 24 AWG, node 5 V; node D28; close timer 6.6 s / 10.4 s cuts and latches | G-024; G-038; G-207; G-040 |
+| Stop pressed, both poles: optos 1, 2 (15 V zeners), opto 3 supply present; W32 5-core 24 AWG; node D23, D24, D22; counted only if opto 3 stays lit | G-213 |
+| Track off: K-T1, K-T2 in series in the 15 V, coils from SR-T; W82, W83 16 AWG; all track dead in under 0.2 s | G-201 |
+| Copies on D30, D31 (OPEN-A, OPEN-B contact 2) and D4 (SR contact 3); node cannot close the motor feed (W8 rule) or the track | G-207; G-212; G-222 |

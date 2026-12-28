@@ -50,3 +50,12 @@ Diagram started from fact sheet section 9.1 and checked against the tables.
 | Paper design; nothing built, wired or powered | sheet header; F001 |
 
 Not sourced, left as not known: Schottky diode part; lamp fuse part; lamp terminal board design; colour per pin and channel (all coordinator).
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| 24 V main supply, one for the layout, replaces the 12 V supplies; rating, model NOT KNOWN | host marks of 27 December, sample p184 and p187 ("24V MAIN AND BUCK CONVERTOR"); ratings and models not given by the host |
+| Buck converter to the hut input; model NOT KNOWN | same host marks; number and output voltage not given |
+| Fuse 2 A and 18 / 16 AWG pair were sized for 12 V; to be re-checked | F078, F079 (12 V design values) |
+| Main computer runs R.O.N.A.L.D.; BOUGHT: ordered (Pi 5 model name removed: the replacement model is not in a source) | host statement sample p13 "ORDERED"; host marks p12 (R.O.N.A.L.D.) |

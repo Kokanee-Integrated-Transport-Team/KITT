@@ -37,3 +37,16 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | 46 tag readers as interim detectors, failing toward occupied, needs a written design; or BD20 only | D C31 (D-696; D-222, D-395, D-409) |
 | Right-of-way figures: train planner, simulated | origin/main docs/traffic-planner.md lines 150-170 |
 | Decided and left out | short40 foot |
+
+## Revision of 27 December after the host's marks
+
+Renumbered 27 to 49. Removed: 24 V supplies (decided: one 24 V main with buck converters, rev100/host-marks-219.md p184, p187), cancelled orders (decided: still delivered, rev100/host-marks-219.md p10), right-of-way rules and budget (rev100/host-marks-219.md p9).
+
+| New or changed item | Source |
+|---|---|
+| 28 Control enclosure proposed on top of the fridge | rev100/host-marks-219.md p120 |
+| 38 Train and turnout control from KITT LINK: not barred, not designed | rev100/host-marks-219.md p162; task text |
+| 40 Supply for the replacement main computer (computer ordered) | rev100/host-marks-219.md p13 |
+| 41 Second test table, L-shaped | rev100/host-marks-219.md p14 |
+| 44 "changes its direction of travel" | rev100/host-marks-219.md p43 |
+| 49 Line names kept, to be revised, new names not given | rev100/host-marks-219.md p17; task text |

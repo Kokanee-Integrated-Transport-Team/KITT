@@ -36,3 +36,12 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections file. AWG to
 | Foot: machine built by statement, no record; Rev G breadboard 20 mm/s, current not set | sheet 2.1 rows 1, 2 |
 | 24 V worst case 3.0 A (est.) | sheet 3.1 "Elevator 24 V worst case" (LH 7.3) |
 | Brake required, not waived | sheet 4.6 D-754 |
+
+## Revision of 27 December (host marks)
+
+| Change on the page | Source |
+|---|---|
+| 24 V main supply, one only; buck converters in place of separate 12 V supplies; model and rating not known | host marks, sample page 184 ("24v MAIN ???? BUCK CONVERTOR") and 187 ("24V MAIN AND BUCK CONVERTOR"); task decision list of 27 December. Replaces the two earlier proposals (coordinator per machine 3.5 to 4.2 A; lift designer LRS-75-24) |
+| Zone node A 12 V by buck converter from the 24 V main | same host decision (replaces the GST40A12 12 V supply, sheet 3.1 Zone node A row) |
+| Main computer: replacement ORDERED (host statement); runs R.O.N.A.L.D. | host marks, sample page 13 ("ORDERED" twice); sample page 12 (R.O.N.A.L.D.) |
+| Dashed link text: RS-485 to the main computer | sheet 4.5 L19; C14 (wording only) |

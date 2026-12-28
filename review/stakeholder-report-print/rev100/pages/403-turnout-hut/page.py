@@ -28,14 +28,14 @@ rows = [(B(1), 'Controller', 'Arduino Mega 2560 (Keyestudio KS0002), KS0006 shie
         (B(5), 'Three 5 V supplies', 'Murata OKI-78SR-5/1.5, 5 V 1.5 A each', st('designed'), 'logic, accessory, readers kept apart'),
         (B(6), 'Two lamp drivers', 'Toshiba TBD62083APG, 8 sink outputs each', st('designed'), 'input pulled down: floating pin = lamp dark'),
         (B(7), 'Two DCC inputs', '6N137, 2 x 510 ohm, tap fuse (part open)', st('designed'), '15 V track side reaches 5 V side by light only'),
-        (B(8), 'CAN interface', 'MCP2515, ISO1042, RECOM R1SX-0505', st('designed'), 'reports to the Pi; isolated from the cable'),
+        (B(8), 'CAN interface', 'MCP2515, ISO1042, RECOM R1SX-0505', st('designed'), 'reports to R.O.N.A.L.D.; isolated from the cable'),
         (B(9), 'Six resettable fuses', '1.1, 0.75, 3 x 0.5, 0.25 A; parts not selected', st('unknown'), 'one per 5 V feed that leaves the hut'),
         (B(10), 'Clock, street-lamp driver', 'Adafruit DS3231 (TC-01 only); driver not chosen', st('bought') + ' clock', 'street lamps only; no safety role'),
         (B(11), 'Frog relays', 'K-RT, K-FE: Omron G2R-1-E DC5, SPDT, 16 A', st('designed'), 'frog polarity; frog on or off')]
 tbl = table(['', 'Part', 'Model', 'Status', 'What it does'], rows, (22, 152, 300, 150, None))
 notes = ul(['<b>Relays:</b> the G2R-1-E and G2R-2 do not fit the P2RF screw sockets on the parts list; mounting not designed.',
             '<b>Board:</b> one 100 x 160 mm perfboard is drawn; the hardware check found it does not fit the hut. Split not designed.',
-            '<b>Plugs:</b> 16 needed, 15 drawn; the 10 mm floor slot is too narrow to grip them.'])
+            '<b>Plugs:</b> 16 needed, 15 drawn; the 10 mm shelf slot is too narrow to grip them.', '<b>Printed parts:</b> 8 per hut, laid out for printing on Turnout Hut: Printed Parts.'])
 body = s.html() + f'<div style="margin-top:8px">{tbl}</div><div style="margin-top:6px">{notes}</div>'
 finish(__file__, land('Turnout Hut: Inside', body,
     foot='Hut 48 x 236 x 97 mm, a two-storey signal tower, where the second track of a turnout would be: 61 mm to the next track centre, 32 mm kept clear. Not constructed; fit not verified. Part models from the test-oval system draft (marked do not build).<br>Sources: host-question sheets of 25 December (pictures); host decisions of 24 and 25 December; test-oval system draft; part sheets; purchase record.'))

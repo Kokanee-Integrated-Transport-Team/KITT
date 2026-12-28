@@ -17,9 +17,10 @@ s = S(960, 604)
 # ---- power column
 dev(s, 0, 4, 214, 40, '120 V receptacle', ['circuit and breaker not known'], 'unknown')
 pw(s, (100, 44), (100, 72)); s.t(108, 62, 'IEC C13 cord', 12, GR)
-dev(s, 0, 72, 214, 70, 'PSU-A, 12 V 3.34 A', ['MEAN WELL GST40A12-P1J', 'same supply as the detectors', 'and the rest of the node'], 'designed')
-pw(s, (100, 142), (100, 178), (268, 178)); fuse(s, 100, 160)
-s.t(112, 165, '2 A fast-blow, 5 x 20 mm', 12, INK); s.t(4, 196, '12 V pair 18 AWG (0.82 mm²), up to 3 m', 12, INK)
+dev(s, 0, 72, 214, 56, '24 V main supply', ['one for the layout (host, 27 Dec.);', 'rating and model not known yet'], 'designed')
+pw(s, (100, 128), (100, 140))
+dev(s, 0, 140, 214, 56, 'Buck converter', ['24 V to 12 V, replaces the node supply;', 'rating, model, place not known'], 'unknown')
+pw(s, (214, 178), (268, 178)); s.t(4, 214, 'fuse and feed wire for 24 V: not set', 12, GR)
 # ---- node
 NX, NW, BX = 268, 262, 712
 dev(s, NX, 4, NW, 396, 'MEGA-NODE-TC-01, one of four', ['Keyestudio KS0002 Mega 2560 R3', 'three hardware serial ports used for readers'], 'proposed')
@@ -57,7 +58,7 @@ for i, (y, ser, name, where) in enumerate(((448, 'Serial2: D16 TX2, D17 RX2', 'R
 # ---- CAN and Pi column
 dev(s, 0, 232, 238, 46, 'Nodes TC-02 to TC-04', ['each with three readers: 12 in all'], 'proposed')
 dev(s, 0, 296, 238, 46, 'CAN adapter SH-C30G', ['listen-only, behind a USB isolator'], 'proposed')
-dev(s, 0, 360, 238, 74, 'Raspberry Pi 5', ['replacement: order not recorded;', 'tag parser today takes exactly 10 hex', 'digits: must accept 8 and 14 (to write)'], 'unknown')
+dev(s, 0, 360, 238, 74, 'Raspberry Pi 5, main computer', ['runs R.O.N.A.L.D.; replacement ordered;', 'tag parser today takes exactly 10 hex', 'digits: must accept 8 and 14 (to write)'], 'bought')
 s.p(f'M{NX} 325H250V255H238', GR, 1.6, dash='6 3'); s.p('M250 319H238', GR, 1.6, dash='6 3')
 s.t(128, 291, 'CAN frame M10', 12, GR, 600, 'start'); s.p('M119 278V296', GR, 1.6, dash='6 3'); s.p('M119 342V360', GR, 1.6, dash='6 3')
 s.t(128, 353, 'USB', 12, GR)

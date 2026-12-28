@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.join(ST_, 'hatch-review', 'hatch-2-smaller')); sys.pa
 import geo
 
 CW, k = 160, .085
+# hatch 2 triangle (leg TB) against each arrangement: hatch 2 width study notes line 73; option sheet page 3 (fits as drawn with 1 and 6, moves with 2a, not checked otherwise)
+TBF = {'1': 'Triangle: fits as drawn.', '6': 'Triangle: fits as drawn.', '2a': 'Triangle: 0.08 m further west.'}
 def plan(s, ox, oy, n, name, west, east, size, leg, toe, panel, note, hw2=0, ll=''):
     """plan at one scale. x from 1130 west to -580 east (0 = kitchen track); y (s) from -600 inside the room to 1118 outside"""
     X = lambda x: ox + 2 + (1130 - x)*k; Y = lambda y: oy + 18 + (y + 800)*k; P = lambda p: 'M' + 'L'.join(f'{X(x):.1f} {Y(y):.1f}' for y, x in p)
@@ -48,6 +50,7 @@ def plan(s, ox, oy, n, name, west, east, size, leg, toe, panel, note, hw2=0, ll=
     if leg:
         s.ar(X(1000), Y(9), X(1000), Y(leg) - 1, INK, 1, 1); s.t(X(975), Y(max(leg/2, 300)) + 8, ll, 12.5, INK, 600)
     for i, l in enumerate(note): s.t(ox + 2, bot + 15 + i*14, l, 12, INK, halo=0)
+    s.t(ox + 2, bot + 15 + len(note)*14, TBF.get(n, 'Triangle: not checked.'), 12, BL, 600, halo=0)
 
 O = [  # (n, name, west, east, size, leg (mm, study geometry), toe, (side, needed, room there, fits), note, hw2, lounge label)
     ('1', 'inside, current plan', 350, 100, '450', 518, -538, ('east', 520, '438 to 457', 0),
@@ -73,15 +76,15 @@ O = [  # (n, name, west, east, size, leg (mm, study geometry), toe, (side, neede
     ('4b', 'curve from inside, 24°', 157, 68, '225', 870, 100, ('east', 395, '438 to 457', 1),
      ['Curve begins 0.27 m inside.', 'Kitchen track lands 0.18 m', 'west, S-bend back.', 'Needs 220.'], 0, '0.87 m'),
 ]
-s = S(960, 536)
+s = S(960, 562)
 s.t(2, 14, 'Turnout inside the room or on the wall line; slanted crossings', 13, GR, 600)
-s.t(2, 286, 'Turnout outside the wall: one straight or turning track in the opening', 13, GR, 600)
+s.t(2, 296, 'Turnout outside the wall: one straight or turning track in the opening', 13, GR, 600)
 for i, o in enumerate(O):
     n, name, w, e, size, leg, toe, pan, note, hw2, ll = o
     r, c = (0, i) if i < 6 else (1, i - 6)
-    plan(s, c*CW, 20 + r*272, n, name, w, e, size, leg, toe, pan, note, hw2, ll)
+    plan(s, c*CW, 20 + r*282, n, name, w, e, size, leg, toe, pan, note, hw2, ll)
 # legend in the free cell
-lx, ly = 5*CW + 6, 312
+lx, ly = 5*CW + 6, 322
 s.t(lx, ly, 'Key', 12.5, INK, 600)
 s.l(lx, ly + 16, lx + 26, ly + 16, BL, 2.2); s.t(lx + 32, ly + 20, 'to the lounge, Phase 1', 12)
 s.l(lx, ly + 34, lx + 26, ly + 34, GN, 2, '6 4'); s.t(lx + 32, ly + 38, 'to the kitchen, Phase 2', 12)
@@ -93,7 +96,7 @@ s.tt(lx + 32, ly + 125, ['fits / does not fit /', 'within reading error'], 12, G
 s.r(lx, ly + 150, 26, 8, '#b9d6e8', '#7fa6bd', .7); s.t(lx + 32, ly + 158, 'glass', 12)
 s.ar(lx + 13, ly + 166, lx + 13, ly + 192, INK, 1, 1); s.tt(lx + 32, ly + 178, ['wall centre to the', 'lounge track'], 12, INK, dy=13, head=0)
 
-lead = (f'Status: arrangements 1 to 6 {st("proposed")} (coordinator&rsquo;s width study, none chosen); '
+lead = (f'Status: arrangements 1 to 6 {st("proposed")} (coordinator&rsquo;s width study, none chosen); hatch 2 triangle {st("proposed")}, checked against 1, 2a and 6 only (blue text under each plan); '
         f'HW-2 {st("designed")}, frozen in the hatch design until the track plan is chosen. Nothing measured on site.')
 body = f'<div style="margin:0 0 4px">{lead}</div>' + s.html()
 foot = ('Plan views at one scale, wellness room at the top, dimensions in mm. Rough opening on a straight track = finished (half can 33 + sway 4 + track position 5 + finger gap 25 each side) '

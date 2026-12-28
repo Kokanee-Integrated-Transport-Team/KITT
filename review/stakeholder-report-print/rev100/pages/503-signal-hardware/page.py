@@ -15,18 +15,18 @@ def tr(s, d): s.p(d, TR, 3.2)
 s = S(960, 600)
 # ---------------- supply column
 s.t(0, 12, '120 V receptacle', 12, GR); pw(s, 'M60 16V24')
-dev(s, 0, 24, 132, 78, ['12 V supply', 'MEAN WELL', 'GST40A12-P1J', '12 V 3.34 A, 1 per 2 huts'], 'designed')
+dev(s, 0, 24, 132, 78, ['24 V main supply', 'one for the layout', 'replaces the 12 V', 'supplies; rating, model'], 'unknown')
 pw(s, 'M66 102V122')
-dev(s, 0, 122, 132, 50, ['2 A fast fuse', '5 x 20 mm, 2-way block'], 'designed')
+dev(s, 0, 122, 132, 50, ['Buck converter', 'to the hut input'], 'unknown', 'model')
 pw(s, 'M66 172V184H138V262H152')
-s.tt(0, 200, ['12 V pair:', '0.82 mm² (18 AWG)', 'to 3 m, test oval;', '1.31 mm² (16 AWG)', 'to 27 m, full size'], 12, GR, dy=14)
+s.tt(0, 200, ['Fuse and pair were', 'sized for 12 V: 2 A;', '0.82 mm² (18 AWG)', 'to 3 m, test oval;', '1.31 mm² (16 AWG)', 'to 27 m, full size.', 'Re-checked when the', 'converter is chosen'], 12, GR, dy=14, head=0)
 # ---------------- hut
 s.r(146, 0, 562, 444, '#fbfbfc', GR, 1.5, 4)
 s.t(154, 15, 'Turnout hut, one per turnout; enclosure PROPOSED', 12, GR, 600)
 s.r(146, 252, 8, 20, GR, GR, 1); pw(s, 'M154 262H200')
 s.p('M166 255L178 262L166 269Z', PW, 1.4, PW); s.l(178, 255, 178, 269, PW, 1.8)
 s.t(158, 288, 'plug 2-pin 5.08 mm', 12, GR); s.t(158, 302, 'Schottky 3 A 40 V', 12, GR); s.t(158, 316, 'NOT KNOWN: diode', 12, RD, 600)
-pw(s, 'M200 262V49H214'); pw(s, 'M200 125H214'); s.t(206, 92, '12 V', 12, GR)
+pw(s, 'M200 262V49H214'); pw(s, 'M200 125H214'); s.t(204, 92, 'input', 12, GR)
 dev(s, 214, 24, 116, 50, ['OKI no. 2', 'accessory 5 V, 1.5 A'], 'designed')
 dev(s, 214, 100, 116, 50, ['OKI no. 1', 'logic 5 V, always on'], 'designed')
 pw(s, 'M330 125H350')
@@ -91,12 +91,12 @@ s.t(362, 462, 'ASPECT(address, code)', 12, GN, 600); s.t(362, 476, 'DCC accessor
 lo(s, 'M500 430V561H530'); s.t(494, 548, 'CAN, Cat5e', 12, BL, 600, 'end')
 dev(s, 530, 538, 132, 48, ['SH-C30G USB-CAN', 'listen-only'], 'designed')
 lo(s, 'M662 562H680')
-dev(s, 680, 538, 118, 48, ['Pi 5', 'main computer'], 'designed', 'approved')
+dev(s, 680, 538, 118, 48, ['Main computer', 'runs R.O.N.A.L.D.'], 'bought', 'ordered')
 lo(s, 'M798 562H818V596H75V534')
 s.t(828, 566, 'USB: LATCH 244 to 255', 12, BL, 600); s.t(828, 580, '= head shows proceed', 12, BL, 400)
 
 body = s.html()
-foot = ('Stop: the program stops pulsing D7, K-KA opens in about 0.1 s, the lamp rail is dead, every lamp dark = 439 (CROR 27(a)). Loads: lamps about 0.1 A calculated (0.24 A budget); accessory rail 1.37 to 1.40 A of 1.5 A with an assumed servo stall of 1.00 A. '
+foot = ('Supply: one 24 V main supply with buck converters replaces the separate 12 V supplies (host, 27 December); ratings and models not known. Stop: the program stops pulsing D7, K-KA opens in about 0.1 s, the lamp rail is dead, every lamp dark = 439 (CROR 27(a)). Loads: lamps about 0.1 A calculated (0.24 A budget); accessory rail 1.37 to 1.40 A of 1.5 A with an assumed servo stall of 1.00 A. '
         'DCC taps: fuse in one leg, 2 x 510 ohm 0.5 W, 0.33 mm² (22 AWG) twisted pair under 0.5 m. Colour on each pin and driver channel not recorded. Paper design values; nothing built, wired or powered. '
         'Sources: test oval system draft (proposed); pin-by-pin hut check of 25 December; signal wiring sheet; host decisions of 21 to 25 December; CROR signal design document (open).')
 finish(__file__, land('Signals: Hardware, Power and Logic', body, foot=foot))

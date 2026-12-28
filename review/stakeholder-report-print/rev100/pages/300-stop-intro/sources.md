@@ -28,3 +28,16 @@ Fact sheet = rev100/facts/H-control-safety-software.md. ESD = review/emergency-s
 | Supervised drive: live runs refused today | fact sheet 9.4 ("refused live today (D-323)") |
 | Throttle window: STOP and EMERGENCY STOP always work; dry run sends nothing | fact sheet 3.2 note (TD:3-4, 20-22); origin/main docs/throttle-design.md:3-4, 20-22 |
 | On-screen stop not an emergency stop; needs a working computer, stops no machine | ESD section 2 bullet |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Host mark sample page 79 "TOO VAGUE" on "wire 1 / wire 2": generic chain replaced by the named circuit of stop ES1 at A | host-marks-219.md |
+| ES1 four NC blocks; ES1.1 and ES1.2 to SR track lift, ES1.3 and ES1.4 to SR fridge | review/emergency-stop-design-2026-12-25.md 3.3 station loops; fact sheet H 4.3 S7 |
+| Channels on S11-S12 and S21-S22 of the safety relay | review/emergency-stop-design-2026-12-25.md 3.2 (terminal names of the SR inputs, used the same way in every SR) |
+| SR contact 1 Rev H J2 motor feed; contact 2 brake feed; contacts 3 and 4 "clear" lines to K-R1, K-R2 (track lift and unloader only); RESET through K-RUN rest contact | review/emergency-stop-design-2026-12-25.md 3.3 |
+| Opto on SR contact 2 to Rev H J6; J6 does not stop the motor, J2 does; no message clears a STOP | review/emergency-stop-design-2026-12-25.md 3.5; fact sheet H 4.3 S10 |
+| Station motor off in under 0.1 s | review/emergency-stop-design-2026-12-25.md 3.4 |
+| Removed: separate status bullets (folded into one), the generic five-box chain, the force-guided bullet (shown on the Contacts page) |  |
+| Requirements table reworded, same host decisions (D-509, D-518, D-441, D-574, D-752) | fact sheet H 2.6, 4.3, 5.5 |

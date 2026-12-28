@@ -30,7 +30,7 @@ for k, (lab, nums) in enumerate([('After a hatch stop or a shut hatch', [1, 2, 4
 b = [s.html()]
 b.append('<h2>R.O.N.A.L.D. at Every Stop <span>proposed rule; the wires stop everything without it</span></h2>')
 b.append(table(['When', 'R.O.N.A.L.D.'],
-               [('Any stop report, a dead track output, a silent board or node, or a lost link to the command station', 'sets every speed to 0 in its memory, deletes every waiting train order, refuses new ones'),
+               [('Any stop report, a dead track output, a silent board or node, or a lost link to the command station', 'sets every speed to 0 in its memory, deletes every waiting movement order, refuses new ones'),
                 ('After that', 'keeps "stopped" until a person gives "clear stop"; a returning link or supply never ends it'),
                 ('"Clear stop"', 'sends speed 0 to every loco before "power on" is accepted'),
                 ('A hatch shut on purpose', 'the same, shown as "hatch shut"')], (300, None)))

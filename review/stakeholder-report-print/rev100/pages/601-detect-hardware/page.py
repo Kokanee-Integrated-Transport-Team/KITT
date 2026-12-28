@@ -19,10 +19,10 @@ s = S(960, 604)
 # ---- power column
 dev(s, 0, 4, 214, 40, '120 V receptacle', ['circuit and breaker not known'], 'unknown')
 pw(s, (100, 44), (100, 72)); s.t(108, 62, 'IEC C13 cord', 12, GR)
-dev(s, 0, 72, 214, 70, 'PSU-A, 12 V 3.34 A', ['MEAN WELL GST40A12-P1J', 'hiccup above 105 %; type decided,', 'purchase of the second not recorded'], 'designed')
-pw(s, (100, 142), (100, 178), (268, 178)); fuse(s, 100, 160, 1)
-s.t(112, 165, '2 A fast-blow, 5 x 20 mm', 12, INK); s.t(4, 196, '12 V pair 18 AWG (0.82 mm²), up to 3 m', 12, INK)
-s.t(4, 210, 'one supply feeds two nodes', 12, GR)
+dev(s, 0, 72, 214, 56, '24 V main supply', ['one for the layout (host, 27 Dec.);', 'rating and model not known yet'], 'designed')
+pw(s, (100, 128), (100, 140))
+dev(s, 0, 140, 214, 56, 'Buck converter', ['24 V to 12 V, replaces the node supply;', 'rating, model, place not known'], 'unknown')
+pw(s, (214, 178), (268, 178)); s.t(4, 214, 'fuse and feed wire for 24 V: not set', 12, GR)
 # ---- node
 NX, NW = 268, 262
 BX = 712
@@ -56,14 +56,14 @@ s.tt(RX + 62, RY - 20, ['hole of the BD20', 'loop-back wire: 4 turns', '30 AWG (
 # ---- CAN and Pi column
 dev(s, 0, 232, 238, 46, 'Nodes TC-02 to TC-04', ['Cat5e UTP daisy chain, 120 ohm end'], 'proposed')
 dev(s, 0, 296, 238, 46, 'CAN adapter SH-C30G', ['listen-only, DSD TECH'], 'proposed')
-dev(s, 0, 360, 238, 60, 'Raspberry Pi 5', ['first one lost 15 Dec.; replacement', 'approved, order not recorded'], 'unknown')
+dev(s, 0, 360, 238, 60, 'Raspberry Pi 5, main computer', ['runs R.O.N.A.L.D.; first one lost 15 Dec.;', 'replacement ordered (host)'], 'bought')
 s.p(f'M{NX} 329H250V255H238', GR, 1.6, dash='6 3'); s.p('M250 319H238', GR, 1.6, dash='6 3')
 s.t(128, 291, 'CAN, 125 kbit/s', 12, GR, 600, 'start'); s.p('M119 278V296', GR, 1.6, dash='6 3'); s.p('M119 342V360', GR, 1.6, dash='6 3')
 s.t(128, 353, 'USB', 12, GR)
 # Pi to CSB1 latch
 s.ar(60, 420, 60, 470, GR, 1.4); s.t(68, 444, 'Pi sets an expiring "block clear"', 12, GR); s.t(68, 458, 'latch per block; Pi off: all occupied', 12, GR)
 # ---- track
-dev(s, 0, 472, 238, 62, 'EX-CSB1 command station', ['output J101 (CS-MAIN), 15 V 5 A supply', 'trip 3.0 or 2.0 A: not settled'], 'bought')
+dev(s, 0, 472, 238, 76, 'EX-CSB1 command station', ['output J101 (CS-MAIN), 15 V 5 A supply', 'trip 3.0 or 2.0 A: not settled;', 'replacement ordered (host)'], 'bought')
 RB, IR_, OR_, BB = 452, 500, 524, 592
 s.l(238, 490, 290, 490, GN, 2.2); s.l(290, 490, 290, RB, GN, 2.2); s.l(290, RB, RX + 44, RB, GN, 2.6); s.l(RX + 44, RB, RX + 44, IR_, GN, 2.6)
 s.l(238, 520, 275, 520, GN, 2.2); s.l(275, 520, 275, BB, GN, 2.2); s.l(275, BB, 920, BB, GN, 2.6); s.l(920, BB, 920, OR_, GN, 2.6)

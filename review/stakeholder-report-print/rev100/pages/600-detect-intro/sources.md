@@ -32,3 +32,9 @@ Fact sheet = rev100/facts/D-detection.md (row ids); corrections = D-detection.co
 | Foot: one BD20 passed its bench test on 16 December | corrections H04 |
 
 Nothing on this page is left as not known except the siding beam model (H60).
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+| Change | Source |
+|---|---|
+| "Pi, main computer (R.O.N.A.L.D.)" in the reporting bullets | host design call of 27 December: the main computer software is called R.O.N.A.L.D. (p12 mark "R.O.N.A.L.D.") |

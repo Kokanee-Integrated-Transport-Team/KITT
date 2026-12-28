@@ -28,10 +28,10 @@ right = [(B(8), '<b>Siding signal</b>, one head, 3 lamps', st('designed')),
          (B(11), '<b>RFID reader</b> PN532 under the track, 3 per hut', st('bought') + ' 15 in hand'),
          (B(12), '<b>Street lamps</b>: type, supply and driver', st('unknown')),
          (B(13), '<b>Cable slot</b> in the shelf below the hut', st('proposed')),
-         ('', 'Servo, switches, frog and beams wire to the hut: see Turnout to Hut: Wiring', '')]
+         ('', 'Wiring: see Turnout to Hut: Wiring. Frog feed in both routes: see Turnout and Frog Polarity', '')]
 W = (24, 300, None)
 c = S(960, 58); c.t(0, 12, 'One move, in order', 12.5, INK, 600)
-X = [(0, 112, ['EX-RAIL on CSB1', 'sends it once']), (124, 108, ['track rails', 'DCC accessory']), (244, 112, ['turnout hut', 'checks, then moves'], BL), (368, 108, ['servo', 'moves the points']), (488, 116, ['two microswitches', 'prove the end']), (616, 108, ['CAN state frame', 'to the Pi']), (736, 104, ['Pi sets the', 'lined latch']), (852, 108, ['EX-RAIL lets', 'the train go'])]
+X = [(0, 112, ['EX-RAIL on CSB1', 'sends it once']), (124, 108, ['track rails', 'DCC accessory']), (244, 112, ['turnout hut', 'checks, then moves'], BL), (368, 108, ['servo', 'moves the points']), (488, 116, ['two microswitches', 'prove the end']), (616, 108, ['CAN state frame', 'to R.O.N.A.L.D.']), (736, 104, ['R.O.N.A.L.D. sets', 'the lined latch']), (852, 108, ['EX-RAIL lets', 'the train go'])]
 chain(c, 20, 38, X)
 body = s.html() + c.html().replace('<svg ', '<svg style="margin-top:8px" ', 1) + f'<div class="row" style="margin-top:8px;gap:24px"><div style="flex:1">{table(None, left, W)}</div><div style="flex:1">{table(None, right, W)}</div></div>'
 finish(__file__, land('Turnout: Parts at the Track', body,

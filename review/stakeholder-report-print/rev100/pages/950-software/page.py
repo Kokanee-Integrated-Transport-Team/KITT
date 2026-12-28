@@ -4,51 +4,54 @@ from rk import *
 def pts(p): return 'M' + 'L'.join(f'{a:.1f} {b:.1f}' for a, b in p)
 def lg(s, p, dash='', c=BL): s.p(pts(p), c, 1.3, dash=dash, ex=f'marker-end="url(#m{c[1:]})"')
 TAG = {'m': (GN, 'MERGED'), 'd': (BL, 'DESIGN'), 'w': (GR, 'TO WRITE')}
-def pg(s, x, y, w, h, head, lines, tag, word=None):
-    c, t = TAG[tag]; s.r(x, y, w, h, '#fff', c, 1.5, 0, '4 3' if tag == 'w' else '')
-    s.t(x+7, y+16, head, 12.5, INK, 600, 'start', 0)
-    for i, l in enumerate(lines): s.t(x+7, y+30+14*i, l, 12, GR, 400, 'start', 0)
-    s.t(x+7, y+30+14*len(lines), word or t, 12, c, 600, 'start', 0)
+def pg(s, x, y, w, head, lines, tag, word=None):
+    c, t = TAG[tag]; h = 36 + 14*len(lines); s.r(x, y, w, h, '#fff', c, 1.5, 0, '4 3' if tag == 'w' else '')
+    s.t(x+7, y+15, head, 12.5, INK, 600, 'start', 0)
+    for i, l in enumerate(lines): s.t(x+7, y+29+14*i, l, 12, GR, 400, 'start', 0)
+    s.t(x+7, y+29+14*len(lines), word or t, 12, c, 600, 'start', 0)
+    return y + h
 
-s = S(960, 512)
-s.r(0, 0, 596, 512, BG, 'none'); s.t(10, 18, 'On the Pi: R.O.N.A.L.D., Python standard library only', 13.5, INK, 600)
-# operator
-pg(s, 10, 30, 186, 76, 'KITT LINK', ['operator screen, GTK;', 'view only, sends nothing'], 'm')
-pg(s, 10, 116, 186, 76, 'Throttle window', ['STOP, EMERGENCY STOP', 'always work'], 'm', 'MERGED; DRY RUN')
-pg(s, 10, 202, 186, 62, 'Occupancy engine', ['unknown counts occupied'], 'm')
-pg(s, 10, 274, 186, 62, 'Orders service', ['SQLite file orders.db'], 'm')
+s = S(960, 398)
+s.r(0, 0, 596, 396, BG, 'none'); s.t(10, 17, 'On the main computer (Raspberry Pi 5): R.O.N.A.L.D., Python standard library only', 13.5, INK, 600)
+# operator side
+pg(s, 10, 26, 186, 'KITT LINK', ['operator screen; view only'], 'm')
+pg(s, 10, 88, 186, 'Throttle window', ['STOP, EMERGENCY STOP work'], 'm', 'MERGED; DRY RUN')
+pg(s, 10, 150, 186, 'Occupancy engine', ['unknown counts occupied'], 'm')
+pg(s, 10, 212, 186, 'Orders service', ['queue; SQLite orders.db'], 'm')
 # live senders
-pg(s, 206, 30, 186, 76, 'Supervised lap', ['test track; a person', 'types ON and GO'], 'm', 'MERGED; LIVE REFUSED')
-pg(s, 206, 116, 186, 76, 'Supervised drive, guardian', ['guardian runs the stop', 'sequence if the drive dies'], 'm', 'MERGED; LIVE REFUSED')
-pg(s, 206, 202, 186, 62, 'prog_reader', ['a person types YES per read'], 'm')
-pg(s, 206, 274, 186, 62, 'mega_feed', ['sole owner of the hut 0 port'], 'm')
+pg(s, 206, 26, 186, 'Supervised lap', ['test track; a person types'], 'm', 'MERGED; LIVE REFUSED')
+pg(s, 206, 88, 186, 'Supervised drive, guardian', ['guardian stops a dead drive'], 'm', 'MERGED; LIVE REFUSED')
+pg(s, 206, 150, 186, 'prog_reader', ['a person types YES per read'], 'm')
+pg(s, 206, 212, 186, 'mega_feed', ['sole owner of the hut 0 port'], 'm')
 # planning chain
-pg(s, 402, 30, 184, 62, '1 traffic_planner', ['plans all trains; prints'], 'm', 'MERGED; DRY RUN')
-pg(s, 402, 116, 184, 62, '2 right_of_way', ['may this train enter'], 'm')
-pg(s, 402, 202, 184, 76, '3 dispatcher', ['checks and releases one', 'command at a time'], 'm', 'MERGED; DRY RUN')
-lg(s, [(494, 92), (494, 114)]); s.p('M494 178L494 200', RD, 1.6, dash='4 3'); s.t(500, 194, 'not connected', 12, RD, 600)
-s.t(500, 108, 'asks per block', 12, BL)
-# to write and scaffolds
-pg(s, 10, 352, 382, 62, 'Scaffolds: train orchestrator, sensor gateway,', ['load cell monitor, dashboard: MQTT topic names only'], 'm', 'MERGED; NO MQTT CLIENT')
-pg(s, 10, 426, 382, 76, 'Central control programs of the test-oval draft', ['broker with "Pi alive" sender, CAN reader,', 'station bus service'], 'w')
-pg(s, 402, 352, 184, 150, 'Live gate conditions', ['dispatcher live needs an', 'armed serial transport, a', 'store and a yes typed at', 'its console for each serve', '', 'only START, Q and S', 'commands; others refused'], 'm', '')
-# right platforms
-pg(s, 616, 0, 344, 104, 'On the command station (EX-CSB1)', ['CommandStation-EX; EX-RAIL: routes 1, 2, 3, 101', 'and sequence 201; Wi-Fi and Ethernet off', 'not built: "Pi alive" expiry, latch that', 'expires on its own, trip latch'], 'm', 'MERGED; NOT FLASHED')
-pg(s, 616, 132, 344, 76, 'On hut 0 (Mega)', ['kitt_mega 2: lamp, temperature bar, old', 'detector and tag inputs'], 'm', 'MERGED; NOT FLASHED')
-pg(s, 616, 218, 344, 62, 'On hut 0, open change', ['AVR watchdog, 2 s; bench test first'], 'd', 'DESIGN; NOT MERGED')
-pg(s, 616, 290, 344, 76, 'On each Rev H board', ['heartbeat from the Pi; STOP latches until', 'RESET; no motion at power-up until RESET'], 'd', 'DESIGN; PI SERVICE NOT WRITTEN')
-pg(s, 616, 376, 344, 62, 'BOS-1 order station', ['text lines, 9600 8N1; HB every 1 s'], 'd', 'PROTOCOL DESIGNED')
-lg(s, [(586, 236), (614, 60)])
-s.t(616, 452, 'Legend', 12.5, INK, 600)
+pg(s, 402, 26, 184, '1 traffic_planner', ['plans all trains ahead'], 'm', 'MERGED; DRY RUN')
+pg(s, 402, 104, 184, '2 right_of_way', ['may this train enter'], 'm')
+pg(s, 402, 182, 184, '3 dispatcher', ['releases one command'], 'm', 'MERGED; DRY RUN')
+lg(s, [(494, 76), (494, 102)]); s.t(500, 94, 'asks per block', 12, BL)
+s.p('M494 154L494 180', RD, 1.6, dash='4 3'); s.t(500, 172, 'not connected', 12, RD, 600)
+# lower row
+pg(s, 10, 276, 382, 'Scaffolds: train orchestrator, sensor gateway, load cell, dashboard', ['MQTT topic names only; the real links are sockets and serial'], 'm', 'MERGED; NO MQTT CLIENT')
+pg(s, 10, 334, 382, 'Central control programs: broker with "Pi alive" sender,', ['CAN reader, station bus service (test-oval draft)'], 'w')
+pg(s, 402, 244, 184, 'Gates on every live run', ['dispatcher: armed serial', 'transport, store and a yes', 'typed for each serve; only', 'START, Q and S commands', 'lap, drive: a person types', 'CHECKED, ON, GO; only ON', 'powers the main track'], 'm', '')
+# right column
+y = pg(s, 616, 0, 344, 'On the command station (EX-CSB1), replacement ordered', ['CommandStation-EX; EX-RAIL routes 1, 2, 3, 101,', 'sequence 201; Wi-Fi and Ethernet off; not built:', '"Pi alive" expiry, latch that expires on its own'], 'm', 'MERGED; NOT FLASHED')
+y = pg(s, 616, y+8, 344, 'On hut 0 (Mega in the control enclosure)', ['kitt_mega 2: lamp, temperature bar; AVR watchdog', '2 s in an open change, bench test first'], 'm', 'MERGED; NOT FLASHED; WATCHDOG NOT MERGED')
+y = pg(s, 616, y+8, 344, 'On each turnout hut (Mega)', ['moves and confirms its turnouts; no hut exists'], 'w')
+y = pg(s, 616, y+8, 344, 'On each lift and fridge board (Rev H)', ['Pi heartbeat, latched STOP, no motion at power-up', 'until RESET: required; final firmware not started'], 'd', 'DESIGN; PI SERVICE NOT WRITTEN')
+y = pg(s, 616, y+8, 344, 'BOS-1 order station', ['text lines, 9600 8N1; heartbeat every 1 s'], 'd', 'PROTOCOL DESIGNED')
+lg(s, [(586, 210), (614, 50)])
 for i, k in enumerate('mdw'):
-    c, t = TAG[k]; s.r(616 + i*112, 462, 18, 12, '#fff', c, 1.5, 0, '4 3' if k == 'w' else ''); s.t(640 + i*112, 473, t.lower(), 12)
-s.t(616, 494, 'Merged: on main, with unit tests or simulation;', 12, GR); s.t(616, 508, 'not run on hardware since the fault.', 12, GR)
+    c, t = TAG[k]; s.r(616 + i*100, 352, 18, 12, '#fff', c, 1.5, 0, '4 3' if k == 'w' else ''); s.t(640 + i*100, 363, t.lower(), 12)
+s.t(616, 380, 'Merged: on main, with unit tests or simulation;', 12, GR); s.t(616, 394, 'not run on hardware since the fault.', 12, GR)
 h = s.html()
-g = table(['Gate on every live run, built today', 'What it does'], [
-    ('Power-on', 'only a person typing ON in that run powers the main track; nothing at login or by a timer'),
-    ('CHECKED, ON, GO', 'typed by a person before every lap and drive; nothing pre-typed'),
-    ('Clear step before ON', 'with power off, each loco is set to speed 0 forward, then an emergency stop is sent; each last report must read forward emergency stop, else the run ends before ON')], (220, None))
-h += '<div style="margin-top:6px">' + g + '</div>'
-foot = ('Network (decided): Wi-Fi client, outbound only; no SSH; no screen sharing; reading to confirm: no service accepts a connection from off the Pi. Dry run: the program decides and logs, and sends nothing. '
-        'Sources: services, firmware and docs on main (traffic planner, dispatch design, link monitor, throttle, kitt_mega, myAutomation); host decisions; test-oval draft (proposed); fact sheet H.')
-finish(__file__, land('Software: What Runs Where', h, foot=foot))
+g = table(['Not written yet', 'Waits for', 'Why it matters', 'Finds out'], [
+    ('Turnout hut program', 'hut hardware drawn and bench-built; bench check of the DCC library loop (two track inputs, three serial ports, 5 ms); latch ids; firmware of the replacement command station', 'no turnout is moved or confirmed, and the planner lets no train over an unconfirmed turnout', 'hut designer'),
+    ('Lift and fridge board firmware', 'final firmware, not started; its stop approved and merged before any Rev H motor runs; emergency stop finished; fridge cooling not chosen', 'no can moves; the Orders tab keeps every order "queued: delivery not built yet"', 'lift designer'),
+    ('Central control programs on the Pi', 'station bus medium and adapter (CAN or RS-485, open); a test-oval definition that passes its review', 'without them R.O.N.A.L.D. sees no hut, detector or machine of the full layout', 'coordinator'),
+    ('Planner to dispatcher link', 'its own design and the host\'s approval; a stop point at the end of every block; measured lengths and speed tables', 'until then the planner prints plans and moves nothing', 'coordinator, host'),
+    ('"Pi alive" expiry; stop state writer', 'required before any automated run; stop parts not chosen', 'a silent Pi must stop the trains; KITT LINK shows stops only from that file', 'coordinator')], (196, 370, 300, None))
+h += '<div style="margin-top:4px">' + g + '</div>'
+lead = 'R.O.N.A.L.D. (Railway Operations Network for Automated Lager Delivery): the main computer software.'
+foot = ('The replacement main computer and command station are ordered (host statement). Network (decided): Wi-Fi client, outbound only; no SSH; no screen sharing; no listener off the Pi (reading to confirm). Dry run: the program decides and logs, and sends nothing. '
+        'Sources: main branch; host decisions; fact sheets B, E, H; test-oval draft (proposed).')
+finish(__file__, land('Software: What Runs Where', h, lead=lead, foot=foot))

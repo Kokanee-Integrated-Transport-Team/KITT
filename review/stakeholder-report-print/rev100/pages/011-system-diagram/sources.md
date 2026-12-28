@@ -10,13 +10,12 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Oval: track stop on the mains side of the 15 V supplies | A P-02, C-01 (OV:283-294) |
 | Hut 0 supply 9 V 1 A proposed, input not decided | H 2.2 row "Hut 0 supply" (Q-132 open); A P-14 |
 | Pi supply 27 W, 5.1 V 5.0 A, USB-C; approved conditionally | H 2.1 row "Pi supply" (D-401); A P-13 |
-| 12 V node supplies GST40A12, 12 V 3.34 A, 2 A fuse per node, 0.82 mm2 (18 AWG); designed (one approved, second decided, purchase not recorded) | B TH-60, TP-12; G G-199 |
-| 24 V supplies one per load (4 machines, 2 hatches), proposed | A H-69, H-70; H corrections (3.1) |
-| Machines 4 A fuse, 1.31 mm2 (16 AWG) W17; hatches 1 A fuse, 0.82 mm2 (18 AWG) W30; through K-S1, K-S2 | H corrections (3.1: machines 4 A W84 then W17 16 AWG; hatches 1 A W84 then W30 18 AWG); A P-44 to P-49 |
-| One 24 V supply for loading lift and unloader: lift designer's figure, not checked against load | E corrections (LRS-75-24); F corrections |
+| 24 V main supply with buck converters in place of the 12 V node supplies and separate 24 V supplies; ratings and models not known yet | host decision of 27 December in rev100/host-marks-219.md (p184 '24v MAIN ???? BUCK CONVERTOR', p187 '24V MAIN AND BUCK CONVERTOR'); task text (design calls) |
+| Bucks feed the huts and nodes (the loads of the former 12 V node supplies) | B TH-60, TP-12 (12 V node supplies fed huts and nodes); host decision above |
+| Machine feeds through K-S1, K-S2 (master stop) | H corrections (3.1); A P-44 to P-49 |
 | Stop loop supply 24 V 1 A Class 2, 1 A fuse, proposed | A H-35, P-50; G G-062 |
 | 15 V supplies, 5 A each, in the kits, bought; through K-T1, K-T2 (proposed) | A H-15, H-16, P-31, P-32 |
-| Main computer Raspberry Pi 5, replacement approved not ordered | H 2.1 row "Main computer (replacement)" |
+| R.O.N.A.L.D. (main computer software name), Raspberry Pi 5; replacement ordered | host marks p12 ('Main computer' struck, 'R.O.N.A.L.D.' written), p13 'ORDERED' (host statement, host-marks-219.md); H 2.1 row "Main computer (replacement)" |
 | R.O.N.A.L.D. software on main; dispatcher and planner dry run | H 9.4; H 5.3, 5.4 (D-814) |
 | USB isolators Adafruit 2107, 4 bought; on command station, hut 0, CAN, order station links | H 2.4 row "USB isolator" (D-686, D-687; assignment CS-Pi, Pi-Mega, BOS-1, spare or CAN) |
 | Machine links: no isolator assigned | F 2.4 row "Inline USB isolator" (the 4 isolators assigned to other links) |
@@ -44,3 +43,13 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Trip 2.0 or 3.0 A not decided | A C-03 (D-822) |
 | K4a, K4b hatch relays; K-R1, K-R2 at A and at B in the track feed | A P-38 (order on the rails); G G-210 |
 | BD20 on each block; DCC taps to nodes | A H-49, P-09; G G-202 |
+| Communications drawn thin blue dashed, power thick solid; legend | host mark p13 "DIFFERENTIA BETWEEN COMMUNICATIONS AND POWER" |
+| How R.O.N.A.L.D. plans: traffic planner (order, times, speed, turnouts wanted), right of way (may this train enter this block now), dispatcher (checks and releases a command, dry run), EX-CSB1 (track power and motion) | H 5.3 (TP:17-22) |
+| Beer first in the planner | host-preferences.md "Beer never waits" |
+| Planner not connected to the dispatcher; needs its own design and approval | H 5.3 note (TP:30; D-255; D-814) |
+| How turnouts report: two end-of-travel contacts per turnout, lined only when sensed and fresh | B TH-18 (D-395) |
+| IR beam clear required for LINED; position as sensed, never the commanded one | B TL-54 (PR280:124-132) |
+| CAN adapter listen only, 125 kbit/s | H L3 |
+| LINED latch on the command station refreshed every 0.3 s, cleared if not repeated within 1.0 s | B TL-55 (PR280:154-213) |
+| No LINED within 5 s: event 20, the train waits | B TL-30, TL-38, TL-49 |
+| Not built | B overall status ("no hut program is written"); H 6.2 (lined latch required, not built) |

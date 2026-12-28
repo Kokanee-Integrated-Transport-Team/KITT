@@ -37,3 +37,19 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = E-load-lift-fridge.corre
 | Rail height about 2.30 m (host), 2.40 m in models, not measured | sheet C23 (D-523; I173 2026-12-27 04:26) |
 
 Not sourced, left out or marked not known: motor type, motor position, shaft travel as built (not known; lift designer).
+
+## Revision of 27 December (host marks)
+
+| Change on the page | Source |
+|---|---|
+| Table column "Why it matters" (host, sample page 50: no table without why it matters) | rows below |
+| Foam the only drop protection today | sheet 2.1 Brake (none fitted), Foam pads; 6.1 "Power loss with a can on the cart" |
+| Rev H replaces the Rev G bench board; proposed one per machine, ten boards | sheet 2.3 paragraph after the table (I153 2026-12-21 03:24); 4.6 last rows |
+| Stepper: no rear shaft for a brake (not confirmed) | Corr item 5 (I173 comments 8110654576, 8111475567) |
+| Lamps: the panel needs its own 5 V converter | sheet 3.3 item 10 (LH 3.3) |
+| Power-up: both limits on FAULT; else homes down at 50 mm/s by itself (moved from 704) | sheet 5.1 steps 0, 1 |
+| Stop: STOP wire low or message halts; RESET or button 1 s restarts and homes (moved from 704) | sheet 5.1 "any" row |
+| Hold: on supply loss or reset the cart drops to the foam | sheet 3.3 item 8; 6.1 "24 V lost" |
+| Brake waiver asked, not granted | sheet C6 (D-754; I173 2026-12-25 05:20, 2026-12-27 03:17, 04:06) |
+| "Main computer link" in place of "Pi link" | host marks, sample page 12 ("Main computer" struck, R.O.N.A.L.D.) |
+| Supply: one 24 V main supply with buck converters; model and rating not known | host marks, sample pages 184 and 187 ("24V MAIN AND BUCK CONVERTOR"), decision of 27 December |

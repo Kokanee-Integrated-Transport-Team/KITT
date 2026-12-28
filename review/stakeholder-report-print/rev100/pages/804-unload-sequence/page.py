@@ -21,9 +21,9 @@ ST = [
  ('10 Can taken', 'B', ['can waits in the tray;', 'light bar green'], ['TRAY beam clear (script:', 'blocked 400 ms, then', 'clear 5 s)'], 'none; 120 s reported', ['lift held at the top', 'until the tray is empty']),
  ('11 Cart returns', 'B', ['up at 30 mm/s, last 20', 'mm at 8 mm/s, back 3'], ['top switch within 2 mm', 'of the count; TOP beam', 'clear 1 s'], '64 s', ['LIFT alarm; 2 mm note,', '40 mm fault']),
 ]
-s = S(960, 384)
-s.t(2, 15, 'Steps 0 to 11 of one beer at B: what moves, what is checked, the time limit and the action on failure', 13.5, INK, 600); tag(s, 954, 15, 'proposed', 'end')
-BW, BH, GX, GY = 152, 158, 9.6, 12
+s = S(960, 324)
+s.t(2, 15, 'Steps 0 to 11 of one beer at B', 13.5, INK, 600); tag(s, 954, 15, 'proposed', 'end')
+BW, BH, GX, GY = 152, 144, 9.6, 8
 def tick(x, y): s.p(f'M{x} {y-4}l3 4l6 -8', GN, 2)
 def cross(x, y): s.p(f'M{x} {y-8}l7 7M{x+7} {y-8}l-7 7', RD, 1.8)
 for i, (ti, dv, mv, ck, lim, fl) in enumerate(ST):
@@ -31,22 +31,21 @@ for i, (ti, dv, mv, ck, lim, fl) in enumerate(ST):
     col = {'A': BL, 'B': GN, 'A, B': INK, 'Pi, A': GR, 'A, Pi': GR}[dv]
     s.r(x, y, BW, BH, '#fff', col, 1.5); s.r(x, y, BW, 20, {BL: BLF, GN: GNF, INK: '#ececef', GR: '#ececef'}[col], col, 1.5)
     s.t(x + 6, y + 14.5, ti, 12.5, INK, 600, 'start', 0); s.t(x + BW - 6, y + 14.5, dv, 12, col, 600, 'end', 0)
-    yy = y + 36
-    for l in mv: s.t(x + 6, yy, l, 12, INK, 400, 'start', 0); yy += 14
-    yy += 3
+    yy = y + 34
+    for l in mv: s.t(x + 6, yy, l, 12, INK, 400, 'start', 0); yy += 13
+    yy += 2
     for j, l in enumerate(ck):
         if j == 0: tick(x + 6, yy - 1)
-        s.t(x + 20, yy, l, 12, INK, 400, 'start', 0); yy += 14
-    yy = y + BH - 46
+        s.t(x + 20, yy, l, 12, INK, 400, 'start', 0); yy += 13
+    yy = y + BH - 40
     s.t(x + 6, yy, 'limit ' + lim, 12, GR, 400, 'start', 0)
-    yy += 16; cross(x + 6, yy); s.t(x + 20, yy, fl[0], 12, RD, 400, 'start', 0); s.t(x + 20, yy + 14, fl[1], 12, RD, 400, 'start', 0)
+    yy += 14; cross(x + 6, yy); s.t(x + 20, yy, fl[0], 12, RD, 400, 'start', 0); s.t(x + 20, yy + 13, fl[1], 12, RD, 400, 'start', 0)
     if c < 5: s.ar(x + BW + 1, y + 10, x + BW + GX - 1, y + 10, GR, 1.2)
-y = 28 + 2 * (BH + GY) + 6
-x = 2
-for lab, col, f in (('A: unloader board', BL, BLF), ('B: wall lift board', GN, GNF), ('A, B: both boards', INK, '#ececef'), ('Pi: main computer', GR, '#ececef')):
+y = 15
+x = 250
+for lab, col, f in (('A: unloader board', BL, BLF), ('B: wall lift board', GN, GNF), ('A, B: both', INK, '#ececef'), ('Pi', GR, '#ececef')):
     s.r(x, y - 10, 14, 12, f, col, 1.4); s.t(x + 20, y, lab, 12, INK); x += 34 + len(lab) * 6.3
 tick(x + 6, y - 1); s.t(x + 20, y, 'proof', 12, INK); x += 64; cross(x, y + 1); s.t(x + 14, y, 'action on failure', 12, RD)
-s.t(954, y, '-: not used in that step', 12, GR, 400, 'end')
 
 D = '-'
 states = [('HOME switches', 'made', 'made', 'made', 'made', 'open by 4.5', 'open', 'open', 'made', 'made', 'made', 'made', 'made'),
@@ -56,12 +55,35 @@ states = [('HOME switches', 'made', 'made', 'made', 'made', 'open by 4.5', 'open
           ('TRAY beam', 'not defined', D, D, D, D, D, D, D, D, 'blocked', 'clears', D),
           ('Lifter motor (A)', 'off', 'off', 'off', 'off', 'runs', 'holds', 'holds', 'runs, off', 'off', 'off', 'off', 'off'),
           ('Wall lift motor (B)', 'off', 'off', 'off', 'off', 'off', 'off', 'hold', 'hold', 'hold', 'runs', 'not stated', 'runs, off')]
-tbl = table(['Element, by step'] + [str(i) for i in range(12)], states, (136,) + (68,) * 11 + (None,))
-left = ul(['<b>Rules in every step:</b> no motor without a time limit; a limit stops the motor first and reports second; the train is released only with the plates HOME; one retry at most; alarms hold until reset.',
-           '<b>Power-up after a loss:</b> plates never close; they open slowly to HOME (limit 6000 ms); the lift homes upward at 10 mm/s; a can aboard at power-up: not defined.'])
-right = ul(['<b>Not defined by any source:</b> messages and link between the boards and the Pi; action on a missed heartbeat; STOP with a can aboard the lift; which board reads which input.',
-            '<b>Host rules since:</b> the train leaves when the unloader is proven clear and the rails are live (step 8); the wall lift is held at the top while the tray is full (step 10).'])
-body = s.html() + f'<div style="margin-top:2px">{tbl}</div><div class="row bb" style="margin-top:6px;gap:26px"><div style="flex:1">{left}</div><div style="flex:1">{right}</div></div>'
-foot = ("Sequence is the lift designer's proposal for the station firmware, which is not written; parts were taken over from an earlier pusher design and not all are reviewed. "
-        "Sources: lift designer's delivery sequence (draft, 26 December); host decisions of 25 December.")
+tbl = table(['Element (-: not used)'] + [str(i) for i in range(12)], states, (136,) + (68,) * 11 + (None,))
+# ---- option asked by the host: a delivery siding at B -----------------------------------------
+d = S(440, 90)
+def plan(x0, sid, ttl, sub, col):
+    d.t(x0, 15, ttl, 12.5, INK, 600); d.t(x0, 28, sub, 12, col)
+    yw, yt = 36, 80; X = lambda u: x0 + u
+    d.l(X(0), yw, X(210), yw, GR, 3); d.t(X(206), yw + 13, 'wall, wall lift', 12, GR, 400, 'end')
+    d.p(f'M{X(0)} {yt}H{X(210)}', GR, 2.4)
+    yb = yt
+    if sid:
+        yb = yt - 18; d.p(f'M{X(30)} {yt}L{X(52)} {yb}H{X(150)}L{X(172)} {yt}', GN, 2.4)
+        for u in (30, 172): d.c(X(u), yt, 3, '#fff', INK, 1.2)
+    for i in range(3): d.r(X(70 + i * 22), yb - 5, 19, 10, BLF, BL, 1.2)
+    d.t(X(103), yb - 9, 'unloader at B', 12, BL, 600, 'middle')
+    if sid:
+        for i in range(3): d.r(X(4 + i * 46), yt - 5, 42, 10, GYF, GR, 1.2)
+        d.ar(X(144), yt, X(206), yt, GN, 1.6)
+    else:
+        for i in range(2): d.r(X(4 + i * 30), yt - 5, 27, 10, GYF, GR, 1.2)
+        d.p(f'M{X(36)} {yt-14}l8 8M{X(44)} {yt-14}l-8 8', RD, 1.8)
+plan(2, 0, 'As drawn: B on the line', 'long train waits, steps 1 to 8', RD)
+plan(228, 1, 'Option: siding at B', 'long trains pass B', GN)
+chg = ul(['<b>Gain:</b> long trains pass B during steps 1 to 8; beer delivery times not simulated.',
+          '<b>Track:</b> a turnout and turnout hut at each end; a stub siding needs one, and the beer train then changes its direction of travel to leave.',
+          '<b>At B:</b> unloader, dead rail section, guard beams, detector and tag reader move to the siding; the through track passes clear of the room tower (unloader 285 mm deep from the wall). Spacing, siding length and signals not set.'])
+side = (f'<h2 style="margin-top:5px">Option: Delivery Siding at B <span>{st("proposed")} host, 27 December: &ldquo;explore adding the delivery siding&rdquo;; not designed or priced</span></h2>'
+        f'<div class="row" style="gap:18px">{d.html()}<div style="flex:1">{chg}</div></div>')
+body = s.html() + f'<div style="margin-top:2px">{tbl}</div>' + side
+foot = ("Rules in every step: no motor without a time limit; a limit stops the motor first and reports second; the train leaves only with the plates HOME; one retry at most; alarms hold until reset. "
+        "Sequence: the lift designer's proposal; station firmware not written. Siding drawing schematic. "
+        "Sources: lift designer's sequence and unloader files (draft, 26 December); host decisions of 25 and 27 December.")
 finish(__file__, land('Unloader and Wall Lift: Sequence', body, foot=foot))

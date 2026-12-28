@@ -16,17 +16,17 @@ fails = [
     (R('Can lying on the track'), 'nothing', 'not detected for certain (coordinator finding)')]
 t1 = table(['Case', 'Seen by', 'Action in the design (estimates)'], fails, (160, 124, None))
 conf = [
-    ('Lift STOP, can aboard', 'lift kit script: driver off', 'wall lift files: hold at 0.15 A', 'open'),
-    ('Stop and J2', 'host: stop cuts motor power', 'electronics: link plug; relay asked', 'open'),
-    ('Safe state on STOP', 'host: plates open, can lowered', 'bench script: driver off only', 'host governs'),
-    ('Fan voltage', 'electronics list: 24 V fan', 'Rev H J7: 5 V output', 'board governs'),
-    ('Lamp colours', 'lift kit: blue, white, green', 'sequence: white, red, green, flashing', 'open'),
-    ('Track to wall at B', 'unloader fit: 193 mm', 'host plan: about 183 mm', 'open'),
-    ('Lift motor lead', '4 x 0.20 mm² (24 AWG)', 'lift lists: 22 to 24 AWG, screened', 'open'),
-    ('Rail height at B', 'model 2400; note 2642 mm', 'planning about 2300 mm', 'not re-checked'),
-    ('TRAIN CLEAR loop', 'P3: 2 switches in series', 'not in the electronics lead table', 'open'),
-    ('TRAIN OK unpowered', 'designer: reads not OK', 'level during a reset not verified', 'open')]
-t2 = table(['Topic', 'One source', 'Other source', 'State'], conf, (138, 196, 250, None))
+    ('Lift STOP, can aboard', 'lift kit script: driver off', 'wall lift files: hold at 0.15 A', 'full can may run down on a stop'),
+    ('Stop and J2', 'host: stop cuts motor power', 'electronics: link plug, relay asked', 'stop by wire or firmware only'),
+    ('Safe state on STOP', 'host: plates open, can lowered', 'bench script: driver off only', 'trapped hand held (host governs)'),
+    ('Fan voltage', 'electronics list: 24 V fan', 'Rev H J7: 5 V output', 'fan to buy (board governs)'),
+    ('Lamp colours', 'lift kit: blue, white, green', 'sequence: white, red, green, flash', 'what the recipient sees'),
+    ('Track to wall at B', 'unloader fit: 193 mm', 'host plan: about 183 mm', 'unloader fit to the car'),
+    ('Lift motor lead', '4 x 0.20 mm² (24 AWG)', 'lift lists: 22 to 24 AWG, screen', 'cable to buy'),
+    ('Rail height at B', 'model 2400; note 2642 mm', 'planning about 2300 mm', 'C-beam length and cut'),
+    ('TRAIN CLEAR loop', 'P3: 2 switches in series', 'not in the electronics lead table', 'proof plates clear the train'),
+    ('TRAIN OK unpowered', 'designer: reads not OK', 'level during a reset not verified', 'dead board must hold the train')]
+t2 = table(['Topic', 'One source', 'Other source', 'Why it matters'], conf, (134, 178, 214, None))
 nk1 = [('24 V supply: outlet, breaker, place', 'host'), ('Fuse per branch at the strip', 'lift designer'), ('Station firmware, both boards', 'lift designer'),
        ('Messages and link to the Pi', 'coordinator'), ('Input split, boards A and B', 'lift designer'), ('Car and can-on-car sensors', 'lift designer'),
        ('Spring that opens the plates', 'lift designer'), ('Brake or accepted alternative', 'lift designer, host'), ('Stop button type, contacts', 'coordinator, host')]
@@ -44,7 +44,7 @@ for i, (a, b, c) in enumerate(items):
     s.t(x + w / 2, 23, a, 12.5, INK, 600, 'middle', 0); s.t(x + w / 2, 39, b, 12, c, 400, 'middle', 0)
     if i: s.ar(x - 9, 27, x - 1, 27, GR, 1.2)
 body = ('<h2 style="margin-top:0">Proof at Each Hand-Over</h2>' + s.html() + '<h2 style="margin-top:4px">Failure Cases</h2>' + t1 + '<h2 style="margin-top:4px">Sources That Disagree</h2>' + t2 + '<h2 style="margin-top:4px">Not Known</h2>' + nk
-        + ul(['<b>Coordinator proposal (paper, not decided):</b> plate-open relays, two wall lift "ready" relays, rail relays at B and a zone node for the dashed links of the hardware page; 24 V worst case 1.6 A unloader, 2.2 A wall lift (estimate).']))
+        + ul(['<b>Coordinator proposal (not decided):</b> plate-open relays, two wall lift "ready" relays, rail relays at B and a zone node for the dashed links; 24 V worst case 1.6 A unloader, 2.2 A wall lift (estimate).']))
 foot = ("Green: proven by a sensor in the design; red dashed: no sensor designed. "
         "Sources: lift designer's sequence, bench kit, lift kit, wall lift, catch tray and electronics files (draft, 26 December); pinch study; lift designer's statements of 27 December; host decisions of 22 to 25 December; lift and hatch design draft (proposed).")
 finish(__file__, port('Unloader and Wall Lift: Failures, Conflicts, Not Known', body, foot=foot))

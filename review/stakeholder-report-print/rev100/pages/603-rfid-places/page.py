@@ -38,21 +38,20 @@ for x, y, h1, h2 in ((0, 0, 'TC-01 at T1: BD20 B1 (D32), B3 (D33)', 'readers B1-
     s.r(x, y, 262, 40, '#fff', GR, 1.2); s.t(x + 7, y + 16, h1, 12, INK, 600, 'start', 0); s.t(x + 7, y + 31, h2, 12, GR, 400, 'start', 0)
 # ---- section through the track at a reader (right)
 X0 = 640; D = 716
-s.t(X0, 14, 'Section at a reader, not to scale', 13.5, INK, 600)
-s.r(D + 20, 58, 130, 24, '#e3e4e8', INK, 1.2, 3); s.t(D + 42, 75, 'vehicle', 12, INK, 600, 'middle', 0)
-for x in (D + 36, D + 134): s.c(x, 90, 8, '#fff', INK, 1.3)
-s.r(D + 70, 84, 30, 4, BL, BL, 1); s.t(D + 85, 40, 'tag: 25 mm sticker under each vehicle', 12, BL, 400, 'middle'); s.lead(D + 85, 44, D + 85, 84, BL)
-for x in (D + 30, D + 140): s.r(x - 3, 98, 6, 10, INK, INK, 1)
-s.r(D + 10, 108, 150, 8, '#b9a38a', INK, 1); s.t(D + 176, 116, 'tie', 12, INK)
-s.r(D + 4, 116, 162, 10, '#d6c3a5', INK, 1); s.t(D + 180, 130, 'cork', 12, INK)
-s.r(D - 6, 126, 182, 26, 'url(#ha)', INK, 1.2); s.t(D + 182, 144, 'table top', 12, INK)
-s.r(D + 62, 152, 46, 8, '#fff', BL, 1.4, 0, '4 3'); s.t(D + 85, 178, 'PN532 reader below; pocket depth and', 12, BL, 400, 'middle'); s.t(D + 85, 192, 'cover not known', 12, BL, 400, 'middle')
-s.dim(D - 14, 88, D - 14, 156, '', c=INK); s.t(D - 20, 106, 'must read', 12, INK, 400, 'end'); s.t(D - 20, 120, 'at 21.5 mm', 12, INK, 600, 'end'); s.t(D - 20, 134, '(bench pass)', 12, GR, 400, 'end')
-s.tt(X0, 222, ['Placement rules on the oval (proposed)', 'no two readers closer than 150 mm', 'main readers 25 and 475 mm from the west gap', 'bypass readers 175 and 325 mm from it', 'curve readers 150 mm or more past the turnout toe', 'all assume a 500 mm isolated straight, not measured:', 'shorter, and the 150 mm rule cannot be kept', 'detector of a block: in the box nearest its feeder'], 12, GR, dy=15.5, hc=INK)
+# reader under the track: crop of the tag reader sheet of 25 December (rfid.png, the sheet behind sample page 148, whose picture failed)
+import base64, io as _io
+from PIL import Image
+SRC = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'drafts', 'host-questions-2026-12-25', 'signal-parts', 'rfid.png'))
+_im = Image.open(SRC).convert('RGB').crop((66, 226, 803, 670)); from PIL import ImageDraw; _bg = _im.getpixel((20, 437)); ImageDraw.Draw(_im).rectangle((0, 416, 186, 444), fill=_bg)  # hides the sheet's own 'cover: next page' label
+_h = round(320 * _im.height / _im.width); _b = _io.BytesIO(); _im.resize((640, _h * 2), Image.LANCZOS).save(_b, 'JPEG', quality=86)
+s.t(X0, 14, 'Reader under the track: tag, reader, cable to the hut', 13.5, INK, 600)
+s.add(f'<image x="{X0}" y="22" width="320" height="{_h}" href="data:image/jpeg;base64,{base64.b64encode(_b.getvalue()).decode()}"/>')
+s.t(X0, 34 + _h, 'Bench pass: read at 21.5 mm through cork, tie and rail.', 12, GR); s.t(X0, 48 + _h, 'Cover and print bed: Tag Reader Cover page.', 12, GR)
+s.tt(X0, 262, ['Placement rules on the oval (proposed)', 'no two readers closer than 150 mm', 'main readers 25 and 475 mm from the west gap', 'bypass readers 175 and 325 mm from it', 'curve readers 150 mm or more past the turnout toe', 'all assume a 500 mm isolated straight, not measured:', 'shorter, and the 150 mm rule cannot be kept', 'detector of a block: in the box nearest its feeder'], 12, GR, dy=15.5, hc=INK)
 
 heads = ['Full-size layout', 'Count', 'Where', 'Status']
 rows = [('Tag readers, phase 1 draft', '24', '22 at 11 stands, 2 spot readers at the lifts', st('proposed')),
-        ('Tag readers, reduced proposal', '16', 'one per block near a turnout; 5, 10, 16 by phase; 15 ordered, 1 more needed', st('proposed') + ' waits for the host'),
+        ('Tag readers, reduced proposal', '16', 'one per block near a turnout; 5, 10, 16 by phase; 15 ordered, 1 more needed. Count follows the final layout: the single-track version (host\'s sketch of 27 December) is not counted yet', st('proposed')),
         ('Spot reader, A and B', '2', 'under the can car, zone node pins D18, D19; read zone along the track must be under about 30 mm (bench test)', st('proposed')),
         ('Entry reader, A', '1', 'zone node A pins D16, D17 (barrier arms design)', st('proposed')),
         ('Train detectors (BD20)', '19', 'one per block on the red feeder; rule decided, count from the phase 1 draft', st('designed') + ' rule, count ' + st('proposed')),

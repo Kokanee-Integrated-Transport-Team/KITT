@@ -48,3 +48,10 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections = H-control-
 | W85 4 x 0.33 mm2, W86a/b 2 x 0.33 mm2 each, 1 m, 0.05 A | ESD section 6 table |
 | W87 3 x 0.20 mm2 (24 AWG), 1 m, 5 V 0.5 mA | ESD section 6 table |
 | Lengths are estimates | ESD section 6 ("Lengths (E)") |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| Pi box: replacement ordered (host statement of 27 December), status BOUGHT | task brief, host decision of 27 December |
+| Foot: one 24 V main supply with buck converters in place of separate 12 V supplies; ratings and models not known; machine feeds and K-S on it not drawn | host marks sample pages 184, 187 |

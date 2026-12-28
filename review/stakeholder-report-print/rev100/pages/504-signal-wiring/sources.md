@@ -31,3 +31,13 @@
 | Masts DESIGNED (draft CAD, not printed); wiring PROPOSED | F018-F025; F034-F036 |
 
 Not sourced, left as not known: LED model; final resistor values (bench test); shelf thickness (not drawn to a dimension).
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Sample p146 "HUH???" (broken picture): replaced by real 3D cut-away pictures | crops of `review/drafts/host-questions-2026-12-25/signal-parts/wiring.png` (WebGL drawing of the mast CAD, the wiring sheet of D-726, WIRE source key): entry mast from behind cut open; inside the foot |
+| Labels inside the pictures: lights from behind; +5 V wire shared, 30 AWG; one wire per light ground side, 30 AWG; resistors; 7 wires from the mast 30 AWG; 10 cable wires 28 AWG; cable tie stops a pull; shelf 14 mm hole; flat cable 28 AWG | F034, F035, F036, F025 (WIRE:5, 36-38; MASTS:7-8) |
+| 30 AWG = 0.05 mm²; 28 AWG = 0.08 mm²; 1.27 mm pitch | F034, F035 |
+| Foot 22 x 16 x 15 mm; board 12.4 x 18.4 mm; six 470 ohm at 2.54 mm | F024, F027, F033 |
+| 2D to-scale masts and foot section removed (the heights are on Signals: Where They Stand) | n/a |

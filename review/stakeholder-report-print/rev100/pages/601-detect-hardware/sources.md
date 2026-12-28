@@ -51,3 +51,13 @@ Fact sheet = rev100/facts/D-detection.md (row ids); corrections = D-detection.co
 | Foot: release time not published; window 100 ms or less | fact sheet L05, N03 |
 
 Not sourced, left as not known: the mains circuit and breaker of the supplies (N01).
+
+## Revision of 27 December (host marks of 27 December (rev100/host-marks-219.md))
+
+| Change | Source |
+|---|---|
+| PSU-A GST40A12 replaced by "24 V main supply, one for the layout; rating and model not known yet" (DESIGNED: decided, not specified) | host marks p184 "24v MAIN ???? BUCK CONVERTOR", p187 "24V MAIN AND BUCK CONVERTOR"; decision of 27 December |
+| "Buck converter, 24 V to 12 V, replaces the node supply; rating, model, place not known" (NOT KNOWN) | same marks; no source gives a rating, model or place |
+| 2 A fuse and 18 AWG 12 V pair removed: "fuse and feed wire for 24 V: not set" | the old values belonged to the 12 V node supply (TOS:205-208, 302); no source gives them for the 24 V design |
+| Raspberry Pi 5: "runs R.O.N.A.L.D.; replacement ordered (host)", BOUGHT | host marks p13 "ORDERED" (twice) and p159 "replacement not installed" struck; task brief: replacement main computer and command station ordered (host statement) |
+| EX-CSB1: "replacement ordered (host)" | same |

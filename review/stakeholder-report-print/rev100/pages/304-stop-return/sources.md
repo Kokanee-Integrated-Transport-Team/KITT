@@ -20,3 +20,9 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | Only the plus switched; supplies float; no fuse in 15 V lines unless the supply can hold more than 5 A in a short | ESD 3.2 bullets; corrections MISSING (ESD:95-96) |
 | ST2, ST4, ST7 not verified, with their subjects | ESD section 7 UNVERIFIED table |
 | Today, test track: after a hand power cut the CSB1 keeps the stored speed; restore power only after the stop sequence | fact sheet 6.1 (SD:241-249) |
+
+## Revision of 27 December (host marks)
+
+| Change | Source |
+|---|---|
+| "deletes every waiting train order" written "every waiting movement order" so it is not read as beer orders (a cancelled beer is still delivered, host 27 December) | review/emergency-stop-design-2026-12-25.md 3.7 |

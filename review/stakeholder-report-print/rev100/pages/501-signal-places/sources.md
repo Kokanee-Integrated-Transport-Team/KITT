@@ -19,3 +19,10 @@
 | Drawn at 439 Stop | drawing state chosen; power-up state F207 |
 
 Not sourced, left as not known: mast side of the track and wire lengths (coordinator, on site).
+
+## Revision after the host marks of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Pointer to the junction page | page 507 |
+| Turnout laid for a later phase: signal stays red toward the unused track | C-signals.corrections.md: cite D-738 ("signals stay red only toward unused track") with D-733 and D-739; replaces F016 citation of D-712/D-727 |
