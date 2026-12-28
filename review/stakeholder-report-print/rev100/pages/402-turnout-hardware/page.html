@@ -1,0 +1,266 @@
+<section class="wide ll"><style>
+.ll{height:7.15in!important;align-items:flex-start!important}.ll .pg0{width:960px;height:686px;position:relative;font:12.5px/1.27 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034;display:flex;flex-direction:column}
+.ll h1{font-size:22px;line-height:1.05;margin:0 0 4px;font-weight:400;color:#6c6d6f;text-transform:uppercase}.ll .ld{font-size:14px;line-height:1.28;font-weight:600;margin:0 0 6px}
+.ll h2{font-size:13.5px;font-weight:600;margin:0 0 2px;line-height:1.15}.ll h2 span{font-weight:400;color:#6c6d6f}
+.ll table{border-collapse:collapse;width:100%;margin:0;font-size:12.2px;line-height:1.2}.ll td,.ll th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.ll th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
+.ll .n{text-align:right;white-space:nowrap;padding-right:12px}.ll td.k{font-weight:600}.ll tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
+.ll ul{margin:0;padding:0 0 0 13px}.ll li{margin:0 0 2px}.ll .row{display:flex;gap:20px}.ll .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.2}
+.ll b{font-weight:600}.ll .bl{color:#0000dd}.ll .rd{color:#c8102e}.ll .gn{color:#1a7f37}.ll svg{display:block;flex:none}
+.ll svg{overflow:visible}.ll svg svg{overflow:hidden}</style><style>
+.pp .pg0{width:720px;height:930px;position:relative;font:13px/1.34 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034;display:flex;flex-direction:column}
+.pp h1{font-size:22px;line-height:1.05;margin:0 0 6px;font-weight:400;color:#6c6d6f;text-transform:uppercase}.pp .ld{font-size:14px;line-height:1.3;font-weight:600;margin:0 0 8px}
+.pp h2{font-size:14px;font-weight:600;margin:12px 0 3px;line-height:1.15}.pp h2 span{font-weight:400;color:#6c6d6f}.pp p{margin:0 0 6px}
+.pp table{border-collapse:collapse;width:100%;margin:2px 0 6px;font-size:12.4px;line-height:1.22}.pp td,.pp th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.pp th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
+.pp .n{text-align:right;white-space:nowrap;padding-right:12px}.pp td.k{font-weight:600}.pp tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
+.pp ul{margin:0 0 6px;padding:0 0 0 15px}.pp li{margin:0 0 3px}.pp .row{display:flex;gap:20px}.pp .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.25}
+.pp b{font-weight:600}.pp .bl{color:#0000dd}.pp .rd{color:#c8102e}.pp .gn{color:#1a7f37}.pp svg{display:block;flex:none}
+.st{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;padding:0 4px;border:1px solid;border-radius:2px;line-height:1.35;white-space:nowrap}
+.st.b{color:#1a7f37;border-color:#1a7f37}.st.o{color:#9a6206;border-color:#9a6206}.st.d{color:#0000dd;border-color:#0000dd}.st.p{color:#6c6d6f;border-color:#6c6d6f}.st.x{color:#c8102e;border-color:#c8102e}
+</style><div class="pg0"><h1>Turnout Hut: Hardware, Power and Logic</h1><svg width="960" height="612" viewBox="0 0 960 612" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><marker id="m2f3034" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 1.2L10 5L0 8.8z" fill="#2f3034"/></marker><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><rect x="200.0" y="4.0" width="514.0" height="604.0" rx="6" fill="#fafafc" stroke="#6c6d6f" stroke-width="1.6" stroke-dasharray="7 4"/>
+<rect x="0.0" y="0.0" width="172.0" height="60.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="6.0" y="14.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">PSU-A, MEAN WELL</text>
+<rect x="6.0" y="17.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="10.0" y="28.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="74.8" y="28.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">not bought</text>
+<text x="6.0" y="41.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">GST40A12-P1J, 12 V 3.34 A</text>
+<text x="0.0" y="76.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">12 V feed to the hut</text>
+<text x="0.0" y="89.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">from the always-on power bar</text>
+<text x="0.0" y="103.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">2 A fast fuse, 5 x 20, at supply</text>
+<text x="0.0" y="116.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0.82 mm2 (18 AWG) pair, to 3 m</text>
+<text x="0.0" y="130.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">PSU-A also feeds one more hut</text>
+<path d="M172.0 26.0L212.0 26.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="174.0" y="21.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M174.0 26.0L200.0 26.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="187.0" y="18.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">2 A</text>
+<rect x="0.0" y="146.0" width="180.0" height="58.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="6.0" y="160.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">CSB1 command station</text>
+<rect x="6.0" y="163.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="10.0" y="174.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="60.6" y="174.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">two</text>
+<text x="6.0" y="187.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">CS-MAIN trip 3000 mA</text>
+<text x="6.0" y="200.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">same bus feeds the stock rails</text>
+<path d="M180.0 156.0L210.0 156.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
+<path d="M186.0 166.0L210.0 166.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" stroke-dasharray="6 4" />
+<rect x="0.0" y="216.0" width="180.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="6.0" y="230.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">15 V 5 A kit supply</text>
+<rect x="6.0" y="233.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="10.0" y="244.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="6.0" y="257.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">with each CSB1</text>
+<path d="M90.0 216.0L90.0 206.0" fill="none" stroke="#2f3034" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
+<rect x="0.0" y="276.0" width="180.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="6.0" y="290.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">TRACK POWER STOP</text>
+<rect x="6.0" y="293.0" width="71.9" height="14.5" rx="2" fill="#fff" stroke="#c8102e" stroke-width="1"/>
+<text x="10.0" y="304.0" font-size="12" font-weight="600" fill="#c8102e" text-anchor="start">NOT KNOWN</text>
+<text x="6.0" y="317.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">part not confirmed</text>
+<path d="M90.0 276.0L90.0 262.0" fill="none" stroke="#2f3034" stroke-width="1.4" stroke-linejoin="round" marker-end="url(#m2f3034)"/>
+<text x="0.0" y="338.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Wall duplex 15 A: one half to the</text>
+<text x="0.0" y="351.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stop, the other to the power bar.</text>
+<text x="0.0" y="376.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Legend</text>
+<path d="M0.0 390.0L32.0 390.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<text x="40.0" y="394.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">power, 12 V or 5 V</text>
+<path d="M0.0 405.0L32.0 405.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="40.0" y="409.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">logic, pin to pin</text>
+<path d="M0.0 420.0L32.0 420.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
+<text x="40.0" y="424.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">track, 15 V DCC</text>
+<path d="M0.0 435.0L32.0 435.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="5 4" />
+<text x="40.0" y="439.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">dashed: not designed</text>
+<circle cx="16.0" cy="450.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<text x="40.0" y="454.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">dot: joined; crossing: not</text>
+<rect x="0.0" y="459.0" width="32.0" height="12.0" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="40.0" y="469.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">blue box: relay</text>
+<rect x="0.0" y="495.0" width="100.3" height="14.5" rx="2" fill="#fff" stroke="#1a7f37" stroke-width="1"/>
+<text x="4.0" y="506.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT, TESTED</text>
+<rect x="96.0" y="495.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="100.0" y="506.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<rect x="0.0" y="514.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="4.0" y="525.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<rect x="96.0" y="514.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#6c6d6f" stroke-width="1"/>
+<text x="100.0" y="525.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start">PROPOSED</text>
+<rect x="0.0" y="533.0" width="71.9" height="14.5" rx="2" fill="#fff" stroke="#c8102e" stroke-width="1"/>
+<text x="4.0" y="544.0" font-size="12" font-weight="600" fill="#c8102e" text-anchor="start">NOT KNOWN</text>
+<text x="0.0" y="566.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-KA opens when the D7 pulses</text>
+<text x="0.0" y="579.5" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stop for about 100 ms: servo,</text>
+<text x="0.0" y="593.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">contact feed, frog relays and</text>
+<text x="0.0" y="606.5" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">lamps go dead together.</text>
+<rect x="212.0" y="12.0" width="104.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="218.0" y="26.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Schottky 3 A</text>
+<rect x="218.0" y="29.0" width="71.9" height="14.5" rx="2" fill="#fff" stroke="#c8102e" stroke-width="1"/>
+<text x="222.0" y="40.0" font-size="12" font-weight="600" fill="#c8102e" text-anchor="start">NOT KNOWN</text>
+<path d="M316.0 26.0L550.0 26.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="356.0" cy="26.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<path d="M356.0 26.0L356.0 38.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="324.0" y="38.0" width="64.0" height="32.0" rx="3" fill="#fff" stroke="#2f3034" stroke-width="1.4"/>
+<text x="356.0" y="51.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">OKI 3</text>
+<text x="356.0" y="65.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">readers</text>
+<circle cx="428.0" cy="26.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<path d="M428.0 26.0L428.0 38.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="396.0" y="38.0" width="64.0" height="32.0" rx="3" fill="#fff" stroke="#2f3034" stroke-width="1.4"/>
+<text x="428.0" y="51.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">OKI 1</text>
+<text x="428.0" y="65.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">logic</text>
+<circle cx="520.0" cy="26.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<path d="M520.0 26.0L520.0 38.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="488.0" y="38.0" width="64.0" height="32.0" rx="3" fill="#fff" stroke="#2f3034" stroke-width="1.4"/>
+<text x="520.0" y="51.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">OKI 2</text>
+<text x="520.0" y="65.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">accessory</text>
+<path d="M520.0 70.0L520.0 80.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="450.0" y="80.0" width="168.0" height="40.0" rx="3" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="456.0" y="94.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">K-KA keep-alive, G2R-2</text>
+<text x="456.0" y="107.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">coil: D7, HC123, TL7705A</text>
+<path d="M520.0 120.0L520.0 472.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<path d="M428.0 70.0L428.0 568.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<path d="M356.0 70.0L356.0 520.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="210.0" y="120.0" width="136.0" height="50.0" rx="3" fill="#fff" stroke="#2f3034" stroke-width="1.4"/>
+<text x="216.0" y="134.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">DCC taps A, B</text>
+<text x="216.0" y="147.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">6N137 to D3, A12</text>
+<text x="216.0" y="161.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">B: far track output</text>
+<path d="M260.0 170.0L260.0 182.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="210.0" y="182.0" width="136.0" height="422.0" rx="4" fill="#fff" stroke="#2f3034" stroke-width="1.6"/>
+<text x="226.0" y="400.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" transform="rotate(-90 226.0 400.0)">ARDUINO MEGA 2560 + KS0006 SHIELD</text>
+<g transform="rotate(-90 226 236)">
+<rect x="190.0" y="241.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="194.0" y="252.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+</g>
+<path d="M428.0 178.0L330.0 178.0L330.0 182.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="428.0" cy="178.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<text x="366.0" y="173.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">5V LINK</text>
+<path d="M346.0 194.0L440.0 194.0L440.0 100.0L450.0 100.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="198.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D7</text>
+<path d="M520.0 204.0L732.0 204.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="520.0" cy="204.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<rect x="532.0" y="199.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M532.0 204.0L558.0 204.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="545.0" y="196.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">1.1 A</text>
+<rect x="584.0" y="192.0" width="108.0" height="24.0" rx="3" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="590.0" y="206.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">K-SV, G2R-2</text>
+<path d="M346.0 220.0L638.0 220.0L638.0 216.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="224.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D6</text>
+<path d="M346.0 234.0L732.0 234.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="238.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D9</text>
+<rect x="732.0" y="190.0" width="228.0" height="48.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="204.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Servo, Adeept AD002</text>
+<rect x="738.0" y="207.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="742.0" y="218.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="792.6" y="218.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">fitted, not connected</text>
+<text x="738.0" y="231.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">own 3-wire lead 0.26 m</text>
+<path d="M520.0 258.0L732.0 258.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="520.0" cy="258.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<rect x="532.0" y="253.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M532.0 258.0L558.0 258.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="545.0" y="250.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0.5 A</text>
+<text x="570.0" y="252.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">+5 V to SW-N common</text>
+<path d="M346.0 274.0L732.0 274.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="278.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D30, D31, D28</text>
+<text x="570.0" y="288.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">wires A, B, X</text>
+<rect x="732.0" y="244.0" width="228.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="258.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">SW-N, SW-R microswitches</text>
+<rect x="738.0" y="261.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="742.0" y="272.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="792.6" y="272.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">not fitted</text>
+<text x="738.0" y="285.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">4 x 0.20 mm2 (24 AWG), Molex KK 4-pin</text>
+<path d="M346.0 334.0L540.0 334.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="338.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D8</text>
+<rect x="540.0" y="316.0" width="72.0" height="38.0" rx="3" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="546.0" y="330.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">K-FE</text>
+<text x="546.0" y="343.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">X; gate D8</text>
+<rect x="622.0" y="302.0" width="84.0" height="40.0" rx="3" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="628.0" y="316.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">K-RT</text>
+<text x="628.0" y="329.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">X; gate B</text>
+<path d="M706.0 310.0L732.0 310.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
+<path d="M706.0 326.0L732.0 326.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
+<path d="M622.0 334.0L612.0 334.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
+<path d="M576.0 354.0L576.0 362.0L732.0 362.0" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linejoin="round" />
+<rect x="732.0" y="294.0" width="228.0" height="76.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="308.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Turnout: stock rails and frog</text>
+<rect x="738.0" y="311.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="742.0" y="322.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="738.0" y="335.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Peco SL-E88 or SL-E89, laid</text>
+<text x="738.0" y="348.5" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">red rail to K-RT NC, black to NO</text>
+<text x="738.0" y="362.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">frog from K-FE; 3 x 0.82 mm2 (18 AWG)</text>
+<path d="M428.0 390.0L732.0 390.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="428.0" cy="390.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<rect x="532.0" y="385.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M532.0 390.0L558.0 390.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="545.0" y="382.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0.25 A</text>
+<path d="M346.0 406.0L732.0 406.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="410.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D10, D25 to D27</text>
+<text x="340.0" y="423.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D34 to D36</text>
+<text x="570.0" y="420.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">38 kHz, enables, outputs</text>
+<path d="M714.0 413.0L732.0 413.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="5 4" />
+<rect x="732.0" y="376.0" width="228.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="390.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">3 IR beams, TSAL6200, TSSP4038</text>
+<rect x="738.0" y="393.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="742.0" y="404.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="806.8" y="404.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">draft</text>
+<text x="738.0" y="417.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">6-pin plug drawn; 8 conductors needed</text>
+<path d="M428.0 438.0L732.0 438.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="428.0" cy="438.0" r="3.2" fill="#2f3034" stroke="#2f3034" stroke-width="0"/>
+<rect x="532.0" y="433.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M532.0 438.0L558.0 438.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="545.0" y="430.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0.5 A</text>
+<path d="M346.0 454.0L732.0 454.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="458.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D32, D33; D11, D12</text>
+<text x="570.0" y="468.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">LOW = occupied; loop-back</text>
+<rect x="732.0" y="424.0" width="228.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="438.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">2 x BD20 occupancy detector</text>
+<rect x="738.0" y="441.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="742.0" y="452.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="792.6" y="452.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">4 in hand</text>
+<text x="738.0" y="465.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">4-core 24 AWG to 1.1 m, JST PH</text>
+<path d="M520.0 472.0L520.0 486.0L732.0 486.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="532.0" y="481.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M532.0 486.0L558.0 486.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="545.0" y="478.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0.5 A</text>
+<path d="M346.0 502.0L584.0 502.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="506.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D37 to D48</text>
+<text x="340.0" y="519.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D49, A0 to A2</text>
+<rect x="584.0" y="492.0" width="108.0" height="22.0" rx="3" fill="#fff" stroke="#2f3034" stroke-width="1.4"/>
+<text x="590.0" y="506.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">2 x TBD62083APG</text>
+<path d="M692.0 502.0L732.0 502.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="732.0" y="472.0" width="228.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="486.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">16 lamps: 12 signal, 4 block light</text>
+<rect x="738.0" y="489.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="742.0" y="500.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="806.8" y="500.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">draft</text>
+<text x="738.0" y="513.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">20-way ribbon, 2 x 10 IDC</text>
+<path d="M356.0 520.0L356.0 534.0L732.0 534.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="532.0" y="529.0" width="26.0" height="10.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<path d="M532.0 534.0L558.0 534.0" fill="none" stroke="#2f3034" stroke-width="1" stroke-linejoin="round" />
+<text x="545.0" y="526.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">0.75 A</text>
+<path d="M346.0 550.0L732.0 550.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="554.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D14 to D19</text>
+<text x="570.0" y="564.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Serial 3, 2, 1</text>
+<rect x="732.0" y="520.0" width="228.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="534.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">3 x PN532 RFID reader</text>
+<rect x="738.0" y="537.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="742.0" y="548.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="792.6" y="548.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">15 in hand</text>
+<text x="738.0" y="561.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">4-core shielded, 0.3 to 0.8 m</text>
+<path d="M428.0 568.0L428.0 580.0L560.0 580.0" fill="none" stroke="#2f3034" stroke-width="2.2" stroke-linejoin="round" />
+<path d="M346.0 590.0L560.0 590.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<text x="340.0" y="594.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="end">D2, D50 to D53</text>
+<rect x="560.0" y="572.0" width="132.0" height="26.0" rx="3" fill="#fff" stroke="#2f3034" stroke-width="1.4"/>
+<text x="566.0" y="586.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">MCP2515, ISO1042</text>
+<path d="M692.0 585.0L732.0 585.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" />
+<rect x="732.0" y="568.0" width="228.0" height="44.0" rx="3" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="738.0" y="582.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Next hut; Pi via SH-C30G</text>
+<rect x="738.0" y="585.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="742.0" y="596.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="806.8" y="596.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">draft</text>
+<text x="738.0" y="609.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Cat5e UTP, 2 x RJ45, 125 kbit/s</text>
+<text x="732.0" y="14.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Turnout hut (dashed outline)</text>
+<text x="732.0" y="28.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">one per turnout, 48 x 236 x 97 mm</text>
+<rect x="732.0" y="35.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#6c6d6f" stroke-width="1"/>
+<text x="736.0" y="46.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start">PROPOSED</text>
+<text x="800.8" y="46.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">fit not verified</text>
+<text x="732.0" y="70.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Controller Mega 2560 (KS0002)</text>
+<text x="732.0" y="84.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">with KS0006 sensor shield</text>
+<rect x="732.0" y="91.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="736.0" y="102.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="800.8" y="102.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">purchase approved</text>
+<text x="732.0" y="126.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Regulators OKI-78SR-5/1.5; relays G2R</text>
+<rect x="732.0" y="133.0" width="64.8" height="14.5" rx="2" fill="#fff" stroke="#0000dd" stroke-width="1"/>
+<text x="736.0" y="144.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="800.8" y="144.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">draft, not ordered</text>
+<rect x="732.0" y="159.0" width="50.6" height="14.5" rx="2" fill="#fff" stroke="#9a6206" stroke-width="1"/>
+<text x="736.0" y="170.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="786.6" y="170.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">clock DS3231 (1), TC-01 only</text></svg><div class="ft">Drawn for hut TC-01 of the test oval; the four huts are alike. Hut values come from the test-oval system draft, marked do not build. The stop cuts track power only; the hut stays powered. No hut exists; the servos are fitted on the test oval, not connected.<br>Sources: test-oval system draft of 24 December (sections 4, 6); host decisions of 22 to 25 December; part sheets; purchase record.</div></div></section>

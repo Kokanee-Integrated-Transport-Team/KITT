@@ -1,0 +1,223 @@
+<section class="wide ll"><style>
+.ll{height:7.15in!important;align-items:flex-start!important}.ll .pg0{width:960px;height:686px;position:relative;font:12.5px/1.27 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034;display:flex;flex-direction:column}
+.ll h1{font-size:22px;line-height:1.05;margin:0 0 4px;font-weight:400;color:#6c6d6f;text-transform:uppercase}.ll .ld{font-size:14px;line-height:1.28;font-weight:600;margin:0 0 6px}
+.ll h2{font-size:13.5px;font-weight:600;margin:0 0 2px;line-height:1.15}.ll h2 span{font-weight:400;color:#6c6d6f}
+.ll table{border-collapse:collapse;width:100%;margin:0;font-size:12.2px;line-height:1.2}.ll td,.ll th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.ll th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
+.ll .n{text-align:right;white-space:nowrap;padding-right:12px}.ll td.k{font-weight:600}.ll tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
+.ll ul{margin:0;padding:0 0 0 13px}.ll li{margin:0 0 2px}.ll .row{display:flex;gap:20px}.ll .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.2}
+.ll b{font-weight:600}.ll .bl{color:#0000dd}.ll .rd{color:#c8102e}.ll .gn{color:#1a7f37}.ll svg{display:block;flex:none}
+.ll svg{overflow:visible}.ll svg svg{overflow:hidden}</style><style>
+.pp .pg0{width:720px;height:930px;position:relative;font:13px/1.34 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034;display:flex;flex-direction:column}
+.pp h1{font-size:22px;line-height:1.05;margin:0 0 6px;font-weight:400;color:#6c6d6f;text-transform:uppercase}.pp .ld{font-size:14px;line-height:1.3;font-weight:600;margin:0 0 8px}
+.pp h2{font-size:14px;font-weight:600;margin:12px 0 3px;line-height:1.15}.pp h2 span{font-weight:400;color:#6c6d6f}.pp p{margin:0 0 6px}
+.pp table{border-collapse:collapse;width:100%;margin:2px 0 6px;font-size:12.4px;line-height:1.22}.pp td,.pp th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.pp th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
+.pp .n{text-align:right;white-space:nowrap;padding-right:12px}.pp td.k{font-weight:600}.pp tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
+.pp ul{margin:0 0 6px;padding:0 0 0 15px}.pp li{margin:0 0 3px}.pp .row{display:flex;gap:20px}.pp .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.25}
+.pp b{font-weight:600}.pp .bl{color:#0000dd}.pp .rd{color:#c8102e}.pp .gn{color:#1a7f37}.pp svg{display:block;flex:none}
+.st{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;padding:0 4px;border:1px solid;border-radius:2px;line-height:1.35;white-space:nowrap}
+.st.b{color:#1a7f37;border-color:#1a7f37}.st.o{color:#9a6206;border-color:#9a6206}.st.d{color:#0000dd;border-color:#0000dd}.st.p{color:#6c6d6f;border-color:#6c6d6f}.st.x{color:#c8102e;border-color:#c8102e}
+</style><div class="pg0"><h1>Rails at A and the Lift Lock</h1><svg width="960" height="372" viewBox="0 0 960 372" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><text x="0.0" y="18.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Rails at A</text>
+<text x="0.0" y="34.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">15 V DCC, both rails</text>
+<path d="M118.0 24.0L153.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M153.0 24.0L187.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="153.0" cy="24.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="187.0" cy="24.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M187.0 24.0L222.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="170.0" y="7.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K4a, K4b</text>
+<text x="170.0" y="41.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">hatch 1 relays</text>
+<path d="M222.0 24.0L257.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M257.0 24.0L291.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="257.0" cy="24.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="291.0" cy="24.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M291.0 24.0L326.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="274.0" y="7.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-R1</text>
+<text x="274.0" y="41.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">working contact</text>
+<path d="M326.0 24.0L361.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 24.0L395.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="24.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="395.0" cy="24.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M395.0 24.0L430.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="378.0" y="7.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-R2</text>
+<text x="378.0" y="41.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">working contact</text>
+<path d="M430.0 24.0L460.0 24.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="460.0" y="11.0" width="118.0" height="26.0" rx="0" fill="#dfeee3" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="519.0" y="28.5" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="middle">section A: live</text>
+<text x="0.0" y="90.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Coil K-R1</text>
+<text x="0.0" y="106.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">12 V, 0.25 A fuse</text>
+<path d="M118.0 96.0L153.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M153.0 96.0L187.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="153.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="187.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M187.0 96.0L222.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="170.0" y="79.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T1</text>
+<text x="170.0" y="113.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">node, D37</text>
+<path d="M222.0 96.0L257.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M257.0 96.0L291.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="257.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="291.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M291.0 96.0L326.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="274.0" y="79.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">SR-3</text>
+<text x="274.0" y="113.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stop relay</text>
+<path d="M326.0 96.0L361.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 96.0L395.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="395.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M395.0 96.0L430.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="378.0" y="79.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S-WAIT</text>
+<text x="378.0" y="113.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">cart parked</text>
+<path d="M430.0 96.0L465.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M465.0 96.0L499.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="465.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="499.0" cy="96.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M499.0 96.0L534.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="482.0" y="79.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-H pole 1</text>
+<text x="482.0" y="113.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">RELEASE</text>
+<path d="M534.0 96.0L564.0 96.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="564.0" y="83.0" width="60.0" height="26.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="594.0" y="100.5" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="middle">K-R1</text>
+<path d="M329.0 96.0L329.0 126.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M329.0 126.0L361.0 126.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 126.0L395.0 115.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="126.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="395.0" cy="126.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M395.0 126.0L427.0 126.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M427.0 126.0L427.0 96.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="435.0" y="130.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S-CLR1</text>
+<text x="491.0" y="130.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">cart at bottom</text>
+<text x="0.0" y="172.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Coil K-R2</text>
+<text x="0.0" y="188.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">12 V, 0.25 A fuse</text>
+<path d="M118.0 178.0L153.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M153.0 178.0L187.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="153.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="187.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M187.0 178.0L222.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="170.0" y="161.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">T2</text>
+<text x="170.0" y="195.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">node, D38</text>
+<path d="M222.0 178.0L257.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M257.0 178.0L291.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="257.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="291.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M291.0 178.0L326.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="274.0" y="161.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">SR-4</text>
+<text x="274.0" y="195.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stop relay</text>
+<path d="M326.0 178.0L361.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 178.0L395.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="395.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M395.0 178.0L430.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="378.0" y="161.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S-CLR2</text>
+<text x="378.0" y="195.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">cart below Z2</text>
+<path d="M430.0 178.0L465.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M465.0 178.0L499.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="465.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="499.0" cy="178.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M499.0 178.0L534.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="482.0" y="161.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-H pole 2</text>
+<text x="482.0" y="195.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">RELEASE</text>
+<path d="M534.0 178.0L564.0 178.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<rect x="564.0" y="165.0" width="60.0" height="26.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="594.0" y="182.5" font-size="12.5" font-weight="600" fill="#1a7f37" text-anchor="middle">K-R2</text>
+<text x="0.0" y="246.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Coil K-P</text>
+<text x="0.0" y="262.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">24 V, machine</text>
+<path d="M118.0 252.0L153.0 252.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M153.0 252.0L187.0 241.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="153.0" cy="252.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="187.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M187.0 252.0L222.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="170.0" y="235.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-R1</text>
+<text x="170.0" y="269.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rest contact</text>
+<path d="M222.0 252.0L257.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M257.0 252.0L291.0 241.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="257.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="291.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M291.0 252.0L326.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="274.0" y="235.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-R2</text>
+<text x="274.0" y="269.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rest contact</text>
+<path d="M326.0 252.0L361.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 252.0L395.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="395.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M395.0 252.0L430.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="378.0" y="235.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Z1, Z2</text>
+<text x="378.0" y="269.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">below the zone</text>
+<path d="M430.0 252.0L465.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M465.0 252.0L499.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="465.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="499.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M499.0 252.0L534.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="482.0" y="235.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">guard</text>
+<text x="482.0" y="269.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">shaft guard shut</text>
+<path d="M534.0 252.0L569.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M569.0 252.0L603.0 241.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="569.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="603.0" cy="252.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M603.0 252.0L638.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="586.0" y="235.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-RUN</text>
+<text x="586.0" y="269.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">program alive</text>
+<path d="M638.0 252.0L668.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<rect x="668.0" y="239.0" width="50.0" height="26.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="693.0" y="256.5" font-size="12.5" font-weight="600" fill="#6c6d6f" text-anchor="middle">K-P</text>
+<path d="M329.0 252.0L329.0 282.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M329.0 282.0L361.0 282.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 282.0L395.0 271.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="282.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="395.0" cy="282.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M395.0 282.0L427.0 282.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M427.0 282.0L427.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="435.0" y="286.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">CS</text>
+<text x="459.0" y="286.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">car proven at its mark</text>
+<path d="M329.0 252.0L329.0 312.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M329.0 312.0L361.0 312.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 312.0L395.0 301.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="312.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="395.0" cy="312.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M395.0 312.0L427.0 312.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M427.0 312.0L427.0 252.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="435.0" y="316.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">HOME A</text>
+<text x="491.0" y="316.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">held, rails dead</text>
+<text x="0.0" y="348.0" font-size="13.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Motor, brake</text>
+<text x="0.0" y="364.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">24 V, J2 loop; brake</text>
+<path d="M118.0 354.0L153.0 354.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M153.0 354.0L187.0 354.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="153.0" cy="354.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="187.0" cy="354.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<path d="M187.0 354.0L222.0 354.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<text x="170.0" y="337.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">SR-1, SR-2</text>
+<text x="170.0" y="371.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stop relay</text>
+<path d="M222.0 354.0L257.0 354.0" fill="none" stroke="#1a7f37" stroke-width="2" stroke-linejoin="round" />
+<path d="M257.0 354.0L291.0 343.0" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="257.0" cy="354.0" r="2.4" fill="#1a7f37" stroke="#1a7f37" stroke-width="1.2"/>
+<circle cx="291.0" cy="354.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M291.0 354.0L326.0 354.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="274.0" y="337.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-P</text>
+<text x="274.0" y="371.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">lift may move</text>
+<path d="M326.0 354.0L361.0 354.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<path d="M361.0 354.0L395.0 343.0" fill="none" stroke="#6c6d6f" stroke-width="2.2" stroke-linejoin="round" />
+<circle cx="361.0" cy="354.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<circle cx="395.0" cy="354.0" r="2.4" fill="#6c6d6f" stroke="#6c6d6f" stroke-width="1.2"/>
+<path d="M395.0 354.0L430.0 354.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<text x="378.0" y="337.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-RUN</text>
+<text x="378.0" y="371.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">program alive</text>
+<path d="M430.0 354.0L460.0 354.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" />
+<rect x="460.0" y="341.0" width="176.0" height="26.0" rx="0" fill="#ececef" stroke="#6c6d6f" stroke-width="1.5"/>
+<text x="548.0" y="358.5" font-size="12.5" font-weight="600" fill="#6c6d6f" text-anchor="middle">motor off, brake applied</text>
+<text x="790.0" y="14.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Two relays, two clear lines</text>
+<text x="790.0" y="29.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Each line has its own photo-</text>
+<text x="790.0" y="44.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">relay, stop pole, cart switch</text>
+<text x="790.0" y="59.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">and K-H pole. One open</text>
+<text x="790.0" y="74.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">element drops its relay, and</text>
+<text x="790.0" y="89.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">either relay cuts both rails.</text>
+<text x="790.0" y="130.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Force-guided contacts</text>
+<text x="790.0" y="145.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-R1 and K-R2 each hold a</text>
+<text x="790.0" y="160.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">working contact (rails) and</text>
+<text x="790.0" y="175.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">a rest contact (RD) on one</text>
+<text x="790.0" y="190.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">bar. A welded working</text>
+<text x="790.0" y="205.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">contact keeps RD open:</text>
+<text x="790.0" y="220.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">no motor feed, not even</text>
+<text x="790.0" y="235.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">for the way down.</text>
+<text x="790.0" y="266.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">K-H: node relay</text>
+<text x="790.0" y="281.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Closes only on RELEASE with</text>
+<text x="790.0" y="296.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">S1, S2 lit, both relays at</text>
+<text x="790.0" y="311.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rest, no FAULT, opening</text>
+<text x="790.0" y="326.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">beam clear. RESET never</text>
+<text x="790.0" y="341.0" font-size="12.5" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">closes it.</text></svg><div style="margin-top:4px"><table><colgroup><col style="width:138px"><col style="width:160px"><col style="width:236px"><col style="width:200px"><col></colgroup><tr><th></th><th>Can waiting, train passes</th><th>Train stopped at the mark</th><th>Cart above Z2</th><th>Cart back at S-WAIT</th></tr><tr><td class=" k">Clear switches closed</td><td class="">S-WAIT, S-CLR2</td><td class="">S-WAIT, S-CLR2</td><td class="">none</td><td class="">S-WAIT, S-CLR2</td></tr><tr><td class=" k">K-H; K-R1, K-R2; rails</td><td class="">in; in; live</td><td class="">out by HOLD; out; dead, tap 2 dark in 250 ms</td><td class="">out; cannot pull in; dead</td><td class="">out; out; live only after DONE and RELEASE</td></tr><tr><td class=" k">RD; CS</td><td class="">open; off</td><td class="">closed; on after tag, beams, 0.5 s still</td><td class="">closed; on, removed 0.3 s at the top</td><td class="">closed; off</td></tr><tr><td class=" k">K-P: motor, brake</td><td class="">out: off, applied</td><td class="">in after GO: brake released</td><td class="">in; drops at the top, brake holds</td><td class="">out: lift asleep</td></tr></table></div><div class="row" style="margin-top:5px;gap:26px"><div style="flex:1"><ul><li><b>Program orders &ldquo;up&rdquo; while the rails are live:</b> both rest contacts are open, K-P has no supply, motor and brake stay off.</li><li><b>Program or node makes the rails live with the cart up:</b> S-WAIT and S-CLR2 are open; neither coil can pull in, whatever K-H does.</li><li><b>Cart leaves S-WAIT while a train passes:</b> S-WAIT opens, K-R1 drops, the rails at A are dead.</li></ul></div><div style="flex:1"><ul><li><b>Welded K-R1 or K-R2:</b> the other relay cuts the rails; RD stays open: the lift is locked, also for the way down.</li><li><b>Node frozen or its 12 V lost:</b> K-KA drops, T1, T2 and CS lose supply: rails dead, no permission.</li><li><b>Not by wire:</b> CS (car at its mark) is the node program&rsquo;s decision; &ldquo;stay dead&rdquo; after a stop rests on the node program until a wired latch is drawn.</li></ul></div></div><div class="ft"><span class="st p">PROPOSED</span> Coordinator&rsquo;s paper design; not decided. Drawn with a can waiting at S-WAIT and a train passing; green has voltage. <b>Conflicts:</b> the host decided one relay in the section feed driven by the cart-at-bottom switch; this design uses two relays and K-H, which changes that decision. K-R1, K-R2: Omron G7SA-2A2B 12 V, 30 mA, or G7SA-3A3B 12 V, 41.7 mA with barrier arms: not settled. Wires: 2.08 mm2 (14 AWG) loop bus, 1.31 mm2 (16 AWG) to the relays, feeders 0.52 mm2 (20 AWG); clear lines and K-P chain 0.20 mm2 (24 AWG). Track trip 2.0 or 3.0 A: not settled. Sources: lift and hatch design (proposed); waiting-with-can design (proposed); barrier arm changes (proposed); host decisions of 24 and 25 December.</div></div></section>

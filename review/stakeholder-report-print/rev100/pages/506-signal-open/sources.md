@@ -1,0 +1,59 @@
+# 506-signal-open: sources
+
+## Failure cases
+
+| Row | Source |
+|---|---|
+| Hut program hangs or resets: keep-alive times out in about 0.1 s, lamps, servo, frog feed drop together | F220 (OVAL:856, F13) |
+| Aspect packets stop: head falls to 439 after 1250 ms (oval draft) | F224 (OVAL:867) |
+| K-KA contact welds: hung hut keeps last lamps; found at next start (D29) | F221; F248 |
+| Timer input D7 floats in reset; 10 kohm D7 to 0 V advised | F236 (HWC:52; HUT:765, opened as CHANGE H-039) |
+| Command station hangs with power on: heads 439 after 1250 ms, trains run on at last speed | F225 (OVAL:868) |
+| Lamp conductor touches 0 V: lamp lights, green included, nothing notices | F228 |
+| LED burnt out: not sensed, no lamp current measured; automated moves do not read lamps | F231, F233 |
+| Wrong code of the same speed passes; each signal and route tested once with the real program | F234 |
+| Tap B open: entry head stays at 439 by its own check | F223 (OVAL:866) |
+| Next signal drops: signal behind may show 405 or 409 for the progression window (2.5 s staleness) | F235 |
+| Lamp +5 V conductor open: P and 2 to 4 dark, P dark means do not trust | F238 |
+| Shared 0 V of P and 5 open: both warning lights dark; own 0 V advised | F239 |
+| Light 5 conductor open: stopped hut not shown | F240 |
+| BD20 of B1 read occupied with no loco 9 and 10 December, cause not found | F244 (M:BL:189-191) |
+
+## Conflicts
+
+| Row | Source |
+|---|---|
+| Lights per turnout 27 vs 12; document and program not changed | F249, F250, F280 |
+| Beam broken by the train: design document 439 vs host rule (train holding the route keeps it; point contacts must still show the turnout set) | F156 item 3; F162; F163 (D-709, decisions.md line 506, opened) |
+| Lamp driver: PCA9685 per hut vs TBD62083APG plain pins, working assumption, choice open | F257 (D-320, D-408, D-585 opened) |
+| Timing: refresh 1 s, window 2.5 s, output 1.0 s vs oval 500 ms, 1250 ms, 250 ms | F258 |
+| Block light colours: 3 white 2 red vs P lunar white, 1, 2 red, 3 white, 4, 5 yellow | F261 (D-731) |
+| Track output cuts: no signal across a cut vs not possible by cuts alone; open | F271 (D-581; P263:1059-1076) |
+| Relays G2R-1-E and G2R-2 do not fit the screw sockets of the parts list (found 25 December) | D-735 (decisions.md line 532, opened: "Found: the planned relays (G2R-1-E, G2R-2) do not fit the screw sockets of the parts list") |
+
+## Not known
+
+| Row | Source |
+|---|---|
+| LED model, voltage, current: host, then coordinator | F272, F273 |
+| Lamp fuse part, 0.5 or 0.25 A: host decides | F276 |
+| Light 5 LED type, start at 220 ohm: bench test | F274, F109 |
+| Resistor value per colour: bench test | F275 |
+| Colour and channel per pin; plug pins: coordinator | F277, F278 |
+| Terminal board, hut box: coordinator | F289 |
+| Driver choice; Mega or Nano; per turnout or per pair: host | F279 (D-539, D-585 opened) |
+| Design document and program updated for the new forms: coordinator | F280 |
+| DCC-EX version on the new command station: coordinator, bench | F281 |
+| Packet burst time, hut window: bench test | F283 |
+| Crushed cable false green: bench test | F284 |
+| Flash rate and other owner questions: host | F285 |
+| Signals at triangle, wye, sidings, arms: coordinator; foot: signals at barrier arms and hatches not designed | F286 (sheet: not designed; coordinator, arm and hatch designers) |
+| Mast positions, wire lengths: coordinator, on site | F288 |
+| K-KA pole 2 as proof of pole 1 open (G2R-2 not force-guided): coordinator | F290 |
+| BD20 fast enough for the 20 ms self-test: bench test | F291 |
+| Number of block light fixtures (oval 6 blocks, outputs for 4): host | F292 |
+| Light order seen from the aisle: coordinator | F294 |
+| No plug at the foot for block lights: host | F293 |
+| Data path for lights 3 and 4: host approves | F295 |
+
+Note: the sheet names "arm designers" for arm signals; the report's role list has no arm designer, so the table names the coordinator and the foot says only that arm and hatch signals are not designed. Who designs the barrier arm signals is for the host to confirm.

@@ -1,0 +1,62 @@
+import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
+from rk import *
+
+T = [
+ ('A, B', 'places on the layout: A loads (fridge, loading lift), B unloads (unloader, wall lift)'),
+ ('AWG', 'American wire gauge, after the size in mm2'),
+ ('BD20', 'occupancy detector: one rail feeder passes through its current transformer'),
+ ('Block', 'track section with its own detector; a train enters only a clear block'),
+ ('Booster', 'second EX-CSB1 board: more track outputs on the same DCC signal'),
+ ('CAN', 'one shared data cable chaining the node boards; read by the main computer'),
+ ('Class 2 supply', 'power supply whose output power is limited by its design'),
+ ('Command station', 'EX-CSB1 board that turns commands into DCC on its track outputs'),
+ ('CROR', 'Canadian Rail Operating Rules; source of the signal aspects'),
+ ('DCC', 'digital command control: power and commands on the same two rails'),
+ ('DCC-EX, EX-CSB1', 'open-source command station program; the board that runs it'),
+ ('DCC tap', 'pair from a track bus to a node through a fuse and resistors, read by an opto'),
+ ('Dead rail section', 'rails at a lift, cut at both ends, fed by two relays'),
+ ('Dispatcher', 'program that checks and releases each train command; dry run only'),
+ ('Dry run', 'a program plans or checks but sends nothing to the track'),
+ ('EST', 'track power stop button, control enclosure'),
+ ('EX-RAIL', 'script language on the command station: sequences, latches'),
+ ('Force-guided relay', 'contacts linked: a welded contact holds its partner open'),
+ ('Frog', 'crossing point of a turnout; its polarity is switched with the route'),
+ ('GFCI', 'protection that trips on a small leakage current to ground'),
+ ('Heartbeat', 'regular message; when it stops, the receiver goes to its safe state'),
+ ('Hut', 'enclosure of the controller beside each turnout'),
+ ('Hut 0', 'the Mega on the main computer&rsquo;s USB: track power lamps, status'),
+ ('Isolator (USB)', 'passes data, blocks any current path between its two sides'),
+ ('J2', 'motor switch plug of the Rev H board; open, the motor has no supply'),
+ ('Keep-alive (hut)', 'relay held only while the program pulses a timer; drops servo and lamp power'),
+ ('Keep-alive (loco)', 'stored energy that drives a locomotive over dead rail'),
+ ('KITT', 'the whole railway'),
+ ('KITT LINK', 'operator screen program; view only, not a safety device'),
+ ('Lined', 'turnout proven in position by its two end-of-travel contacts'),
+ ('MAIN_AUTO', 'output mode that swaps polarity after a short in a reversing section'),
+ ('Mega', 'Arduino Mega 2560 controller board'),
+ ('Node', 'board on the CAN chain: turnout hut, zone node, hatch node'),
+ ('Opto', 'optocoupler: passes a signal as light, no electrical connection'),
+ ('Power ban', 'no power to the layout until the conditions set after the fault of 15 December are met'),
+ ('Programming track', 'separate output for reading and setting locomotive decoders'),
+ ('R.O.N.A.L.D.', 'Railway Operations Network for Automated Lager Delivery: main computer, hut 0, control network'),
+ ('RailSync', 'DCC signal fed from the command station into the booster'),
+ ('Rev H', 'controller board for the machines: ESP32-S3-Zero, stepper driver, 24 V input'),
+ ('Reversing section', 'track whose polarity is swapped so a train can turn'),
+ ('RFID tag, reader', 'sticker under each vehicle; reader beside the track names the train'),
+ ('RS-485', 'two-wire data bus, proposed for the machine boards'),
+ ('Safety relay (SR)', 'module that compares two channels, finds a short between them, resets only on press and release'),
+ ('Servo', 'small geared motor with position control; throws the points'),
+ ('Station', 'machine with its own stop: lifts, fridge, unloader, hatches, order station'),
+ ('Track output', 'one powered output of a command station or booster, with its own trip'),
+ ('Traffic planner', 'program that plans the order and times of trains; dry run'),
+ ('Turnout', 'track switch; points thrown by a servo, held by the Peco spring'),
+ ('Watchdog', 'timer that restarts a controller whose program has stopped'),
+ ('Wye, triangle', 'three turnouts laid so a train can turn'),
+ ('Zone node', 'Mega at lift A or B that drives the rail relays there'),
+]
+n = 25
+tab = lambda q: table(['Term', 'Meaning'], q, (110, None))
+body = ('<style>.pp table{font-size:12px;line-height:1.2}.pp td{padding-top:2px;padding-bottom:2px}</style>'
+        f'<div class="row" style="gap:20px"><div style="flex:1">{tab(T[:n])}</div><div style="flex:1">{tab(T[n:])}</div></div>')
+foot = 'Terms as used in this report. Sources: fact sheets A to H; report style rules; host decisions on names.'
+finish(__file__, port('Terms and Abbreviations', body, foot=foot))

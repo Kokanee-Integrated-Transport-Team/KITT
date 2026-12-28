@@ -1,0 +1,39 @@
+# Sources for 700-lift-intro (Loading Lift at A)
+
+Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = E-load-lift-fridge.corrections.md (overrides the sheet).
+
+| Fact on the page | Source |
+|---|---|
+| Fridge barrel releases the can; outlet ramp 5 degrees to the cart | sheet 2.4 rows "Release barrel", "Outlet ramp" (I172 body; I172 2026-12-20 22:49) |
+| Fridge "parked" | sheet 2.4 "Whole unit" (I172 riley316 2026-12-27 04:20) |
+| Loader at the top, the owner's existing loader, tested; status BUILT, TESTED | sheet 2.1 "Loader at the top" (I173 2026-12-23 item 1) |
+| Beer on train, sensor 4, NO, held 300 ms | sheet 2.1 "Sensor 4"; 4.2 row "Beer on train" (P189 main.py:41, :59, :115) |
+| Top and bottom limit switches, NC in the code | sheet 2.1 "Limit switches" (P189 main.py:57) |
+| LED strips 2 x 90 WS2812; 202 LEDs in one chain | sheet 2.1 "WS2812 LED chain" (P189 main.py:65-75) |
+| FLOW panel 182 x 212 mm, 18 LEDs, 25 mm proud, about 1.1 A at full white (est.); DESIGNED | sheet 2.1 "FLOW backlit panel" (I173 2026-12-22 item D) |
+| GT2 belt, 2 mm pitch, 20-tooth pulley, 1:1, 1/16 step, 80 steps/mm | sheet 2.1 "Drive" (P189 main.py:92-94) |
+| Stepper on TMC2209; type not recorded; position not stated | sheet 2.1 "Motor" (WC 4.1); Corr item 3 (motor position not stated) |
+| Cart, beer-on-cart switch NO, held 1 s | sheet 2.1 "Beer-on-cart switch"; 4.2 (main.py:39, :58, :111) |
+| Bottom frame 190 x 110 mm, 60 mm high | sheet 2.1 "Bottom frame" (ST line 21) |
+| Foam pads at the foot | sheet 2.1 "Foam pads" (I173 2026-12-25 05:20) |
+| No brake fitted; required, not waived; part not chosen | sheet 2.1 "Brake"; 4.6 D-540, D-754; C6 |
+| Machine "built and it works", no test record; BUILT, TESTED | sheet 2.1 row 1 (I173 2026-12-25 05:20, 2026-12-27 03:17) |
+| Rev G bench board: motor runs 20 mm/s up and down, driver current not set, sequence not confirmed | sheet 2.1 "Bench status" (P189 README.md:5) |
+| Rev H, ten ordered, not received; BOUGHT | sheet 2.3 "Board order" (D-530; I153 2026-12-27 04:25) |
+| Card, station stop, rail relays: coordinator's paper design, PROPOSED | sheet 2.2 (LH, proposed) |
+| Fill: beer-on-cart held 1 s within 30 s of GO | sheet 5.1 step 3 (main.py:682-687) |
+| Lift: first trip 50 mm/s measures shaft 500 to 3500 mm; then 150 mm/s, 25 mm/s last 100 mm | sheet 5.1 step 4 (main.py:98-105) |
+| Load: sensor 4 300 ms within 10 s | sheet 5.1 step 5 |
+| Return: beer-on-cart off 0.5 s after arrival | sheet 5.1 step 7 |
+| Driver enabled at all times, also FAULT and STOPPED; full current holds the cart | sheet 3.3 item 9 (main.py:128, :456-459; WC 5) |
+| Supply lost or reset: driver off, cart drops; lift designer asks for a waiver; decision stands | sheet 3.3 item 8; 6.1 "24 V lost", "Power loss with a can"; C6 |
+| Brake holds a full can without power; before Pi link and live tests | sheet 4.6 D-540 / D-671 / D-754 |
+| Station e-stop removes motor power directly; master e-stop; none through the Pi | sheet 4.6 D-509 |
+| Pi link USB through J5 and isolated adapter; no wireless; stop on lost heartbeat | sheet 4.6 D-267, D-333, D-344 (3) |
+| Train held until BOTTOM; wait below track with can, earlier departure, each subject to a check | sheet 4.6 D-265/D-294, D-804, D-811 |
+| Track: fail-safe relay in section feed driven by cart-at-bottom switch | sheet 4.6 D-506 |
+| ELEV-LOAD-01 at place A, bypass track beside the fridge, Phase 1 | sheet 1.1 item 1 (D-719, D-739); 4.6 D-739 |
+| Track straight 193 mm from the wall (model); earlier host figure about 183 mm, open; lift placed on site to meet it | Corr item 2 (I173 comments 2026-12-22 item 2, 2026-12-23 item 1; D-426) |
+| Rail height about 2.30 m (host), 2.40 m in models, not measured | sheet C23 (D-523; I173 2026-12-27 04:26) |
+
+Not sourced, left out or marked not known: motor type, motor position, shaft travel as built (not known; lift designer).

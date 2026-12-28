@@ -1,0 +1,34 @@
+# Sources, page 904 Wall Hatch: Failures, Conflicts, Not Known
+
+Fact sheet rev100/facts/G-hatches-layout.md (G-nnn). Role mapping: the fact sheet names riley316 as "hatch designer" in section 8; the task names this person the lift designer (mechanics and motor board are this person's area, G-012), so the page says "lift designer" for door type, drive, rails passage and contact edge. The hatch designer is the author of the hatch design document; the track supports designer is the author of the track supports design.
+
+| Fact | Source |
+|---|---|
+| Clutch seized: edge force up to stall about 40 N (A); clutch alone does not cover; contact edge, curtains, BT11 | G-255 |
+| Belt tension raised: limit rises towards stall about 40 N; stretch may stop closing (safe, timer runs out); BT2, edge, curtains | G-251 |
+| Spring under 6.7 N: push over 20 N, under about 6 N may not open unpowered; BT1, BT4. Over 14.5 N: does not close (safe); BT2, BT8 | G-252; G-253 |
+| Clutch over 26 N: edge force over 20 N; magnet over 25 N and friction over 5 N: push to open over 20 N; BT1, BT2, BT4 | G-254; G-256; G-257 |
+| Program or board fault: force set by clutch; close timer and edge cut the feed; BT10 | G-258 |
+| K-MAG welded: shut, loop dead; stop button or push opens; CLOSED does not end | G-262 |
+| Hatch 24 V cable crushed: fuse blows or one stop pole lost; found at each press with 24 V on | G-264 |
+| Hand in the opening while a train passes: curtains stop the panel, not the train; 25 mm finger gap, 110 mm height proposed; optional W9 drops K4; owners | G-265; G-226 |
+| Person on a stepladder at the pocket mouth: panel opens without warning; pocket guard; BT8 | G-266 |
+| Train across a reversing gap feeds the room until all track off, under 0.2 s (E) | G-268 |
+| "forces assumed" | G-032; G-033 (A) |
+| Conflict, opening on power loss | G-271 |
+| Conflict, magnet hold 22 N vs under 20 N, about 13 N; revision 10 newest | G-274 |
+| Conflict, hatch 1 wall | G-275 |
+| Conflict, hatch 1 rough 150 x 153 (sill 2262 = 38 below rail 2300) vs 200 x 200 (50 below to 150 above) | G-276; G-277; G-093 |
+| Conflict, hatch 2 350 vs 370 / 450 nominal; design frozen | G-278; G-008 |
+| Conflict, smallest curve 0.46 m vs 559 mm layout minimum, 900 mm asked | G-279 |
+| Conflict, 24 V fuse with a motor: W30 1 A, 18 AWG vs supply 3 A with a motor | G-285 |
+| Not known: door type, rails passage, deck piece | G-293; G-294; G-301; G-302 |
+| Not known: spring, safe state of door B, hold of door A: owners via coordinator | G-295 |
+| Not known: motor, belt, tensioner, magnet, damper (G-296); contact edge part (G-304) | G-296; G-304 |
+| Not known: headroom at both hatches; studs and services: track supports designer, site | G-297; G-298 |
+| Not known: curtain small enough; fit at hatch 1: coordinator and hatch designer | G-303 |
+| Not known: safety relay type; motor card, close timer, motor feed wire and fuse: coordinator | G-305; G-306 |
+| Not known: car outline, tallest loco (G-299, owner); run-on (G-311); trip current (G-310, owners); backing (G-309, owners) | G-299; G-309; G-310; G-311 |
+| Not known: track arrangement at hatch 2; the "new proposed triangle" option: host | G-300; G-171 |
+| Open points in the hatch design: contact edge size and gap g; magnet hold against gap, residual hold; small self-checking curtain unverified; run-on and 0.2 s cut; car outline, loco heights, pull | section 6 "Not covered" ([290] L444 to L448) |
+| BT1 to BT11 are bench tests named in the hatch design | G-251 to G-258 ("BT" items) |

@@ -1,0 +1,46 @@
+# 011-system-diagram: sources
+
+Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.md`. Base diagram: H 9.1, A 9.1, A 9.2, A 9.4.
+
+| Fact on the page | Source |
+|---|---|
+| Wall receptacle 120 V, circuit N17, breaker not read | A P-30; G G-192 |
+| GFCI groups G1 electronics, G2 track, G3 machines (proposed); fridge on its own circuit and GFCI | A P-56 (LH:736-742); A C-17 (open) |
+| Oval: no GFCI before first power-on | A C-18 (D-451) |
+| Oval: track stop on the mains side of the 15 V supplies | A P-02, C-01 (OV:283-294) |
+| Hut 0 supply 9 V 1 A proposed, input not decided | H 2.2 row "Hut 0 supply" (Q-132 open); A P-14 |
+| Pi supply 27 W, 5.1 V 5.0 A, USB-C; approved conditionally | H 2.1 row "Pi supply" (D-401); A P-13 |
+| 12 V node supplies GST40A12, 12 V 3.34 A, 2 A fuse per node, 0.82 mm2 (18 AWG); designed (one approved, second decided, purchase not recorded) | B TH-60, TP-12; G G-199 |
+| 24 V supplies one per load (4 machines, 2 hatches), proposed | A H-69, H-70; H corrections (3.1) |
+| Machines 4 A fuse, 1.31 mm2 (16 AWG) W17; hatches 1 A fuse, 0.82 mm2 (18 AWG) W30; through K-S1, K-S2 | H corrections (3.1: machines 4 A W84 then W17 16 AWG; hatches 1 A W84 then W30 18 AWG); A P-44 to P-49 |
+| One 24 V supply for loading lift and unloader: lift designer's figure, not checked against load | E corrections (LRS-75-24); F corrections |
+| Stop loop supply 24 V 1 A Class 2, 1 A fuse, proposed | A H-35, P-50; G G-062 |
+| 15 V supplies, 5 A each, in the kits, bought; through K-T1, K-T2 (proposed) | A H-15, H-16, P-31, P-32 |
+| Main computer Raspberry Pi 5, replacement approved not ordered | H 2.1 row "Main computer (replacement)" |
+| R.O.N.A.L.D. software on main; dispatcher and planner dry run | H 9.4; H 5.3, 5.4 (D-814) |
+| USB isolators Adafruit 2107, 4 bought; on command station, hut 0, CAN, order station links | H 2.4 row "USB isolator" (D-686, D-687; assignment CS-Pi, Pi-Mega, BOS-1, spare or CAN) |
+| Machine links: no isolator assigned | F 2.4 row "Inline USB isolator" (the 4 isolators assigned to other links) |
+| Hut 0 Mega 2560, built tested (pin test 67 of 68); USB 115200 | H 2.2 row "Hut 0 controller"; H L2 |
+| CAN adapter listen only, 125 kbit/s, designed not ordered | H L3; H 2.4 row "CAN gateway" (D-400) |
+| CAN chain to nodes on Cat5e | G G-219; B TH-64 |
+| Turnout huts, one Mega per turnout; DCC tap, servo, lamps; designed (draft) | B TH-34, TH-35, TH-42, TP-13, TP-26 |
+| Zone nodes A, B: Mega, ids 19, 20; rail relays K-R1, K-R2; proposed | D H65, H81; E 2.2 row "Zone node A" |
+| Hatch nodes 17, 18: Mega; beams, OPEN switches, magnet relay; proposed | G G-044, G-045, G-207, G-217, G-218 |
+| Loading lift A: built by designer's statement; Rev H; brake not chosen | E 2.1 rows "Elevator machine", "Brake" |
+| Fridge at A: concept, parked; 120 V not cut by stops | E 2.4 row "Whole unit"; A P-56; E 3.1 row "Fridge compressor or whole fridge" |
+| Unloader at B: two-plate lifter, Rev H board A; designed (design files only) | F 1.1, 1.4, 2.4 |
+| Wall lift at B: C-beam, lead screw, Rev H board B; designed | F 1.1 (C-beam, T8 lead screw), 2.4 |
+| Hatches 1, 2: motor board, magnet; SR1, SR2; ES3, ES4; designed | G G-002, G-037, G-041, G-046, G-047 |
+| Order station: bench only; own 5 V USB-C supply; built tested on perfboard | F 1.4; F 3.2 row "Perfboard 5 V rail" |
+| Stop circuit: SR-M master buttons open K-S1, K-S2; SR-T: EST, hatches, 15 V open K-T1, K-T2; none through the main computer; proposed | H 4.3 S1 to S6; H 9.2; D-509 in H 2.6 |
+| Command station and booster EX-CSB1, ordered; arrival estimated 4 to 12 January | A H-01, H-02 (D-687) |
+| Booster RailSync input, source not decided | A C-05 (D-589 PQ-111) |
+| Command station link: USB, DCC-EX text 115200; lead without 5 V conductor proposed | H L1; H 2.4 row "Lead to command station with VBUS open" |
+| Order station link: serial 9600 baud, 3 wires, heartbeat every 1 s, offline after 3.5 s | H L5; F 5.2 (OFFLINE after 3.5 s) |
+| Machine boards: Rev H J5 by USB-serial adapter, or a station bus: not settled | H L4, L6; E C14 (D-756 (5)) |
+| Command station A, B: oval main B1, B2 and turnouts, 3.0 A trip; programming 0.25 A | A P-04, P-05 |
+| Full size: stations on the command station; loop and wellness room on the booster (proposed) | H corrections (2.8: ES:50) |
+| Booster A, B: oval A1, A2, 2.0 A trip each | A P-06, P-07 |
+| Trip 2.0 or 3.0 A not decided | A C-03 (D-822) |
+| K4a, K4b hatch relays; K-R1, K-R2 at A and at B in the track feed | A P-38 (order on the rails); G G-210 |
+| BD20 on each block; DCC taps to nodes | A H-49, P-09; G G-202 |

@@ -1,0 +1,32 @@
+# Sources for 705-lift-open (Loading Lift: Failures, Conflicts, Not Known)
+
+Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections.
+
+| Fact on the page | Source |
+|---|---|
+| No can 30 s after GO: NOBEER | sheet 6.1 (main.py:684-687) |
+| Not on train 10 s: FAULT; can left on cart: FAULT | sheet 6.1 (main.py:702-704, :716-717) |
+| 50 mm past shaft; start switch 1.5 s: FAULT | sheet 6.1 (main.py:536-540) |
+| Limit wire broken / shorted to 0 V | sheet 6.1 (R160 single faults) |
+| STOP lead shorted: reads RUN, single channel | sheet 6.1 |
+| Controller hung, pulses running: keeps stepping; only J2 or supply | sheet 6.1 |
+| 24 V lost or reset: driver off, cart drops; homes on return | sheet 6.1 (PA-4, PA-5) |
+| Serial adapter lost: idles high; heartbeat not written | sheet 6.1 |
+| Brake does not grip: foam foot about 17 J | sheet 6.1 (LH 6) |
+| Belt breaks: falls in closed shaft; latch keeps guard shut | sheet 6.1 (LH 6; WC 4) |
+| Can stuck half way: no RELEASE (CS not returned), train held | sheet 6.1 (LH 6) |
+| K-R welded: other relay cuts; locked also downward | sheet 6.1 |
+| K-P welded: K-RUN drops, motor off, brake on | sheet 6.1 |
+| Conflict brake | sheet C6 |
+| Conflict train release | sheet C4, C5 |
+| Program on main placeholder 3 levels by time vs order station branch | sheet C1 |
+| STOP pull | sheet C8 |
+| Inputs 5 usable, lift needs 8 vs 2 switches per input | sheet C12 |
+| Input use: IN6 reset vs feed live, permission | sheet C13 |
+| Rail cut-out one relay vs K-R1, K-R2, K-H | sheet C16 |
+| 24 V supply per machine 3.5 to 4.2 A vs LRS-75-24 75 W shared (lift and unloader, not checked) | Corr item 4 |
+| Pi link | sheet C14; N17 |
+| Rail height 2.30 m vs 2.40 m vs 2.64 m | sheet C23 |
+| Not covered: hand in upper opening; derailment; foot shock 14 mm about 150 g, 50 mm foot; HOME A; can lost A to B | sheet 6.2 items 1, 2, 8, 4, 3 |
+| Not known rows and roles | sheet 8 N1, N2, N3, N4, N5/N6, N7, N11, N9/N10, N14 |
+| Board review confirmed by the lift designer | sheet 1.2 R160 row |

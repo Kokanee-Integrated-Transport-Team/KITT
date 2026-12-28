@@ -39,10 +39,12 @@ for n, (g, d, t) in enumerate(order, 1):
     port = 'class="port' in h; kinds.append('P' if port else 'L')
     f = foot(html.unescape(t).replace('"', "'"), n) if n > 1 else '@bottom-left{content:none}@bottom-right{content:none}'
     size = '8.5in 11in' if port else '11in 8.5in'
-    pcss.append(f'@page q{n}{{size:{size};margin:.7in .5in .5in .5in;{f}}}.q{n}{{page:q{n}}}')
+    pcss.append(f'@page q{n}{{size:{size};margin:.32in .5in .45in .5in;{f}}}.q{n}{{page:q{n}}}')
+    hdr = '<div class="fhdr"><img src="lib/flow_logo.png" alt="Flow Engineering"><span>KITT stakeholder report</span></div>'
+    h = re.sub(r'(<section[^>]*>)', lambda m: m.group(1) + hdr, h, count=1)
     body.append(h.replace('<section class="', f'<section id="page-{n}" class="q{n} ', 1))
 full = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>KITT stakeholder report</title><style>'
-        + css + ''.join(pcss) + '.ll,.pp{break-after:page}.pp{height:9.7in;display:block}</style></head><body>' + ''.join(body) + '</body></html>')
+        + css + ''.join(pcss) + '.ll,.pp{break-after:page;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;page-break-inside:avoid}body section.ll{height:7.6in!important}body section.pp{height:10.1in!important}body .pg0{flex:none!important}.fhdr{flex:none;width:100%;height:.38in;border-top:4px solid #0000DD;display:flex;justify-content:space-between;align-items:center;margin:0 0 .04in;box-sizing:border-box}.fhdr img{height:19px;display:block}.fhdr span{font:9.5pt D-DIN,Bahnschrift,sans-serif;color:#6c6d6f}</style></head><body>' + ''.join(body) + '</body></html>')
 src = os.path.join(D, 'rev-report.html'); io.open(src, 'w', encoding='utf-8', newline='\n').write(full)
 pdf = os.path.join(D, 'rev-report.pdf'); tmp = pdf + '.tmp'; prof = tempfile.mkdtemp(prefix='kitt-rev-')
 if os.path.exists(tmp): os.remove(tmp)

@@ -1,0 +1,23 @@
+# 303 Stop Chain: What Each Stop Removes, and How Fast: sources
+
+ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed, paper only.
+
+| Fact on the page | Source |
+|---|---|
+| Matrix rows and cells: master MS1, ES5, MS2, ES6: all track, all machines, both hatches open; Pi, huts, nodes stay on | ESD section 2 table (MS1 row: "Stays energized: RONALD, huts, zone nodes ..."); fact sheet 3.2 |
+| EST: command station and booster, all track; machines, hatches, huts, R.O.N.A.L.D. stay | ESD section 2 table EST row |
+| ES3, ES4: hatch magnet (panel springs open) and all track; A and B machines and huts stay | ESD section 2 table ES3, ES4 row |
+| ES1: both motors, brakes grip, rails at A; other track, B, hatches, huts stay | ESD section 2 table ES1 row |
+| ES2a, ES2b: unloader (spring opens it), wall lift, rails at B | ESD section 2 table ES2 row |
+| On-screen stop: trains by command; not an emergency stop; needs a working computer | ESD section 2 table last row and bullet |
+| Station stops remove the brake feed (contact 2) | ESD 3.3 (SR contact 2 brake feed); fact sheet 4.3 S8 |
+| Step times and totals, all rows of the time table | ESD 3.4 table; corrections MISSING (ESD:119-132) |
+| Totals "as stated": the totals are those printed in the design; steps in ms | ESD 3.4 |
+| Bar drawing: station SR 20 + capacitor 10 to 50; master SR-M 20 + K-S 10 + brake 50; master all track SR-M 20 + SR-T 20 + K-T 10 + capacitors up to 100 | ESD 3.4 table (drawn to scale from these step values) |
+| 60 scale mph = 0.31 m/s; 0.25 s is 78 mm (3 in), plus run-on not measured | ESD 3.4 last line; corrections MISSING |
+| K4 rail contacts cut the output that feeds the hatches first; third K4 contact in each SR-T channel cuts the rest | ESD 3.1 bullet "A hatch stop or a shut hatch does the same through K4" |
+| A shut hatch acts as ES3 on the track; all track off until hatch open, RESET 1 or 2, RESET T | ESD section 2 last bullet |
+| Stays energized after a master stop: RONALD, huts, zone nodes, stop circuit, 15 V and 24 V supplies up to K-T and K-S (inside the enclosure), fridge 120 V | ESD section 2 table MS1 row; section 9 "Found while correcting" |
+| Any master button opens the hatches and ends privacy in the room | ESD section 2 bullet |
+| Bench test ST3: each button; each of the three track outputs and the programming track by itself | ESD section 7 ST3 row |
+| Phase 1: three track outputs on two boards (proposed) | ESD:50 (3.1); corrections 2.8 |

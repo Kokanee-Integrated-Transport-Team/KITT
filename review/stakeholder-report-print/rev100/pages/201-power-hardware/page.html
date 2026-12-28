@@ -1,0 +1,222 @@
+<section class="wide ll"><style>
+.ll{height:7.15in!important;align-items:flex-start!important}.ll .pg0{width:960px;height:686px;position:relative;font:12.5px/1.27 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034;display:flex;flex-direction:column}
+.ll h1{font-size:22px;line-height:1.05;margin:0 0 4px;font-weight:400;color:#6c6d6f;text-transform:uppercase}.ll .ld{font-size:14px;line-height:1.28;font-weight:600;margin:0 0 6px}
+.ll h2{font-size:13.5px;font-weight:600;margin:0 0 2px;line-height:1.15}.ll h2 span{font-weight:400;color:#6c6d6f}
+.ll table{border-collapse:collapse;width:100%;margin:0;font-size:12.2px;line-height:1.2}.ll td,.ll th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.ll th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
+.ll .n{text-align:right;white-space:nowrap;padding-right:12px}.ll td.k{font-weight:600}.ll tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
+.ll ul{margin:0;padding:0 0 0 13px}.ll li{margin:0 0 2px}.ll .row{display:flex;gap:20px}.ll .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.2}
+.ll b{font-weight:600}.ll .bl{color:#0000dd}.ll .rd{color:#c8102e}.ll .gn{color:#1a7f37}.ll svg{display:block;flex:none}
+.ll svg{overflow:visible}.ll svg svg{overflow:hidden}</style><style>
+.pp .pg0{width:720px;height:930px;position:relative;font:13px/1.34 D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#2f3034;display:flex;flex-direction:column}
+.pp h1{font-size:22px;line-height:1.05;margin:0 0 6px;font-weight:400;color:#6c6d6f;text-transform:uppercase}.pp .ld{font-size:14px;line-height:1.3;font-weight:600;margin:0 0 8px}
+.pp h2{font-size:14px;font-weight:600;margin:12px 0 3px;line-height:1.15}.pp h2 span{font-weight:400;color:#6c6d6f}.pp p{margin:0 0 6px}
+.pp table{border-collapse:collapse;width:100%;margin:2px 0 6px;font-size:12.4px;line-height:1.22}.pp td,.pp th{padding:2px 7px 2px 0;border-top:1px solid #d9dade;vertical-align:top;text-align:left}.pp th{color:#6c6d6f;font-weight:600;border-top:0;border-bottom:1.2px solid #6c6d6f;vertical-align:bottom}
+.pp .n{text-align:right;white-space:nowrap;padding-right:12px}.pp td.k{font-weight:600}.pp tr.g td{font-weight:600;color:#6c6d6f;border-top:1.2px solid #6c6d6f;padding-top:4px}
+.pp ul{margin:0 0 6px;padding:0 0 0 15px}.pp li{margin:0 0 3px}.pp .row{display:flex;gap:20px}.pp .ft{position:absolute;left:0;right:0;bottom:0;font-size:12px;color:#6c6d6f;line-height:1.25}
+.pp b{font-weight:600}.pp .bl{color:#0000dd}.pp .rd{color:#c8102e}.pp .gn{color:#1a7f37}.pp svg{display:block;flex:none}
+.st{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;padding:0 4px;border:1px solid;border-radius:2px;line-height:1.35;white-space:nowrap}
+.st.b{color:#1a7f37;border-color:#1a7f37}.st.o{color:#9a6206;border-color:#9a6206}.st.d{color:#0000dd;border-color:#0000dd}.st.p{color:#6c6d6f;border-color:#6c6d6f}.st.x{color:#c8102e;border-color:#c8102e}
+</style><div class="pg0"><h1>Track Power: Hardware, Power and Logic</h1><svg width="960" height="600" viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" font-family="D-DIN,Bahnschrift,'Segoe UI',sans-serif"><defs><pattern id="ha" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="#6c6d6f" stroke-width=".9"/></pattern></defs><path d="M0.0 10.0L28.0 10.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<text x="34.0" y="14.5" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">power, 120 V or DC</text>
+<path d="M146.0 10.0L174.0 10.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<text x="180.0" y="14.5" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">track, 15 V DCC</text>
+<path d="M280.0 10.0L308.0 10.0" fill="none" stroke="#0000dd" stroke-width="1.4" stroke-linejoin="round" />
+<text x="314.0" y="14.5" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">logic</text>
+<path d="M354.0 10.0L382.0 10.0" fill="none" stroke="#6c6d6f" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" />
+<text x="388.0" y="14.5" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">left out or not designed</text>
+<rect x="548.0" y="2.0" width="88.0" height="17.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.4"/>
+<text x="592.0" y="14.5" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="middle">BUILT, TESTED</text>
+<rect x="644.0" y="2.0" width="56.0" height="17.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.4"/>
+<text x="672.0" y="14.5" font-size="12" font-weight="600" fill="#9a6206" text-anchor="middle">BOUGHT</text>
+<rect x="708.0" y="2.0" width="72.0" height="17.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.4"/>
+<text x="744.0" y="14.5" font-size="12" font-weight="600" fill="#0000dd" text-anchor="middle">DESIGNED</text>
+<rect x="788.0" y="2.0" width="74.0" height="17.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="825.0" y="14.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">PROPOSED</text>
+<rect x="870.0" y="2.0" width="80.0" height="17.0" rx="0" fill="#fff" stroke="#c8102e" stroke-width="1.4"/>
+<text x="910.0" y="14.5" font-size="12" font-weight="600" fill="#c8102e" text-anchor="middle">NOT KNOWN</text>
+<rect x="0.0" y="32.0" width="170.0" height="46.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.6"/>
+<text x="8.0" y="48.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Wall duplex outlet, 15 A</text>
+<text x="8.0" y="63.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">existing; breaker size not read</text>
+<path d="M100.0 78.0L100.0 104.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<text x="106.0" y="95.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">half 1</text>
+<rect x="24.0" y="104.0" width="156.0" height="80.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
+<text x="32.0" y="120.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Always-on bar</text>
+<text x="32.0" y="135.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">8 outlets, 15 A, own breaker</text>
+<text x="32.0" y="149.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Pi, hut 0, PSU-A, PSU-B:</text>
+<text x="32.0" y="163.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">not cut by the stop</text>
+<text x="32.0" y="177.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start">PROPOSED</text>
+<path d="M10.0 78.0L10.0 242.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<path d="M10.0 242.0L24.0 242.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<text x="16.0" y="197.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">half 2</text>
+<rect x="24.0" y="200.0" width="156.0" height="84.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
+<text x="32.0" y="216.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">TRACK POWER STOP</text>
+<text x="32.0" y="231.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">POWERTEC 71755 paddle</text>
+<text x="32.0" y="245.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">switch, 120 V 9 A, latching</text>
+<text x="32.0" y="259.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">part not confirmed</text>
+<text x="32.0" y="273.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start">PROPOSED</text>
+<path d="M102.0 284.0L102.0 300.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<rect x="24.0" y="300.0" width="156.0" height="46.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
+<text x="32.0" y="316.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Two-outlet tap, 15 A</text>
+<text x="32.0" y="331.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start">PROPOSED</text>
+<path d="M102.0 346.0L102.0 370.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<text x="108.0" y="362.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">120 V</text>
+<path d="M24.0 323.0L12.0 323.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<path d="M12.0 323.0L12.0 484.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<path d="M12.0 484.0L24.0 484.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<rect x="24.0" y="370.0" width="156.0" height="60.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.6"/>
+<text x="32.0" y="386.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Supply 1: 15 V 5 A</text>
+<text x="32.0" y="401.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">kit, maker not recorded</text>
+<text x="32.0" y="415.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<rect x="24.0" y="454.0" width="156.0" height="60.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.6"/>
+<text x="32.0" y="470.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Supply 2: 15 V 5 A</text>
+<text x="32.0" y="485.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">kit, maker not recorded</text>
+<text x="32.0" y="499.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<path d="M180.0 400.0L215.0 400.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<path d="M180.0 484.0L215.0 484.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
+<text x="184.0" y="394.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J201</text>
+<text x="184.0" y="478.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J201</text>
+<text x="2.0" y="530.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Barrel plug into J201, lead uncut;</text>
+<text x="2.0" y="545.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">no fuse in the 15 V line.</text>
+<text x="2.0" y="560.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">0 V of the two boards float, never</text>
+<text x="2.0" y="575.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">joined by wire; wheels at gaps only</text>
+<rect x="215.0" y="32.0" width="160.0" height="52.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.6"/>
+<text x="223.0" y="48.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">USB isolator 1</text>
+<text x="223.0" y="63.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Adafruit 2107</text>
+<text x="223.0" y="77.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="339.0" y="63.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke"></text>
+<rect x="470.0" y="32.0" width="130.0" height="52.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.6"/>
+<text x="478.0" y="48.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Pi 5</text>
+<text x="478.0" y="63.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">main computer</text>
+<text x="478.0" y="77.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<rect x="690.0" y="32.0" width="270.0" height="66.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="698.0" y="48.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Hut 0: Arduino Mega, track lamp</text>
+<text x="698.0" y="63.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">D33 green: track power proven on</text>
+<text x="698.0" y="77.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">D32 red flashing: anything else</text>
+<text x="698.0" y="91.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT, TESTED before the fault</text>
+<path d="M470.0 55.0L375.0 55.0" fill="none" stroke="#0000dd" stroke-width="1.4" stroke-linejoin="round" />
+<text x="422.0" y="50.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="middle">USB 1</text>
+<text x="422.0" y="70.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">DCC-EX text</text>
+<path d="M600.0 55.0L690.0 55.0" fill="none" stroke="#0000dd" stroke-width="1.4" stroke-linejoin="round" />
+<text x="645.0" y="50.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="middle">USB 3</text>
+<text x="645.0" y="70.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">isolator 3</text>
+<path d="M295.0 84.0L295.0 110.0" fill="none" stroke="#0000dd" stroke-width="1.4" stroke-linejoin="round" />
+<text x="302.0" y="102.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start">J114 USB-C: lead with no 5 V conductor, 500 mm</text>
+<rect x="215.0" y="110.0" width="160.0" height="315.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.8"/>
+<text x="223.0" y="128.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">Command station</text>
+<text x="223.0" y="146.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">DCC-EX EX-CSB1</text>
+<text x="223.0" y="161.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">ESP32-WROOM-32E</text>
+<text x="223.0" y="176.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">2 x TI DRV8874 drivers,</text>
+<text x="223.0" y="191.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">5 A per output</text>
+<text x="223.0" y="206.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">trip, draft build:</text>
+<text x="223.0" y="221.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">track A 3000 mA</text>
+<text x="223.0" y="236.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">track B 250 mA idle</text>
+<text x="223.0" y="251.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">J201 15 V barrel jack,</text>
+<text x="223.0" y="266.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">reverse-polarity FET</text>
+<text x="223.0" y="292.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<text x="223.0" y="307.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">arrival estimated</text>
+<text x="223.0" y="322.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">4 to 12 January 2027</text>
+<text x="223.0" y="352.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">USB 5 V would power the</text>
+<text x="223.0" y="367.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">logic: hence the lead</text>
+<text x="223.0" y="382.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">with no 5 V conductor</text>
+<rect x="215.0" y="445.0" width="160.0" height="140.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.8"/>
+<text x="223.0" y="463.0" font-size="13" font-weight="600" fill="#2f3034" text-anchor="start">Booster</text>
+<text x="223.0" y="481.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">DCC-EX EX-CSB1,</text>
+<text x="223.0" y="496.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">booster set by firmware</text>
+<text x="223.0" y="511.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">trip, draft build:</text>
+<text x="223.0" y="526.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">A and B 2000 mA</text>
+<text x="223.0" y="541.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">J114: nothing in service</text>
+<text x="223.0" y="571.0" font-size="12" font-weight="600" fill="#9a6206" text-anchor="start">BOUGHT</text>
+<path d="M375.0 150.0L480.0 150.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<text x="380.0" y="144.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J103 B</text>
+<text x="380.0" y="166.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">0.52 mm2</text>
+<text x="380.0" y="180.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">(20 AWG)</text>
+<path d="M375.0 240.0L480.0 240.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<text x="380.0" y="234.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J101 A</text>
+<text x="380.0" y="256.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">1.31 mm2</text>
+<text x="380.0" y="270.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">(16 AWG)</text>
+<path d="M375.0 340.0L420.0 340.0" fill="none" stroke="#6c6d6f" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" />
+<text x="380.0" y="334.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J110 empty</text>
+<path d="M512.0 268.0L512.0 460.0" fill="none" stroke="#1a7f37" stroke-width="1.8" stroke-linejoin="round" />
+<path d="M512.0 460.0L375.0 460.0" fill="none" stroke="#1a7f37" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="506.0" y="290.0" width="12.0" height="30.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="500.0" y="309.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="end">1.8 kohm</text>
+<text x="500.0" y="384.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="end">RailSync pair:</text>
+<text x="500.0" y="398.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end">0.33 mm2 (22 AWG),</text>
+<text x="500.0" y="412.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end">twisted, under 500 mm</text>
+<text x="500.0" y="428.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end">no packet for 100 ms:</text>
+<text x="500.0" y="442.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="end">booster outputs off</text>
+<text x="380.0" y="454.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J110 RailSync</text>
+<path d="M375.0 505.0L480.0 505.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<text x="380.0" y="499.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J101 A</text>
+<text x="380.0" y="521.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">1.31 mm2 (16)</text>
+<path d="M375.0 550.0L480.0 550.0" fill="none" stroke="#6c6d6f" stroke-width="2" stroke-linejoin="round" stroke-dasharray="5 4" />
+<text x="380.0" y="544.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start">J103 B</text>
+<text x="380.0" y="566.0" font-size="12" font-weight="600" fill="#c8102e" text-anchor="start">plug out</text>
+<rect x="480.0" y="134.0" width="65.0" height="32.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="512.5" y="154.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">TS-PROG</text>
+<rect x="480.0" y="212.0" width="65.0" height="56.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="512.5" y="244.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">TS-MAIN</text>
+<rect x="480.0" y="490.0" width="65.0" height="30.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="512.5" y="509.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">TS-A1</text>
+<rect x="480.0" y="535.0" width="65.0" height="30.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="512.5" y="554.5" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="middle">TS-A2</text>
+<path d="M545.0 150.0L600.0 150.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<rect x="600.0" y="134.0" width="230.0" height="32.0" rx="0" fill="#fff" stroke="#c8102e" stroke-width="1.6"/>
+<text x="608.0" y="154.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Programming track, 300 mm (12 in)</text>
+<text x="838.0" y="154.0" font-size="12" font-weight="600" fill="#c8102e" text-anchor="start">NOT KNOWN</text>
+<text x="608.0" y="182.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">laid or not: not known; 250 mA trip</text>
+<text x="560.0" y="207.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">CS-MAIN arms 1.31 mm2 (16 AWG), 2.45 m (8.0 ft) each (E)</text>
+<path d="M545.0 222.0L790.0 222.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<rect x="790.0" y="212.0" width="44.0" height="20.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.4"/>
+<text x="812.0" y="226.5" font-size="12" font-weight="600" fill="#2f3034" text-anchor="middle">BD20</text>
+<path d="M834.0 222.0L852.0 222.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<path d="M545.0 258.0L790.0 258.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<rect x="790.0" y="248.0" width="44.0" height="20.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.4"/>
+<text x="812.0" y="262.5" font-size="12" font-weight="600" fill="#2f3034" text-anchor="middle">BD20</text>
+<path d="M834.0 258.0L852.0 258.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<rect x="852.0" y="210.0" width="108.0" height="60.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="858.0" y="226.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">B1, B2 rails</text>
+<text x="858.0" y="241.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">4 turnouts</text>
+<text x="858.0" y="256.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT, TESTED</text>
+<text x="650.0" y="236.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">west arm</text>
+<text x="650.0" y="272.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle">east arm</text>
+<path d="M600.0 258.0L600.0 340.0" fill="none" stroke="#1a7f37" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="595.0" y="287.0" width="10.0" height="18.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="608.0" y="300.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">32 mA fuse + 2 x 510 ohm</text>
+<text x="608.0" y="315.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">tap 1, 0.33 mm2 (22 AWG) tw.</text>
+<rect x="560.0" y="340.0" width="400.0" height="104.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
+<text x="568.0" y="356.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Turnout nodes TC-01 to TC-04 (Arduino Mega, one per turnout)</text>
+<text x="568.0" y="372.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">DCC-A: 6N137 optocoupler to D3: accessory commands, from tap 1 (CS-MAIN)</text>
+<text x="568.0" y="387.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">DCC-B: second 6N137 to A12: proof that A1 or A2 is live, no commands</text>
+<text x="568.0" y="402.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">BD20 LOGIC to D32 or D33, LOW = occupied; 12 V from PSU-A or PSU-B</text>
+<text x="568.0" y="432.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
+<text x="640.0" y="432.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">CAN to the Pi: Turnout chapter</text>
+<path d="M812.0 268.0L812.0 340.0" fill="none" stroke="#0000dd" stroke-width="1.4" stroke-linejoin="round" />
+<text x="818.0" y="290.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">LOGIC, 4-core</text>
+<text x="818.0" y="304.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">0.20 mm2 (24 AWG)</text>
+<text x="818.0" y="318.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">up to 1.1 m (3.6 ft)</text>
+<path d="M545.0 505.0L780.0 505.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<text x="560.0" y="499.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">A1 bus 1.7 m (5.6 ft) (E)</text>
+<rect x="780.0" y="495.0" width="62.0" height="20.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.4"/>
+<text x="811.0" y="509.5" font-size="12" font-weight="600" fill="#2f3034" text-anchor="middle">2 x BD20</text>
+<path d="M842.0 505.0L852.0 505.0" fill="none" stroke="#1a7f37" stroke-width="2.8" stroke-linejoin="round" />
+<rect x="852.0" y="488.0" width="108.0" height="34.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="858.0" y="503.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">B3, B4 rails</text>
+<text x="858.0" y="517.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT, TESTED</text>
+<path d="M545.0 550.0L780.0 550.0" fill="none" stroke="#6c6d6f" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+<text x="560.0" y="544.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">A2 bus 1.7 m (5.6 ft) (E)</text>
+<rect x="780.0" y="540.0" width="62.0" height="20.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.4"/>
+<text x="811.0" y="554.5" font-size="12" font-weight="600" fill="#2f3034" text-anchor="middle">2 x BD20</text>
+<path d="M842.0 550.0L852.0 550.0" fill="none" stroke="#6c6d6f" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="5 4" />
+<rect x="852.0" y="533.0" width="108.0" height="34.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.6"/>
+<text x="858.0" y="548.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">B5, B6 rails</text>
+<text x="858.0" y="562.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT; shorts open</text>
+<path d="M760.0 505.0L760.0 444.0" fill="none" stroke="#1a7f37" stroke-width="1.8" stroke-linejoin="round" />
+<rect x="755.0" y="463.0" width="10.0" height="18.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="768.0" y="476.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">tap 2</text>
+<path d="M700.0 550.0L700.0 512.0" fill="none" stroke="#6c6d6f" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" />
+<path d="M700 512 A6 6 0 0 0 700 498" fill="none" stroke="#6c6d6f" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" />
+<path d="M700.0 498.0L700.0 444.0" fill="none" stroke="#6c6d6f" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 4" />
+<rect x="695.0" y="463.0" width="10.0" height="18.0" rx="0" fill="#fff" stroke="#2f3034" stroke-width="1.3"/>
+<text x="708.0" y="476.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start">tap 2</text>
+<text x="480.0" y="590.0" font-size="12" font-weight="400" fill="#c8102e" text-anchor="start">A2 plug left out until the south-straight shorts are fixed and recorded</text></svg><div class="ft">Test oval, system definition revision 4 (draft): designed, nothing wired. The stop cuts the 120 V side; the stop design (proposed) cuts the 15 V outputs instead (see Power Distribution From the Wall). Taps: one per node per output, drawn once. BD20: occupancy detector, a current transformer on the red feeder. (E): estimate from the draft. Trip settings are not settled: 3.0 or 2.0 A is a host decision. Rail gaps for this split: insulated joiners, in hand or not, not known. Sources: test oval system definition (24 December); EX-CSB1 part file; host decisions to 27 December; host expense list.</div></div></section>

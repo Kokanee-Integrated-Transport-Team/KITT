@@ -1,0 +1,38 @@
+# Sources for 701-lift-hardware (Loading Lift: Hardware, Power and Logic)
+
+Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections file. AWG to mm2 is the standard conversion (14 = 2.08, 16 = 1.31, 18 = 0.82, 20 = 0.52, 22 = 0.33, 24 = 0.20).
+
+| Fact on the page | Source |
+|---|---|
+| 120 V outlet, GFCI group G3, PROPOSED | sheet 3.3 item 14 (LH 7.4) |
+| 24 V supply one per machine, 3.5 to 4.2 A floating (coordinator) or LRS-75-24 75 W (lift designer); not chosen | sheet 2.2 "24 V supply"; Corr item 4 (PR 189 comment 8124401935; LH:106, 723) |
+| Master stop: 4 A fuse, K-S1, K-S2 | sheet 3.1 row 1 (LH 4.3 W17, 4.6); stop design lines 84-85 |
+| W17 1.31 mm2 (16 AWG) pair, 4 to 8 m | sheet 3.1 row 1 (LH 4.3 W17) |
+| Terminal block: 100 uF 50 V and clamp below 38 V, plus to minus | sheet 2.2 "100 uF 50 V and clamp"; review/emergency-stop-design-2026-12-25.md line 89 |
+| FLOW panel 18 LEDs, own 24/5 V converter 1.5 A or more, W39 20 AWG 24 V side, 18 AWG 5 V side, 1 A fuse, about 1.1 A (est.); DESIGNED | sheet 2.1 FLOW panel; 3.1 "FLOW panel" (LH 2, 3.3, 4.3 W39); 2.2 converter |
+| W18 0.52 mm2 (20 AWG), 1 A fuses to card | sheet 3.1 "Machine card relays" (LH 4.3 W18) |
+| W18 1.31 mm2 (16 AWG) to J1 | sheet 3.1 row 1 (LH 4.3 W18) |
+| Main computer (Pi): NOT KNOWN | rev100/facts/H-control-safety-software.md line 77 (replacement approved, order not recorded) |
+| Rated USB isolator; USB-serial adapter FTDI or CP2102N class; not chosen | sheet 4.6 D-545, D-695; 9.1 |
+| Dashed: J5 to card then RS-485 station bus; not settled | sheet 4.5 L19; C14; N17 (D-756 (5)) |
+| Rev H 100 x 40 mm; DESIGNED; 10 ordered, not received | sheet 2.3 header (README:11); "Board order" |
+| F1 3 A slow, D1, 5 V buck U1 (3 A), ESP32-S3-Zero, TMC2209 U2, ISO7742 U4 on J5 | sheet 2.3 rows F1, D1, U1, module, U2, U4 |
+| Inputs 10 k pull-up, 4.7 k, 100 nF | sheet 4.1 J21 row (board.py:183-198) |
+| J5 UART 115200 8N1 text lines; in GO, STOP, RESET; out STATE, BEER, LOADED, DONE, HB once a second | sheet 4.2 "Pi UART"; 4.3 (PI_PROTOCOL.md:27-54) |
+| J6 STOP closed = run, open = STOP | sheet 4.1 J6 row |
+| Stepper motor: machine built, motor type not known; W21 4 x 22 AWG 1 to 3 m; GT2 belt, 20-tooth, 80 steps/mm | sheet 2.1 Motor, Drive; 3.1 "Motor phases" (LH 4.3 W21) |
+| 202 WS2812 (6, 8, 90, 8, 90); W64 22 AWG 3-core; code limit 1200 mA | sheet 2.1 LED chain; 3.1 LED chain (main.py:85-89; LH 4.3 W64) |
+| Machine switches as coded: IN1 bottom NC, IN3 top NC, IN2 beer on cart NO 1 s, IN4 beer on train NO 300 ms, IN6 reset NO 1 s; types not known | sheet 4.2 (main.py:37-41, :57-60, :111-121) |
+| ES1 latching 4 NC, RESET A 3 NO, HOME A 1 NO, not chosen; ES1 2 channels | sheet 2.2 rows HOME A, RESET A, ES1; 9.2 |
+| Machine card about 100 x 80 mm, PROPOSED | sheet 2.2 row 1 (LH line 14, 3.4) |
+| SR not chosen; SR-1 J2 loop, SR-2 brake, SR-3/SR-4 clear lines | sheet 2.2 SR row; 3.1 rows; 9.2 |
+| K-P G7SA-2A2B 24 V; K-RUN G7SA-3A1B 24 V; K-RUN out if pulses stop about 0.1 s | sheet 2.2; 4.5 L12, L13 (LH 3.3, 4.1) |
+| J2 loop W19 22 AWG under 0.3 m: SR-1, K-P, K-RUN, 3 A diode, 22 ohm soft charge | sheet 3.1 "Elevator motor" (LH 4.1, 4.3 W19); 2.2 soft charge |
+| J6 W61 opto; J9 W63 brake transistor | sheet 4.5 L16, L18 |
+| K-P chain RD, then Z1 and Z2, or CS, or HOME A; guard | sheet 4.5 L9 to L12; 9.3 |
+| Brake: not fitted, required, part not chosen; 24 V release, 0.5 Nm+, 0.5 A or less; W20 20 AWG pair 2 m, 1 A | sheet 2.1 Brake; 3.1 Brake row (LH 4.3 W20) |
+| Zone node A Arduino Mega, PROPOSED; K-R1, K-R2; CS photorelay; W11 | sheet 2.2 Zone node; 4.5 L8, L9 |
+| Rails at A DCC 15 V, K-R1, K-R2 working contacts | sheet 3.1 "Rails of section A" |
+| Foot: machine built by statement, no record; Rev G breadboard 20 mm/s, current not set | sheet 2.1 rows 1, 2 |
+| 24 V worst case 3.0 A (est.) | sheet 3.1 "Elevator 24 V worst case" (LH 7.3) |
+| Brake required, not waived | sheet 4.6 D-754 |

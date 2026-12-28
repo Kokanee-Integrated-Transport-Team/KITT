@@ -1,0 +1,30 @@
+# 300 Stop Chain: sources
+
+Fact sheet = rev100/facts/H-control-safety-software.md. ESD = review/emergency-stop-design-2026-12-25.md (proposed). decisions.md on the coordination branch.
+
+| Fact on the page | Source |
+|---|---|
+| Nothing in the stop chain is built | fact sheet 2.6 last sentence (SAF:83-86; CL:58-60); origin/main docs/SAFETY.md:80-86 ("They are not built", "It is not fitted") |
+| Stop design is a coordinator proposal, second version of 25 December, paper only | ESD:3; fact sheet 1.2 row ESD (D-761: design stays a proposal) |
+| No part chosen; no safety rating claimed | ESD:347 ("Not chosen ... No safety rating is claimed") |
+| Requirement 1, 2, 3: stop at every station (elevator, unloader, lift, fridge, hatches, BOS), master for layout power dropping track and station power, none through the Pi, station stop removes its motor power directly | fact sheet 2.6 (D-509); SAFETY.md:82-84 |
+| Requirement 4: stop inside the wellness room | fact sheet 2.6 (D-518) |
+| Requirement 5: latching TRACK POWER STOP fitted and proven on the bench before the first live run; release cannot restore stored speeds; not fitted | fact sheet 2.6 (D-441), 7 C10 ("D-441 sets only latching, wired so release cannot restore stored speeds"); SAFETY.md:85-86 |
+| Requirement 6: KITT LINK shows stop states as indication only; nothing writes the state file | fact sheet 4.3 rule (D-574 PQ-501 (a)); 4.3 S12, 4.4 P9 ("Nothing writes it today") |
+| Requirement 7: run always started by a person; no automatic start after power cut, restart or stop | fact sheet 5.5 last line (D-752) |
+| Chain: button 2 NC forced open, safety relay compares two channels, two force-guided relays in series, plus line at supply output, load | ESD section 1 lines 6-8, section 2 header, 3.2 |
+| Closed to run; broken wire or lost supply stops | ESD section 1 item 6 |
+| Two channels: one welded contact defeats no stop; next RESET refused | ESD section 1 item 7 |
+| Safety relay definition | ESD 3.2 bullet SR |
+| Force-guided relay: welded working contact keeps rest contact open; rest contact in RESET path | ESD 3.2 bullet K-S, K-T; 3.2 block (RESET through rest contacts) |
+| Master cuts at supply outputs; 120 V side 0.1 to 2 s, too slow (estimate) | ESD 3.1 table |
+| Release starts nothing; RESET starts no machine | ESD section 1 item 9 |
+| R.O.N.A.L.D. only told; opto passes light, not current | ESD section 1 item 5; 3.5 |
+| Not covered: trapped hand; fridge 120 V stays on; huts and zone nodes stay energized | ESD section 1 item 10; section 2 table MS1 row |
+| Button list, places, NC blocks, what each removes | ESD section 2 table and bullet "Button count" |
+| Red latching mushroom; buttons not chosen | ESD section 2 header; ESD:347 |
+| More master buttons within 6 m (20 ft) of each work place, estimate | ESD section 2 bullet ("6 m (20 ft, E)") |
+| Supervised drive stop sequence ends with track power off, confirmed only by `<p0` | fact sheet 3.2 note and 5.1 (SD:161-163) |
+| Supervised drive: live runs refused today | fact sheet 9.4 ("refused live today (D-323)") |
+| Throttle window: STOP and EMERGENCY STOP always work; dry run sends nothing | fact sheet 3.2 note (TD:3-4, 20-22); origin/main docs/throttle-design.md:3-4, 20-22 |
+| On-screen stop not an emergency stop; needs a working computer, stops no machine | ESD section 2 bullet |

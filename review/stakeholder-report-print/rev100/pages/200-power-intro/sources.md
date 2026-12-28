@@ -1,0 +1,35 @@
+# Sources: 200-power-intro (Track Power and DCC)
+
+Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.corrections.md. OV = coordination:review/drafts/test-oval-2026-12-24/test-oval-system.md.
+
+| Fact on the page | Source |
+|---|---|
+| Chain: wall outlet 120 V 15 A; latching TRACK POWER STOP (proposed); two 15 V 5 A supplies (bought); command station and booster (bought); 4 outputs with firmware trip (designed); rails B1 to B6 laid (built) | P-01, H-18, H-27, H-15, H-16, H-01, H-02, P-04 to P-07; D-206, D-323 (track laid, shorts found) |
+| DCC: bipolar waveform on the rails from the 15 V supply; track voltage equal to supply voltage unverified | L-03; OV:396; CSB:20; N-04 |
+| Command station EX-CSB1; ESP32-WROOM-32E; two TI DRV8874, track A and track B; 5 A per output | H-04, H-05, H-06; CSB:19-21 |
+| Booster: second EX-CSB1, booster version is a firmware setting; RailSync input J110 into a TLP2361 optocoupler; own 15 V supply | H-02, H-08; CSB:61-64, 131-144; P-03 |
+| Outputs separated by cuts in both rails | OV:83; INS:52-54 |
+| After a trip the output latches off; power returns only on a person's command (host decision) | corrections (D-441); decisions.md D-441 (line 238) |
+| Stop removes both 15 V supplies; Pi, nodes, hut 0 stay powered to report dead outputs | P-20; OV:294 |
+| Nodes read DCC through fused taps and 6N137 optocouplers; a dead output gives no turnout command and no proceed signal | L-04, P-09; decisions.md D-412 (line 209: "A dead district therefore delivers no throw and no proceed aspect") |
+| Test oval: system definition draft revision 4, designed | OV:1; fact sheet 1.2 (OV) |
+| Full size: stop design, lift and hatch design, turning design, proposed | fact sheet 1.2 (ES, LH, TD) |
+| Same two boards move to Phase 1 after the oval tests pass | corrections (D-582 PQ-407 (b)); decisions.md D-582 (line 379) |
+| Oval outputs CS-MAIN (B1, B2), A1 (B3, B4), A2 (B5, B6), CS-PROG | P-04 to P-07; OV 2.2 |
+| Full-size outputs not settled: three outputs on two boards (older draft) or one output for the Windermere loop | C-07; FS:432-448; D-733; LH:334 |
+| Trip 3000 mA command station, 2000 mA booster (draft builds); full size 3.0 or 2.0 A host decision outstanding | C-03; OV:307; D-822 |
+| Stop cuts: oval 120 V side; full size 15 V supply outputs through K-T1, K-T2 | C-01; OV:283-294; ES:79-82 |
+| Reversing: oval none; full size Windermere and Port reversing sections proposed | OV:83 ("The oval has no reversing section"); H-65; TD:25-26 |
+| Command station and booster kits with 15 V 5 A supply, bought, due 2027-01-04 to 2027-01-12 | H-01, H-02; D-687; OV:139 |
+| Motor shield bought; BOM names EX-MotorShield8874; whether fitted at the fault and whether it survives not known | corrections (finances.md:56-60, "Motor shield, $56.54 CAD"); BOM:3; CFG:6-9 |
+| USB isolators Adafruit 2107, 4, bought, arrival not recorded | H-25; D-686; D-687; N-25 |
+| NCE BD20: 4 in hand by invoices, 3 more bought | H-49; C-12; D-697; D-737 |
+| Strips, tap fuses (32 mA), bus wire 16 AWG: designed (to buy) | H-39 to H-45 |
+| TRACK POWER STOP candidate POWERTEC 71755, 120 V 9 A, proposed | H-18; OV:141 |
+| Insulated rail joiners code 100, 16 for 8 cuts, in hand or not not known | H-50; OV:155 |
+| Full-size stop and 24 V parts (safety relays, K-T, K-S, six 24 V supplies) proposed | H-29, H-30, H-69, H-70, H-72; ES; LH |
+| Power ban since the 15 December 2026 fault | fact sheet header; SAF; D-215; D-451 |
+| Return conditions: isolators fitted in line on every USB link, 0 V confirmed floating; H6 check of every item connected during the fault; main passed the audit; coordinator records G1 to G3; each power-on needs the yes of the owner or the person at the hardware; none met | S-31 to S-34, S-44; SAF:50-69; D-451 |
+| GFCI required for the full layout only; none fitted | C-18; D-451; S-44 |
+
+Not sourced, left as not known: track voltage under load; whether the insulated joiners are in hand; motor shield condition.
