@@ -1,0 +1,107 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-20T08:08:07",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "board.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint J10",
+                    "pos": {
+                        "x": 104.6,
+                        "y": 127.62
+                    },
+                    "uuid": "00de3b9a-c8d2-4c3e-9bb8-e43775efb431"
+                },
+                {
+                    "description": "Footprint U4",
+                    "pos": {
+                        "x": 113.0,
+                        "y": 134.4
+                    },
+                    "uuid": "a0c29282-666e-4d3a-a418-d355d41ebc0d"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "Courtyards overlap",
+            "items": [
+                {
+                    "description": "Footprint JP1",
+                    "pos": {
+                        "x": 172.5,
+                        "y": 130.4
+                    },
+                    "uuid": "2777b14d-20e7-497d-beb4-c79cf538fd4c"
+                },
+                {
+                    "description": "Footprint C1",
+                    "pos": {
+                        "x": 169.5,
+                        "y": 124.0
+                    },
+                    "uuid": "35113eae-cc50-4dd2-a7c5-2cfccfe6a93a"
+                }
+            ],
+            "severity": "error",
+            "type": "courtyards_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Polygon of U4 on F.Silkscreen",
+                    "pos": {
+                        "x": 108.35,
+                        "y": 129.39
+                    },
+                    "uuid": "3710f0f5-af1e-4f82-945e-950d32fa7f08"
+                },
+                {
+                    "description": "Segment of J10 on F.Silkscreen",
+                    "pos": {
+                        "x": 105.87,
+                        "y": 128.95
+                    },
+                    "uuid": "6179c44e-be88-44cd-a77e-73577ac5e963"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        }
+    ]
+}
