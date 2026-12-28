@@ -27,7 +27,7 @@ def contents():
     right = rows[half:]
     if right and not isinstance(right[0], str): right = [next(x for x in reversed(rows[:half]) if isinstance(x, str)) + ', continued'] + right
     tab = lambda r: kit.table(None, r, (300, 34), num=(1,))
-    body = f'<div class="row" style="gap:36px;font-size:12px"><div style="width:342px">{tab(rows[:half])}</div><div style="width:342px">{tab(right)}</div></div>'
+    body = '<style>.cto table{font-size:11px!important;line-height:1.15!important}.cto td{padding:1px 6px 1px 0!important}.cto tr.g td{padding-top:5px!important}</style>' + f'<div class="row cto" style="gap:36px;font-size:11px"><div style="width:342px">{tab(rows[:half])}</div><div style="width:342px">{tab(right)}</div></div>'
     return rk.port('Contents', body)
 css = rd(os.path.join(R, 'draft', 'ff.css')) + re.search(r"CSS = '''(.*?)'''", rd(os.path.join(R, 'build.py')), re.S)[1]
 foot = lambda t, n: (f'@bottom-left{{content:"{STAMP}  |  {t}";font:9pt D-DIN,Bahnschrift,"Segoe UI",sans-serif;color:#6c6d6f}}'
