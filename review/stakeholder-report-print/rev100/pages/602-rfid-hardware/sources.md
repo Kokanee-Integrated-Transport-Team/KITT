@@ -48,3 +48,9 @@ Not known, left so on the page: reader wire size (N12); Pi replacement order (no
 |---|---|
 | PSU-A replaced by 24 V main supply and buck converter (ratings, models, place not known); fuse and 12 V feed: not set | host marks p184, p187; see 601 sources |
 | Raspberry Pi 5: "runs R.O.N.A.L.D.; replacement ordered", BOUGHT | host marks p13 "ORDERED", p12 "R.O.N.A.L.D." |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Cord label "mains cord: not known" (was "IEC C13 cord"): the C13 cord of TOS item 51 belongs to the removed GST40A12 supply (C14 inlet, item 50); no source gives the cord of the 24 V main supply | TOS items 50, 51; decisions.md D-825 (1) |

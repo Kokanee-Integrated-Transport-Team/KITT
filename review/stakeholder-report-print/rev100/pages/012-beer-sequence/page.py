@@ -3,7 +3,7 @@ from rk import *
 
 # Elevation from A to B. Rail and pickup heights to scale (250 px for 2.3 m), all else schematic.
 s = S(960, 352)
-FL, RA = 330, 80; PU = FL - round(1.05 / 2.3 * (FL - RA))           # floor, rail, pickup
+FL, RA = 330, 80; PU = FL - round(1.061 / 2.3 * (FL - RA))          # floor, rail, pickup (1061 mm drawn; 961 mm the other option)
 def num(x, y, n, c=BL):
     s.c(x, y, 10, c, c, 0); s.t(x, y + 4.3, str(n), 12, '#fff', 600, 'middle', 0)
 def lock(x, y, k):
@@ -13,8 +13,9 @@ def man(x, top):
     s.c(x, top + 12, 12, '#fff', INK, 1.4); s.l(x, top + 24, x, FL - 52, INK, 1.4)
     s.l(x, FL - 52, x - 14, FL, INK, 1.4); s.l(x, FL - 52, x + 14, FL, INK, 1.4); s.l(x - 16, top + 52, x + 16, top + 44, INK, 1.4)
 # heights
-for y, a, b in ((RA, 'rail', '2.3 m (7 ft 6 in)'), (PU, 'pickup', '1.05 m (3 ft 6 in)'), (FL, 'floor', '')):
+for y, a, b in ((RA, 'rail', '2.3 m (7 ft 6 in)'), (PU, 'pickup', '1061 or 961 mm'), (FL, 'floor', '')):
     s.t(0, y - 3, a, 12, GR); s.t(0, y + 11, b, 12, GR)
+s.t(0, PU + 25, 'not chosen', 12, GR)
 s.l(0, FL, 960, FL, INK, 1.4)
 s.r(270, RA, 690, 7, LG, INK, 1)                                    # shelf and rail
 # step 0
@@ -57,27 +58,29 @@ s.t(600, 342, 'dashed: wired data links, radios disabled', 12, BL, 400, 'start')
 # interlocks a to e
 L = [('a', 'Before the run starts', ['route blocks clear; lift at the', 'bottom, heartbeat live'], 'R.O.N.A.L.D., from detector', 'and lift reports', 'order stays queued'),
      ('b', 'Before the lift rises', ['own tag read at the mark;', 'beams set; rails at A dead'], 'tag reader, beams,', 'zone node A', 'lift stays below the track'),
-     ('c', 'Before leaving A', ['can on the car; cart below', 'the track'], 'lift board: beer-on-train', 'sensor, bottom switch', 'train held, rails at A dead'),
+     ('c', 'Before leaving A', ['can on the car; empty cart at', 'the bottom (as on main)'], 'lift board: beer-on-train', 'sensor; DONE, STATE BOTTOM', 'train held, rails at A dead'),
      ('d', 'Before unloading at B', ['car in position; wall lift cart', 'at the top and empty'], 'sensor at B (not designed),', 'wall lift top beam', 'unloader waits, train held'),
      ('e', 'Before leaving B', ['plates home; no can left', 'on the car'], 'unloader board: HOME', 'switches, can-on-car sensor', 'train held; alarm holds')]
-q = S(960, 120); w = 184
+q = S(960, 108); w = 184
 for i, (k, head, cond, by1, by2, no) in enumerate(L):
-    x = i * (w + 10); q.r(x, 0, w, 118, '#fff', GR, 1.2)
+    x = i * (w + 10); q.r(x, 0, w, 106, '#fff', GR, 1.2)
     pts = ' '.join(f'{x + 16 + 9*dx:.1f},{15 + 9*dy:.1f}' for dx, dy in ((-.41, -1), (.41, -1), (1, -.41), (1, .41), (.41, 1), (-.41, 1), (-1, .41), (-1, -.41)))
     q.add(f'<polygon points="{pts}" fill="{RD}"/>'); q.t(x + 16, 19.3, k, 12, '#fff', 600, 'middle', 0); q.t(x + 31, 19.5, head, 12.5, INK, 600, 'start', 0)
-    for j, c in enumerate(cond): q.t(x + 8, 38 + 14*j, c, 12, INK, 400, 'start', 0)
-    q.t(x + 8, 72, by1, 12, BL, 400, 'start', 0); q.t(x + 8, 86, by2, 12, BL, 400, 'start', 0)
-    q.t(x + 8, 108, 'If not: ' + no, 12, RD, 400, 'start', 0)
+    for j, c in enumerate(cond): q.t(x + 8, 36 + 14*j, c, 12, INK, 400, 'start', 0)
+    q.t(x + 8, 68, by1, 12, BL, 400, 'start', 0); q.t(x + 8, 82, by2, 12, BL, 400, 'start', 0)
+    q.t(x + 8, 100, 'If not: ' + no, 12, RD, 400, 'start', 0)
 ops = (f'<div class="row" style="gap:24px;margin-top:6px"><div style="flex:1.15"><h2>Operator: testing and commissioning, until acceptance</h2>' + ul([
         'Attends every run, within reach of a stop button.',
-        'Types CHECKED, then ON and GO, on the wired keyboard of the main computer; only ON typed in that run powers the track (built).',
+        'Types CHECKED, then ON and GO, on the keyboard of the main computer (wired keyboard proposed, not decided); only ON typed in that run powers the track (rule built in the software).',
         'After a stop: removes the cause, resets the stop relays in order, then types clear stop and power on (stop design).']) +
-       '</div><div style="flex:1"><h2>Normal operation: after Phase 1 integration and acceptance</h2>' + ul([
-        'R.O.N.A.L.D. starts each run from the order queue; no operator at the run (decided).',
-        'Interlocks a to e are set by sensors and relays, never by a person or a timer.',
+       '</div><div style="flex:1"><h2>Normal operation: after acceptance</h2>' + ul([
+        'Operator starts the system and the run: reset, train positions, power on, start.',
+        'R.O.N.A.L.D. then starts each delivery from the order queue, unattended, until the operator ends the run or a stop occurs.',
+        'No automatic start after a power cut, a restart or a stop (decided).',
         'A stop is reset only by a person at the reset buttons; no message can reset it.']) + '</div></div>')
 body = s.html() + '<div style="margin-top:4px"></div>' + q.html() + ops
 lead = 'Steps 0 to 13, as listed on the preceding page. Blue: step. Red: interlock; each one is released by the device named in blue.'
-foot = ('Rail and pickup heights to scale; all else schematic. Preliminary; not constructed or tested as a system. Step 13: TAKEN typed at the keyboard closes the order (proposed). '
+foot = ('Rail and pickup heights to scale: pickup 1061 mm (3 ft 6 in) drawn, or 961 mm (3 ft 2 in); all else schematic. Preliminary; not constructed or tested as a system. '
+        'Interlock c: release with the empty cart below the track is decided for later, after the second safety check. Step 13: TAKEN typed at the keyboard closes the order (proposed). '
         'Sources: delivery-run design on main; loading lift program and unloader sequence (lift designer); lift and hatch design and stop design (proposed); host decisions to 27 December.')
 finish(__file__, land('Beer Delivery Sequence: Elevation', body, lead=lead, foot=foot))

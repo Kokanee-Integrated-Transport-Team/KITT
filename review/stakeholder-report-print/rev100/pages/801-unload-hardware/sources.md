@@ -86,3 +86,14 @@ Keys: `F x.y` = fact sheet rev100/facts/F-unload-order.md section and row; `C n`
 | 24 V supply: one 24 V main with buck converters (host); rating and model not known; tag NOT KNOWN | host decision of 27 December (host marks p184, p187) |
 | Designer's list names a Mean Well LRS-75-24, 75 W, not bought | corrections, 24 V supply (issue 173 comment 8110654576) |
 | Foot shortened; same facts as before | |
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| Stop box replaced: stop buttons at B, type and contacts set by the stop design; proposed two buttons (ES2a, ES2b), 4 NC each, in series, to a stop relay per board (SR unloader, SR wall lift) | C 4 and C 14; review/emergency-stop-design-2026-12-25.md:25 (table row ES2a, ES2b), :101-105 (station loops) |
+| Designer's single 2 NC button (contact 1 to J6 of A, contact 2 to J6 of B) withdrawn: "a placeholder in the render, not a choice" | C 4 (issue 173 comments 8110654576, 8111475567, 27 Dec); 282:bdt1_electronics_v3/README.md:101, 110 (the withdrawn arrangement) |
+| Board A J2: stop relay contact in the motor feed (VM, driver) | emergency-stop-design:105 ("SR contact 1 motor feed, J2 of Rev H"), :202 ("J2 is the stop"); C 2 (VM behind J2) |
+| Board B J2: stop relay contact 1 (proposed); designer: a cut on STOP not advised without a brake | emergency-stop-design:105; 282:bdt1_electronics_v3/README.md:115, 119 |
+| J6 only informs the program (opto from the stop relay) | emergency-stop-design:138, :196, :202 |
+| Removed: "J2 link plug A3" and "J2 link plug B9: kept" (superseded by the stop design; designer asked for confirmation, not answered) | C 14 |
+| "Main computer (Pi)" renamed "R.O.N.A.L.D. (on the Pi)" | host mark p12 (host-marks-219.md, System overview) |

@@ -9,7 +9,7 @@ LHD = C:review/stakeholder-report-print/study/lift-design/lift-and-hatch-design.
 | Tap 2 read on A12 | LHD section 3.1 pin table |
 | Clear line 1: 12 V, 0.25 A fuse, T1, SR-3, S-CLR1 (S1), U1 arm 1 up, K-TMR (A only), K-H pole 1, K-R1 coil | LHD section 4.1 NODE lines; BAD section 5 line 1 |
 | Clear line 2: T2, SR-4, S-CLR2 (S2), U2, K-TMR, HUT (A only), K-H pole 2, K-R2 coil | BAD section 5 line 2; LHD 4.1 |
-| K-TMR 47 s at A | BAD section 5 (opens both lines at 47 s) |
+| K-TMR at A: decided 60 s up per raise; arms design proposes 47 s of live rails; not settled (label 'A only, timer' and bullet) | decisions.md D-656 (60 s); BAD:214-217 and question 8 (47 s, proposal); fact sheet C18 |
 | Diode and 15 V zener across each K-R coil | LHD section 4.1 |
 | At A, S-WAIT parallel to S-CLR1 | LHD section 4.1 |
 | K-H coil on D6; keep-alive pulse D7 to K-KA, main loop only; D6 works only through K-KA switched 5 V: frozen program, rails dead | LHD section 3.1 pin table and the sentence after it |
@@ -41,3 +41,9 @@ Left as not known: run-on of each locomotive (coordinator, N21); stop relay mode
 |---|---|
 | Run-on bullet reworded: distance travelled after the rails go dead, 0.05 m from Slow 103 mm/s (estimate), simulated 9 to 300 mm, measured per locomotive (bench T9, T10), result sets the dead rail length | host mark p81 "REWORD" on the run-on line; values unchanged from the first draft (LHD 4.4, BKD 5; fact sheet N21) |
 | Node supply row: "buck converter, 24 V main to 12 V (replaces the GST40A12); rating, model not known", NOT KNOWN | host marks p184, p187 (24 V main and buck converters) |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| K-TMR label no longer gives 47 s as the timer value; new bullet: decided 60 s up per raise, arms design proposes 47 s of live rails, not settled | decisions.md D-656; BAD:214-217, question 8; fact sheet C18 |

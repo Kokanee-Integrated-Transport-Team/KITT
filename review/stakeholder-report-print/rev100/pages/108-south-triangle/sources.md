@@ -13,3 +13,7 @@
 | Price 800 to 970 CAD, middle 890 | review/layout-study-2026-12-25/prices.md; cost-book OLDP short_leg_TS 890 |
 | Night shift: no job for this leg | night-shift/README.md job list (layouts: as drawn, no siding at C, short leg, no north siding, no south siding) |
 | Site checks | [TD] section 3.2 (TS) |
+| Turnout legs 0.66 m (26 in) radius after the redraw; 0.35 m as sketched on the map today, below the 560 mm (22 in) minimum, to be redrawn | study/turning/turning-design.md lines 124 to 125; host mark sample p15, D-825 (2) (minimum 560 mm only where space limits it, 610 mm otherwise) |
+| "change their direction of travel" in place of "turning" | host mark p43 (host-marks-219.md line 80) |
+| Price uses flex track at $9.83 to $13.10 per metre (web listings, 25 December); 75 ft pack price not known yet (coordinator, invoices on the S drive) | review/layout-study-2026-12-25/prices.md, Unit prices; host mark p184 (host-marks-219.md line 114) |
+| Labels "kitchen west side" and "2.60 m" turned vertical, off the dimension and wall lines; leg label moved below the kitchen south wall line | drawing fix (Fable check 27 December) |

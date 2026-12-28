@@ -13,19 +13,21 @@ def pw(s, p, dash=''): s.p(pts(p), INK, 2.2, dash=dash)
 def lg(s, p, dash='', both=1): s.p(pts(p), BL, 1.3, dash=dash, ex=f'marker-end="url(#m{BL[1:]})"' + (f' marker-start="url(#m{BL[1:]})"' if both else ''))
 def tk(s, x1, y, x2): s.l(x1, y-2.5, x2, y-2.5, GN, 1.6); s.l(x1, y+2.5, x2, y+2.5, GN, 1.6)
 
-s = S(960, 470)
+s = S(960, 492)
 A, P, C, D = 0, 214, 446, 712
 # power column
-dev(s, A, 0, 150, 46, 'Wall outlet 120 V', ['GFCI: full layout only'], 'unknown', 'NOT FITTED')
-dev(s, A, 66, 150, 46, 'Always-on power bar', ['own 15 A breaker'], 'proposed')
-dev(s, A, 132, 108, 74, 'Screen', ['EDID "AVC', 'VTF-6510"; cord', 'not recorded'], 'bought', 'IN HAND')
-dev(s, A, 222, 150, 60, 'Pi supply 27 W', ['Raspberry Pi, 5.1 V 5.0 A', 'USB-C lead 1.2 m'], 'unknown', 'ORDER NOT RECORDED')
-pw(s, [(75, 46), (75, 66)]); pw(s, [(50, 112), (50, 132)]); pw(s, [(128, 112), (128, 222)])
-pw(s, [(150, 252), (P, 252)]); s.t(182, 246, '5.1 V', 12, INK, 400, 'middle')
-dev(s, A, 300, 150, 74, 'Hut 0 supply', ['own, floating; 9 V 1 A', 'barrel 5.5 x 2.1 mm,', 'centre positive'], 'unknown', 'PROPOSED; NOT DECIDED')
-dev(s, A, 386, 150, 74, 'EX-CSB1 supplies', ['15 V 5 A, one per board,', 'through K-T contacts of', 'the stop chain'], 'bought')
+dev(s, A, 0, 150, 52, 'Wall outlet 120 V', ['GFCI: full layout only'], 'unknown', 'NOT FITTED')
+dev(s, A, 64, 150, 52, 'Always-on power bar', ['own 15 A breaker'], 'proposed')
+dev(s, A, 128, 108, 80, 'Screen', ['EDID "AVC', 'VTF-6510"; cord', 'not recorded'], 'bought', 'IN HAND')
+dev(s, A, 218, 150, 66, 'Pi supply 27 W', ['Raspberry Pi, 5.1 V 5.0 A', 'USB-C lead 1.2 m'], 'unknown', 'ORDER NOT RECORDED')
+pw(s, [(75, 52), (75, 64)]); pw(s, [(50, 116), (50, 128)]); pw(s, [(128, 116), (128, 218)])
+pw(s, [(150, 251), (P, 251)]); s.t(167, 245, '5.1 V', 12, INK, 400, 'middle')
+dev(s, A, 294, 150, 92, 'Hut 0 supply', ['own, floating; 9 V 1 A', 'barrel 5.5 x 2.1 mm,', 'centre positive; lead', 'to the hut 0 barrel jack'], 'unknown', 'PROPOSED; NOT DECIDED')
+dev(s, A, 396, 150, 92, 'EX-CSB1 supplies', ['15 V 5 A, one per board', 'fed through the track', 'stop: place not settled', 'out: K-T, each board J201'], 'bought')
+s.p('M150 90L184 90L184 245A6 6 0 0 1 184 257L184 340L150 340', INK, 2.2)
+s.p('M150 26L200 26L200 245A6 6 0 0 1 200 257L200 442L150 442', INK, 2.2, dash='5 3')
 # Pi
-dev(s, P, 0, 168, 460, 'Raspberry Pi 5, 16 GB', ['PI-01, R.O.N.A.L.D.', 'replacement for the board', 'lost on 15 December', '', 'M.2 HAT+ on the 40-pin', 'header; NVMe 512 GB', '(in hand, reused after', 'its post-fault check)', '', 'Nothing of the layout', 'on the 40-pin header', '', 'USB budget (derived):', '3 isolators x 0.30 A', '+ keyboard 0.10 A', '= 1.00 A of 1.6 A', '', 'Wi-Fi client to the office', 'network, outbound only;', 'no SSH; firewall blocks', 'every incoming link', '', 'HDMI to the screen'], 'bought', 'ORDERED (HOST)')
+dev(s, P, 0, 168, 488, 'Raspberry Pi 5, 16 GB', ['PI-01, R.O.N.A.L.D.', 'replacement for the board', 'lost on 15 December', '', 'M.2 HAT+ on the 40-pin', 'header; NVMe 512 GB', '(in hand, reused after', 'its post-fault check)', '', 'Nothing of the layout', 'on the 40-pin header', '', 'USB budget, test oval:', '3 isolators x 0.30 A', '+ keyboard 0.10 A', '= 1.00 A of 1.6 A', '', 'Full size, 5 isolators:', '1.60 A of 1.6 A by the', 'same derivation; not', 'resolved; 5th isolator', 'not bought', '', 'Wi-Fi client to the office', 'network, outbound only;', 'no SSH; firewall blocks', 'every incoming link', '', 'HDMI to the screen'], 'bought', 'ORDERED (HOST)')
 # links
 R = [30, 96, 162, 216, 270, 334, 398]
 dev(s, C, 6, 200, 50, 'USB isolator 1, Adafruit 2107', ['ADuM4160; 5 V 100 mA out'], 'bought')
@@ -63,7 +65,7 @@ for i, k in enumerate(['built', 'bought', 'designed', 'proposed', 'unknown']):
     leg.r(xx+2, yy-10, 16, 12, '#fff', SC[k], 1.6); leg.t(xx+22, yy, SW[k].split(',')[0].lower(), 12)
 notes = ul(['<b>No common ground point:</b> no wire joins the 0 V of the EX-CSB1 boards, the Pi or hut 0. The only links are the isolated USB links.',
             '<b>Every Arduino has its own supply;</b> USB is data only.',
-            '<b>Radios off</b> on every layout board; EX-CSB1 built with Wi-Fi and Ethernet disabled.',
+            '<b>Radios off</b> on every layout board, checked at commissioning. The KITT configuration on main sets Wi-Fi and Ethernet off on the EX-CSB1; it is flashed later, not before first power-on.',
             '<b class="rd">Power ban:</b> no power returns until the isolators are fitted, the post-fault checks are passed, the code audit is passed and all three are recorded. None is met.'])
 body = h + f'<div class="row" style="margin-top:6px;gap:24px"><div style="width:250px">{leg.html()}</div><div style="flex:1">{notes}</div></div>'
 foot = ('USB isolator: a module that passes USB data with no conducting path between its two sides. CAN: one shared data cable for many nodes. RS-485: a two-wire serial bus. '

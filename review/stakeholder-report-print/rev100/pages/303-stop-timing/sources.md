@@ -21,3 +21,12 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | Any master button opens the hatches and ends privacy in the room | ESD section 2 bullet |
 | Bench test ST3: each button; each of the three track outputs and the programming track by itself | ESD section 7 ST3 row |
 | Phase 1: three track outputs on two boards (proposed) | ESD:50 (3.1); corrections 2.8 |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Hatch cells "both open", "that one opens" replaced by "magnets off", "its magnet off"; bullet: a hatch opens by spring only if the spring is kept; hatch drive (spring or none) not decided, owners decide | decisions.md D-795 ("Still open: opening without power"); PR 290 head b3e1cd3 docs/wall-hatches.md:38, 42, 118-123 |
+| "inside the enclosure" replaced by "at the stop relays (place not known, host decides)" | ESD:27-28; decisions.md D-746, D-825 (9); fact sheet H 2.5, 7 C20 |
+| Bar drawing: K-S and K-T labels set above their 10 ms boxes; "under 0.1 s" moved clear of the 100 ms line; bar pitch 36 px | layout only (same values, ESD 3.4) |
+| Column name "loading lift" kept; pages 300 to 302 now use the same name | draft/STYLE.md rule 17 |

@@ -15,7 +15,8 @@ s.t(2, 229, 'Every link from the Pi is USB. Rev H boards isolate at J5; the othe
 b = ['<p><b>R.O.N.A.L.D.</b> (Railway Operations Network for Automated Lager Delivery) is the central control system: the Pi, hut 0 and the control network they run. KITT is the whole railway.</p>', s.html()]
 rows = [('Raspberry Pi 5, 16 GB, replacement', 'lost in the 120 V fault of 15 December; replacement ordered (host)', st('bought')),
         ('Pi supply, Raspberry Pi 27 W', 'approved unless the old one passes its check; replace anyway: open', st('unknown')),
-        ('M.2 HAT+; NVMe 512 GB', 'HAT approved, order not recorded; NVMe in hand, reused after its check', st('bought')),
+        ('M.2 HAT+', 'approved; order not known: host', st('unknown')),
+        ('NVMe 512 GB', 'in hand; reused after its check', st('bought')),
         ('Screen, EDID "AVC VTF-6510"', 'in hand; position not decided', st('bought')),
         ('Keyboard, wired, with touchpad', 'wired or wireless waits for this report', st('proposed')),
         ('Hut 0: Arduino Mega 2560', 'pin test 16 December: 67 of 68 pins pass', st('built')),
@@ -29,7 +30,7 @@ b.append('<h2>Rules Decided by the Host</h2>')
 b.append(ul(['<b>USB only:</b> nothing of the layout on the Pi\'s 40-pin header.',
              '<b>Own supply</b> for every Arduino; USB is data only. No common ground point: the 0 V of the EX-CSB1 boards, the Pi and hut 0 are joined by no wire.',
              '<b>Booster:</b> no USB link to any computer; linked to the command station by RailSync.',
-             '<b>Fixed device names</b> keyed on serial number; identity checked before the first write. Rules not written yet.',
+             '<b>Fixed device names</b> keyed on serial number or labelled port; identity checked before the first write. Rules not written yet.',
              '<b>Radios off</b> on every layout board, checked at commissioning.',
              '<b>Network:</b> Wi-Fi client only; no SSH; firewall blocks every incoming connection; no screen sharing. Outbound only: code fetch, network time, assistant sessions.',
              '<b>Ordering:</b> KITT LINK in person or the order station. Web or mobile ordering: to be explored later.',

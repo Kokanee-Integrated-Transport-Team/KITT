@@ -39,3 +39,12 @@ Title now "Fridge: Cold Box, Barrel Drive, Open Items". The release barrel side 
 | Torque "why it matters": 2 or 3 cans exceed the holding torque on the return stroke; decides the 3:1 gear stage question and the barrel hold | I172 body, "Known problem" and question 1; sheet 2.4 Barrel hold |
 | Tester prints in two plates, about 306 g PLA, 7 h 51 min (Bambu Studio slice); design files on the lift designer's machine, not in the repository | I172 body, "Numbers" and last line |
 | Print-bed sheet not drawn: no part list or part sizes in any source read | I172 body last line; host rule "never invent a dimension" |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| Torque table relabelled: return stroke, tester, 3 / 2 / 1 cans, no friction 1.06 / 0.70 / 0.34 N.m; leaving HOME, tester, 3 cans, friction 0.3, 0.16 N.m; return stroke, full cold box, worst case, no friction 0.92 N.m; with friction about 0.4 N.m; all est. | I172 body "Known problem" and "Numbers"; I172 comments 2026-12-20 21:53 ("Back stroke torque with a full box: worst case (no friction) 0.92 N.m") and 22:49 ("0.92 N.m against 0.59 N.m holding; about 0.4 with friction") |
+| Torque "why it matters" now names the full cold box as well as the tester | same |
+| Insulation: 25 mm on the wall side and the lift side (two faces), 50 mm back, top and bottom | I172 comment 2026-12-20 22:49 ("25 mm on the wall and elevator sides ..., 50 mm on the back, top and bottom") |
+| Not known table: "Why it matters" column (host, sample page 50). Cooling unit statement required before any build: D-377 as quoted in I172 comments (07:04 UTC 2026-12-21 and later). Barrel hold required before link and live tests: I172 Ron comment (D-540, D-671). Relay box and thermistor pin: compressor switching and the sensor fault check (D-437 in I172). Can size and capacity size the box and the track: I172 body question 3. Box sized to the measured gap: I172 riley316 comment 2026-12-27 ("it will be sized to the measured gap"). Time to deliver a can sets how early the can is ordered: waiting-with-can.md section 9 ("Fridge to AT WAIT takes about 31 s (E), of which 10 s for the fridge are a guess"; CAN at T minus 80 s). 120 V outlet: supply to the cooling unit (sheet 3.1 compressor row) | as listed |

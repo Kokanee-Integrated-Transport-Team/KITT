@@ -57,3 +57,8 @@ Keys: `F x.y` fact sheet; `189:` = PR 189 head c06d8f4 (opened with git show), p
 |---|---|
 | ES6 at the order station required by the host, proposed by the coordinator with 2 NC, wiring not designed; station has no motor | F 2.5 row Station e-stop ES6 (D-509); F 8 item 26 |
 | Board v1.1 approved as a design, designer moved to v1.2; neither file in PR 189 | F 7 conflict 23 |
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| "Main computer (Pi)" renamed "R.O.N.A.L.D. (on the Pi)", as on page 811 | host mark p12 (host-marks-219.md, System overview: "Main computer" struck, "R.O.N.A.L.D." written) |

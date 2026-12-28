@@ -60,9 +60,14 @@ Fact sheets: `rev100/facts/<X>.md`. STYLE = `draft/STYLE.md`.
 
 | Change | Source |
 |---|---|
-| Buck converter | rev100/host-marks-219.md p184, p187 |
+| Buck converter: 24 V main down to 12 V only (no source gives a 5 V buck from the main) | rev100/host-marks-219.md p184, p187; decisions.md D-825 (1); 011-system-diagram |
 | Columbia Brewery: control enclosure, proposed on top of the fridge | draft/STYLE.md section titles (47-brewery); rev100/host-marks-219.md p120 |
-| KITT: Kokanee Integrated Transportation Team | main README.md line 1 |
-| KITT LINK: train controls not designed yet | rev100/host-marks-219.md p162; task text |
+| KITT: Kokanee Integrated Transport Team (as printed); Transport or Transportation NOT KNOWN, host to confirm | main README.md line 1 reads "Transportation"; organization slug reads "Transport" (see 000-cover/sources.md) |
+| KITT LINK: train throttle panel designed, not on main; turnout control not designed | H P5 (throttle intents DESIGNED, PR 130 open, not on main); rev100/host-marks-219.md p162; 010-status |
 | R.O.N.A.L.D.: the main computer software | task text; rev100/host-marks-219.md p12 |
 | "change its direction of travel" | rev100/host-marks-219.md p43 |
+
+
+## R.O.N.A.L.D. meaning (after the Fable check, 28 December)
+
+"Main computer software" changed to the central control system: the main computer, hut 0 and the control network they run (decisions.md D-690, D-767).

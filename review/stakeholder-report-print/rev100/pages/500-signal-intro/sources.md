@@ -45,3 +45,17 @@ Not sourced, left as not known: DCC-EX version on the new command station (coord
 | Masts: print bed on Printed Parts | host marks p138, p145; page 508 |
 | Status span: NOT KNOWN items settled before a signal is lit | F033 (resistor set on the bench per LED colour), F132 (DCC-EX 5.2.35 or later needed for ASPECT) |
 | Command station: ordered | host statement, sample p13 "ORDERED" (host-marks-219.md) |
+
+## Revision after the Fable check of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Hut shows 439 when a turnout light beam reads fouled before the signal clears (no longer: at any time) | D-709 (decisions.md line 506, opened): (1) beam clear before a throw, during it and before a signal clears; F162, F163; page 506 conflicts row "Beam broken by the train" |
+| Beam broken by the train holding the route: it keeps its permission; points not proven still stop it (host, 24 December) | D-709 (2) and (3) |
+| "main computer" replaced by R.O.N.A.L.D. in the three places where the software is meant; first use "R.O.N.A.L.D. (the main computer software)" | host mark p12 ("Main computer" struck, "R.O.N.A.L.D." written; host-marks-219.md line 48); page 990 terms (R.O.N.A.L.D. = the main computer software). Whether the host wants the name in every chapter: not known, host |
+| Throttle bullet shortened (same content) | F006; D-635 |
+
+
+## R.O.N.A.L.D. meaning (after the Fable check, 28 December)
+
+"Main computer software" changed to the central control system: the main computer, hut 0 and the control network they run (decisions.md D-690, D-767).

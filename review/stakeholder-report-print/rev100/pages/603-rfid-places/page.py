@@ -42,7 +42,15 @@ X0 = 640; D = 716
 import base64, io as _io
 from PIL import Image
 SRC = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', 'drafts', 'host-questions-2026-12-25', 'signal-parts', 'rfid.png'))
-_im = Image.open(SRC).convert('RGB').crop((66, 226, 803, 670)); from PIL import ImageDraw; _bg = _im.getpixel((20, 437)); ImageDraw.Draw(_im).rectangle((0, 416, 186, 444), fill=_bg)  # hides the sheet's own 'cover: next page' label
+# the sheet's own label 'cover: next page' (x 66 to 252, y 642 to 671 of rfid.png) is filled from the clean rows above and below it,
+# blended row by row, so the shadow gradient behind it continues without a patch
+import numpy as _np
+_a = _np.asarray(Image.open(SRC).convert('RGB')).astype(float).copy(); _t, _u = 641, 672
+_w = _np.clip((_np.arange(66, 253) - 193) / 60, 0, 1)[:, None]  # last 60 px blend into the clean column 253 on the right
+for _y in range(_t + 1, _u):
+    _f = (_y - _t) / (_u - _t); _v = (1 - _f) * _a[_t, 66:254] + _f * _a[_u, 66:254]
+    _a[_y, 66:253] = _v[:-1] + _w * (_a[_y, 253] - _v[-1])
+_im = Image.fromarray(_a.round().astype('uint8')).crop((66, 226, 803, 670))
 _h = round(320 * _im.height / _im.width); _b = _io.BytesIO(); _im.resize((640, _h * 2), Image.LANCZOS).save(_b, 'JPEG', quality=86)
 s.t(X0, 14, 'Reader under the track: tag, reader, cable to the hut', 13.5, INK, 600)
 s.add(f'<image x="{X0}" y="22" width="320" height="{_h}" href="data:image/jpeg;base64,{base64.b64encode(_b.getvalue()).decode()}"/>')

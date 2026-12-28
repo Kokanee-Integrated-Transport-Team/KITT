@@ -63,17 +63,17 @@ for i, (n, title) in enumerate(T):
         s.t(x0 + 8, PH - 8, 'switch closed 1 s: lift rises', 12, GN, 600, 'start')
 
 M = 'Main computer'
-rows = [('R.O.N.A.L.D.', 'no order; lift reports BOTTOM', 'GO to the lift, ARMED back, then dispense to the fridge (fridge program not designed)', 'can committed: a cancelled order is still delivered', 'lift reports BEER 1, then UP'),
+rows = [('R.O.N.A.L.D., as coded today', 'no order; lift reports BOTTOM', 'GO to the lift, ARMED back, then dispense to the fridge (fridge program not designed); proposed order: see Sequence and Proofs', 'can committed: a cancelled order is still delivered', 'lift reports BEER 1, then UP'),
         ('Barrel', 'at HOME, pocket to the outlet; stack on the round back', 'turns away from the outlet until the pocket faces up', 'turns to the outlet; next can rides on the round back', 're-homed on HOME before the next cycle'),
         ('Proven by', 'fridge chain: lift cart at bottom, guard shut (W22); door shut', 'LOAD switch (program)', 'HOME switch (program)', 'beer-on-cart switch, lift IN2 (program)'),
-        ('If not proven', '<span class="rd">barrel cannot leave HOME</span>', 'cans drive the barrel into LOAD: 1.06 N.m (3 cans) against 0.59 N.m holding (est.); steps lost, switches re-reference', 'door sticks: a can may stop under it; stalled-can sensor not chosen', 'no closure 30 s after GO: NOBEER, lift back to BOTTOM; under 1 s: ignored')]
+        ('If not proven', '<span class="rd">barrel cannot leave HOME</span>', 'cans drive the barrel into LOAD: 1.06 N.m (3 cans, tester) against 0.59 N.m holding (est.); steps lost, switches re-reference', 'door sticks: a can may stop under it; stalled-can sensor not chosen', 'no closure 30 s after GO: NOBEER, lift back to BOTTOM; under 1 s: ignored')]
 tab = table(['', 'Step 0', 'Step 1', 'Step 2', 'Step 3'], rows, (96, 216, 216, 216, None))
-sen = ul(['<b>Switch on the lift cart</b>, normally open: the can lands on the cart and closes it.',
-          '<b>Wired</b> from lift board IN2 (GP12) to 0 V; 10 k pull-up: closed reads low = can on cart.',
-          '<b>1 s steady</b> within 30 s of GO, then the cart rises.',
+sen = ul(['<b>Switch on the lift cart</b>, normally open as set in the program: the can lands on the cart and closes it.',
+          '<b>Wired</b> from lift board IN2 (GP12) to 0 V; closed reads low = can on cart; pull-up: internal on the Rev G bench board, 10 k on Rev H.',
+          '<b>1 s steady</b> within 30 s of GO, then the cart rises: as coded today (order station branch program, run document on main); proposed sequence: see Sequence and Proofs.',
           '<b>Type:</b> fitted in the built lift, not recorded; the lift designer states it.'])
 bar = ul(['<b>HOME and LOAD:</b> two lever microswitches (KW11 / SS-5GL size) on the motor tail shaft, warm side.',
-          '<b>Printed cam</b> on the shaft presses one lever at each end of the 95&deg; stroke.',
+          '<b>Printed cam</b> on the motor tail shaft gives the HOME and LOAD positions each stroke; cam action: not known, lift designer.',
           '<b>Barrel hold without power:</b> required; brake, self-locking stage or counterweight not chosen.',
           '<b>Not chosen:</b> stalled-can sensor in the outlet (lift designer).'])
 body = (s.html() + f'<div style="margin-top:6px">{tab}</div>'

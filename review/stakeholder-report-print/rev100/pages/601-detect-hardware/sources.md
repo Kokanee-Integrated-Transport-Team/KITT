@@ -5,7 +5,7 @@ Fact sheet = rev100/facts/D-detection.md (row ids); corrections = D-detection.co
 | Fact on the page | Source |
 |---|---|
 | 120 V receptacle: circuit and breaker not known (NOT KNOWN) | fact sheet N01 |
-| IEC C13 cord | TOS item 51 (section 3.4) |
+| Mains cord: not known (Fable check of 27 December: the IEC C13 cord of TOS item 51 belongs to the GST40A12 supply, C14 inlet, item 50, which D-825 (1) replaced; no source gives the inlet or cord of the 24 V main supply, model not known) | TOS items 50, 51; decisions.md D-825 (1) |
 | PSU-A MEAN WELL GST40A12-P1J, 12 V 3.34 A, hiccup above 105 % | fact sheet P03; TOS:205-208 |
 | PSU type decided, purchase of the second not recorded (DESIGNED) | TOS item 50: "1 APPROVED; second decided (D-633), purchase not recorded" |
 | One supply feeds two nodes (PSU-A: TC-01, TC-04; PSU-B: TC-02, TC-03) | TOS section 2.3 table |
@@ -61,3 +61,10 @@ Not sourced, left as not known: the mains circuit and breaker of the supplies (N
 | 2 A fuse and 18 AWG 12 V pair removed: "fuse and feed wire for 24 V: not set" | the old values belonged to the 12 V node supply (TOS:205-208, 302); no source gives them for the 24 V design |
 | Raspberry Pi 5: "runs R.O.N.A.L.D.; replacement ordered (host)", BOUGHT | host marks p13 "ORDERED" (twice) and p159 "replacement not installed" struck; task brief: replacement main computer and command station ordered (host statement) |
 | EX-CSB1: "replacement ordered (host)" | same |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Cord label "mains cord: not known" (was "IEC C13 cord"): the C13 cord of TOS item 51 belongs to the removed GST40A12 supply (C14 inlet, item 50); no source gives the cord of the 24 V main supply | TOS items 50, 51; decisions.md D-825 (1) |
+| "B1, west curve, 2.2 m (estimate)": the TOS column is headed "Length (E)" | TOS:89-91 (section 2.2 table) |

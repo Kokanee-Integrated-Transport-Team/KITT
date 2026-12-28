@@ -27,7 +27,7 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = review/drafts/test-oval-
 | Pin 2 black (outer) stock rail to K-RT work contact (NO), pins 4 and 5 | FHC H-086, H-087 |
 | Pin 3 frog from K-FE common (pins 3, 6); K-FE NO (4, 5) from K-RT common (3, 6) | FHC H-088, H-089, H-090 |
 | Coils: X to coil pin 1; pin 8 to a coil MOSFET (part not chosen) to 0 V; K-FE gate D8 with 10 kohm pull-down; K-RT gate wire B; 1N4148 across each coil | FHC H-091 to H-100; TH-22 (MOSFET TO SELECT, U-41); TH-23 |
-| No fuse on the frog side; command station trip 3000 mA (CS-MAIN) | TP-15 ("Command station trip (MAX_CURRENT 3000 on CS-MAIN)"); FHC H-084 ("2.0 or 3.0 A trip") |
+| No fuse on the frog side; the command station trip is the only protection; 3000 mA in the test-oval draft build, 3.0 or 2.0 A not decided | TP-15 ("Command station trip (MAX_CURRENT 3000 on CS-MAIN)"); TOS:300, 307 (draft build value, not flashed); FHC H-084 ("2.0 or 3.0 A trip"); DEC D-822 L619 (newest: "track trip current not settled (3.0 or 2.0 A stays a decision)"); facts/A-track-power.md C-03, N-05 |
 | IR beams TSAL6200 sender, TSSP4038 receiver, 38 kHz, DESIGNED draft | TH-27, TH-28 |
 | IR cable 0.20 mm2 (24 AWG), under 0.3 m; 8 conductors; draft plug 2 x 3 IDC 6 pins; 8-pin proposed | TH-32; TC-16 (hut2_part.html "8-pin plug (proposed)"); FHC H-118, H-119 ("Not among the 6 wires of the oval list") |
 | IR pin order not set | FHC Table 2 preamble (no beam plug pin numbers) |
@@ -37,5 +37,7 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = review/drafts/test-oval-
 | Receiver OUT (pin 1) to D34, D35, D36; LOW = beam seen; pull-up only the 33 kohm in the receiver (no external pull-up listed) | FHC H-130, H-135, H-140; TL-11; TH-29; TF-34 |
 | Common 2N7000 gate D10, 38 kHz; one beam lit at a time | FHC H-141; TL-09; TL-10 |
 | Conductor colours not set (except the servo lead) | No colour in TOS, FHC or HUT for these cables (HUT hut_wires.js colours are drawing colours, not conductor colours) |
-| Plug families differ by job; every plug tried in every other socket on the first finished hut; part numbers not selected | TF-15; TOS 6.6 ("Step 7 tries every plug in every other socket") |
-| Broken switch or frog conductor leaves the frog dead | TF-06; FHC H-072 to H-090 ("A broken wire does" column) |
+| Plug families differ by job, so a plug of one job does not seat in another job's socket; to be tried on the first finished hut (bench step 7, not done); part numbers not selected | TF-15; TOS:563 ("Step 7 tries every plug in every other socket on one finished box: none may seat"; "part numbers are TO SELECT") |
+| The two BD20 plugs are alike, the three reader plugs are alike: a swap is found at commissioning; labelled | TOS:555 ("the two are alike: a swap reads the wrong block, caught at commissioning (steps 23, 26); labelled"), TOS:556 (readers "alike: a swap gives the wrong reader id, caught at commissioning; labelled") |
+| Broken +5 V, A or X conductor, or broken frog conductor: frog dead | TF-06; FHC H-072 to H-078, H-081 to H-090 ("A broken wire does" column) |
+| Broken B conductor: K-RT cannot pick up, so at reverse the frog keeps the main polarity (fed from the red rail) and the next wheel trips the track output; nothing proves K-RT pulled in | FHC H-079 ("K-RT cannot pick up; B reads low"), H-095 ("at siding the frog keeps the main polarity: short when a wheel arrives"), finding 10 (FHC:690); same fault on page 406. Fable check of 27 December: the earlier "never live on the wrong rail" was wrong |

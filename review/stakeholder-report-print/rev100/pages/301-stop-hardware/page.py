@@ -26,8 +26,8 @@ dev(s, C, 0, 178, 62, 'Loop supply', ['24 V 1 A, Class 2, floating', 'always on;
 dev(s, C, 82, 178, 62, 'Two status optos', ['across coils K-S1a, K-S1b;', 'across coil K-T1'], 'proposed')
 dev(s, D, 0, 218, 62, 'Hut 0: Arduino Mega 2560', ['two stop inputs, pins not chosen', 'board: pin test 67 of 68 pass'], 'proposed')
 dev(s, D, 82, 218, 62, 'Raspberry Pi 5 (R.O.N.A.L.D.)', ['indication only; cannot reset', 'replacement ordered (host)'], 'bought')
-lg(s, [(168, 22), (B-2, 22)]); s.t(200, 16, 'W80', 12, BL, 600, 'middle')
-lg(s, [(168, 104), (B-2, 104)]); s.t(200, 98, 'W85, W86', 12, BL, 600, 'middle')
+lg(s, [(168, 22), (B-2, 22)]); s.t(200, 16, 'W80, W86a', 12, BL, 600, 'middle')
+lg(s, [(168, 104), (B-2, 104)]); s.t(200, 98, 'W85, W86b', 12, BL, 600, 'middle')
 lg(s, [(300, 62), (300, 80)]); s.t(306, 75, 'contacts 3, 4', 12, BL)
 pw(s, [(C, 31), (B+178, 31)]); s.t(453, 25, 'W81', 12, INK, 600, 'middle')
 pw(s, [(C+20, 62), (C+20, 72), (452, 72), (452, 120), (B+178, 120)])
@@ -40,6 +40,7 @@ dev(s, A, 226, 150, 56, '15 V supply 2', ['booster kit, 5 A'], 'bought')
 dev(s, B, 160, 178, 122, 'K-T1, K-T2', ['force-guided relays', 'Omron G7SA-3A1B, 24 V', 'one pole in each 15 V', 'plus line, in series;', 'rest contacts: RESET T'], 'proposed')
 dev(s, C, 160, 178, 56, 'EX-CSB1 command station', ['15 V in: barrel, J201'], 'bought')
 dev(s, C, 226, 178, 56, 'EX-CSB1 booster', ['RailSync from command st.'], 'bought')
+lg(s, [(C+178, 206), (C+188, 206), (C+188, 236), (C+180, 236)]); s.t(C+193, 225, 'RailSync', 12, BL)
 pw(s, [(150, y1), (B, y1)]); pw(s, [(150, y2), (B, y2)])
 s.t(191, y1-6, 'W82', 12, INK, 600, 'middle'); s.t(191, y2-6, 'W83', 12, INK, 600, 'middle')
 coil(s, 191, y1, 'K-V1'); coil(s, 191, y2, 'K-V2')
@@ -50,11 +51,11 @@ tk(s, C+178, y1, 960); s.t(D+4, y1-9, 'station outputs, programming track', 12, 
 tk(s, C+178, y2, 960); s.t(D+4, y2-9, 'loop and wellness outputs', 12, INK)
 s.t(D+4, y1+18, 'full size: proposed split', 12, GR); s.t(D+4, y2+18, 'all track dead when K-T opens', 12, GR)
 # row 4: machines
-dev(s, A, 304, 168, 90, 'Six 24 V supplies', ['one per machine or hatch', 'Class 2, floating', 'fuse: 4 A machines,', '1 A hatches'], 'proposed')
-dev(s, B, 304, 178, 90, 'K-S1a, K-S2a; K-S1b, K-S2b', ['G7SA-3A1B, two in series', 'a: fridge, track lift, hatch 1', 'b: unloader, wall lift,', 'hatch 2'], 'proposed')
+dev(s, A, 304, 168, 90, 'Six 24 V supplies', ['one per machine or hatch', 'Class 2, floating; fuse 4 A', 'machines; hatch fuse:', 'not known'], 'proposed')
+dev(s, B, 304, 178, 90, 'K-S1a, K-S2a; K-S1b, K-S2b', ['G7SA-3A1B, two in series', 'a: fridge, loading lift,', 'hatch 1; b: unloader, wall', 'lift, hatch 2'], 'proposed')
 dev(s, C, 304, 178, 62, 'Machine terminal blocks', ['fridge, lifts, unloader;', '100 uF 50 V + clamp < 38 V'], 'proposed')
-dev(s, C, 372, 178, 62, 'Hatch 1, hatch 2', ['magnet through ES3 or ES4;', '24 V, 0.6 A each'], 'proposed')
-dev(s, D, 304, 218, 76, 'Station safety relays', ['ES1: SR track lift, SR fridge', 'ES2a + ES2b: SR unloader, wall lift', 'ES3, ES4: SR1, SR2 (hatches)'], 'proposed')
+dev(s, C, 372, 178, 62, 'Hatch 1, hatch 2', ['magnet through ES3 or ES4;', 'motorized: load not known'], 'proposed')
+dev(s, D, 304, 218, 76, 'Station safety relays', ['ES1: SR loading lift, SR fridge', 'ES2a + ES2b: SR unloader, wall lift', 'ES3, ES4: SR1, SR2 (hatches)'], 'proposed')
 dev(s, D, 388, 218, 46, 'K4a, K4b: G7SA-3A3B', ['rail contacts: hatch output; 3rd: SR-T'], 'proposed')
 pw(s, [(168, 340), (B, 340)]); s.t(200, 334, 'W84', 12, INK, 600, 'middle')
 pw(s, [(B+178, 335), (C, 335)]); s.t(453, 329, 'W17', 12, INK, 600, 'middle')
@@ -68,14 +69,14 @@ h = s.html()
 
 rows = [('W80', 'master buttons to SR-M and back', '24 V, 0.05 A', '4 x 0.33 mm2 (22 AWG)', '35 m (115 ft)'),
         ('W81', 'loop supply, 1 A fuse, SRs, coils', '24 V, 0.34 A', '0.82 mm2 (18 AWG)', '0.5 m (1 ft 8 in)'),
-        ('W82, W83', '15 V, K-T, command station; booster', '15 V, 3.40 A; 4.15 A', '1.3 mm2 (16 AWG)', '1 m (3 ft)'),
-        ('W84', '24 V supply, fuse, K-S1, K-S2', '24 V, 3.0 A', '1.3 mm2 (16 AWG)', '0.5 m (1 ft 8 in)'),
-        ('W17', 'K-S2 to machine terminal block', '24 V', '1.3 mm2 (16 AWG)', '4 to 8 m (13 to 26 ft)'),
-        ('W30', 'hatch 24 V to ES3 or ES4 and back', '24 V, 0.6 A', 'two 2-core 0.82 mm2 (18 AWG)', '12 m, both ways'),
-        ('W85, W86', 'EST to SR-T; RESET M, RESET T', '24 V, 0.05 A', '4 x and 2 x 0.33 mm2 (22 AWG)', '1 m (3 ft)'),
+        ('W82, W83', '15 V, K-T, command st.; booster', '15 V, 3.40 A; 4.15 A', '1.3 mm2 (16 AWG)', '1 m (3 ft)'),
+        ('W84; W17', 'supply to K-S2; K-S2 to machine', '24 V, 3.0 A', '1.3 mm2 (16 AWG)', '0.5 m; 4 to 8 m (13 to 26 ft)'),
+        ('W30', 'hatch 24 V to ES3 or ES4 and back', '24 V; not known', 'two 2-core 0.82 mm2 (18 AWG)', '12 m, both ways'),
+        ('W85', 'EST to SR-T', '24 V, 0.05 A', '4 x 0.33 mm2 (22 AWG)', '1 m (3 ft)'),
+        ('W86a, b', 'RESET M to SR-M; RESET T to SR-T', '24 V, 0.05 A', 'each 2 x 0.33 mm2 (22 AWG)', '1 m (3 ft)'),
         ('W87', 'status optos to hut 0', '5 V, 0.5 mA', '3 x 0.20 mm2 (24 AWG)', '1 m (3 ft)'),
     ]
-tbl = table(['Wire', 'From, to', 'Voltage, current', 'Conductor', 'Length'], rows, (62, 196, 108, 188, None))
+tbl = table(['Wire', 'From, to', 'Voltage, current', 'Conductor', 'Length'], rows, (62, 184, 104, 182, None))
 leg = S(250, 150)
 leg.t(0, 14, 'Legend', 12.5, INK, 600)
 pw(leg, [(0, 32), (40, 32)]); leg.t(48, 36, 'power', 12)
@@ -85,8 +86,9 @@ for i, k in enumerate(['built', 'bought', 'designed', 'proposed', 'unknown']):
     yy = 88 + (i % 3)*18; xx = 0 if i < 3 else 128
     leg.r(xx, yy-10, 18, 12, '#fff', SC[k], 1.6); leg.t(xx+24, yy, SW[k].split(',')[0].lower(), 12)
 leg.t(0, 146, 'No stop path passes through the Pi.', 12, RD, 600)
-body = h + f'<div class="row" style="margin-top:8px;gap:22px"><div style="flex:1">{tbl}</div><div style="width:250px">{leg.html()}</div></div>'
-foot = ('Stop design draft of 25 December, second version, paper only: no part chosen, nothing built or tested, no safety rating claimed. Bought: the two EX-CSB1 boards and their 15 V supplies. '
-        'Host decision of 27 December: one 24 V main supply with buck converters in place of separate 12 V supplies; ratings and models not known yet; how the machine feeds and K-S sit on it is not drawn. '
-        'Lengths are estimates. Sources: stop design draft (proposed); lift and hatch design (proposed); control and safety fact sheet with corrections.')
+body = h + f'<div class="row" style="margin-top:8px;gap:14px"><div style="flex:1">{tbl}</div><div style="width:222px">{leg.html()}</div></div>'
+foot = ('Stop design of 25 December (proposed, paper only): relay type Omron G7SA, other parts not chosen; not built; no safety rating. '
+        'Currents and lengths are estimates; 3.40 A and 4.15 A are test-oval sums that need the reduced trip settings (not flashed). '
+        'Hatches motorized (host, 25 December): hatch load and fuse not known (hatch designer, coordinator); W30 sized for the hand-pulled hatch. '
+        '24 V main supply with buck converters (host, 27 December): ratings, models, place of K-S not known. Sources: stop and lift-hatch designs; fact sheet H.')
 finish(__file__, land('Stop Chain: Hardware, Power and Logic', body, foot=foot))

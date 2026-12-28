@@ -9,3 +9,4 @@ Unchanged sources as before (PR 289 track supports design and materials list, 26
 | Why: deck edges catch a derailed car, accepted over the pool table | G-072; G-139 (D-532) |
 | Why: hatch joint keeps the panel path clear | G-073 |
 | Not designed yet: supports for the hatch 2 triangle corner (shelf about 1.1 x 1.1 m), south triangle, kitchen sidings, second track | G-079; PR 289 covers the drawn plan only ([289] section 2) |
+| Strut 41 x 82, 2330 mm long, between beam sides 2340 mm apart | origin/member/joe-braun-FLOW/track-supports:docs/track-supports.md line 195 (cross rail 2330); docs/track-supports/make_drawings.py lines 162 and 182 ("2340 between beam sides"), head 7ca23618 |

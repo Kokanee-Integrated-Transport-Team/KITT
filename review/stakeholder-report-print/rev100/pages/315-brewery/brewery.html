@@ -13,7 +13,7 @@ canvas,svg.o{position:absolute;left:0;top:0}
 table{border-collapse:collapse;position:absolute;left:14px;top:34px;width:530px;font-size:12.6px}td,th{text-align:left;padding:3.5px 6px;border-top:1px solid #e3e4e8;vertical-align:middle}th{font-weight:600;border:0;padding-bottom:4px}td:first-child{width:26px}td,th{white-space:nowrap}
 .n{display:inline-block;width:19px;height:19px;border-radius:50%;background:#0000dd;color:#fff;font-weight:600;font-size:12px;line-height:19px;text-align:center}
 .f{position:absolute;left:30px;bottom:10px;font-size:13px;margin:0;width:1040px}
-</style></head><body><div class="card" style="left:0;top:0;width:562px;height:374px"><canvas id="ca"></canvas><h2>Assembled, from the south-west</h2><svg class="o" id="oa"></svg></div><div class="card" style="left:0px;top:384px;width:302px;height:198px"><canvas id="c1"></canvas><h2>Bed 1: light panel, filter frame</h2><svg class="o" id="o1"></svg></div><div class="card" style="left:329px;top:384px;width:302px;height:198px"><canvas id="c2"></canvas><h2>Bed 2: cooling tower</h2><svg class="o" id="o2"></svg></div><div class="card" style="left:658px;top:384px;width:302px;height:198px"><canvas id="c3"></canvas><h2>Bed 3: tower cap, fan grilles</h2><svg class="o" id="o3"></svg></div><script>const STL={};
+</style></head><body><div class="card" style="left:0;top:0;width:562px;height:374px"><canvas id="ca"></canvas><h2>Assembled, from the south-west</h2><svg class="o" id="oa"></svg></div><div class="card" style="left:0px;top:384px;width:184px;height:198px"><canvas id="c1"></canvas><h2>Bed 1: panel, frame</h2><svg class="o" id="o1"></svg></div><div class="card" style="left:194px;top:384px;width:184px;height:198px"><canvas id="c2"></canvas><h2>Bed 2: cooling tower</h2><svg class="o" id="o2"></svg></div><div class="card" style="left:388px;top:384px;width:184px;height:198px"><canvas id="c3"></canvas><h2>Bed 3: cap, grilles</h2><svg class="o" id="o3"></svg></div><div class="card" style="left:582px;top:384px;width:184px;height:198px"><canvas id="c4"></canvas><h2>Bed 4: tower</h2><svg class="o" id="o4"></svg></div><div class="card" style="left:776px;top:384px;width:184px;height:198px"><canvas id="c5"></canvas><h2>Beds 5 to 8: deck tile</h2><svg class="o" id="o5"></svg></div><script>const STL={};
 const TAU=Math.PI*2,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
 const hex=s=>[1,3,5].map(i=>Math.pow(parseInt(s.substr(i,2),16)/255,2.2));
 const BLK=hex('#5a5c66'),GRY=hex('#cdd0d9'),WHT=hex('#ffffff'),PCB=hex('#2f8a5a'),RES=hex('#d8b07a'),LIT={r:hex('#ff2a36'),y:hex('#ffc21a'),g:hex('#19d267')},DIM={r:hex('#8a2a30'),y:hex('#8d7430'),g:hex('#1f6b40')};
@@ -80,6 +80,12 @@ box(B1,[5,5,0],[129,129,4],BZ);box(B1,[13,13,4],[121,121,7],BZ);for(const [a,c] 
  const sx=31+i*58;box(B2,[sx-22,74,0],[sx+22,118,2.4],CS);tube(B2,[[sx,96,0],[sx,96,18]],24,CS,28);tube(B2,[[sx,160,0],[sx,160,1.6]],25,CS,28);box(B2,[sx-24,159.4,0],[sx+24,160.6,1.6],CS);box(B2,[sx-0.6,136,0],[sx+0.6,184,1.6],CS)}}
 box(B3,[5,5,0],[122,122,3],CL);for(const [a,c] of [[[8.4,8.4],[118.6,11]],[[8.4,116],[118.6,118.6]],[[8.4,8.4],[11,118.6]],[[116,8.4],[118.6,118.6]]])box(B3,[a[0],a[1],3],[c[0],c[1],11],CL);
 for(const y0 of [5,98]){box(B3,[127,y0,0],[215,y0+88,3],CT);for(let k=y0+10;k<y0+80;k+=7)box(B3,[135,k,3],[207,k+3.5,3.3],CP)}
+// bed 4: tower, hollow 114.9 x 114.9 x 54.5, wall 3, trim band 1.5 out and 4 high (printed trim down: pose proposed)
+const B4=[],B5=[];
+{const a=6.5,b=121.4,h=54.5,t=3;box(B4,[a,a,0],[b,a+t,h],CW);box(B4,[a,b-t,0],[b,b,h],CW);box(B4,[a,a+t,0],[a+t,b-t,h],CW);box(B4,[b-t,a+t,0],[b,b-t,h],CW);
+ box(B4,[a-1.5,a-1.5,0],[b+1.5,a,4],CT);box(B4,[a-1.5,b,0],[b+1.5,b+1.5,4],CT);box(B4,[a-1.5,a,0],[a,b,4],CT);box(B4,[b,a,0],[b+1.5,b,4],CT)}
+// beds 5 to 8: one deck tile each, 197.8 x 140.3 x 4 (slots and sled holes not drawn)
+box(B5,[11,40,0],[208.8,180.3,4],BZ);
 function view(id,w,h,sc,az,elv,ctr,V0,grid){const c=document.getElementById(id),k=4,Wd=w*k,Hd=h*k;c.width=Wd;c.height=Hd;c.style.width=w+'px';c.style.height=h+'px';const g=c.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});if(!g.getExtension('EXT_color_buffer_float'))throw Error('no float target');
  const V=V0.slice(),G=(x0,y0,x1,y1)=>{for(const p of [[x0,y0],[x1,y0],[x1,y1],[x0,y0],[x1,y1],[x0,y1]])V.push(p[0],p[1],0,0,0,1,1,1,1,-1)};G(-3000,-3000,3000,3000);const N=V.length/10;
  const a=az*Math.PI/180,e=elv*Math.PI/180,F=[Math.cos(a)*Math.cos(e),Math.sin(a)*Math.cos(e),-Math.sin(e)],U=nz(cross(F,[0,0,1])),Y=cross(U,F);
@@ -117,9 +123,11 @@ try{
  s+=lead(a,[Wb*0.6,0,60],0,52,1)+lead(a,[-1.4,200,40],-26,36,2)+lead(a,[100,60,Hb+3],-30,-34,3)+lead(a,[300,Db-30,Hb+3],34,-34,4)+lead(a,[Wb-TW/2,0,TH-30],36,-6,5)+lead(a,[Wb-TW/2,TW/2,TH],30,-24,6)
    +lead(a,[60,-5,190],-40,-10,7)+lead(a,[90,Db-39,Hb+50],-70,30,9)+lead(a,[-3,85,214],-30,-6,12)+lead(a,[Wb+AW-10,AY0,50],34,10,13);
  svg('oa',560,372,s);
- const v1=view('c1',300,196,0.78,68,52,[110,104,4],B1,[0,0,220,220]);svg('o1',300,196,lead(v1,[20,120,7],-14,-14,7)+lead(v1,[210,80,3],16,-12,12));
- const v2=view('c2',300,196,0.78,68,52,[110,104,4],B2,[0,0,220,220]);svg('o2',300,196,lead(v2,[30,50,22],-18,-12,9)+lead(v2,[148,110,18],18,-8,10)+lead(v2,[160,178,1.6],18,-6,11));
- const v3=view('c3',300,196,0.78,68,52,[110,104,4],B3,[0,0,220,220]);svg('o3',300,196,lead(v3,[14,110,11],-16,-12,6)+lead(v3,[212,120,3],18,8,12));
+ const v1=view('c1',182,196,0.48,68,52,[110,104,4],B1,[0,0,220,220]);svg('o1',182,196,lead(v1,[20,120,7],-14,-14,7)+lead(v1,[210,80,3],16,-12,12));
+ const v2=view('c2',182,196,0.48,68,52,[110,104,4],B2,[0,0,220,220]);svg('o2',182,196,lead(v2,[30,50,22],-18,-12,9)+lead(v2,[148,110,18],18,-8,10)+lead(v2,[160,178,1.6],18,-6,11));
+ const v3=view('c3',182,196,0.48,68,52,[110,104,4],B3,[0,0,220,220]);svg('o3',182,196,lead(v3,[14,110,11],-16,-12,6)+lead(v3,[212,120,3],18,8,12));
+ const v4=view('c4',182,196,0.48,68,52,[110,104,20],B4,[0,0,220,220]);svg('o4',182,196,lead(v4,[64,6.5,40],-18,-12,5));
+ const v5=view('c5',182,196,0.48,68,52,[110,104,4],B5,[0,0,220,220]);svg('o5',182,196,lead(v5,[60,40,4],-18,-12,15));
  document.title='ok';
 }catch(e){document.body.append(e.stack);document.title='error'}
 </script></body></html>

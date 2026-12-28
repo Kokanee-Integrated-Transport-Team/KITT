@@ -24,10 +24,10 @@ left = [(B(1), '<b>Turnout hut</b>, 48 x 236 x 97 mm, beside the single track', 
         (B(7), '<b>Main signal</b>, one head, 3 lamps', st('designed'))]
 right = [(B(8), '<b>Siding signal</b>, one head, 3 lamps', st('designed')),
          (B(9), '<b>Block light</b>; lights 2 to 5 switched by the hut', st('designed')),
-         (B(10), '<b>BD20 occupancy detector</b>, 2 per hut', st('bought') + ' 4 in hand'),
-         (B(11), '<b>RFID reader</b> PN532 under the track, 3 per hut', st('bought') + ' 15 in hand'),
+         (B(10), '<b>BD20 occupancy detector</b>, up to 2 per hut; oval: 6 on 4 huts', st('bought') + ' 4 in hand'),
+         (B(11), '<b>RFID reader</b> PN532 under the track, 3 per hut; first 10 due 5 January 2027, delivery not recorded', st('bought') + ' 15 ordered'),
          (B(12), '<b>Street lamps</b>: type, supply and driver', st('unknown')),
-         (B(13), '<b>Cable slot</b> in the shelf below the hut', st('proposed')),
+         (B(13), '<b>Cable slots</b> in the shelf; cables run below to the hut', st('proposed')),
          ('', 'Wiring: see Turnout to Hut: Wiring. Frog feed in both routes: see Turnout and Frog Polarity', '')]
 W = (24, 300, None)
 c = S(960, 58); c.t(0, 12, 'One move, in order', 12.5, INK, 600)

@@ -16,12 +16,12 @@ def mn(d, dash=''): s.p(d, MN, 2.6, dash=dash)
 def lo(d, dash=''): s.p(d, LO, 1.4, dash=dash)
 
 # row 1: 24 V chain
-dev(0, 6, 190, 66, '24 V main supply, one only', 'unknown', ['buck converters (host); fridge in', 'stop group a with lift, hatch 1'], tag='NOT KNOWN: model, rating')
-dev(212, 6, 140, 66, 'Master stop', 'proposed', ['4 A fuse', 'contacts K-S1, K-S2'])
+dev(0, 6, 190, 66, '24 V main supply, one only', 'unknown', ['buck converters (host); stop,', 'fuse, 0 V for it: not designed'], tag='NOT KNOWN: model, rating')
+dev(212, 6, 140, 82, 'Master stop', 'proposed', ['4 A fuse, K-S1, K-S2,', 'group a: drawn for one', 'supply per machine'])
 dev(510, 6, 150, 66, 'Terminal block', 'proposed', ['24 V worst case 2.0 A', '(est.)'])
 pw('M190 39H212'); pw('M352 39H510')
 s.t(431, 32, 'W17, 4 to 8 m', 12, INK, 600, 'middle'); s.t(431, 56, '1.31 mm2 (16 AWG) pair', 12, GR, 400, 'middle')
-pw('M530 72V96H170V400H190'); s.t(180, 90, 'to the fridge machine card', 12, INK)
+pw('M530 72V96H170V400H190'); s.t(180, 112, 'to the fridge machine card', 12, INK)
 pw('M600 72V122'); s.t(607, 108, 'to J1', 12, INK)
 
 # legend
@@ -95,6 +95,6 @@ dev(690, 530, 270, 68, '120 V outlet, own circuit, GFCI', 'unknown', ['not in th
 mn('M690 566H682V446H690'); mn('M944 466V458')
 
 foot = ('Whole fridge: concept designed, parked until a cooling unit is chosen; nothing printed or built. Barrel, motor and the HOME and LOAD switches: lift designer&rsquo;s design. '
-        'Card, chain and input use: coordinator&rsquo;s paper design. Release sequence: see Fridge: One Can per Order. Control enclosure (Columbia Brewery) proposed on top of the fridge (host); the small-fridge cooling option also sits on top: to be coordinated. '
+        'Card, chain and input use: coordinator&rsquo;s paper design. Master stop contacts, fusing and 0 V separation for one 24 V main supply: not designed; not known: coordinator. Release sequence: see Fridge: One Can per Order. Control enclosure (Columbia Brewery) proposed on top of the fridge (host); the small-fridge cooling option also sits on top: to be coordinated. '
         'Sources: fridge issue comments of 20 to 27 December; lift control board order comments of 21 December; lift and hatch design (proposed); stop design (proposed); host decisions.')
 finish(__file__, land('Fridge: Hardware, Power and Logic', s.html(), foot=foot))

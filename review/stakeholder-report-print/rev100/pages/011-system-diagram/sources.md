@@ -10,7 +10,7 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Oval: track stop on the mains side of the 15 V supplies | A P-02, C-01 (OV:283-294) |
 | Hut 0 supply 9 V 1 A proposed, input not decided | H 2.2 row "Hut 0 supply" (Q-132 open); A P-14 |
 | Pi supply 27 W, 5.1 V 5.0 A, USB-C; approved conditionally | H 2.1 row "Pi supply" (D-401); A P-13 |
-| 24 V main supply with buck converters in place of the 12 V node supplies and separate 24 V supplies; ratings and models not known yet | host decision of 27 December in rev100/host-marks-219.md (p184 '24v MAIN ???? BUCK CONVERTOR', p187 '24V MAIN AND BUCK CONVERTOR'); task text (design calls) |
+| 24 V main supply with buck converters in place of the 12 V node supplies (host decision); bucks 24 V to 12 V for huts and nodes; ratings and models not known yet. Whether it also replaces the own 24 V supply of each machine (groups a and b, cut by K-S1, K-S2): not known, host | decisions.md D-825 (1) ('one 24 V main supply with buck converters in place of separate 12 V supplies'); rev100/host-marks-219.md p184, p187; A P-44 to P-49 (own 24 V supply per machine) |
 | Bucks feed the huts and nodes (the loads of the former 12 V node supplies) | B TH-60, TP-12 (12 V node supplies fed huts and nodes); host decision above |
 | Machine feeds through K-S1, K-S2 (master stop) | H corrections (3.1); A P-44 to P-49 |
 | Stop loop supply 24 V 1 A Class 2, 1 A fuse, proposed | A H-35, P-50; G G-062 |
@@ -25,7 +25,7 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Turnout huts, one Mega per turnout; DCC tap, servo, lamps; designed (draft) | B TH-34, TH-35, TH-42, TP-13, TP-26 |
 | Zone nodes A, B: Mega, ids 19, 20; rail relays K-R1, K-R2; proposed | D H65, H81; E 2.2 row "Zone node A" |
 | Hatch nodes 17, 18: Mega; beams, OPEN switches, magnet relay; proposed | G G-044, G-045, G-207, G-217, G-218 |
-| Loading lift A: built by designer's statement; Rev H; brake not chosen | E 2.1 rows "Elevator machine", "Brake" |
+| Loading lift A: mark BUILT (STATED), not BUILT, TESTED: built by the designer's statement, no test record in the repo; no brake chosen; Rev H board on order (bench firmware ran on a Rev G breadboard) | E 2.1 rows "Elevator machine", "Bench status", "Brake"; F corrections (2.4); 000-cover (BUILT, TESTED needs a recorded test); 010-status |
 | Fridge at A: concept, parked; 120 V not cut by stops | E 2.4 row "Whole unit"; A P-56; E 3.1 row "Fridge compressor or whole fridge" |
 | Unloader at B: two-plate lifter, Rev H board A; designed (design files only) | F 1.1, 1.4, 2.4 |
 | Wall lift at B: C-beam, lead screw, Rev H board B; designed | F 1.1 (C-beam, T8 lead screw), 2.4 |
@@ -38,10 +38,10 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Order station link: serial 9600 baud, 3 wires, heartbeat every 1 s, offline after 3.5 s | H L5; F 5.2 (OFFLINE after 3.5 s) |
 | Machine boards: Rev H J5 by USB-serial adapter, or a station bus: not settled | H L4, L6; E C14 (D-756 (5)) |
 | Command station A, B: oval main B1, B2 and turnouts, 3.0 A trip; programming 0.25 A | A P-04, P-05 |
-| Full size: stations on the command station; loop and wellness room on the booster (proposed) | H corrections (2.8: ES:50) |
+| Full-size Phase 1 track feed: which board output feeds the stations and the loop is not decided (stop design ES:50: stations on the command station, loop and wellness room on the booster; lift and hatch design LH:334: one "command station or booster output"); full-size trip 2.0 or 3.0 A not decided | H corrections (2.8: ES:50); A P-38, C-07 (no decision); D-822 |
 | Booster A, B: oval A1, A2, 2.0 A trip each | A P-06, P-07 |
 | Trip 2.0 or 3.0 A not decided | A C-03 (D-822) |
-| K4a, K4b hatch relays; K-R1, K-R2 at A and at B in the track feed | A P-38 (order on the rails); G G-210 |
+| Full-size series, proposed: output, K4a, K4b (hatch relays), loop bus, K-R1, K-R2 at each lift spot, then tap, BD20, dead section; drawn on its own row, not on the test oval booster line | A P-38 (order on the rails); G G-210 |
 | BD20 on each block; DCC taps to nodes | A H-49, P-09; G G-202 |
 | Communications drawn thin blue dashed, power thick solid; legend | host mark p13 "DIFFERENTIA BETWEEN COMMUNICATIONS AND POWER" |
 | How R.O.N.A.L.D. plans: traffic planner (order, times, speed, turnouts wanted), right of way (may this train enter this block now), dispatcher (checks and releases a command, dry run), EX-CSB1 (track power and motion) | H 5.3 (TP:17-22) |
@@ -53,3 +53,8 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | LINED latch on the command station refreshed every 0.3 s, cleared if not repeated within 1.0 s | B TL-55 (PR280:154-213) |
 | No LINED within 5 s: event 20, the train waits | B TL-30, TL-38, TL-49 |
 | Not built | B overall status ("no hut program is written"); H 6.2 (lined latch required, not built) |
+
+
+## R.O.N.A.L.D. meaning (after the Fable check, 28 December)
+
+"Main computer software" changed to the central control system: the main computer, hut 0 and the control network they run (decisions.md D-690, D-767).

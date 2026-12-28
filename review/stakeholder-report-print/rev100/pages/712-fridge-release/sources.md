@@ -29,3 +29,14 @@ New page after the host's marks on sample page 59 ("SHOW STEP 0 NO BEER ORDERED 
 | Barrel hold without power required; brake, self-locking stage or counterweight not chosen | sheet 2.4 Barrel hold (D-540); N19 |
 | DESIGNED: barrel, cam, switches; tester not printed or tested; fridge parked | sheet 2.4 Whole unit, 3-can tester (I172 body; I172 2026-12-27 04:20) |
 | PROPOSED: fridge chain, coordinator's paper design | sheet 1.2 LH row |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| R.O.N.A.L.D. row marked "as coded today"; proposed order: see Sequence and Proofs (page 704 has CAN at T minus 80 s, CAN ON CART at T minus 70 s, GO at T plus 2 s) | P189 main.py lines 3-5 (GO, then the fridge), 114 (ARM_TIMEOUT_MS 30000 after GO), 684-687 (wait_for_beer after GO); origin/main docs/beer-delivery-runs.md steps 4, 5; waiting-with-can.md section 9 table |
+| "1 s steady within 30 s of GO" marked as coded today, proposed sequence on Sequence and Proofs | same |
+| Beer-on-cart switch: "normally open as set in the program" (BEER_PRESSED_VALUE = 0, "NO recommended"); type fitted not recorded (Type bullet) | P189 main.py lines 54-58 |
+| Pull-up: internal on the Rev G bench board, 10 k on Rev H | P189 main.py lines 31-32 ("The switch inputs have no pull-ups on the board, so the code turns on the ESP32's internal pull-ups"); PR 160 hardware/beer_elevator/control_board/revH/pcb/board.py lines 196-198 (R 10k from 3V3 to each input) |
+| Printed cam on the motor tail shaft gives the HOME and LOAD positions each stroke; cam action not known, lift designer | I172 body ("Two lever microswitches ... and a printed cam give LOAD and HOME positions each stroke"); I172 comment 2026-12-20 22:49 ("Cam and the HOME and LOAD switches are on the motor tail shaft, warm side"); no source says how the cam presses the levers |
+| Step 1 return stroke figure labelled "3 cans, tester" | I172 body "Known problem" |

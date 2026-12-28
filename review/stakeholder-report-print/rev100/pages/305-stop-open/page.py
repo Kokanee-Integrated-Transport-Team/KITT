@@ -6,7 +6,7 @@ b.append('<h2 class="rd" style="margin-top:2px">Weak Places <span>a program, not
 b.append(table(['Fault', 'What happens', 'Mitigation proposed'], [
     ('Zone node program closes K-H by mistake after a station stop', 'RESET A or B feeds the rails there; a stored speed starts the train beside the person', 'wired latch, two relays per spot; not drawn; ST10'),
     ('Old speed sent by R.O.N.A.L.D. after a return', 'a train starts after "power on"', 'speed 0 to every loco before "power on"; ST4'),
-    ('Very short 15 V dip with K-V welded', 'K-V holds; the board restarts STOPPED', 'its program; ST4'),
+    ('Very short 15 V dip, or K-V welded', 'K-V may not drop; only the command station program keeps the outputs off (restarts STOPPED)', 'its program; ST4'),
     ('100 uF at a machine open', 'the board may be overstressed at RESET M', 'clamp remains; yearly check (estimate)'),
     ('Program hangs while a machine steps', 'button stops the motor; RESET would restart it', 'no RESET unless the screen says STOPPED'),
     ('Pi stops during a supervised drive (test track today)', 'the loco keeps its last speed until track power is cut by hand', 'accepted for the test track only')], (220, 270, None)))

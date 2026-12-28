@@ -34,7 +34,7 @@ oth = table(['Other failure', 'Result', 'Basis'], [
     ('K-KA contact welds', 'lamps and frog feed stay as they were; D29 readback shows it at start-up', 'draft'),
     ('Contact wire open', 'X low: position UNKNOWN, frog dead in hardware, route refused', 'draft'),
     ('Wires A and B shorted', 'K-RT may take the wrong rail; only the program protects (D8 low if A and B both high)', 'draft'),
-    ('IR receiver wire cut', 'draft: reads FOULED; check: no pull-up on D34 to D36, may float low = clear', 'conflict'),
+    ('IR receiver wire cut', 'proposal: FOULED (input pull-up); draft: no pull-up; check: may float low = clear', 'conflict'),
     ('DCC tap A or B open', 'A: track output reported dead, all stopped; B: facing head stays at Stop', 'draft'),
     ('Supply for two huts fails', 'both huts dark, blocks occupied; one hut fault can drop both huts', 'draft'),
     ('TRACK POWER STOP', 'points stay; frog relays keep their state; huts stay powered and report', 'draft'),
@@ -51,7 +51,7 @@ opn = table(['Open item', 'What is open', 'Why it matters', 'Settled by'], [
     ('Spring, switches', 'forces; blade held at both ends', 'unpressed switch: end not proven', 'hut designer'),
     ('Hut supply', '24 V main, buck converters: ratings', 'sizes each hut feed and fuse', 'coordinator, host'),
     ('Huts, ids', 'roughed-in huts; 15 ids, about 20 needed', 'hut count and addressing', 'coordinator, host'),
-    ('Polarity, joiners', 'not metered; siding frog rail joiner', 'wrong rail shorts at the first wheel', 'host'),
+    ('Polarity', 'red stock rail at each turnout not metered', 'wrong rail shorts at the first wheel', 'host'),
     ('Triangle and wye', 'polarity-swap section not designed', 'frogs cannot be fed as drawn', 'coordinator'),
     ('Node program', 'not written', 'nothing here is tested until then', 'hut designer')], (116, 262, 214, None))
 body = f'{s.html()}<h2>Other Failure Cases</h2>{oth}<h2>Open Items: Conflicts and Not Known</h2>{opn}'

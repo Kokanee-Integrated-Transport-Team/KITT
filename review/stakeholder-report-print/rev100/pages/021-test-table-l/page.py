@@ -12,7 +12,7 @@ s = S(W, H); s.r(0, 0, W, H, '#f3f3f5', 'none', 0, 6)
 s.add(f'<image x="0" y="0" width="{W}" height="{H}" href="data:image/jpeg;base64,{base64.b64encode(b.getvalue()).decode()}"/>')
 
 N = lambda n: f'<b class="bl">{n}</b>'
-key = [(N(1), '<b>Bench work</b>, L-shaped, open frame on legs; does not fit in the boardroom; room not chosen'),
+key = [(N(1), '<b>Bench work</b>, L-shaped; construction not known: host; does not fit in the boardroom; room not chosen'),
        (N(2), '<b>Loop</b> with 610 mm (24 in) curves, the radius used wherever space allows'),
        (N(3), '<b>Turning track</b>: a reversing section, both rails cut at both ends, fed by its own output that changes polarity'),
        (N(4), '<b>Passing siding</b>, 61 mm track spacing'),
@@ -31,12 +31,12 @@ rows = [('Turning', 'none: no reversing section', 'turning track, own output', '
         ('Loading, unloading', 'spot on B4, no machine', 'stand-ins at A and at B', 'stopping at the mark, barrier arms, lift interlocks'),
         ('Wall hatch', 'none', 'mock-up across the track', 'track dead 1.5 s before the panel moves; rail passage open'),
         ('Curves', '560 mm (22 in), minimum', '610 mm (24 in), normal', 'full-length cars: curve clearance testing pending'),
-        ('Track power', 'stop on the 120 V side', 'stop relays on the 15 V outputs; 24 V main supply, buck converters', 'stop design and 24 V supply proven before the shelves')]
+        ('Track power', 'draft: stop on the 120 V side', 'not decided', 'where the stop cuts on either test layout: not decided (sources differ). not known: host')]
 tbl = table(['Test', 'Oval (designed)', 'L layout (proposed)', 'Why it matters'], rows, (112, 170, 250, None))
 c = S(960, 64); c.t(2, 15, 'Proposed test order on the L', 12.5, INK, 600)
 chain(c, 22, 40, [(0, 170, ['Bench and track', 'built, measured']), (190, 190, ['Turning track', 'polarity change on the bench'], BL), (400, 180, ['Two trains', 'dispatcher, dry run first']),
       (600, 190, ['Loading, unloading', 'stops at the mark, interlocks']), (810, 150, ['Hatch mock-up', 'panel and track'])])
-body = top + '<h2 style="margin-top:6px">What the L Tests That the Oval Cannot</h2>' + tbl + c.html().replace('<svg ', '<svg style="margin-top:4px" ', 1)
+body = top + '<h2 style="margin-top:6px">Tests on the L Layout Only</h2>' + tbl + c.html().replace('<svg ', '<svg style="margin-top:4px" ', 1)
 foot = ('Host proposal of 27 December: a second, L-shaped test layout in addition to the existing table, on bench work, not in the boardroom. Turning track, loading and unloading places and hatch mock-up as in the earlier expansion proposal of 25 December. '
         '5 ms and the reversing output: turning design (proposed). 1.5 s and the rail passage: wall hatch design (open). Radii: host decision of 27 December. Oval: test oval system definition (draft) and the plan on main.')
 finish(__file__, land('Proposed Second Test Layout: L-Shaped', body, foot=foot))

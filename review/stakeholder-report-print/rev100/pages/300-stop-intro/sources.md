@@ -41,3 +41,14 @@ Fact sheet = rev100/facts/H-control-safety-software.md. ESD = review/emergency-s
 | Station motor off in under 0.1 s | review/emergency-stop-design-2026-12-25.md 3.4 |
 | Removed: separate status bullets (folded into one), the generic five-box chain, the force-guided bullet (shown on the Contacts page) |  |
 | Requirements table reworded, same host decisions (D-509, D-518, D-441, D-574, D-752) | fact sheet H 2.6, 4.3, 5.5 |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Throttle window: STOP and EMERGENCY STOP built, dry run, sends nothing; KITT LINK view only; on-screen stop proposed only, needs a working computer, stops no machine | origin/main docs/throttle-design.md:3-4, 20-22; ESD:32-34; fact sheet H 3.2 note |
+| Master cuts 15 V and 24 V at the supply outputs; EST cuts the 15 V only | ESD:52-54 |
+| Relay type proposed (Omron G7SA); safety relay, buttons, loop supply, optos, K-V, damping parts, clamps not chosen (replaces "no part is chosen") | ESD:91-92, 347 |
+| EST, MS1: "control enclosure" replaced by "at the stop relays and supplies; place not known, host decides; earlier proposal in or at the wellness room" (the stop design says "cupboard"; the host's fridge-top mark is for the Columbia Brewery enclosure, which no source says holds the stop relays) | ESD:27-28; decisions.md D-746, D-825 (9); fact sheet H 2.5, 7 C20 |
+| ES3, ES4: "spring not decided": the motorized hatch's drive (spring or belt with no spring) is open; owners decide | decisions.md D-795 ("Still open: opening without power"); PR 290 head b3e1cd3 docs/wall-hatches.md:38, 42, 118-123 |
+| "track lift" renamed "loading lift" (same machine) | draft/STYLE.md rule 17 |

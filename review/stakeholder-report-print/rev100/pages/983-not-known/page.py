@@ -8,6 +8,7 @@ rows = [
  ('Arrival of the isolators; supply for the replacement main computer (computer ordered)', 'first power-on'),
  ('Geometry of the south triangle and the hatch 2 triangle (sketch read, to be confirmed); new line names', 'layout design'),
  ('Breaker of wall circuit N17 and what else it feeds', 'mains loads'),
+ ('Whether the machines are fed from the 24 V main supply or each from its own 24 V supply', 'supply design'),
  ('BD20 count: 4 by invoice; 3 more decided, purchase not recorded', 'detector wiring'),
  ('Models of parts in hand: IR beam sensors ($55.17), servo controller, the 5 mm LEDs', 'use of the parts'),
  ('Peco model under each oval turnout; frog polarity of each, metered unpowered', 'turnout wiring'),
@@ -17,7 +18,7 @@ rows = [
  'Lift designer',
  ('Loading lift motor type and current setting; height and travel as built', 'brake, stop wiring'),
  ('Brake part, ratings, mounting and the output that drives it', 'brake purchase'),
- ('Load current of each machine, which sets the rating of the 24 V main supply', 'supply purchase'),
+ ('24 V supply model and rating of each machine; load current of each machine', 'supply purchase'),
  ('Rev H programs: loading lift (heartbeat, latched stop, no motion at power-up); both boards at B', 'any motor run'),
  ('Rev H production start and delivery; driver socket legs against 0.8 mm holes', 'board fit-up'),
  ('Switch types for limits, zones and the waiting place; two switches per Rev H input', 'lift wiring'),
@@ -52,4 +53,4 @@ rows = [
 body = '<style>.pp table{font-size:12.2px;line-height:1.2}.pp td{padding-top:1px;padding-bottom:1px}.pp td.k{font-weight:400}</style>' + table(heads, rows, (560, None))
 foot = ('Items a builder needs. Hatch designer: anchor check and seismic value with a second engineer. Bench tests: the sources name a detection designer and bench steps, with no person assigned. '
         'Sources: section 8 of fact sheets A to H and their corrections.')
-finish(__file__, port('Not Known: Who Finds Out', body, foot=foot))
+finish(__file__, port('Unknown Items and Responsible Roles', body, foot=foot))

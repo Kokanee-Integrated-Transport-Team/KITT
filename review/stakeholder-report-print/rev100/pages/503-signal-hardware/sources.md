@@ -59,3 +59,11 @@ Not sourced, left as not known: Schottky diode part; lamp fuse part; lamp termin
 | Buck converter to the hut input; model NOT KNOWN | same host marks; number and output voltage not given |
 | Fuse 2 A and 18 / 16 AWG pair were sized for 12 V; to be re-checked | F078, F079 (12 V design values) |
 | Main computer runs R.O.N.A.L.D.; BOUGHT: ordered (Pi 5 model name removed: the replacement model is not in a source) | host statement sample p13 "ORDERED"; host marks p12 (R.O.N.A.L.D.) |
+
+## Revision after the Fable check of 27 December
+
+| Change on the drawing | Source |
+|---|---|
+| ASPECT(address, code) / DCC accessory packet moved to the own track output line into 6N137 no. 1 (A: aspects, throws); it stood beside the line to 6N137 no. 2 (B: live proof only) | F122 (ASPECT packet on the controller's own district track bus), F123, F124 (6N137 no. 1, DCC-A commands), F125, F126 (6N137 no. 2, far district proof only, no command taken) |
+| Next track output line now starts at the command station box (it started in open space) | F125 (second tap on the next district bus); command station and booster outputs (D-687) |
+| Own track output line enters 6N137 no. 1 further right, clear of its label; "reset" label clear of the TL7705ACP box (box moved up 6 px) | drawing fix |

@@ -5,7 +5,7 @@ from PIL import Image
 # 3D view drawn by oval3d.py in this folder (python -I oval3d.py writes oval3d.png); geometry from the plan on main.
 D = os.path.dirname(os.path.abspath(__file__)); PNG = os.path.join(D, 'oval3d.png')
 if not os.path.exists(PNG): import runpy; runpy.run_path(os.path.join(D, 'oval3d.py'))['build'](PNG)
-im = Image.open(PNG).convert('RGB'); im = im.crop((20, 0, im.width - 10, im.height - 40)); W = 560; H = round(W * im.height / im.width)
+im = Image.open(PNG).convert('RGB'); im = im.crop((20, 0, im.width - 10, im.height - 40)); W = 530; H = round(W * im.height / im.width)
 b = _io.BytesIO(); im.resize((W * 2, H * 2), Image.LANCZOS).save(b, 'JPEG', quality=86)
 s = S(W, H); s.r(0, 0, W, H, '#f3f3f5', 'none', 0, 6)
 s.add(f'<image x="0" y="0" width="{W}" height="{H}" href="data:image/jpeg;base64,{base64.b64encode(b.getvalue()).decode()}"/>')
@@ -26,13 +26,14 @@ off_ = table(['Not drawn', 'State'], [
     ('Hut 0 Mega, track lamps', st('built') + ' 11 Dec'),
     ('Turnout huts TC-01 to TC-04', st('designed')),
     ('BD20 detectors, 6 needed', st('bought') + ' 4 + 3'),
-    ('RFID readers 12, IR beams 12', st('designed')),
+    ('RFID readers, 12 needed', st('bought') + ' 15, delivery not recorded'),
+    ('IR beams 12', st('designed') + ' sensors bought, model not recorded'),
     ('Point microswitches 8', st('bought') + ' not fitted'),
-    ('Pi 5 (R.O.N.A.L.D.)', st('bought') + ' replacement')], (176, None))
+    ('Pi 5 (R.O.N.A.L.D.)', st('bought') + ' replacement')], (160, None))
 cap = '<p style="font-size:12px;color:#6c6d6f;margin:3px 0 0">Operator at the south (near) edge. Roadbed colour = track output: <span class="gn">green CS-MAIN</span>, <span class="bl">blue A1</span>, <span style="color:#9a6206">amber A2</span>, grey programming. Red = cut in both rails.</p>'
 
 wired = ul(['<b>At the fault of 15 December:</b> rails to the command station; command station to the Pi by USB; Pi to hut 0 by USB. That command station was lost.',
-            '<b>Since then nothing is wired.</b> Feeders, detector leads, hut cables and the planned wires W001 to W017 exist on paper only. Power ban in force.',
+            '<b>Since then:</b> planned wires W001 to W008 exist on paper only. W009 to W017 are the hut 0 lamp wires: built; colour, size and length not recorded. Present state of the fault-time connections: not known: host. Power ban in force.',
             '<b>560 mm curves</b> are the minimum radius of the full-size layout: full-length cars can be checked here; curve clearance testing pending.'])
 proves = ul(['<b>Power:</b> on only by an operator command; every output proven live first.',
              '<b>Turnouts:</b> move only with the block proven clear, beams clear, no signal off Stop.',
@@ -43,14 +44,14 @@ cannot = ul(['<b>No lap</b> until the B5, B6 shorts are fixed and recorded.',
              '<b>One loco</b> under command per session; two trains is later work.',
              '<b>No reversing section:</b> turning and polarity change are not tested.',
              '<b>No lift, unloader or wall hatch.</b>',
-             'These four are what the second test layout (next page) is for.'])
+             'The last three are what the second test layout (next page) is for.'])
 body = (f'<div class="row" style="gap:16px"><div style="width:{W}px">{s.html()}{cap}<h2>Wired Today</h2>{wired}</div><div style="flex:1">{keyt}<div style="margin-top:4px">{off_}</div></div></div>'
         '<div class="row" style="margin-top:2px;gap:18px">'
-        f'<div style="flex:1.1"><h2 style="margin-top:0">What the Oval Proves <span>(as designed)</span></h2>{proves}</div>'
-        f'<div style="flex:1"><h2 style="margin-top:0">What It Cannot Prove</h2>{cannot}</div></div>')
-c = S(960, 64); c.t(2, 15, 'Test stages (host decision of 25 December)', 12.5, INK, 600)
-chain(c, 22, 40, [(0, 210, ['Power permitted again', 'isolators fitted, fault items checked']), (230, 150, ['Stage 0', 'hut 0 alone']),
-      (400, 250, ['Stage 1: oval with four turnout huts', 'CS-MAIN first; A2 after the shorts'], BL), (670, 290, ['Stage 2: second test layout', 'with a wye; L-shaped proposal, next page'])])
+        f'<div style="flex:1.1"><h2 style="margin-top:0">Tests on the Oval <span>(as designed)</span></h2>{proves}</div>'
+        f'<div style="flex:1"><h2 style="margin-top:0">Limits of the Oval</h2>{cannot}</div></div>')
+c = S(960, 72); c.t(2, 15, 'Test stages (host decision of 24 December)', 12.5, INK, 600)
+chain(c, 22, 48, [(0, 290, ['Power permitted again', 'isolators fitted, 0 V floating, fault items', 'checked, main audited, all recorded']), (310, 120, ['Stage 0', 'hut 0 alone']),
+      (450, 250, ['Stage 1: oval with four turnout huts', 'CS-MAIN first; A2 after the shorts'], BL), (720, 240, ['Stage 2: second test layout', 'with a wye; L proposal next page'])])
 body += c.html().replace('<svg ', '<svg style="margin-top:6px" ', 1)
 foot = ('Geometry from the plan on main (22 in curves, curve centres 1168 mm (46 in) apart, bypasses inside at 51 mm (2 in) centres): to be checked on the table. Track outputs, spot and designed parts: test oval system definition, revision 4 (draft, 24 December). '
         'Sources: host decisions to 27 December; purchase record; fact sheets A, B, D.')

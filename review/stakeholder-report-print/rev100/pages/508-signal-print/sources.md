@@ -17,3 +17,9 @@ How the pictures were made: `turnout_signal_masts.scad` (MASTS) and `block_light
 | LEDs 5 mm, model NOT KNOWN; CAD uses a common size, measure one first | F030, F031 |
 | Both drafts DESIGNED, not printed, not test-fitted | F018 to F027, F058 |
 | Number of block light fixtures not decided | F292 |
+
+## Revision after the Fable check of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Bed sizes in inches to 0.01 in, as every other size on the page: 150 x 110 mm = 5.91 x 4.33 in; 120 x 70 mm = 4.72 x 2.76 in (were rounded to 6 x 4 and 5 x 3 in) | arithmetic (mm / 25.4); build_print.py lines 31 and 35 (bed sizes) |

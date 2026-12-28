@@ -27,14 +27,14 @@ Keys as in 801/sources.md: `F x.y` fact sheet section, `C n` corrections item (f
 | Can rolls down the wall plate into the gondola; top beam within 3 s | 282:SEQUENCE.md:54 |
 | Plates open to HOME; message to the Pi not defined; rail cut not designed | 282:SEQUENCE.md:55-56; F 4.2 row Unloader clear switch (D-744) |
 | 1350 mm at 30 mm/s; last 15 mm two screw pegs roll the can over the lip | 282:SEQUENCE.md:57; F 2.2 |
-| Tray beam clears; gondola returns to the top switch and the magnet catch | 282:SEQUENCE.md:58-59; F 2.2 row Magnet catch |
+| Step 6: gondola returns to the top switch and the magnet catch as soon as it is empty; the can waits in the tray; the recipient takes it and the tray beam clears | 282:SEQUENCE.md:58 ("The can waits in the fixed tray. The cart does not wait"), :59 (return "starts as soon as the cart is empty, before step 10 ends"); D-756 item 4 (lift held at the top until the tray reads empty); F 2.2 row Magnet catch |
 
 ## Assemblies table
 | Fact | Source |
 |---|---|
 | Unloader: gantry on two 8 mm rods, one NEMA 17, one pinion between two racks, two plates; DESIGNED; motor and switches BOUGHT | F 2.1 (mechanism text and rows Stepper motor, HOME switches) |
 | Wall lift: C-beam 40 x 80 x 1500, T8 screw 8 mm lead, cart, gondola, magnet catch; DESIGNED; cart and motor BOUGHT | F 2.2 rows Rail, Lead screw, Cart, Motor, Magnet catch |
-| Catch tray option E: slim printed tray on the C-beam, two M5 x 60 screw pegs, light bar; PROPOSED draft; host's choice | F 2.3 heading ("owner's choice 2026-12-26") and rows |
+| Catch tray option E: slim printed tray on the C-beam, two M5 x 60 screw pegs, light bar; PROPOSED draft; chosen on the designer's side ("owner" in the designer's files is the owner of those files) | F 2.3 heading ("owner's choice 2026-12-26") and rows; 282:README.md:76, :122 |
 | Rev H boards A and B BOUGHT (on order); LRS-75-24 DESIGNED (to buy) | C 3; C 5 |
 | Station firmware NOT KNOWN, not written; two bench scripts, one mechanism each | F 1.4 row "BDT-1 station firmware" |
 | Stop button type and contacts set by the stop design; 4 NC proposed at B | C 4 (ES2a, ES2b with 4 NC each; review/emergency-stop-design-2026-12-25.md:25) |
@@ -70,3 +70,10 @@ Keys as in 801/sources.md: `F x.y` fact sheet section, `C n` corrections item (f
 | Step 6: rail planning height about 2300 mm; site measurement before the C-beam is cut; wall studs | corrections, rail height (D-523); F 8 items 16, 17 |
 | Foot: one 24 V main supply with buck converters; rating and model not known yet | host decision of 27 December (host marks p184, p187) |
 | Removed: Assemblies table (statuses are on 801 and 803); rule row "Full tray" (on 802 and 804 step 10); TAKEN clause of train release (on 811) | |
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| Step 6 reordered: return first, then the can is taken (was "recipient takes the can; the gondola returns") | 282:SEQUENCE.md:58-59; D-756 item 4 |
+| Marker 4 moved to the plates at the car (step 4: plates open); only marker 5 on the descent arrows | 282:SEQUENCE.md:55 (step 7, plates open) and :57 (step 9, cart lowers) |
+| Foot: "Parts total (CAD)" | host mark p185 "(CAD)"; PR 189 comment 8124401935 (all four amounts in CAD) |

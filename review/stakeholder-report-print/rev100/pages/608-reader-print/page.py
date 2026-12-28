@@ -27,7 +27,7 @@ side = ('<h2 style="margin-top:0">Parts list, per reader</h2>' + parts + ul([
 why = ('<h2 style="margin-top:0">Why the cover and the route matter</h2>' + ul([
     '<b>Insulation:</b> the reader is wired straight to the controller with no isolation; the cover keeps rails, loose track conductors and screws off the board.',
     '<b>Read distance:</b> the cover puts the antenna 1.5 to 3 mm deeper (estimate). Bench step: read a tag through cork, tie and rail at 21.5 mm with metal behind it.',
-    '<b>Pocket:</b> 7 mm deep in the shelf, below the cork (proposed); depth not confirmed: detection designer with the track-support designer.',
+    '<b>Pocket:</b> 7 mm deep in the shelf, below the cork (proposed); depth not confirmed: coordinator with the track-support designer.',
     '<b>Cable below the shelf</b> ' + st('proposed') + ': one 8 mm hole, clips along the underside, up into the hut; 50 mm from track feeders, crossing them at right angles. Above the shelf only where it cannot be drilled.',
     '<b>Repair:</b> cable from below, on a step; the reader from above, with the track lifted.']))
 row1 = (f'<div class="row" style="gap:14px"><div style="flex:none">{img(u1, 322, h1)}</div><div style="flex:none">{img(u2, 322, h2)}</div>'

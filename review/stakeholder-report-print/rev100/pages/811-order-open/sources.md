@@ -70,3 +70,8 @@ Keys: `F x.y` fact sheet; `P:` = PR 189 head c06d8f4 firmware/bos1/BOS1_PROTOCOL
 | Order cancelled: still delivered, no return to the fridge; CANCEL line use not designed | host mark p10 "NO RETURN A CANCELLED BEER AFTER BEING ORDERED IS STILL DELIVERED"; F 4.3 message table row CANCEL |
 | B shown as not built; order held | F 4.4 item 4 (places file `exists = false`; link_order_places.py:16) |
 | Removed: ring table (replaced by the drawing); row "junk on the serial line" (still in F 6.2) | |
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| Message drawing: the four notes ("green fill and chase ...", "ring: blue breathing", "no line from the Pi for 3.5 s ...", "TAKEN typed at the Pi ...") set on a white ground, so the lifelines no longer run through them | layout only; text unchanged |

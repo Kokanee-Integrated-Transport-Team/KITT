@@ -44,8 +44,9 @@ Renumbered 27 to 49. Removed: 24 V supplies (decided: one 24 V main with buck co
 
 | New or changed item | Source |
 |---|---|
-| 28 Control enclosure proposed on top of the fridge | rev100/host-marks-219.md p120 |
-| 38 Train and turnout control from KITT LINK: not barred, not designed | rev100/host-marks-219.md p162; task text |
+| 28 Control enclosure proposed on top of the fridge; same place also proposed for the cooling unit (item 42); not checked against each other | rev100/host-marks-219.md p120; E 2.4 rows 'Cold box' (1018 mm high, 1268 mm with the cooling unit on top), 'Cooling' (small whole fridge on top, not chosen) |
+| 42 Fridge: cooling unit on top also competes with the control enclosure (item 28) | E 2.4 rows 'Cold box', 'Cooling'; rev100/host-marks-219.md p120 |
+| 38 Train and turnout control from KITT LINK: not barred; train throttle panel designed, not on main; turnout control not designed | rev100/host-marks-219.md p162; H P5 (throttle intents DESIGNED, PR 130 open, not on main); 010-status |
 | 40 Supply for the replacement main computer (computer ordered) | rev100/host-marks-219.md p13 |
 | 41 Second test table, L-shaped | rev100/host-marks-219.md p14 |
 | 44 "changes its direction of travel" | rev100/host-marks-219.md p43 |

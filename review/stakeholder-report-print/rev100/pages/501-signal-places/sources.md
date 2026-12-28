@@ -26,3 +26,9 @@ Not sourced, left as not known: mast side of the track and wire lengths (coordin
 |---|---|
 | Pointer to the junction page | page 507 |
 | Turnout laid for a later phase: signal stays red toward the unused track | C-signals.corrections.md: cite D-738 ("signals stay red only toward unused track") with D-733 and D-739; replaces F016 citation of D-712/D-727 |
+
+## Revision after the Fable check of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Placement Data heading states why the table matters: needed to drill the shelf and set each mast clear of passing cars | host mark p50 (host-marks-219.md line 13); rows of the table (clearances NMRA RP-7.3, shelf hole, addresses) |

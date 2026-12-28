@@ -48,3 +48,14 @@ Every row combines sourced device behaviour into one response; where the combina
 | Pi alive expiry and lined latch expiry required, not built | H 6.2 |
 | A car with no current draw is seen by no detector | D F07 |
 | Removed from the sample: "car without a resistor wheelset" row (struck by the host) | |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Detached car at a lift: a loco without its car makes the same beam picture; caught by its tag (not the car's tag), the can beam and the order of the beam events (replaces "the beam picture ... refuse") | review/stakeholder-report-print/study/backing-design/backing-design.md:153-156; facts/D-detection.md F27 |
+| R.O.N.A.L.D. failure: 0.5 to 1.0 s (test-oval draft) or about 1.1 s (turnout confirmation design), not settled, not built | review/drafts/test-oval-2026-12-24/test-oval-system.md:835; facts/B-turnouts.md TF-19 (PR 280:459) |
+| Every status DESIGNED changed to PROPOSED; heading "Other Faults, as Proposed"; foot names the test-oval draft (review not passed). The rows come from the test-oval draft ("Do not build, buy or quote from it"; check "has not passed"), classed PROPOSED in fact sheet H, as page 312 does | fact sheet H 1.2 rows TOS, TOC; facts/B-turnouts.md line 51 |
+| Row "Main computer failure" renamed "R.O.N.A.L.D. failure"; foot "4: R.O.N.A.L.D. lost" | host-marks-219.md, System overview p12 ("Main computer" struck, "R.O.N.A.L.D." written) |
+| Bullet "Vehicles drawing no current ... resistor wheelsets" removed (the host struck the row "car without a resistor wheelset" on sample page 81) | host-marks-219.md, Equipment p81 |
+| Shorter wording in the unexpected tag, detached car, occupancy detector and run-on cells (same facts) | as above |

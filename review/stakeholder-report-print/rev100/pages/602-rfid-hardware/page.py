@@ -16,7 +16,7 @@ def fuse(s, x, y): s.r(x - 5, y - 11, 10, 22, '#fff', INK, 1.3); s.l(x, y - 11, 
 s = S(960, 604)
 # ---- power column
 dev(s, 0, 4, 214, 40, '120 V receptacle', ['circuit and breaker not known'], 'unknown')
-pw(s, (100, 44), (100, 72)); s.t(108, 62, 'IEC C13 cord', 12, GR)
+pw(s, (100, 44), (100, 72)); s.t(108, 62, 'mains cord: not known', 12, GR)
 dev(s, 0, 72, 214, 56, '24 V main supply', ['one for the layout (host, 27 Dec.);', 'rating and model not known yet'], 'designed')
 pw(s, (100, 128), (100, 140))
 dev(s, 0, 140, 214, 56, 'Buck converter', ['24 V to 12 V, replaces the node supply;', 'rating, model, place not known'], 'unknown')

@@ -6,18 +6,23 @@ Primary sources: layout-map/index.html line 202 (P), line 206 (phase sets) [MAP]
 |---|---|
 | Lead: preliminary layout options; finalizing layout and phasing finalizes controllers and the full communication, logic and power system | host mark, sample p16 |
 | Track pieces, positions, phases | [MAP] lines 202, 206 |
-| Track per phase 16 / 44 / 94 m; added 16 / 27 / 50 m | calc for this page: g1map.metres() over [MAP] paths at 36.1 units/m, L3, CR, NL left out (method of the map page) |
+| Track per phase 16.5 / 44.0 / 94.0 m; added 16.5 / 27.5 / 50.0 m (16.47, 27.50, 49.98; totals 16.47, 43.97, 93.95), one decimal so the sums agree with page 109 | calc for this page: g1map.metres() over [MAP] paths at 36.1 units/m, L3, CR, NL left out (method of the map page) |
 | Double track column: kitchen south second track S2 9.3 m (drawn) | [VAR] line 22 (S2 path), calc 9.34 m; host mark sample p9 "ASSUME DOUBLE TRACK ON SE KITCHEN", p16 "SEPARATE COLUMN FOR IF GOING DOUBLE TRACK" |
-| East side second track 4.5 m, not drawn | calc: hatch 2 wall line y 277.3 to the south-east corner y 440 ([MAP] lines 114, 202), /36.1 |
+| East side second track 4.5 m, not drawn; basis printed on the page (hatch 2 wall to the south-east corner) | calc: hatch 2 wall line y 277.3 to the south-east corner y 440 ([MAP] lines 114, 202), /36.1; no source draws or sizes this track; host mark p9 "ASSUME DOUBLE TRACK ON SE KITCHEN" |
 | Loading only at A; C (kitchen east wall, staff lockers) and Nelson unloading as proposed options; E at the offices | host marks p16 ("REMOVE THE LOADING AT CRESTON AND NELSON"), p38 ("EAST WALL STAFF (LOCKERS)"), p172 (C on kitchen east side, D to E); reading to be confirmed (stated on page) |
 | West siding (formerly siding at C) | [MAP] WB; host mark p16 "UNLESS USED AS A SECOND DELIVERY POINT" |
 | Hatch 2 triangle leg TB, 1.71 m, 2 turnouts, Phase 2 | [TD] lines 112 to 119; [VAR] line 22; G-157; corrections file (Phase 2) |
 | South triangle leg TS, 1.50 m, 2 turnouts, arrival bend redrawn, Phase 3 | [TD] section 3.2 (TS); [VAR] line 22 (TSL, ARA, ARRS) |
 | Turnouts laid / in use / roughed in 6;2;4, 12;8;4, 16;16;0; 2 fewer without the west siding | [MAP] line 510; D-739; sample p19 footnote |
 | Roughed in: Phase 1 TW, TL, TN, TE; Phase 2 WY.E, WY.W, WY.S, TS | [MAP] phase sets and turnout positions (as in the earlier page, layout_map_figure.py lines 39 to 41); host marks p19, p20 |
-| How a junction is roughed in: turnout laid so finished track is not reopened; signal red towards the unbuilt part; stub unfed and locked; rail cuts made when laid, bridged by a wire link | D-727 ("signal toward an unbuilt part stays red"); sample p18 footnote; D-746 (cuts laid with the track, piece unfed and locked); [TD] section 2.3 (cut now, bridged; avoid cutting at 2.3 m) |
+| How a junction is roughed in: turnout laid so finished track is not reopened; signal red towards the unbuilt part | D-727 ("signal toward an unbuilt part stays red"); sample p18 footnote |
+| Power and locking of a roughed-in leg: not known yet (coordinator) | facts/wye.md line 92 ("What the roughed-in wye gets in Phase 1 is not recorded: power on the legs ... how the two turnouts ... are locked"); D-746 is a proposal for the triangle and wye reversing piece only, not decided |
+| Reversing rail cuts W-G1 to W-G3 made when the track is laid, bridged by a wire link until trains change direction there (proposed); drawn on built track, not on the stub | [TD] section 2.2 (gap table: W-G1 on L1, W-G2 on L2, W-G3 on N2) and 2.3 ("Phase 1 without the triangle in use still needs W-G1, W-G2 and W-G3 cut now and bridged with a wire link") |
 | Rail cut positions follow the final layout | host mark sample p9 (rail cuts not a decision) |
 | Triangle in use from Phase 1: 3.2 m of N1 laid early, one reversing output | [TD] lines 88 to 98; G-154 |
 | Blocks 5, 10, 16; trains | [MAP] line 510; G-174 |
-| Wall openings; supports | G-002, G-074; PR 289 (G-070, G-071, G-075) |
-| Radius 610 mm (24 in), 560 mm only where space limits it | host mark sample p15 |
+| Wall openings | G-002, G-074 |
+| Supports: Phase 1 designed, H1 to H3, R1 to R8, 52 anchors; Phase 2 rough only, adds H4 to H9, R9 to R12, 64 anchors; Phase 3 rough only, type H at every beam | origin/member/joe-braun-FLOW/track-supports:docs/track-supports.md lines 105 to 108 and 224 to 225 ("Later phases, rough only ... Don't order from these"), head 7ca23618; PR 289 |
+| Line names under revision; new names not known (host) | host mark p17 "WINDEMERE LINE MAKES MORE SENSE TO BE CRESTON TURN. NEED TO REVISE NAMES"; D-825 (11); decisions page 982 item 49 |
+| Why it matters (table): phase sets what is bought and installed first; roughed-in turnout avoids reopening finished track at 2.3 m | host mark p16 (finalizing layout and phasing finalizes controllers and the full comm, logic, power system); host mark p50 (every table says why it matters); [TD] section 2.3 (avoid work on laid track at 2.3 m); D-727 |
+| Radius 610 mm (24 in), 560 mm (22 in) only where space limits it (same figure as page 103) | host mark sample p15; D-825 (2) |

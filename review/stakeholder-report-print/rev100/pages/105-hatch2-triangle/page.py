@@ -18,7 +18,7 @@ for x, y, vert in ((877, 293, 0), (891, 299, 1)):
     if vert: s.l(X(x) - 8, Y(y), X(x) + 8, Y(y), RD, 3)
     else: s.l(X(x) - 3, Y(y) - 8, X(x) + 3, Y(y) + 8, RD, 3)
 s.t(X(891.4) + 9, Y(264) + 4, 'TE', 12.5, INK, 600); s.t(X(852), Y(296) - 10, 'T2', 12.5, INK, 600, 'middle'); s.t(X(891.4) + 9, Y(335.4) + 4, 'K1', 12.5, INK, 600)
-s.t(X(873), Y(289) - 6, 'W-G3', 12, RD, 600, 'end'); s.t(X(891.4) + 10, Y(299) + 12, 'W-G4', 12, RD, 600)
+s.t(X(873), Y(289) - 6, 'W-G3', 12, RD, 600, 'end'); s.t(X(891.4) - 8, Y(299) + 13, 'W-G4', 12, RD, 600, 'end')
 s.t(X(898), Y(258), 'hatch 2', 12, INK, 600, 'end'); s.t(X(888), Y(246), 'from B', 12, c1, 400, 'end')
 s.t(X(796), Y(296) - 8, 'N2, to the lounge triangle', 12, c1, 600)
 s.t(X(796), Y(318), 'hatch 2 triangle leg TB', 12.5, BL, 600); s.t(X(796), Y(318) + 15, '1.71 m (5 ft 7 in), 2 turnouts', 12, BL); s.t(X(796), Y(318) + 30, 'quarter circle, R 1.09 m (43 in)', 12, BL)
@@ -47,7 +47,7 @@ sim = table(['Simulated', 'With TB', 'Without'], [
     ('Long trains changed direction within 90 min (25 Dec)', '10 of 12', '&ndash;')], (250, 110, None))
 right = (f'<div style="margin-bottom:4px">{arr}</div><h2 style="margin:6px 0 2px">What it changes</h2>{why}'
          f'<h2 style="margin:6px 0 2px">Beer delivery time</h2>{sim}'
-         '<div style="font-size:12px;color:#6c6d6f;margin-top:2px">Night shift: as drawn 0.7 % slower (99 % range &minus;1.2 to 2.7 %), not a clear difference. Price 810 to 1,010 CAD (middle 910) before tax and shipping.</div>')
+         '<div style="font-size:12px;color:#6c6d6f;margin-top:2px">Night shift: as drawn 0.7 % slower (99 % range &minus;1.2 to 2.7 %), not a clear difference. Price 810 to 1,010 CAD (middle 910) before tax and shipping, flex track at the rate of 25 December; 75 ft pack price not known yet (coordinator).</div>')
 lead = ('Status: ' + st('proposed') + ' (simulation first). The curve joining the wellness room loop to the kitchen east side just outside hatch 2: '
         'TE, T2 and K1 form a triangle. As read from the host&rsquo;s sketch on the cover of the sample (27 December); to be confirmed.')
 body = f'<div style="margin:0 0 4px">{lead}</div><div class="row" style="gap:16px;align-items:flex-start">{s.html()}<div style="flex:1">{right}</div></div>'

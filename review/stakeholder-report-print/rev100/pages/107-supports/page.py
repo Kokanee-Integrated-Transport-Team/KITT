@@ -34,7 +34,7 @@ for (x, h, ty, t) in ((190, 2610, 2640, ['2 anchors a post, 100 apart,', 'hole 6
 
 heads = ['Type', 'What it is', 'Phase 1', 'Why it matters', 'Status']
 rows = [('H, beam hanger', '4 posts, 2 trapezes, a diagonal each side; H1: 2 posts, 1 trapeze', 'H1 to H3', 'where the track crosses under a beam', st('designed')),
-        ('R, cross rail', 'strut 41 x 82, 2330 mm between beam sides; 2 posts, 1 trapeze, knee brace', 'R1 to R8', 'spans the 3 m between beams with no floor posts; R8 posts 650 apart pass both hatch 2 tracks', st('designed')),
+        ('R, cross rail', 'strut 41 x 82, 2330 mm long, between beam sides 2340 mm apart; 2 posts, 1 trapeze, knee brace', 'R1 to R8', 'spans the 3 m between beams with no floor posts; R8 posts 650 apart pass both hatch 2 tracks', st('designed')),
         ('S and D, deck', '250 wide on two carrier rails; double deck 350 wide for tracks 61 apart; edges 100 high', '13 pieces, 16.1 m', 'edges catch a derailed car at 2.3 m, as accepted over the pool table', st('designed')),
         ('J, hatch joint', 'shelf ends 20 mm before the hatch frame; at hatch 2 the deck end widens to 290', '2', 'nothing in the panel path: the hatch closes freely', st('designed') + ' no drawing'),
         ('W, wall passage', 'kitchen west wall, framed 650 wide, 2110 to 2490 above the floor', 'Phase 2', 'track passes the wall and touches nothing', st('designed')),

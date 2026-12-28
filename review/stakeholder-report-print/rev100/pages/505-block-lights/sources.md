@@ -54,3 +54,9 @@ Not sourced, left as not known: LED models for all six lights (host, coordinator
 | Driver chip input on at 2.5 V; floating input = output off | F120, F121 |
 | 3D front view of the fixture: crop of `signal-parts/block.png` (block light sheet, BLK); its own label "power: cool white" covered and replaced with "P: lunar white" | F262: D-731 lunar white governs over BLK "cool white" |
 | K-KA releases about 0.1 s after the program stops pulsing it; no power: every light dark | F218, F219 |
+
+## Revision after the Fable check of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Light 4: "computer silent 5 s" and "computer heard" now "R.O.N.A.L.D. silent 5 s" and "R.O.N.A.L.D. heard" (the status message comes from the main computer software) | F172 (status message every 2 s from the main computer; light 4 after 5 s without one); host mark p12 ("Main computer" struck, "R.O.N.A.L.D." written). Whether the host wants the name in every chapter: not known, host |

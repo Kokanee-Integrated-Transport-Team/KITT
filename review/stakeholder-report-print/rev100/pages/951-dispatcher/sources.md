@@ -18,9 +18,10 @@ Revised 27 December 2026 for host marks p156 ("MENTION PRE ORDERING HOW IT IS CO
 | Loaded beer train waits at D: off; for the owners | TP rules table `loaded_at`; "whether cans may wait on a train at D ... are for the owners to decide" |
 | Phase 1: freight with no rest 1.9 min middle, 5.2 min slow tenth, freight 19 scale km/h; rest 600 s 1.7 and 5.3 min, freight 6 scale km/h | NS "Phase 1, FREIGHT-01 against BEER-01", job compare-against-7, version ee499000-97e9 |
 | Freight laps without a break; trains pass only at A; A to B one train at a time | host decision of 25 December (decisions.md D-807, map v42); sample page 158 |
-| Delivery siding at B: to explore; not simulated yet | host mark p158; reading as stated on the page, to be confirmed |
+| Delivery siding at B: to explore; not simulated yet; reading of the note (a beer train stands at B off the line) to be confirmed; what the siding is for: not known, host | host mark p158, words only ("EXPLORE ADDING THE DELIVERY SIDING", at B); the marks log records no sketch at p158, so the dashed line is the coordinator's reading, not a drawn source (Fable check of 27 December) |
 | Real planner: Phase 1 track description has no safe place for FREIGHT-01; tested with beer trains only | NS README "What it can do, and what not" (checked 2026-12-25 for both directions) |
-| Dispatcher: command gate; 95 unit tests; dry run; states; live mode starts HALTED; partial write never retried (second START could start the route twice) | DD sections 1, 4 |
+| Dispatcher: command gate; dry run; states; live mode starts HALTED; partial write never retried (second START could start the route twice) | DD sections 1, 4 |
+| 101 unit tests: 97 in the other test classes, 4 in SerialPtyTests on a pseudo-terminal (os.openpty() pairs), written on the page as "a simulated serial link" | count of `def test_` in origin/main tests/unit/test_dispatch.py (main e60094dd; file last changed a794990c); DD:22 still says 95, stale |
 | Checks before a send (summary of P1 to P7, T1 to T7) | DD section 5 |
 | Only `</ START n>`, `<Q>`, `<S>`; loco, turnout, power and stop commands refused | DD section 2 |
 | Live: a yes typed at its console for each serve | fact sheet H 5.4, 7 C6 (D-324) |

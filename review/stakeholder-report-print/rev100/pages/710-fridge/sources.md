@@ -39,3 +39,9 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; LH = study/lift-design/lift-and
 | Release sequence moved to the new page 712 | host marks, sample page 59 |
 | Control enclosure (Columbia Brewery) proposed on top of the fridge | host marks, sample page 120 ("PROPOSED TO BE LCOATED ON TOP OF FRIDGE") |
 | Small-fridge cooling option also on top: to be coordinated | sheet 2.4 Cooling row (b) (I173 2026-12-22 item 8; I172 2026-12-23 18:28 item 3) |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| Supply box: "stop, fuse, 0 V for it: not designed" in place of "fridge in stop group a with lift, hatch 1"; Master stop box: "4 A fuse, K-S1, K-S2, group a: drawn for one supply per machine"; foot: master stop contacts, fusing and 0 V separation for one 24 V main supply not designed, not known: coordinator | emergency-stop-design-2026-12-25.md lines 84-87 (each 24 V supply - 4 A fuse - K-S1 - K-S2; groups a and b); LH lines 360, 451, 714-726; decisions.md D-825 (1) |

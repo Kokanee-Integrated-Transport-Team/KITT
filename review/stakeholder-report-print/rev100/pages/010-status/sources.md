@@ -30,7 +30,7 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Full-size track outputs proposed, not designed; ground-fault grouping open | A P-31, P-32; A C-17 |
 | Hut 0 pin test 67 of 68 | H 2.2 row "Hut 0 controller" |
 | R.O.N.A.L.D. software on main; planner and dispatcher dry run | H 9.4; H 5.3 |
-| KITT LINK: monitoring functions built (taps, mute, usbmon); throttle panels designed, not on main | H P1, P3, P6 (BUILT); H P5 (DESIGNED, PR 130 open) |
+| KITT LINK: monitoring functions built, on the main branch (taps, mute, usbmon); not "in use": the main computer was lost on 15 December; throttle panels designed, not on main | H P1, P3, P6 (BUILT); H 2.1 (main computer lost); H P5 (DESIGNED, PR 130 open) |
 | Replacement main computer ordered (host statement); 4 USB isolators | rev100/host-marks-219.md p13 "ORDERED"; H 2.4 (D-687) |
 | CAN network designed, adapter not ordered; order station serial 9600 baud | H L3, 2.4 row "CAN gateway"; H L5 |
 | Link to lift boards not settled | H L4, L6 |

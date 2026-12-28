@@ -55,7 +55,7 @@ p.t(122, 100, 'trains pass only at A', 12, GR, 400, 'middle'); p.t(246, 12, 'one
 b.append('<h2>Phase 1: Freight Against Beer <span>one beer train; simulation of the map logic</span></h2>')
 b.append('<div class="row" style="gap:14px;align-items:flex-start">' + p.html() + '<div style="flex:1">' + ul([
     '<b>1.9 min middle, 5.2 min slow tenth:</b> freight with no rest between passes; 1.7 and 5.3 min with 600 s rest, but freight average speed 6 in place of 19 scale km/h.',
-    '<b>Delivery siding at B</b> (dashed, host mark): to explore. Reading: a beer train stands at B off the line; as read from the host\'s sketch of 27 December; to be confirmed. Not simulated yet.',
+    '<b>Delivery siding at B</b> (dashed; host note of 27 December): to explore. Reading of the note: a beer train stands at B off the line; to be confirmed. Purpose: not known yet (host). Not simulated yet.',
     '<b>Real planner:</b> its Phase 1 track description has no safe place for the freight train, so it is tested with beer trains only.']) + '</div></div>')
 
 # dispatcher
@@ -64,7 +64,7 @@ st_ = [(0, 'requested'), (130, 'validated'), (260, 'sent'), (390, 'confirmed')]
 for x, n in st_: s2.r(x, 2, 104, 26, '#fff', GN if n == 'confirmed' else GR, 1.4); s2.t(x+52, 20, n, 12.5, INK, 600, 'middle', 0)
 for i in range(3): s2.ar(st_[i][0]+104, 15, st_[i+1][0]-2, 15, BL, 1.4)
 s2.r(540, 2, 180, 26, RDF, RD, 1.4); s2.t(630, 20, 'failed, cancelled: final', 12.5, RD, 600, 'middle', 0)
-b.append('<h2>Dispatcher <span>the command gate; code and 95 unit tests; dry run</span></h2>' + s2.html())
+b.append('<h2>Dispatcher <span>the command gate; code and 101 unit tests (97, plus 4 on a simulated serial link); dry run</span></h2>' + s2.html())
 b.append(ul(['<b>Checks before a send:</b> request well formed, target known, sensor on every block, not halted, link up, blocks clear and not claimed, track power on. Live mode starts halted; a partial write is never retried, as a second START could run a route twice.',
              '<b>Commands used:</b> route START, sensor lists Q and S only; loco, turnout, power and stop commands are refused. Live: a yes typed at its console for each serve.']))
 foot = 'Status: both programs on main, dry run; unit tests and simulation only; the simulation assumes a train stops at the end of its last block. Sources: planner and dispatch design on main; night shift, 27 December; host marks.'

@@ -45,3 +45,12 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections file. AWG to
 | Zone node A 12 V by buck converter from the 24 V main | same host decision (replaces the GST40A12 12 V supply, sheet 3.1 Zone node A row) |
 | Main computer: replacement ORDERED (host statement); runs R.O.N.A.L.D. | host marks, sample page 13 ("ORDERED" twice); sample page 12 (R.O.N.A.L.D.) |
 | Dashed link text: RS-485 to the main computer | sheet 4.5 L19; C14 (wording only) |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| Master stop box: "4 A fuse, K-S1, K-S2: drawn for one supply per machine"; foot: master stop contacts, fusing and 0 V separation for one 24 V main supply not designed, not known: coordinator. The 4 A fuse and K-S1, K-S2 sit at each 24 V supply, groups a and b, each machine on its own 0 V; one main supply with buck converters is the host's call of 27 December, and the loads on one main (fridge 2.0, lift 3.0, unloader 1.6, wall lift 2.2 A est.) exceed one 4 A fuse | emergency-stop-design-2026-12-25.md lines 84-87; LH lines 360 (W17), 451 (named 0 V), 714-726 (7.3); decisions.md D-825 (1) |
+| Foot: Rev G program: motor 20 mm/s on the breadboard, full sequence not confirmed (status of 4 December) | PR 189 firmware/beer_elevator/README.md line 5 |
+| Stepper motor box: "stated: NEMA 17, 17HS19-2004S1 (label not read)"; tag "type not confirmed" (the comment does not say which machines it covers) | I173 comment 2026-12-27 03:17, "Your five things" item 4 |
+| W18 label moved left, clear of the J1 drop (layout only) | |

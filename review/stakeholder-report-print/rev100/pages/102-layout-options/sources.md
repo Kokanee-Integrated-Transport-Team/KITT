@@ -12,3 +12,7 @@
 | Track pieces chart (25 December) with prices | as the earlier page: layout study results and prices (review/layout-study-2026-12-25/prices.md; study/layout-study/result.md); G-161 |
 | 45 s per stop in the 25 December runs; unsafe cases repaired 26 December | G-143; sample p32 |
 | Hatch 2 arrangement times moved off this page (on pages 103, 104) | page plan |
+| Column "full laps through the wellness room per hour" (a full lap goes through the wellness room; a lap past the room does not) | study/layout-study/result.md line 7 and "How to read the numbers" |
+| Slow tenths: 1/2/3 beer trains 81.72 / 30.6 / 20.15 min; stops 20/30/45 s 27.58 / 32.83 / 37.15 min; group heads say the three figures are middles | night-shift/results/compare-trains-7.ee499000-97e9.json; compare-stops-7.ee499000-97e9.json |
+| West siding: saves nothing measurable "unless it is used as a second delivery point" | host marks p16 "UNLESS USED AS A SECOND DELIVERY POINT", p19 "UNLESS DILIVERY" (host-marks-219.md lines 65, 73) |
+| Piece prices use flex track at $9.83 to $13.10 per metre (web listings, 25 December); 75 ft pack price not known yet (coordinator, invoices on the S drive) | review/layout-study-2026-12-25/prices.md, Unit prices (Flex track); review/drafts/meta-expenses-2026-12-23.json line 20; host mark p184 (host-marks-219.md line 114) |

@@ -27,12 +27,12 @@ s.l(308, 30, 470, 30, INK, 2.2); s.l(308, 34, 470, 34, INK, 1.2)
 s.r(380, 10, 70, 18, '#fff', INK, 1.4); s.c(398, 34, 4, '#fff', INK, 1); s.c(432, 34, 4, '#fff', INK, 1)
 s.ar(300, 16, 372, 16, BL, 1.4); s.r(338, 38, 10, 8, INK, INK, 0)
 # leaders and labels
-L = [((300, 16), (480, 18), ['Loader at the top', 'the owner&rsquo;s existing loader']),
+L = [((300, 16), (480, 18), ['Loader at the top', 'existing loader, tested (lift designer)']),
      ((343, 42), (480, 52), ['Beer on train, sensor 4', 'NO, held 300 ms']),
      ((231, 52), (480, 86), ['Top limit switch', 'NC in the code']),
      ((286, 100), (480, 120), ['LED strips, 2 x 90 WS2812']),
      ((314, 157), (480, 150), ['FLOW panel 182 x 212 mm', '18 LEDs, 25 mm proud']),
-     ((264, 200), (480, 184), ['GT2 belt, 20-tooth pulley, 1:1', 'stepper on a TMC2209 driver;', 'motor type and position not stated']),
+     ((264, 200), (480, 184), ['GT2 belt, 20-tooth pulley, 1:1', 'stepper on a TMC2209 driver;', 'type not confirmed, position not stated']),
      ((280, 270), (480, 234), ['Cart, beer-on-cart switch', 'NO, held 1 s']),
      ((236, 287), (480, 268), ['Bottom limit switch, NC']),
      ((304, 297), (480, 290), ['Bottom frame 190 x 110 mm, 60 mm high,', 'foam pads; no brake fitted'])]
@@ -41,17 +41,17 @@ for q, to, ls in L:
 s.t(0, 14, 'Can path, schematic, not to scale', 12.5, GR, 600)
 
 rows = [('Machine, foam pads', '&ldquo;built and it works&rdquo;; no test record', 'the foam is the only drop protection today', st('built')),
-        ('Rev G bench board', 'motor 20 mm/s; driver current not set', 'runs the program below; Rev H replaces it', st('built')),
-        ('Stepper motor', 'TMC2209 driver; type not recorded', 'no rear shaft for a brake (not confirmed)', st('unknown')),
+        ('Rev G bench board', 'motor 20 mm/s up and down on the breadboard; current not set; full sequence not confirmed', 'runs the program below (status of 4 December); Rev H replaces it', '<span class="st b">BUILT, TESTED in part</span>'),
+        ('Stepper motor', 'stated: NEMA 17, 17HS19-2004S1, 2.0 A, 0.59 N.m (listing, label not read); for this lift: not known', 'no rear shaft for a brake (not confirmed)', st('unknown')),
         ('Drive', 'GT2 belt, 20-tooth pulley, 1:1; 80 steps/mm', 'position by step count between the limits', st('designed')),
         ('Switches (5)', 'limits NC; can on cart, on train, reset NO', 'each one proves a step; types not known', st('unknown')),
         ('Lamps', '202 WS2812; FLOW panel 1.1 A (est.)', 'the panel needs its own 5 V converter', st('designed')),
-        ('Loader at the top', 'the owner&rsquo;s existing loader, tested', 'moves the can onto the car', st('built')),
+        ('Loader at the top', 'existing loader, tested (lift designer)', 'moves the can onto the car', st('built')),
         ('Power-off brake', 'none fitted; part not chosen', 'required; without it the cart drops on reset', st('unknown')),
         ('Control board', 'Rev H, ten ordered, not received', 'proposed: one per machine, ten boards', st('bought')),
         ('Card, stop, rail relays', 'coordinator&rsquo;s paper design', 'the wired proofs; see Rails at A', st('proposed'))]
-tab = table(['Part', 'Data', 'Why it matters', 'Status'], rows, (122, 238, 262, None))
-how = ul(['<b>Power-up:</b> both limits on: FAULT; else homes down at 50 mm/s by itself.',
+tab = table(['Part', 'Data', 'Why it matters', 'Status'], rows, (118, 262, 238, None))
+how = ul(['<b>Power-up:</b> both limits on: FAULT; else homes down, 50 mm/s.',
           '<b>Fill:</b> one can from the fridge barrel; beer-on-cart held 1 s within 30 s of GO.',
           '<b>Lift:</b> first trip 50 mm/s measures the shaft (500 to 3500 mm); then 150 mm/s, 25 mm/s for the last 100 mm.',
           '<b>Load, return:</b> sensor 4 sees the can on the car 300 ms within 10 s; down to the bottom; can-on-cart off 0.5 s after arrival.',
@@ -60,9 +60,9 @@ how = ul(['<b>Power-up:</b> both limits on: FAULT; else homes down at 50 mm/s by
 dec = ul(['<b>Brake:</b> holds a full can without power; required before the link and live tests; waiver asked, not granted.',
           '<b>Stop:</b> station e-stop removes motor power directly; master e-stop; none through the main computer.',
           '<b>Main computer link:</b> USB through J5 and an isolated adapter; no wireless; stop on a lost heartbeat.',
-          '<b>Train:</b> held until BOTTOM; a wait below the track with a can and an earlier departure allowed, each subject to a safety check.',
+          '<b>Train:</b> held until BOTTOM; can waiting below the track and early departure allowed, each subject to a safety check.',
           '<b>Track:</b> a fail-safe relay in the section feed, driven by the cart-at-bottom switch.',
-          '<b>Supply:</b> one 24 V main supply with buck converters; model and rating not known.'])
+          '<b>Supply:</b> one 24 V main, buck converters; model, rating not known.'])
 body = (s.html() + f'<div style="margin-top:10px">{tab}</div>'
         + f'<div class="row" style="gap:20px"><div style="flex:1"><h2>Lift program, as coded</h2>{how}</div><div style="flex:1"><h2>Decided by the host</h2>{dec}</div></div>')
 foot = ('ELEV-LOAD-01 at A, on the bypass track beside the fridge (Phase 1). Track 193 mm from the wall in the model (host figure about 183 mm, open); rail height about 2.30 m (host), 2.40 m in the models: not measured. '

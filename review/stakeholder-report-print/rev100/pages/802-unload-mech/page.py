@@ -67,8 +67,9 @@ s.c(cb + 214, 215, 17, AM, AMD, 1.2)
 s.p(f'M{cb+18} 262L{cb+52} 248', INK, 1.6); s.l(cb + 88, 248, cb + 120, 226, INK, 1.6)
 for x, y, i in ((cb + 136, 194, 1), (cb + 92, 220, 2), (cb + 40, 222, 3)):
     s.c(x, y, 8, RD, RD, 0); s.t(x, y + 4.3, str(i), 12, '#fff', 600, 'middle', 0)
-lab(X0 + 36, 48, cb + 120, 192, 'can tips over the lip at 13.18 mm;', 'dome nuts at 15.0: 1.8 mm of travel left')
-lab(X0 + 36, 92, cb + 60, 130, 'gondola: two 14 mm holes, new lip;', 'ledge falls 2 deg to the room')
+lab(818, 56, cb + 120, 192, 'can tips over the lip', 'at 13.18 mm; dome nuts at'); s.t(818, 86, '15.0: 1.8 mm of travel left', 12, GR)
+s.t(X0 + 36, 92, 'gondola: two 14 mm holes, new lip;', 12.5, INK, 600); s.t(X0 + 36, 107, 'ledge falls 2 deg to the room', 12, GR)
+s.lead(X0 + 40, 113, cb + 60, 130)
 lab(818, 150, cb + 244, 200, 'light bar', '144 x 16, 9 pixels')
 lab(818, 196, cb + 205, 232, 'cradle 2.0 thick,', '2 deg ramp, 45 deg stop')
 lab(818, 244, cb + 232, 214, 'tray beam 33.5', 'above the tray floor')
@@ -80,10 +81,10 @@ s.t(X0, 334, 'Pinch points: 1 entry edge, up to 108 N at stall; 2 screws; 3 unde
 yb = 386; x0, x1 = 36, 940; q = (x1 - x0) / 33.0
 XT = lambda mm: x0 + (mm + 2) * q
 s.t(0, 352, 'Plate travel from HOME, mm (model values, none measured)', 13.5, INK, 600)
+s.l(XT(-2), yb, XT(31), yb, GR, 1)                         # axis first, so the filled bars cover it under the labels
 s.r(XT(0), yb - 8, 8.5 * q, 16, '#eeeefc', BL, 1); s.r(XT(8.5), yb - 8, 21 * q, 16, BLF, BL, 1.4)
 s.t(XT(4.25), yb + 4.5, 'approach 20 mm/s, 12 N stall', 12, BL, 600, 'middle', 0)
 s.t(XT(19), yb + 4.5, 'lift 20 mm/s, 48 N stall (56.2 N at full current)', 12, BL, 600, 'middle', 0)
-s.l(XT(-2), yb, XT(31), yb, GR, 1)
 marks = [(-2.0, '-2.0 end block', 'b1', 'start'), (0, '0 HOME', 'a', 'middle'), (1.0, '1.0 HOME switch opens', 'b2', 'start'),
          (8.5, '8.5 IN switches make', 'a', 'middle'), (11.0, '11.0 edges meet the can', 'b1', 'middle'),
          (27.2, '27.2 roll-over', 'a', 'middle'), (29.5, '29.5 CLOSED', 'b1', 'end'), (30.5, '30.5 script limit', 'b2', 'end'), (31.0, '31.0 collar', 'a', 'end')]
@@ -103,6 +104,6 @@ right = ul(['<b>Pegs:</b> over the last 15 mm of descent the dome nuts rise thro
             '<b>Checks:</b> 65 rows: 47 pass, 7 fail, 8 not run, 3 information. No guard in this pass.',
             '<b>Light bar and beams:</b> types not chosen; light bar 0.54 A at full white (estimate); its supply is not designed.'])
 body = s.html() + f'<div class="row bb" style="margin-top:0;gap:26px"><div style="flex:1">{left}</div><div style="flex:1">{right}</div></div>'
-foot = ("Unloader: heights and forces from the lift designer's model; end view heights to scale, can diameter and car schematic; nothing printed. Tray: draft of 26 December, option chosen by the host; not sliced or printed; drawing schematic. "
+foot = ("Unloader: heights and forces from the lift designer's model; end view heights to scale, can diameter and car schematic; nothing printed. Tray: draft of 26 December, option E chosen on the designer&rsquo;s side; not sliced or printed; drawing schematic. "
         "Sources: lift designer's unloader P3, bench kit and catch tray files (draft, 26 December).")
 finish(__file__, land('Unloader: Plates, Fingers and Catch Tray', body, foot=foot))

@@ -21,7 +21,7 @@ bands = [
    ['test oval track power: terminal strips, 1.31 mm2 (16 AWG) buses, trips 3.0 A and 2.0 A', '24 V main supply with buck converters (host decision)'],
    ['24 V main and bucks: ratings and models', 'full-size track outputs', 'ground-fault grouping']]),
  ('Communications and control', [
-   ['hut 0 controller (pin test 67 of 68 passed)', 'R.O.N.A.L.D. software on the main branch: planner and dispatcher in dry run', 'KITT LINK operator screen: monitoring functions in use; controls designed, not merged'],
+   ['hut 0 controller (pin test 67 of 68 passed)', 'R.O.N.A.L.D. software on the main branch: planner and dispatcher in dry run', 'KITT LINK operator screen: monitoring functions built, on the main branch; controls designed, not merged'],
    ['replacement main computer (host statement)', '4 USB isolators'],
    ['CAN network to the turnout huts (adapter not ordered)', 'order station link: serial 9600 baud'],
    ['link to the lift control boards: USB-serial or station bus', f'{G}web or mobile ordering: to be explored later</span>']]),

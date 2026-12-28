@@ -16,3 +16,5 @@ Facts collected in notes.md in this folder (keys [TD], [VAR], [RES], [PRC], [H2S
 | Night shift: short leg 3.43 / 11.08 min against as drawn 3.48 / 10.37; long trains 20.05 / 21.84 scale km/h; as drawn 0.7 % slower (-1.2 to 2.7), not a clear difference | night-shift/results/compare-layouts-7.ee499000-97e9.json |
 | Price 810 to 1,010 CAD, middle 910 | [PRC] line 19; G-161 |
 | Site checks | [TD] line 119 |
+| W-G4 label moved west of the kitchen track, clear of the 1.62 m dimension line | drawing fix (Fable check 27 December) |
+| Price uses flex track at $9.83 to $13.10 per metre (web listings, 25 December); 75 ft pack price not known yet (coordinator, invoices on the S drive) | review/layout-study-2026-12-25/prices.md, Unit prices; host mark p184 (host-marks-219.md line 114) |

@@ -9,7 +9,7 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = review/drafts/test-oval-
 | 2 A fast fuse 5 x 20 at the supply end | TH-48; TP-12 (TOS:302) |
 | 0.82 mm2 (18 AWG) pair, up to 3 m | TH-62; TP-12 |
 | PSU-A also feeds one more hut (TC-01 with TC-04) | TH-60; TOS:302 |
-| CSB1 command station, CS-MAIN trip 3000 mA; BOUGHT, two | TP-15 (MAX_CURRENT 3000); TOS:300; FIN F-1 ("both ordered"), section 4 "2 command stations (F-1) $407.38" |
+| CSB1 command station, CS-MAIN trip 3000 mA in the draft build (not flashed); 3.0 or 2.0 A not decided; BOUGHT, two | TP-15 (MAX_CURRENT 3000); TOS:300, 307; DEC D-822 L619 (newest: "track trip current not settled (3.0 or 2.0 A stays a decision)"); facts/A-track-power.md C-03, N-05; FIN F-1 ("both ordered"), section 4 "2 command stations (F-1) $407.38" |
 | Same bus feeds the stock rails (frog fed from the turnout's own stock rails, CS-MAIN) | TP-15; TOS:532 |
 | 15 V 5 A kit supply with each CSB1; BOUGHT | TOS:300 (Kit supply 15 V 5 A); FIN F-1 ("each with a 15 V 5 A supply") |
 | TRACK POWER STOP, part not confirmed; NOT KNOWN | TP-03 (TOS:288, U-9) |
@@ -37,12 +37,13 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = review/drafts/test-oval-
 | BD20 BOUGHT, 4 in hand | FIN section 4: "4 large turnouts, 4 BD20 detectors, 4 buffer stops" |
 | Lamps: accessory rail behind K-KA, 0.5 A fuse; D37 to D48 signal lamps, D49, A0 to A2 block lights; 2 x TBD62083APG; 12 signal + 4 block light; 20-way ribbon, 2 x 10 IDC; DESIGNED draft | TP-26; TL-19, TL-20; TH-47 |
 | Readers: OKI 3, 0.75 A fuse; D14 to D19 (Serial 3, 2, 1); 4-core shielded 0.3 to 0.8 m | TP-09; TL-21; TOS:401 (L12) |
-| PN532 BOUGHT, 15 in hand | FIN F-14 ("15 in all"); section 4 "15 tag readers" |
+| PN532 BOUGHT, 15 ordered, first 10 due 5 January 2027, delivery not recorded (box and foot) | FIN F-14 L26 ("Ordered 2026-12-23, due 2027-01-05; a third 5-pack ordered after ... 15 in all"); DEC D-687 L484; TOS:197 ("ORDERED (15), 10 due 2027-01-05"). Fable check of 27 December: "15 in hand" was wrong |
 | CAN: D2 (INT), D50 to D53 (SPI) to MCP2515, ISO1042 powered through R1SX from logic rail; 2 x RJ45, Cat5e UTP, 125 kbit/s; SH-C30G listen-only gateway to Pi | TL-03, TL-04; TH-43, TH-44, TH-45, TH-46; TH-64; TL-34; TL-36 |
 | Hut enclosure 48 x 236 x 97 mm, one per turnout; PROPOSED, fit not verified | TH-56; TH-34 |
 | Relays Omron G2R (G2R-1-E, G2R-2); DESIGNED draft, not ordered | TH-19, TH-38 |
 | Clock DS3231, one, TC-01 only; BOUGHT | TH-55; FIN F-12 |
-| Drawn for TC-01; four huts alike | TL section 4.1 heading ("same on all four oval huts"); TOS:455 |
+| Drawn for TC-01; controller pin use the same on all four huts; TC-03 and TC-04 read one BD20 each; clock on TC-01 only | TL section 4.1 heading ("same on all four oval huts"); TOS:455 ("Turnout node Mega (same on all four)": the pin table, not the connected equipment); TOS:89-96 (section 2.2 "BD20 read by"); TOS:471 (D20, D21 "Clock (TC-01 only)"), TOS:710, 716 |
+| Legend: power lines are the hut feed or 5 V (12 V in the draft; converter output not known, see the hut supply box) | HM "Cost" p184, p187; DEC D-825 (1) |
 
 ## Revision of 27 December (host marks)
 

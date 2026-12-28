@@ -27,3 +27,10 @@ SCAD = sheet/reader_cover.scad, a copy (unchanged) of review/drafts/host-questio
 | Cable route picture | crop of RF2, "Underneath" panel; its heading (which says "our advice") is cut off |
 
 Not on the page: the clip groove diameter 1.2 mm (SCAD), too small to matter for the print plan.
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Exploded view: Tray leader now ends on the outer face of the tray wall (front wall, near the left corner), label moved clear of the part to the lower left; Cable notch leader now ends in the notch beside the cable (was on the cable), label moved right | sheet/build_cover.py lb() lines; page-1.png checked |
+| Pocket depth: "coordinator with the track-support designer" (was "detection designer ..."): page 607 shows every detection designer item as coordinator; one role name on both pages | facts N17; 607 sources.md role mapping |

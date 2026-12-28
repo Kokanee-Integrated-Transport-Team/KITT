@@ -18,7 +18,7 @@ def fuse(s, x, y, vert=0):
 s = S(960, 604)
 # ---- power column
 dev(s, 0, 4, 214, 40, '120 V receptacle', ['circuit and breaker not known'], 'unknown')
-pw(s, (100, 44), (100, 72)); s.t(108, 62, 'IEC C13 cord', 12, GR)
+pw(s, (100, 44), (100, 72)); s.t(108, 62, 'mains cord: not known', 12, GR)
 dev(s, 0, 72, 214, 56, '24 V main supply', ['one for the layout (host, 27 Dec.);', 'rating and model not known yet'], 'designed')
 pw(s, (100, 128), (100, 140))
 dev(s, 0, 140, 214, 56, 'Buck converter', ['24 V to 12 V, replaces the node supply;', 'rating, model, place not known'], 'unknown')
@@ -74,7 +74,7 @@ s.t(912, BB - 18, 'black feeder', 12, GN, 400, 'end')
 for y in (IR_, OR_): s.l(560, y, 952, y, GN, TW)
 for y in (IR_, OR_): s.l(540, y, 552, y, LG, TW); s.l(956, y, 960, y, LG, TW)
 for x in (552, 560, 952, 956): s.l(x, IR_ - 9, x, OR_ + 9, INK, 1.6)
-s.t(566, OR_ + 20, 'B1, west curve, 2.2 m: both rails cut at each end', 12, INK)
+s.t(566, OR_ + 20, 'B1, west curve, 2.2 m (estimate): both rails cut at each end', 12, INK)
 s.t(566, OR_ + 34, 'sensed: locomotive, or car with four 3.3 kohm axles', 12, GR)
 # ---- legend and states, top right
 LX = 570

@@ -49,7 +49,7 @@ box = ('<div style="border:1.3px solid #6c6d6f;border-radius:4px;padding:6px 9px
     '<b>1, inside:</b> 450 mm (18 in) rough; panel and drive lack at least 63 mm. Host: 450 &ldquo;way too wide&rdquo;.',
     '<b>2a, 2b, 2c, outside:</b> 200 mm (8 in) rough, 134 finished needed. Panel and drive fit by 33 to 52 mm east, 52 to 71 mm to the glass.',
     '<b>2a against 1, simulated:</b> Phase 1 +4 s (&plusmn;3) one beer, +18 s (&plusmn;4) four at once; Phase 2 +6 s (&plusmn;3), +15 s (&plusmn;8).',
-    '<b>2a cost:</b> $21 to $34 more in Phase 1 (width study) or $24 to $38 (earlier report): not settled.',
+    '<b>2a cost:</b> 21 to 34 CAD more in Phase 1 (width study) or 24 to 38 CAD (option sheets of 25 December): not settled.',
     '<b>2a lounge track:</b> 1.07 m (42 in) from the wall centre, over the pool table area; table, lights, sprinklers there not known.',
     '<b>None chosen.</b> Simulated times provisional (map logic repaired after these runs).']) + '</div>')
 
@@ -72,9 +72,10 @@ T = table(['', '1, 6, HW-2: turnout inside', '2a (2b, 2c): turnout outside', '3:
      'Moves 0.38 m, S-bend.', 'Moves 0.55 or 0.35 m, S-bend.'],
     ['Hatch 2 triangle', 'Fits as drawn (1, 6): T2 on the lounge track, K1 about 1.6 m south of the wall centre.',
      'Moves about 0.08 m further west; 1.47 m of lounge track beside it (was 1.55 m). C and Nelson sidings then 0.43 m too long.', N('Not checked.'), N('Not checked.')]], (86, 214, 330, 140, None))
-css = '<style>.h24 td,.h24 th{font-size:12px;line-height:13.3px;padding:2px 8px 2px 0!important}.h24 td:nth-child(3),.h24 th:nth-child(3){background:#eef2fb;padding-left:5px!important}</style>'
+css = '<style>.h24 td,.h24 th{font-size:12px;line-height:13.3px;padding:1px 8px 1px 0!important}.h24 td:nth-child(3),.h24 th:nth-child(3){background:#eef2fb;padding-left:5px!important}</style>'
 body = (css + f'<div style="margin:0 0 4px">Status: every arrangement {st("proposed")}; HW-2 {st("designed")}, frozen. Drawing: 2a to scale in blue, option 1 in grey dashed; hatch 2 triangle leg dashed.</div>'
-        + '<div class="row" style="gap:12px">' + s.html() + f'<div style="flex:1">{box}{box2}</div></div><div class="h24" style="margin-top:5px">{T}</div>')
+        + '<div class="row" style="gap:12px">' + s.html() + f'<div style="flex:1">{box}{box2}</div></div><div class="h24" style="margin-top:5px">{T}</div>'
+        '<div style="font-size:12px"><b>Why it matters:</b> the hatch 2 arrangement moves the supports, the wellness rail cuts, the stop at B and the kitchen sidings; none is fixed until one is chosen.</div>')
 foot = ('Triangle leg with 2a drawn tangent at R 1.09 m for this page. Supports from the schematic plan; map &plusmn;15 %, plans &plusmn;50 mm. W-G3, W-G4: rail cuts ending the wellness reversing section. '
         'Sources: hatch 2 width study and option sheets (25 December); track supports design (26 December); turning design; host decisions of 25 and 26 December.')
 finish(__file__, land('Hatch 2: What Moves With Each Arrangement', body, foot=foot))

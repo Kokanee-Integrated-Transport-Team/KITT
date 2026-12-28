@@ -31,3 +31,12 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | Change | Source |
 |---|---|
 | Safety relay inputs named by terminal: SR-M S11-S12, S21-S22; SR-T S11-S12, channel 2 S21-S22 (host mark sample page 79 "TOO VAGUE") | review/emergency-stop-design-2026-12-25.md 3.2 |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| MS1.1 label "enclosure" replaced by "at stop relays"; foot: place of the stop relays and MS1 not known, host decides (stop design: "cupboard"; earlier proposal in or at the wellness room) | ESD:27-28; decisions.md D-746, D-825 (9); fact sheet H 2.5, 7 C20 |
+| W84 label "4 A or 1 A fuse" replaced by "4 A fuse"; note "Hatch fuse: not known" (hatches motorized, earlier 1 A fuse was for the hand-pulled hatch) | decisions.md D-795; facts/A-track-power.corrections.md lines 17-20 |
+| "no part chosen" replaced: relay type Omron G7SA proposed, the rest not chosen | ESD:91-92, 347 |
+| "track lift" renamed "loading lift" | draft/STYLE.md rule 17 |

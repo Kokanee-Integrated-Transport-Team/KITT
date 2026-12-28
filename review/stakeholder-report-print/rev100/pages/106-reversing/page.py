@@ -24,17 +24,18 @@ def panel(s, ox, oy, state, n, title, train):
         a, b = v.rails(d, 2.6); s.p(a, x_, 1.9); s.p(b, o_, 1.9)
     for pts in train: s.p(v.d(pts), '#4a4b50', 7)
     s.add('</g>')
-    for (x, y, nm, dx, dy, a, vert) in ((568, 296, 'P-G1', 0, -9, 'middle', 0), (563, 312, 'P-G2', -9, 4, 'end', 1), (556, 472, 'P-G3', 8, -6, 'start', 0)):
+    for (x, y, nm, dx, dy, a, vert) in ((568, 296, 'P-G1', 0, -9, 'middle', 0), (563, 312, 'P-G2', -9, 4, 'end', 1), (556, 472, 'P-G3', -6, -16, 'end', 0)):
         if vert: s.l(X(x) - 6, Y(y) - 2, X(x) + 6, Y(y) + 2, '#0000dd', 2.6)
         else: s.l(X(x) - 1, Y(y) - 7, X(x) + 1, Y(y) + 7, '#0000dd', 2.6)
         s.t(X(x) + dx, Y(y) + dy, nm, 12, '#0000dd', 600, a)
-    s.t(X(640), Y(286) + 10, 'Nelson Line', 12, GR, 400, 'end'); s.t(X(574), Y(410), 'west side', 12, GR, 400)
+        if nm == 'P-G3': s.lead(X(x) - 5, Y(y) - 14, X(x) - 1, Y(y) - 7, '#0000dd')
+    s.t(X(642), Y(296) - 7, 'Nelson Line', 12, GR, 400, 'end'); s.t(X(574), Y(410), 'west side', 12, GR, 400)
     s.t(X(474), Y(352), 'Port Line', 12, '#9a6206', 600); s.t(X(474), Y(352) + 13, 'reversing', 12, '#9a6206'); s.t(X(474), Y(352) + 26, 'section', 12, '#9a6206')
-    s.t(X(560), Y(516), f'section set: {state}', 12.5, x_, 600, 'middle')
+    s.t(X(578), Y(512), f'section set: {state}', 12.5, x_, 600)
     return v
 s = S(960, 312)
 v1 = panel(s, 0, 0, 'Y', 1, ('Enter over P-G2', 'from the west side, up the wye leg'), ['M528 296 Q548 296 557 304'])
-v2 = panel(s, 214, 0, 'Y', 2, ('Whole train inside', 'office loop, 30.2 m gap to gap'), ['M496.5 420 V470'])
+v2 = panel(s, 214, 0, 'Y', 2, ('Whole train inside', 'office loop, 29.7 m gap to gap as drawn'), ['M496.5 420 V470'])
 v3 = panel(s, 428, 0, 'M', 3, ('First wheel on P-G3: flip', 'section output reverses its rails'), ['M546 514 V490 Q546 476 554 472'])
 for v, x0, y0, x1, y1 in ((v1, 548, 304, 534, 297), (v2, 496.5, 432, 496.5, 466), (v3, 546, 506, 546, 490)): s.ar(v.X(x0), v.Y(y0), v.X(x1), v.Y(y1), '#4a4b50', 1.6)
 # key
@@ -53,11 +54,13 @@ rows = [('1, loop only', 'W-G1 to W-G3 cut now, bridged by a wire link', 'none',
         ('2 with the hatch 2 triangle', 'the same four', '1', 'both ways, forward only'),
         ('3 with both triangles', 'add P-G1 to P-G4: eight in all', '2', 'four ways in each direction')]
 note = ul(['<b>Wellness room:</b> the same scheme with W-G1 to W-G4; 11.4 m gap to gap. Both hatches lie inside it.',
-           '<b>Why the whole line:</b> the short third side alone is 1.45 m (triangle) or 1.7 m (wye); the 5.1 m freight does not fit. 30.2 m leaves 25.1 m free.',
+           '<b>Why the whole line:</b> the short third side alone is 1.45 m (triangle) or 1.7 m (wye); the 5.1 m freight does not fit. 29.7 m gap to gap as drawn leaves 24.6 m free (30.2 m and 25.1 m with the south triangle).',
            '<b>Gaps:</b> both rails, opposite each other, about 1 mm, filled, beyond the frog. Positions follow the final layout.',
            '<b>Not decided:</b> auto-reverse on this command station is beta in its release notes; test T3. Third output (shield or reverser board) not chosen.'])
 body = (f'<div style="margin:0 0 2px">Status: reversing sections and rail cuts {st("proposed")} (turning design, paper); wye {st("designed")} on the map; polarity change not built or tested.</div>'
-        + s.html() + f'<div class="row" style="gap:18px;margin-top:2px"><div style="flex:1.5">{table(heads, rows, (176, 176, 66, None))}</div><div style="flex:1">{note}</div></div>')
+        + s.html() + f'<div class="row" style="gap:18px;margin-top:2px"><div style="flex:1.5">{table(heads, rows, (176, 176, 66, None))}'
+        '<div style="font-size:12px"><b>Why it matters:</b> rail cuts are made when the track is laid; cutting laid track at 2.3 m height is avoided, so the cuts of each phase are marked on the shelf before its track goes in.</div></div>'
+        f'<div style="flex:1">{note}</div></div>')
 foot = ('Rails drawn from the layout map, plan &plusmn;15 %; rail sides follow the direction of each map path round the kitchen loop. A train decoder does not care which rail is which: locomotives keep their direction through the flip. '
         'Sources: turning design, second version (sections 2, 3.3, 4); command station program on the main branch (trip times); layout phase map.')
 finish(__file__, land('Reversing Sections: Wye Polarity', body, foot=foot))

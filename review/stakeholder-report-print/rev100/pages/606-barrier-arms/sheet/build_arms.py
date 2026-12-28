@@ -68,10 +68,12 @@ rep("s+=T3(a,[CUT-3,86,37.6],[0,-1,0],[0,0,-1],'STOP.',7.4,'#17181c')+T3(a,[CUT-
     "s+=T3(a0,[CUT-3,-86,37.6],[0,-1,0],[0,0,-1],'STOP.',7.4,'#17181c')+T3(a0,[CUT-3,-86,29.6],[0,-1,0],[0,0,-1],'DEAD RAIL',6.4,'#17181c');")
 rep("s+=canName(a,CAR-61,0,52.2);", "s+=canName(a0,CAR-61,0,52.2);")
 rep("const K=[['Signal, one per arm: red over red, stop'],['Sign at the rail cut'],['Rail cut: dead track starts here'],['Blue lamp: train held, track dead'],['Mast and dummy housing'],['Counterweight, dummy'],['Equipment hut: servo, switches'],['Clear shield: protects fingers'],['Neck: bends if a train hits the arm'],['Red arm lamps: tip lamp steady'],['Light beam: senses blade or train'],['Catch tray for a knocked can'],['Beer car with a can, at the lift'],['Amber lamp: lift moving, hands clear'],['Main track, 61 mm (2.4 in) centres']];",
-    "const K=[['Signal, one per arm: red over red = stop'],['Sign at the rail cut: STOP. DEAD RAIL'],['Rail cut: dead rails start here'],['Blue lamp: train held, rails dead'],['Mast and dummy mechanism'],['Counterweight, dummy'],['Equipment hut: servo and switches'],['Clear shield, r 45 mm: no finger at the pivot'],['Bending neck: blade gives way to a train'],['Red arm lamps: tip steady, others alternate'],['Light beam under the blade'],['Catch tray, edges 12 mm high'],['Beer car with a can, at the lift'],['Amber lamp: machine moving, hands out'],['Main track, 61 mm (2.4 in) centres, wall side']];")
+    "const K=[['Signal, one per arm: red over red = stop'],['Sign at the rail cut: STOP. DEAD RAIL'],['Rail cut: dead rails start here'],['Blue lamp: train held, rails dead'],['Mast and dummy mechanism'],['Counterweight, dummy'],['Equipment hut: servo and switches'],['Clear shield, r 45 mm: no finger at the pivot'],['Bending neck: blade gives way to a train'],['Red arm lamps: tip steady, others alternate'],['Light beam under the blade'],['Catch tray, edges 12 mm high'],['Beer car with a can, at the lift'],['Amber lamp: machine moving, hands out'],['Main track, 61 mm (2.4 in) centres; side as drawn, TBC']];")
 rep("s+=tx(236,23.6,'Location A. Track shortened at the shelf gaps, true lengths on the next page.','start',13);",
     "s+=tx(400,23.6,'Location A. Track shortened at the shelf gaps.','start',13);")
-rep("at([CUT+4,38,112],1,20,-24);at([CUT-3,102,40],2,-24,-14);", "at([CUT+4,46,80],1,-30,-30);at([CUT-3,102,40],2,-24,-14);")
+# Fable check of 27 December: bubble 2 off the sign face (leader to the sign edge); bubble 11 on the beam post under the blade, not on the signal
+rep("at([CUT+4,38,112],1,20,-24);at([CUT-3,102,40],2,-24,-14);", "at([CUT+4,46,80],1,-30,-30);at([CUT-3,102,40],2,22,34);")
+rep("at([-3.4,-36,12],11,30,18);", "at([3.4,36,12],11,26,12);")
 rep("at([-9,82,64],4,2,-34);", "at([-9,82,64],4,-46,-30);")
 rep("at([0,60,56],8,40,-34);", "at([0,60,56],8,34,-58);")
 rep("at([140,-14,16],13,-22,26);", "at([270,-14,22],13,24,30);")

@@ -10,12 +10,12 @@ def crop(box, w):
     b = _io.BytesIO(); im.resize((w * 2, h * 2), Image.LANCZOS).save(b, 'JPEG', quality=86)
     return 'data:image/jpeg;base64,' + base64.b64encode(b.getvalue()).decode(), h
 u1, h1 = crop((64, 228, 720, 612), 384)
-u2, h2 = crop((748, 232, 1466, 556), 556)
+u2, h2 = crop((758, 232, 1466, 608), 484)        # down to the sheet's own label '15 plugs below, in a slot of the shelf'
 H = max(h1, h2) + 22
 s = S(960, H)
 s.r(0, 20, 384, H - 20, '#f3f3f5', 'none', 0, 6); s.r(404, 20, 556, H - 20, '#f3f3f5', 'none', 0, 6)
 s.add(f'<image x="0" y="{H - h1}" width="384" height="{h1}" href="{u1}"/>')
-s.add(f'<image x="404" y="{H - h2}" width="556" height="{h2}" href="{u2}"/>')
+s.add(f'<image x="440" y="{H - h2}" width="484" height="{h2}" href="{u2}"/>')
 k = 384 / 656
 s.r(30, H - h1 + 108 * k, 132 * k, 40 * k, '#f3f3f5', 'none', 0)       # cover the sheet's own '61 mm free' label
 s.t(0, 13, 'Closed, beside the single track', 12.5, INK, 600); s.t(404, 13, 'Open, long wall removed; numbers keyed below', 12.5, INK, 600)

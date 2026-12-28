@@ -38,7 +38,7 @@ s.t(X, 15, 'Full-size Phase 1: stop design and lift and hatch design, proposed',
 dev(X, 28, 118, 62, 'Receptacle', ['circuit N17, shared;', 'breaker not read'], 'existing')
 G = [('G1 electronics', ['Pi, hut 0, stop loop 24 V 1 A,', 'alarm charger']),
      ('G2 track', ['15 V supplies 1, 2, then relays', 'K-T1, K-T2, then the boards']),
-     ('G3 24 V main', ['one supply: bucks to 12 V huts,', 'fused machine branches']),
+     ('G3 24 V main', ['one supply: bucks to 12 V huts;', 'machines too: reading, to confirm']),
      ('G4 tools', ['tool outlet'])]
 pw((X + 118, 59), (X + 138, 59)); pw((X + 138, 46), (X + 138, 241))
 for i, (g, ls) in enumerate(G):
@@ -60,7 +60,7 @@ rows = [
     ('Hut 0 supply', '9 V 1 A regulated', 'Mega regulator', 'Mega and lamp, 0.09 A (E)', '0.09 A of 1 A', 'no', st('designed')),
 ]
 tbl = '<h2 style="margin-top:0">Test Oval Supplies <span>(load against rating sets the headroom; the last column decides what a stop removes)</span></h2>' + table(['Supply', 'Output', 'Protection', 'Loads, conductor', 'Budget', 'Cut by stop', 'Status'], rows, (88, 132, 196, 204, 112, 52, None))
-left = ul(['<b>Mains, test oval:</b> 264.5 W, 2.2 A by supply ratings, before the display and bench PC; circuit 15 A.',
+left = ul(['<b>Mains, test oval:</b> 264.5 W, 2.2 A by supply ratings, before the display and bench PC; against the 15 A outlet rating; breaker size not read.',
            '<b>As shipped</b> each output trips at 5000 mA: the booster could ask 10.15 A and the command station 5.40 A of a 5 A supply. No feeder is plugged in until the KITT builds (3000 and 2000 mA) are flashed.',
            '<b>GFCI</b> (trips on a small leakage current to ground): required for the full layout, not before the test oval first runs. None fitted.'])
 right = ul(['<b>Mains, full size:</b> 12 A allowed on the 15 A circuit. The last sums (about 4.5 A by loads, 7.8 A by supply plates) were made for six 24 V and four 12 V supplies; to be recalculated for the 24 V main, whose rating is not known.',

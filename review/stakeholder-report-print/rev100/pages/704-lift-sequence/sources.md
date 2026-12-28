@@ -22,3 +22,9 @@ Revised after the host's marks: sample page 83 "ELABORATE" on "Proven by" and "I
 | Step 13: detector and both beams clear 3 s; K-R at rest; bottom switch; can on cart off; BD20 W13 D32; can still on cart: FAULT | sheet 5.2 steps 17, 18; 4.5 L23; 6.1 Can still on cart |
 | Wait below track and earlier departure decided in principle, each subject to a safety check; until met the train waits for the bottom switch | sheet 4.6 D-804, D-811; C5 (WC 10.1, LH 5.5) |
 | PROPOSED, coordinator's paper design | sheet 1.2 LH, WC rows |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| Step 2 "If not proven": "as coded: NOBEER 30 s after GO; time limit in the proposed sequence not known: coordinator". In the program the 30 s run from GO (ARM_TIMEOUT_MS); in the proposed sequence GO comes at T plus 2 s, after the can is on the cart at T minus 70 s, so the coded limit does not fit it and no source gives a new one | P189 main.py lines 114, 684-687; WC section 9 table |

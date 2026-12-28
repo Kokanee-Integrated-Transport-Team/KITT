@@ -34,3 +34,13 @@ Pictures: `brewery.png`, drawn by `build_brewery.py` (copies of the host-questio
 | Inside: Pi 5, Mega and shield, command station, two USB hubs, supplies, power bar; power storey to 100 mm, electronics 100 to 230 mm | RM lines 3-4, "Layout"; fact sheet H 2.5 |
 | 24 V main supply with buck converters; ratings and models not known | host decision of 27 December (task brief, sample pages 184, 187) |
 | Not repeated from the sample: "approximately 40 printed parts" (no source found); "Concept only, not approved" (struck by the host) | |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Roof lids: Print "0.9 mm over margin"; foot: 220 - 2 x 5 = 210 mm usable, lid 210.9 mm deep (D - 78 + 1.5); fits the 220 mm bed only without the margin. The model comment "each fits the bed" holds only for the bare bed | origin/feature/control-enclosure hardware/3d/control-enclosure/params.scad:19, 32-33, 43 ("every part must fit inside bed - 2*margin"); control_enclosure.scad:224-232 |
+| Bed 4 added: tower 114.9 x 114.9 x 54.5, wall 3, trim band 1.5 out and 4 high, printed trim down (pose proposed) | control_enclosure.scad `tower()` lines 149-155; params.scad |
+| Beds 5 to 8 added: one deck tile each, 197.8 x 140.3 x 4 (cable slot and sled holes not drawn) | control_enclosure.scad `deck()` lines 307-319 |
+| Bed row redrawn with five cards (beds 1 to 3 unchanged in content, titles shortened) | build_brewery.py in this folder |
+| Foot: bed layout not drawn for parts 1, 2, 4, 8, 13, 14, 16, 17: split lines or outlines not designed; coordinator | host-marks-219.md, rules p120, p127, p138, p145 ("SHOW THE 3DP BED", "DO THIS FOR ANY OF OUR 3DP DIAGRAMS") |

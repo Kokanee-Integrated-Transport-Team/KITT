@@ -12,14 +12,14 @@ Keys: `F x.y` fact sheet; `C n` corrections item; `wl:` = PR 282 head 16cd15d ha
 | Lock collar, F688ZZ flange up; screw hangs from the top | wl:30; F 2.2 rows Bearings, Lock collar |
 | Magnet catch: 8 x 3 disc on the hanger, loose M4 steel screw | wl:81-82; F 2.2 row Magnet catch |
 | Top switch is home; trips 3 above the top position | wl:176-177; F 4.2 row Top limit switch |
-| Top pads 2 mm rubber; hard stop 6.5 above the top position | wl:173; wl:84 (screw rides up 3.5 at switch trip, 6.5 at the hard stop) |
-| Cart plate 77 mm (77.15) with 4 mini V wheels in the channel; nut block | F 2.2 row Cart; wl:28/35 (nut block bolted to the cart plate) |
+| Top pads 2 mm rubber; hard stop 6 above the top position | wl:173; wl:233 ("top trip -3 ... pads -6"); gondola_lift_test_kit/README.md:40 ("Pads 6 past each position"), :109. (wl:84 gives 6.5 as the rise of the loose catch screw, which is already lifted 0.5 at the top position) |
+| Cart plate 77 mm (77.15) with 4 mini V wheels in the channel; nut block (leader ends on the plate) | F 2.2 row Cart; wl:27, :35 (nut block bolted to the cart plate) |
 | T8 screw, 8 mm lead, 1500 long; travel 1350; 8 wall brackets | F 2.2 rows Lead screw, Wall brackets; F 2.2 mechanism |
 | Pick-up gondola floor 1061 above the floor (model) | wl:157 |
 | Bottom switch over-travel, 3 below the pick-up; pads | wl:177; wl:36 (bottom pad face s 58.85) |
 | Catch tray option E fixed to the C-beam | F 2.3; C 12 |
 | F688ZZ and coupler 5 to 8 mm in the bottom tower | wl:31; F 2.2 rows Bearings, Coupler |
-| NEMA 17, 48 long, shaft up; cover 915 to 963 above the floor | F 2.2 row Motor (wl:38) |
+| NEMA 17, 48 long, shaft up; motor 915 to 963 above the floor, printed cover down to 909 | wl:38 ("motor 915 to 963, printed cover to 909") |
 | C-beam 973 to 2473 in the model, rail top 2400 | wl:5 |
 | Plate top edge s 1492 (drawn top position) | wl:157 |
 
@@ -48,7 +48,7 @@ Keys: `F x.y` fact sheet; `C n` corrections item; `wl:` = PR 282 head 16cd15d ha
 |---|---|
 | Self-locking: 2 mm yes; 4 mm at friction 0.20 only; 8 mm no (needs 0.35) | C 13; wl:52 |
 | Time for 1350: 180, 90, 45 s | wl:57 |
-| 2 mm not recommended; 4 mm fallback; 8 mm host's choice | wl:65; F 2.2 row Lead screw ("owner's choice"); C 13 |
+| 2 mm not recommended; 4 mm fallback; 8 mm designer's choice, 23 December | wl:65; wl:3, :32, :44 ("owner's choice, 2026-12-23": in the designer's files "the owner" is the owner of those files, distinct from the coordinator, see hardware/bdt1/README.md:122; no host decision names the lead, D-426 only approved buying a T8 screw); C 13 |
 
 ## Power loss and host conditions
 | Fact | Source |
@@ -64,3 +64,10 @@ Keys: `F x.y` fact sheet; `C n` corrections item; `wl:` = PR 282 head 16cd15d ha
 |---|---|
 | Driver on at 0.15 A whenever a can is aboard; off only at the top with the gondola empty | wl:77 |
 | Rail about 2300 mm planning; whole lift 100 mm lower or travel 1250 mm (42 s); not re-checked | C 7 |
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| Parts table heading says why it is there: DESIGNED parts are to buy; the lift cannot be built or tested (T5) until bought | host mark p50 (every table says why it matters); statuses as in the Parts table rows above; T5 needs the lift (wl:100) |
+| Open for the host: whether host mark p202 (no parts lists until the design is final) also removes this table | host-marks-219.md p202; D-825 item 12 |
+| Lead table: DESIGNED tag removed from the status cell (the screw's status is in the Parts table) | layout only |

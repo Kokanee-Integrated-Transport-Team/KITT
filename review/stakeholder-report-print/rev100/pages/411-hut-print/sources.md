@@ -9,7 +9,7 @@ Picture: hutprint.png, drawn by build_hutprint.py in this folder with the WebGL 
 | Hut outside 48 x 236 x 97 mm, two-storey signal tower, beside the single track; PROPOSED, fit not verified | TH-56 (DEC D-736 L533; HUT hut_part.html "Proposed; fit not verified") |
 | Floor 236 x 48 x 2 mm | hut_part.html, box [0,0,0]-[236,48,2] |
 | Long walls 236 x 90 x 2 mm | hut_part.html, box [0,46,2]-[236,48,92] |
-| End walls 46 x 90 x 2 mm | hut_part.html, boxes [0,0,2]-[2,46,92] and [234,0,2]-[236,46,92] |
+| End wall width not known: 44 mm between two 2 mm long walls, or 46 mm if one long wall laps it; drawn 46 mm in the picture; height 90, thickness 2 | hut_part.html (open view, track-side long wall removed: floor [0,0,0]-[236,48,2], one long wall [0,46,2]-[236,48,92], end walls [0,0,2]-[2,46,92] and [234,0,2]-[236,46,92]); tower.js (closed hut a solid 236 x 48 block, no wall joints); build_hutprint.py:20-26 (both long walls 2 mm, end walls 46 mm). Two long walls of 2 mm plus a 46 mm end wall give 50 mm, against 48 mm outside. Wall joints not designed; settled by the hut designer. Fable check of 27 December |
 | Track-side wall: 9 windows, 2 doors, 4 vents in relief; one end wall with 2 windows and vents | tower.js (window, door and vent boxes; relief to y = -1.5 mm) |
 | Roof 237.6 x 49.6 x 5 mm overall (trim 3 mm plus deck 2 mm); trim 0.8 mm beyond the walls | tower.js (trim box -0.8 to 236.8, deck to TH_ + 5) |
 | Chimneys 14 x 12 x 5 mm, two | tower.js (boxes at x 40 and 150, y 18 to 30, TH_ + 5 to TH_ + 10) |

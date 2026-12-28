@@ -59,3 +59,10 @@ Keys: `F x.y` fact sheet; `C n` corrections item; `282:` PR 282 head 16cd15d und
 
 ## Not sourced, left out
 - Can diameter, car deck height and car width: not in any source read; drawn schematic and stated so in the foot.
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| Foot: tray option E chosen on the designer's side (was "chosen by the host") | 282:README.md:76 ("The owner chose option E"); 282:bdt1_catcher_E_screws_slim/README.md:5 ("The owner's correction of 2026-12-26"); PR 282 comment 8111699171; in the designer's files "the owner" is the owner of those files, distinct from the coordinator (282:README.md:122); decisions.md has no host decision choosing option E |
+| Drawing: travel bar axis drawn under the filled bars, so the two speed labels are no longer struck through | layout only |
+| Drawing: "can tips over the lip" label moved to the right column; "gondola" leader starts below its label | layout only |

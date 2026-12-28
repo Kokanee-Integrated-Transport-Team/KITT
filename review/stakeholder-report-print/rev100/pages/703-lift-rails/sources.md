@@ -33,3 +33,10 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md. LH = study/lift-design/lift-and
 | Change on the page | Source |
 |---|---|
 | 12 V coil supply from a buck converter on the 24 V main, rating not known | host marks, sample pages 184 and 187 ("24V MAIN AND BUCK CONVERTOR"); task decision list of 27 December |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| K4a, K4b labelled "both hatches" (was "hatch 1 relays"); foot: hatch relays for both hatches, either hatch not proven open drops both | LH line 292 ("K4a coil: hatch 1's 24 V - SR1-1 - SR2-1 - coil"; SR1, SR2 = safety relays of hatch 1 and hatch 2, LH lines 421, 426), line 303 ("Leaving OPEN drops the safety relay, then K4a and K4b"); sheet 3.1 "K4a, K4b (hatches)" |
+| Foot: "host decisions of 21 to 27 December" (was 24 and 25) | decisions.md D-506 (track cut-out, 18:52 Vancouver 2026-12-21), D-822 (trip current not settled, 26 December), D-825 (24 V main with buck converters, 17:00 Vancouver 2026-12-27) |

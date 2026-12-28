@@ -38,3 +38,11 @@ Nothing on this page is left as not known except the siding beam model (H60).
 | Change | Source |
 |---|---|
 | "Pi, main computer (R.O.N.A.L.D.)" in the reporting bullets | host design call of 27 December: the main computer software is called R.O.N.A.L.D. (p12 mark "R.O.N.A.L.D.") |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Command station reads the oval stop beam on one of its own inputs, through a siding node that tests the beam (was "reads the oval stop beam itself") | M:docs/beer-delivery-runs.md section 6.1 option (a); decisions.md D-517 (DR3 a); fact sheet L40 |
+| Foot: nothing wired to the track or powered, except the order station reader on its perfboard (tested); the B1 BD20 was wired to the rails in the 15 December fault and passed its bench test on 16 December | fact sheet H35 (PR189:hardware/bos1/README.md); M:hardware/wiring/inventory.toml:369-376; corrections item on H04 |
+| Foot: the definition of open collector removed, to make room; the term is not used on this page |  layout only |

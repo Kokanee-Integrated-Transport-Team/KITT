@@ -46,7 +46,9 @@ rows = [('405, 409 or 411', '405 Clear', '431 Slow to Clear'),
         ('439, 438, 436, dark, unknown, stale, none', '411 Clear to Stop', '435 Slow to Stop')]
 tb = '<h2>Choice of Aspect <span>(by EX-RAIL on the command station)</span></h2>' + table(['Next signal shows', 'Normal route', 'Slow route'], rows, (176, 112, None))
 tb += '<p style="margin:3px 0 0;font-size:12.4px">438 replaces 431 or 435 only, with a special instruction. At a beer siding entrance, on the route into the siding: 439 or 438 only.</p>'
-bl = ul(['<b>Wholly dark</b> signal: read as 439 (CROR 27(a)). Some lamps out: CROR 27(b) allows Slow through turnouts, prepared to stop at the next signal.',
+bl = ul(['<b>Wholly dark</b> signal: read as 439 (CROR 27(a)).',
+         '<b>Some lamps out, a green or yellow still lit:</b> CROR 27(b), Slow through turnouts when practicable, prepared to stop at the next signal.',
+         '<b>Lone steady bottom yellow</b>, other lamps dark: read as Restricting.',
          '<b>One lamp per set</b> lit at a time; two in one set never.',
          '<b>Flashing:</b> 1 s on, 1 s off, all flashing lamps of a hut in step ' + st('proposed') + '; CROR states no rate.',
          '<b>A plate:</b> without it, the single red would read 437 Stop and Proceed. 405 and 411 under a fixed A plate: KITT reading, not confirmed as CROR intent.',

@@ -42,8 +42,15 @@ Not sourced, left as not known: breaker size of the wall circuits; whether the o
 
 | Change on the page | Source |
 |---|---|
-| G1 no longer lists "4 x 12 V"; G3 = one 24 V main supply: bucks to 12 V huts, fused machine branches | host marks p184, p187 (one 24 V main with buck converters in place of separate 12 V supplies); A P-56 (groups G1 to G4) |
+| G1 no longer lists "4 x 12 V"; G3 = one 24 V main supply: bucks to 12 V huts; machines too: reading, to confirm (no source says the main replaces the six per-machine 24 V supplies; not known: host) | host marks p184, p187 (one 24 V main with buck converters in place of separate 12 V supplies); D-825 (1); A P-56 (groups G1 to G4) |
 | Mains sums 4.5 A and 7.8 A were for six 24 V and four 12 V supplies; to be recalculated; 24 V main rating not known | A P-54 (LH:734), P-56; host marks p184, p187 |
 | Hut supplies stay on after every stop so huts report dead track | A P-43 (FS:426) |
 | Oval PSU-A, PSU-B: whether it changes to the 24 V main is to be confirmed | no source states it either way |
 | Table heading: load against rating, what a stop removes | host mark p50 |
+
+## Revision after the Fable check (27 December)
+
+| Change | Source |
+|---|---|
+| Mains, test oval: "against the 15 A outlet rating; breaker size not read" (was "circuit 15 A") | test-oval-system.md section 4.1 (line 292, "against 15 A"); A P-01 (wall duplex outlet 15 A; building breaker size not read) |
+| G3: machines from the 24 V main marked as a reading, to confirm (same point as the 204 finding) | host-marks-219.md line 115; D-825 (1) |

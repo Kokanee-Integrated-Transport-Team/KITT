@@ -7,7 +7,7 @@ sig = table(['Signal', 'Where it stands', 'Form', 'Lights', 'Status'], [
     ('Siding', 'diverging leg, before the clearance point', 'short mast, one set', '3', st('designed'))], (62, 240, 190, 50, None))
 
 # aspect path, sensor to lamp
-s = S(720, 118)
+s = S(720, 116)
 chain(s, 4, 70, [(0, 128, ['EX-RAIL', 'command station', 'picks the aspect']),
                  (150, 128, ['DCC packet', 'ASPECT(addr, code)', 'own track output']),
                  (300, 124, ['hut: 6N137', 'to Mega D3,', 'decoded']),
@@ -32,13 +32,14 @@ body = (sig + '<p style="margin:4px 0 0">12 lights per turnout: each signal has 
                                   '<b>Aspects used:</b> 405 Clear, 409 Clear to Slow, 411 Clear to Stop, 431 Slow to Clear, 435 Slow to Stop, 438 Take or Leave Siding, 439 Stop.',
                                   '<b>Wholly dark</b> signal reads as 439 (CROR 27(a)).'])
         + '<h2>What the Signals Govern</h2>' + ul(['<b>Automated trains and hand drivers</b> obey the signals (host decision).',
-                                                    '<b>Not the control logic:</b> a stopped main computer must stop every train whether the signals are lit or not.',
-                                                    '<b>Hand driving while signals are lit:</b> only from the R.O.N.A.L.D. throttle, which refuses a speed above the cap of the block the train is in.'])
+                                                    '<b>Not the control logic:</b> a stopped R.O.N.A.L.D. (the central control system) must stop every train whether the signals are lit or not.',
+                                                    '<b>Hand driving while signals are lit:</b> only from the R.O.N.A.L.D. throttle, which refuses a speed above the block&rsquo;s cap.'])
         + '<h2>Aspect Path</h2>' + s.html()
-        + ul(['<b>EX-RAIL</b> (the command station script) is the only source of a proceed aspect; the main computer and KITT LINK send none.',
-              '<b>The hut shows 439</b> when no fresh aspect has arrived, its track output has no valid DCC packets, a turnout light beam reads fouled, the points are not proven, or the code is unknown.',
+        + ul(['<b>EX-RAIL</b> (the command station script) is the only source of a proceed aspect; R.O.N.A.L.D. and KITT LINK send none.',
+              '<b>The hut shows 439</b> when no fresh aspect has arrived, its track output has no valid DCC packets, a turnout light beam reads fouled before the signal clears, the points are not proven, or the code is unknown.',
+              '<b>Beam broken by the train</b> holding the route: it keeps its permission; points not proven still stop it (host, 24 December).',
               '<b>Speed family only:</b> the hut cannot tell 405 from 409 or 411; a wrong code of the same speed passes. Each signal and route is to be tested once with the real program.',
-              '<b>Report:</b> shown aspect and reason to the main computer on CAN, one frame; a requirement, firmware not written.'])
+              '<b>Report:</b> shown aspect and reason to R.O.N.A.L.D. on CAN, one frame; a requirement, firmware not written.'])
         + '<h2>Status <span>(NOT KNOWN: settled before a signal is lit)</span></h2>' + status)
 foot = ('Block lights are status lights for people, not signals: see Block Lights. Nothing in this chapter is printed, wired, flashed or powered. '
         'Sources: host decisions of 19 to 25 December; CROR signal design document (open, not approved); test oval system draft (proposed); pin-by-pin hut check; check of the signal paper.')

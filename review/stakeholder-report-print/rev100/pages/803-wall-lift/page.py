@@ -48,14 +48,14 @@ def lab(y, x2, y2, a, b):
 lab(40, SX + 11, Y(1532), 'collar, F688ZZ flange up:', 'the screw hangs from the top')
 lab(80, 104, Y(1500) + 28, 'magnet catch: 8 x 3 disc', 'on the hanger, loose M4 screw')
 lab(120, 144, Y(1500) + 10, 'top switch: home, trips', '3 above the top position')
-lab(160, 88, Y(1500) + 2, 'top pads: 2 mm rubber,', 'hard stop 6.5 above top')
-lab(200, CB1 + 100, Y(1440) - 10, 'cart plate 77 mm, 4 V wheels', 'in the channel, nut block')
+lab(160, 88, Y(1500) + 2, 'top pads: 2 mm rubber,', 'hard stop 6 above top')
+lab(200, CB1 + 4, Y(1458), 'cart plate 77 mm, 4 V wheels', 'in the channel, nut block')
 s.t(LX, 244, 'T8 screw, 8 mm lead, 1500 long;', 12, INK); s.t(LX, 259, 'travel 1350 mm; 8 wall brackets', 12, GR)
 lab(300, CB1 + 120, Y(88), 'pick-up: gondola floor', '1061 above the floor (model)')
 lab(344, 144, Y(61.85), 'bottom switch: over-travel,', '3 below the pick-up; pads')
 lab(388, CB1 + 120, Y(54), 'catch tray, option E', 'fixed to the C-beam')
 lab(432, SX + 9, Y(20), 'F688ZZ and coupler 5 to', '8 mm in the bottom tower')
-lab(476, SX + 30, Y(-30), 'NEMA 17, 48 long, shaft up;', 'cover 915 to 963 above floor')
+lab(476, SX + 30, Y(-30), 'NEMA 17, 48 long, shaft up;', 'motor 915 to 963 above floor,'); s.t(LX, 506, 'printed cover down to 909', 12, GR)
 s.t(0, 584, 'C-beam 973 to 2473 above the floor in the model', 12, GR); s.t(0, 600, '(rail top 2400). Not to scale.', 12, GR)
 
 parts = [('C-beam 40 x 80 x 1500', st('designed'), 'to buy; purchase approved'), ('Cart plate with 4 mini V wheels', st('bought'), 'on hand'),
@@ -69,8 +69,8 @@ hold = [('Run, 0.5 A RMS', 'margin 5.6 on torque; 108 N stall on a stop'), ('Hom
         ('Full can, motor off', 'margin 3.2 to 4.0 with detent; 0.8 to 1.0 on friction alone')]
 t2 = table(['State', 'Result (estimate)'], hold, (196, None))
 lead = [('Self-locking', 'yes', 'at friction 0.20 only', 'no (needs 0.35)'), ('Time for 1350 mm', '180 s', '90 s', '45 s'),
-        ('Status', 'not recommended', 'fallback', st('designed') + ' host&rsquo;s choice')]
-t3 = table(['Lead', '2 mm', '4 mm', '8 mm'], lead, (130, 106, 136, None))
+        ('Status', 'not recommended', 'fallback', 'designer&rsquo;s choice, 23 December')]
+t3 = table(['Lead', '2 mm', '4 mm', '8 mm'], lead, (104, 108, 112, None))
 # conditions of the host for a wall lift without a brake: check boxes
 c = S(506, 56)
 def cb(x, txt, sub, mark):
@@ -84,10 +84,10 @@ cb(0, 'Fixed tray', 'met, by the designer', 'y'); cb(166, 'Drop test, full can',
 c.t(0, 52, 'Brake: none chosen; Rev H has no brake output; brake motor about $47 USD each (designer).', 12, GR)
 drop = ul(['<b>Upper bound if the screw runs away:</b> 577 mm/s, 1.4 J at the bottom, over 1 kN if stopped in 1 mm: not acceptable. Test T5 (supply pulled with a full can, at the top and part way down) must pass first; not run.',
            '<b>Fallbacks named by the designer:</b> 4 mm lead, or a relay that shorts the motor windings when the supply drops.'])
-right = ('<h2 style="margin-top:0">Parts</h2>' + t1 + '<h2 style="margin-top:4px">Holding by State</h2>' + t2 + '<h2 style="margin-top:4px">Lead Screw</h2>' + t3
+right = ('<h2 style="margin-top:0">Parts <span>DESIGNED = to buy: the lift cannot be built or tested (T5) until bought</span></h2>' + t1 + '<h2 style="margin-top:4px">Holding by State</h2>' + t2 + '<h2 style="margin-top:4px">Lead Screw</h2>' + t3
          + '<h2 style="margin-top:4px">Power Loss With a Full Can</h2>' + drop + '<h2 style="margin-top:4px">Host&rsquo;s Conditions Without a Brake</h2>' + c.html())
 body = f'<div class="row" style="gap:18px">{s.html()}<div style="flex:1">{right}</div></div>'
 foot = ("Rule in the design: driver on at 0.15 A whenever a can is aboard; driver off only at the top with the gondola empty. "
         "Rail at about 2300 mm (planning): the designer drafted the whole lift 100 mm lower, or travel 1250 mm (42 s); not re-checked. "
-        "Sources: lift designer's wall lift and lift kit files (draft, 26 December); lift designer's statements and price list of 27 December; host decision of 25 December.")
+        "Sources: lift designer's wall lift and lift kit files (draft, 26 December), statements and price list of 27 December; host decision of 25 December.")
 finish(__file__, land('Wall Lift: Drive, Hold and Drop', body, foot=foot))

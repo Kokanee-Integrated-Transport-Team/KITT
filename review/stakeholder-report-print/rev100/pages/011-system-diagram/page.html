@@ -38,9 +38,9 @@
 <rect x="250.0" y="66.0" width="455.0" height="80.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
 <text x="256.0" y="81.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
 <text x="256.0" y="96.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">24 V main supply and buck converters (host decision)</text>
-<text x="256.0" y="110.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">replaces the 12 V node supplies and separate 24 V supplies</text>
-<text x="256.0" y="124.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">bucks: 24 V to 12 V for huts and nodes; machines on 24 V</text>
-<text x="256.0" y="138.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">machine feeds through K-S1, K-S2 (master stop); ratings, models not known</text>
+<text x="256.0" y="110.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">replaces the 12 V node supplies (host decision); bucks: 24 V to 12 V</text>
+<text x="256.0" y="124.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">for huts and nodes; ratings, models not known</text>
+<text x="256.0" y="138.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">machine 24 V supplies: kept or replaced by the main, not known (host)</text>
 <path d="M775.0 54.0L775.0 66.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
 <rect x="720.0" y="66.0" width="110.0" height="80.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.6"/>
 <text x="726.0" y="81.0" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="start">PROPOSED</text>
@@ -57,7 +57,7 @@
 <rect x="14.0" y="166.0" width="221.0" height="82.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
 <text x="20.0" y="181.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
 <text x="20.0" y="196.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">R.O.N.A.L.D., Raspberry Pi 5</text>
-<text x="20.0" y="210.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">main computer software on main</text>
+<text x="20.0" y="210.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">main computer; software on main</text>
 <text x="20.0" y="224.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">planner, dispatcher: dry run</text>
 <text x="20.0" y="238.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">replacement ordered (host)</text>
 <rect x="14.0" y="258.0" width="84.0" height="44.0" rx="0" fill="#fff" stroke="#9a6206" stroke-width="1.6"/>
@@ -106,11 +106,11 @@
 <path d="M558.0 198.0L572.0 198.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
 <path d="M558.0 270.0L572.0 270.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
 <path d="M565.0 342.0L558.0 342.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
-<rect x="425.0" y="166.0" width="133.0" height="64.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.6"/>
-<text x="431.0" y="181.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT, TESTED</text>
+<rect x="425.0" y="166.0" width="133.0" height="64.0" rx="0" fill="#fff" stroke="#1a7f37" stroke-width="1.6" stroke-dasharray="4 2"/>
+<text x="431.0" y="181.0" font-size="12" font-weight="600" fill="#1a7f37" text-anchor="start">BUILT (STATED)</text>
 <text x="431.0" y="196.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Loading lift A</text>
-<text x="431.0" y="210.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">designer&rsquo;s statement</text>
-<text x="431.0" y="224.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Rev H; brake not chosen</text>
+<text x="431.0" y="210.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">no test record; no brake</text>
+<text x="431.0" y="224.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start">Rev H board on order</text>
 <rect x="572.0" y="166.0" width="133.0" height="64.0" rx="0" fill="#fff" stroke="#0000dd" stroke-width="1.6"/>
 <text x="578.0" y="181.0" font-size="12" font-weight="600" fill="#0000dd" text-anchor="start">DESIGNED</text>
 <text x="578.0" y="196.0" font-size="12.5" font-weight="600" fill="#2f3034" text-anchor="start">Fridge at A</text>
@@ -167,22 +167,29 @@
 <text x="152.0" y="414.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">order station: serial 9600 baud, 3 wires, heartbeat 1 s, offline after 3.5 s</text>
 <path d="M120.0 300.0L120.0 436.0L745.0 436.0L745.0 374.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="5 3" />
 <text x="152.0" y="432.0" font-size="12" font-weight="400" fill="#0000dd" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">command station: USB, DCC-EX text at 115200 baud; lead without 5 V conductor (proposed)</text>
-<path d="M790.0 374.0L790.0 466.0L20.0 466.0" fill="none" stroke="#1a7f37" stroke-width="5.2" stroke-linejoin="round" />
-<path d="M790.0 374.0L790.0 466.0L20.0 466.0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
-<text x="24.0" y="458.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Command station A, B: oval main B1, B2 and turnouts, 3.0 A trip; programming track, 0.25 A; full size: stations</text>
-<path d="M905.0 374.0L905.0 500.0L20.0 500.0" fill="none" stroke="#1a7f37" stroke-width="5.2" stroke-linejoin="round" />
-<path d="M905.0 374.0L905.0 500.0L20.0 500.0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
-<text x="24.0" y="486.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Booster A, B: oval A1, A2, 2.0 A trip each; full size: loop and wellness room (proposed); trip 2.0 or 3.0 A not decided</text>
-<rect x="710.0" y="491.0" width="60.0" height="18.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
-<text x="740.0" y="504.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">K4a, K4b</text>
-<rect x="490.0" y="491.0" width="60.0" height="18.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
-<text x="520.0" y="504.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">K-R1, K-R2</text>
-<rect x="270.0" y="491.0" width="60.0" height="18.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
-<text x="300.0" y="504.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">K-R1, K-R2</text>
-<text x="740.0" y="522.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">hatch relays</text>
-<text x="520.0" y="522.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rails at A</text>
-<text x="300.0" y="522.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rails at B</text>
-<text x="24.0" y="522.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">BD20 on each block; taps to nodes</text>
+<path d="M790.0 374.0L790.0 458.0L20.0 458.0" fill="none" stroke="#1a7f37" stroke-width="5.2" stroke-linejoin="round" />
+<path d="M790.0 374.0L790.0 458.0L20.0 458.0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
+<text x="24.0" y="451.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Command station A, B: oval main B1, B2 and turnouts, 3.0 A trip; programming track, 0.25 A</text>
+<path d="M905.0 374.0L905.0 480.0L20.0 480.0" fill="none" stroke="#1a7f37" stroke-width="5.2" stroke-linejoin="round" />
+<path d="M905.0 374.0L905.0 480.0L20.0 480.0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
+<text x="24.0" y="473.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Booster A, B: oval A1, A2, 2.0 A trip each; BD20 on each block; taps to nodes; full-size trip 2.0 or 3.0 A, not decided</text>
+<text x="24.0" y="504.0" font-size="12" font-weight="600" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">Full-size Phase 1, proposed:</text>
+<path d="M310.0 500.0L735.0 500.0" fill="none" stroke="#1a7f37" stroke-width="5.2" stroke-linejoin="round" />
+<path d="M310.0 500.0L735.0 500.0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" />
+<rect x="180.0" y="491.0" width="130.0" height="18.0" rx="0" fill="#fff" stroke="#c8102e" stroke-width="1.4"/>
+<text x="245.0" y="504.0" font-size="12" font-weight="600" fill="#c8102e" text-anchor="middle">output not decided</text>
+<rect x="340.0" y="491.0" width="60.0" height="18.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="370.0" y="504.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">K4a, K4b</text>
+<rect x="550.0" y="491.0" width="60.0" height="18.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="580.0" y="504.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">K-R1, K-R2</text>
+<rect x="670.0" y="491.0" width="60.0" height="18.0" rx="0" fill="#fff" stroke="#6c6d6f" stroke-width="1.4"/>
+<text x="700.0" y="504.5" font-size="12" font-weight="600" fill="#6c6d6f" text-anchor="middle">K-R1, K-R2</text>
+<text x="742.0" y="504.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">each: tap, BD20, dead section</text>
+<text x="245.0" y="523.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">stations and loop</text>
+<text x="370.0" y="523.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">hatch relays</text>
+<text x="475.0" y="523.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">loop bus</text>
+<text x="580.0" y="523.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rails at A</text>
+<text x="700.0" y="523.0" font-size="12" font-weight="400" fill="#6c6d6f" text-anchor="middle" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">rails at B</text>
 <path d="M0.0 539.0L28.0 539.0" fill="none" stroke="#2f3034" stroke-width="2.4" stroke-linejoin="round" />
 <text x="34.0" y="543.0" font-size="12" font-weight="400" fill="#2f3034" text-anchor="start" stroke="#fff" stroke-width="3.2" stroke-linejoin="round" paint-order="stroke">power</text>
 <path d="M82.0 539.0L110.0 539.0" fill="none" stroke="#0000dd" stroke-width="1.3" stroke-linejoin="round" stroke-dasharray="5 3" />

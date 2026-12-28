@@ -44,8 +44,8 @@ for x, y, t, a in ((486, 174, 'D7', 'end'), (486, 300, 'D37 to D44', 'end'), (48
 s.t(356, 214, 'lamp rail read', 12, GR, 400, 'start', 0); s.t(356, 228, 'back on D29', 12, GR, 400, 'start', 0)
 s.t(356, 250, 'K-KA released:', 12, GR, 400, 'start', 0); s.t(356, 264, 'all lamps dark', 12, GR, 400, 'start', 0)
 # keep-alive
-dev(s, 512, 80, 140, 48, ['TL7705ACP', 'cut-off 4.46 to 4.64 V'], 'designed')
-s.ar(560, 128, 560, 138, LO, 1.5); s.t(568, 136, 'reset', 12, BL, 400, 'start', 0)
+dev(s, 512, 74, 140, 48, ['TL7705ACP', 'cut-off 4.46 to 4.64 V'], 'designed')
+s.ar(560, 122, 560, 138, LO, 1.5); s.t(568, 134, 'reset', 12, BL, 400, 'start', 0)
 dev(s, 512, 138, 140, 48, ['CD74HC123E timer', 'holds K-KA while pulsed'], 'designed')
 lo(s, 'M492 170H512')
 dev(s, 512, 194, 66, 48, ['2N7000', 'switch'], 'designed')
@@ -85,9 +85,9 @@ for i, k in enumerate(('bought', 'designed', 'proposed', 'unknown')):
     y = L0 + 38 + i*16; s.r(852, y-6, 14, 12, '#fff', SC[k], 1.5); s.t(872, y+4, SL[k].lower(), 12, SC[k], 600)
 # ---------------- track and network band
 dev(s, 0, 470, 150, 64, ['Command station', 'DCC-EX EX-CSB1', 'EX-RAIL sends aspects'], 'bought', 'ordered')
-tr(s, 'M150 492H240V430'); tr(s, 'M164 520H352V430')
-s.t(156, 486, 'own track output', 12, GN, 600); s.t(170, 514, 'next track output', 12, GN, 600)
-s.t(362, 462, 'ASPECT(address, code)', 12, GN, 600); s.t(362, 476, 'DCC accessory packet', 12, GR)
+tr(s, 'M150 492H280V430'); tr(s, 'M150 520H352V430')
+s.t(156, 486, 'own track output', 12, GN, 600); s.t(156, 514, 'next track output', 12, GN, 600)
+s.t(272, 459, 'ASPECT(address, code)', 12, GN, 600, 'end'); s.t(272, 472, 'DCC accessory packet', 12, GR, 400, 'end')
 lo(s, 'M500 430V561H530'); s.t(494, 548, 'CAN, Cat5e', 12, BL, 600, 'end')
 dev(s, 530, 538, 132, 48, ['SH-C30G USB-CAN', 'listen-only'], 'designed')
 lo(s, 'M662 562H680')

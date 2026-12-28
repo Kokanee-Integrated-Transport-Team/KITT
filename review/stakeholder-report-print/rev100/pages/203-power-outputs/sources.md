@@ -23,3 +23,10 @@ Fact sheet = rev100/facts/A-track-power.md (+ corrections). TD = coordination:re
 | Feeders 20 AWG under 300 mm; accepted at the board trip by owner decision, rating to be read | A H-47, H-55; decisions.md D-566 |
 | Short-circuit loop 2.50 ohm or less (15 V / 6 A minimum driver trip); rail resistance not known | A P-18 (OV:353), H-06, N-14 |
 | 8 relay contacts at 0.1 ohm lose 2.4 V at 3 A, 1.6 V at 2 A; 2.0 A trip advised | A P-41 (LH:697-710) |
+
+## Revision after the Fable check (27 December)
+
+| Change | Source |
+|---|---|
+| "Nothing is fed across a cut in use; cuts made early (W-G1 to W-G3, Phase 1 without the triangle) are bridged with a wire link until used" (was "Nothing is wired across a cut") | study/turning/turning-design.md:83 ("nothing may be fed across it"), 97 ("cut now and bridged with a wire link") |
+| Foot: "not built" in place of "nothing wired"; wye drawing moved up 18 px to fit | test-track.toml on main (hut 0 lamp wires built) |

@@ -37,3 +37,13 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections file. Main =
 | Change | Source |
 |---|---|
 | KITT LINK box "today view only"; foot: train and turnout control from KITT LINK not barred, not designed yet | host mark sample page 162 (struck "moves a train", "moves a turnout") |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Pi to hut 0: "Pi to Mega: one character each; Mega to Pi: lines READY, OCC, TAG and replies" (the Mega also sends ERR, OK, WATCHDOG, FAULT, BAD) | origin/main firmware/arduino/kitt_mega/README.md:70-98 |
+| Box "Supervised lap, drive": "live senders; refused live today" (replaces "the only senders today"; the port has one owner at a time out of several programs) | fact sheet H 4.1 L1 and 9.4; decisions.md D-302, D-323 |
+| Foot: KITT LINK control not barred (host, 27 December); a design for throttle panels in KITT LINK is open, not approved; the Throttle window is built as a dry run and sends nothing | gh pr view 130 (OPEN, "Design: throttle panels inside KITT LINK (design only ...)"); fact sheet H 4.4 P5; origin/main docs/throttle-design.md:3-4; decisions.md D-825 (10) |
+| "Pi alive" latch: "required before any Pi-commanded run except the supervised drive on the test track; not built" | decisions.md D-670, D-441; fact sheet H 4.1 L1 |
+| "Pi alive" latch time: 0.5 to 1.0 s (test-oval draft, at most 0.32 m at 60 scale mph) or about 1.1 s (turnout confirmation design); not settled | review/drafts/test-oval-2026-12-24/test-oval-system.md:835; facts/B-turnouts.md TF-19 (PR 280:459) |

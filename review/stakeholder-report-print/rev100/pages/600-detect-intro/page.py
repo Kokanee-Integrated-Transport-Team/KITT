@@ -40,7 +40,7 @@ body = s.html() + table(heads, rows, (142, 238, 192, None))
 body += '<h2>Where each one reports</h2>' + ul([
     '<b>Test oval:</b> each turnout node (an Arduino Mega beside its turnout) reads up to two detectors and three readers and reports on CAN, one shared data cable, to the Pi.',
     '<b>Pi, main computer (R.O.N.A.L.D.):</b> the occupancy engine turns readings into "occupied", "clear" or "unknown" and pairs readers for direction; it runs dry today and sends nothing.',
-    '<b>Command station:</b> runs the train scripts (EX-RAIL) and reads the oval stop beam itself; occupancy reaches it only as an expiring "block clear" latch from the Pi.',
+    '<b>Command station:</b> runs the train scripts (EX-RAIL) and reads the oval stop beam on one of its own inputs, through a siding node that tests the beam; occupancy reaches it only as an expiring "block clear" latch from the Pi.',
     '<b>Full size, lifts A and B:</b> a zone node per beer siding reads its own beams, reader and detector, and cuts the rails itself.'])
 body += '<h2>Rules for every sensor</h2>' + ul([
     '<b>Unknown counts as occupied:</b> unplugged sensor, silent node, restart, frame older than 250 ms.',
@@ -49,6 +49,6 @@ body += '<h2>Rules for every sensor</h2>' + ul([
     '<b>Speed over a reader:</b> 30 scale mph until the reader time slice is measured (recorded limit, test oval draft).',
     '<b>Pin map:</b> the firmware is the source; a changed pin makes the sensor unknown until it is commissioned again.',
     '<b>Commissioned:</b> none. The unplugged-lead check, a presence wire in each detector plug, is not built; the merged hut 0 wiring reads a cut lead as clear.'])
-foot = ('Open collector: an output that only pulls the line to 0 V; a resistor (pull-up) holds it high otherwise. Nothing on these pages is wired or powered; one BD20 passed its bench test on 16 December. '
+foot = ('Nothing on these pages is wired to the track or powered, except the order station reader on its perfboard (tested); the B1 BD20 was wired to the rails in the 15 December fault and passed its bench test on 16 December. '
         'Sources: BD20 maker manual; test oval draft of 24 December; host decisions of 19 to 27 December; sensor pin rules, occupancy engine and commissioning notes on main; spending record.')
 finish(__file__, port('Occupancy Detection and Train Identification', body, foot=foot))

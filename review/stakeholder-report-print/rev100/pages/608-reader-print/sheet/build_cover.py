@@ -48,8 +48,8 @@ try{
  const lb=(p,x,y,h,sub,al)=>{const q=a(p),e=al==='start'?-4:4;s+=`<path d="M${q[0]} ${q[1]}L${x+e} ${y}" stroke="#0000dd" stroke-width="1.2" fill="none"/><circle cx="${q[0]}" cy="${q[1]}" r="2.2" fill="#0000dd"/>`+tx(x,y+5,h,al,14.5,600)+(sub?tx(x,y+22,sub,al,13.5):'')};
  lb([OX/2-6,OY/2-6,39],300,70,'Lid, 1.0 mm plate','clip tabs and beads, no screws','start');
  lb([4,-16,17.7],300,160,'PN532 V3 reader board','42.7 x 40.4 x 4.0 mm, not verified','start');
- lb([OX/2-0.8,0,4.5],300,262,'Tray: floor 1.0, wall 1.6 mm','0.5 mm free on every side','start');
- lb([P.notch_x,-OY/2-14,2],300,350,'Cable notch, 8 mm','reader lead to the node','start');
+ lb([-OX/2+3,-OY/2,2.5],112,378,'Tray: floor 1.0, wall 1.6 mm','0.5 mm free on every side','start');
+ lb([P.notch_x+3.2,-OY/2+0.8,5.2],336,350,'Cable notch, 8 mm','reader lead to the node','start');
  svg('oa',518,418,s);
  const b=view('cb',508,418,2.7,-64,48,[50,48,4],B,[-4,-28,104,126]);let t='';
  const nb=(p,dx,dy,n)=>{const q=b(p);t+=`<path d="M${q[0]} ${q[1]}L${q[0]+dx} ${q[1]+dy}" stroke="#0000dd" stroke-width="1.2"/>`+num([q[0]+dx,q[1]+dy],n)};

@@ -30,19 +30,24 @@ rows = [('BD20 in hand', '3 (20 Dec.); 4 (25 Dec.), 3 more decided 24 Dec.', '4 
         ('Beams per lift spot', 'two; four deck beams plus two arm beams', 'not decided', 'parts and pins at A and B'),
         ('Overrun cut', '20 to 40 ms (estimate); up to 70 ms', '70 ms', 'dead rail length'),
         ('Stop authority', 'oval: command station input; lifts: zone node', 'not reconciled', 'which controller stops the beer train'),
-        ('Pushed cars at B', 'none pushed through B; backing both ways', 'not reconciled', 'whether a train may push through B'),
+        ('Pushed cars at B', 'none pushed through B (arms design); backing both ways (host, 25 Dec.)', 'host decision', 'arms design line to change; guard beams at B (proposed) needed before a car leads through B'),
         ('Readers as detectors', 'asked by the host; interim only, failing to occupied', 'not decided', 'detection before more BD20 arrive')]
 body += '<h2 style="margin-top:8px">Conflicts between sources</h2>' + table(heads, rows, (118, 262, 92, None))
-nk = [('Outlet and breaker, each supply', 'coordinator'), ('BD20 hole fit, release time, V+ current', 'coordinator'),
-      ('Presence wire: circuit and pin', 'coordinator'), ('PN532 board 5 V safe; sticker UID length', 'coordinator'),
-      ('Read range under track, metal behind', 'coordinator'), ('Reader wire size, read time, speed', 'coordinator'),
-      ('Read zone at a lift, 30 mm along track', 'lift designer'), ('Beams see coupler heads at 10 mm', 'lift designer'),
-      ('Lift stop error; car-in-position sensor at B', 'lift designer'), ('Run-on of each locomotive', 'coordinator'),
-      ('Car lengths in service, 225 or 200 mm', 'host'), ('Model of the IR beam sensors bought', 'host'),
-      ('Command station inputs, oval beams', 'coordinator'), ('Rail cut on the main beside A', 'lift designer')]
-half = (len(nk) + 1) // 2
-col = lambda q: table(['Not known (bench or reading)', 'Who'], q, (246, None))
-body += f'<h2 style="margin-top:8px">Not known, and who finds out</h2><div class="row" style="gap:18px"><div style="flex:1">{col(nk[:half])}</div><div style="flex:1">{col(nk[half:])}</div></div>'
+nk = [('Outlet and breaker, each supply', 'coordinator', 'mains overcurrent protection of each supply; no source names it'),
+      ('BD20 hole fit, release time, V+ current', 'coordinator', 'self-test turns fit the hole; once-a-second test window under 100 ms'),
+      ('Presence wire: circuit and pin', 'coordinator', 'until built, no BD20 clear is trusted and no detector is commissioned'),
+      ('PN532 board 5 V safe; sticker UID length', 'coordinator', 'whether the reader takes 5 V serial; tag number format for the Pi'),
+      ('Read range under track, metal behind', 'coordinator', 'whether readers can sit under cork, tie and rail (21.5 mm)'),
+      ('Reader wire size, read time, speed', 'coordinator', 'speed over readers: 30 scale mph until the read time is measured'),
+      ('Read zone at a lift, 30 mm along track', 'coordinator', 'whether the spot reader identifies the car at the lift spot'),
+      ('Beams see coupler heads at 10 mm', 'lift designer', 'four-beam stop scheme stands on it; else posts follow the sensed length'),
+      ('Lift stop error; car-in-position sensor at B', 'lift designer', 'stop accuracy the beams must reach (±8 mm at B, from an older unloader)'),
+      ('Run-on of each locomotive', 'coordinator', 'dead rail length'),
+      ('Car lengths in service, 225 or 200 mm', 'host', 'beam post positions; a wrong length stops 10 mm past or 15 mm short'),
+      ('Command station inputs, oval beams', 'coordinator', 'whether the oval stop beams can be wired to the command station'),
+      ('Rail cut on the main beside A', 'lift designer', 'dead section on the main beside A; needed before the track is laid')]
+body += '<h2 style="margin-top:6px">Not known, and who finds out</h2>' + table(['Not known (bench or reading)', 'Who', 'What it decides'], nk, (250, 84, None))
+body = '<style>.pp .c607 table{font-size:11.9px;line-height:1.17;margin:1px 0 4px}.pp .c607 td{padding:1px 6px 1px 0}.pp .c607 h2{margin-bottom:2px}</style><div class="c607">' + body + '</div>'
 foot = ('Merged: on main, not run on hardware. Designed: decided, not built. Proposed: drafts. '
         'Sources: detection fact sheet with its corrections; occupancy engine and commissioning notes on main; test oval draft; backing, lift and barrier arms designs; host decisions of 20 to 27 December.')
 finish(__file__, port('Detection and Stopping: Failures, Conflicts, Not Known', body, foot=foot))

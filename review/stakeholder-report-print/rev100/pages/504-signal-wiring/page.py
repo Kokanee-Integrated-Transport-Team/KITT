@@ -44,7 +44,7 @@ rows = [('Lamp conductor open', 'that light dark: shows less than ordered', 'no 
         ('Green bridged to the +5 V beside it', 'green stays dark: it has no path to 0 V', 'not needed'),
         ('+5 V bridged to 0 V', 'lamp fuse trips: all signals, block lights P, 2 to 4 dark', 'dark signal is 439'),
         ('<span class="rd">Lamp conductor touches 0 V</span>', '<span class="rd">that lamp lights, a green included</span>', '<span class="rd">not covered: nothing notices</span>'),
-        ('LED burnt out', 'that light dark; CROR 27(b) applies', 'not covered: no current measured')]
+        ('LED burnt out', 'that light dark; CROR 27(b) applies only if a green or yellow still shows; wholly dark is 439', 'not covered: no current measured')]
 tb = table(['Cable fault', 'Lamp shows', 'Detected'], rows, (182, 268, None)).replace('<table>', '<table style="font-size:11.6px;line-height:1.15">', 1)
 body = f'<div class="row" style="gap:20px"><div>{m.html()}</div><div style="width:640px">{s.html()}{c.html()}{tb}</div></div>'
 foot = ('Currents at 470 ohm, calculated with typical forward voltages: red 6.3 mA, yellow 5.5 mA, green 3.8 mA (green voltage not verified); values set on the bench per colour; LED model not selected. '

@@ -22,7 +22,7 @@ s.t(960, 158, 'Time at A: 20 s, plan 23 s; 34 s if the cart returns to the botto
 
 R = lambda t: f'<span class="rd">{t}</span>'
 rows = [('1 Fridge gives a can', 'lift bottom contact 3 and guard contact 3 in the fridge chain; fridge door contact', 'W22, 0.20 mm2 (24 AWG), fridge 24 V, 34 mA', R('barrel cannot leave HOME;') + ' no can released'),
-        ('2 Can on the cart', 'beer-on-cart switch closed 1 s; &ldquo;outlet jammed&rdquo; off', 'lift board IN2', 'cart stays at the bottom; NOBEER after 30 s'),
+        ('2 Can on the cart', 'beer-on-cart switch closed 1 s; &ldquo;outlet jammed&rdquo; off', 'lift board IN2', 'cart stays at the bottom; as coded: NOBEER 30 s after GO; time limit in the proposed sequence not known: coordinator'),
         ('3 Cart to S-WAIT, A held', 'S-WAIT closed; brake holds 2 s with motor and brake off; feed read off', 'IN4 (S-WAIT); IN6 feed live (W57)', 'no AT WAIT sent; cart cannot pass Z2 without CS (wired)'),
         ('4 Rails at A live', 'clear lines lit (T1, SR-3, S-CLR1 or S-WAIT; T2, SR-4, S-CLR2); K-H closed; K-R1, K-R2 in; tap 2 live; RDS off', 'W10a, W10b, own 4-core 0.20 mm2 (24 AWG); tap 2 on W5 to node A12', R('section A stays dead:') + ' a train stops at the dead track'),
         ('5 Car at its mark', 'own tag read; inner beam blocked, outer clear 0.5 s', 'tag reader W12 to node D18, D19; beams W12 to D34, D35', 'CS stays off: the lift cannot rise past Z2 (wired)'),

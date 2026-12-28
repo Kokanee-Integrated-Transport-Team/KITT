@@ -12,8 +12,8 @@ W = 462
 u1, h1 = crop((44, 120, 1078, 830), W); u2, h2 = crop((1124, 180, 2158, 790), W)
 s = S(960, max(h1, h2) + 20)
 s.add(f'<image x="0" y="20" width="{W}" height="{h1}" href="{u1}"/>'); s.add(f'<image x="{960 - W}" y="20" width="{W}" height="{h2}" href="{u2}"/>')
-s.t(0, 13, 'Signal masts of one turnout: 16 parts on 150 x 110 mm (6 x 4 in)', 12.5, INK, 600)
-s.t(960 - W, 13, 'One block light fixture: 6 parts on 120 x 70 mm (5 x 3 in)', 12.5, INK, 600)
+s.t(0, 13, 'Signal masts of one turnout: 16 parts on 150 x 110 mm (5.91 x 4.33 in)', 12.5, INK, 600)
+s.t(960 - W, 13, 'One block light fixture: 6 parts on 120 x 70 mm (4.72 x 2.76 in)', 12.5, INK, 600)
 
 def mm(n, extra=''):
     a = SZ[n]; return ' x '.join(f'{x:g}' for x in a) + extra + '<br><span style="color:#6c6d6f">(' + ' x '.join(f'{x / 25.4:.2f}' for x in a) + ' in)</span>'

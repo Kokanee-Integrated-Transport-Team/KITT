@@ -59,7 +59,7 @@ s.t(0, 268, 'Closed reads low; open or cut reads high', 12, GR)
 
 # controller
 s.r(762, 0, 198, 272, '#fff', BL, 2.0)
-Z = ['**ESP32-S3-Zero**', 'Waveshare, in sockets J10, J11', 'fitted by the owner; not in BOM', '**GP4** EN (low = on), **GP5** DIR', '**GP6** STEP, **GP43** UART (1 k)', '**GP44** STOP from J6', '**GP13, 12, 11, 10, 8**: IN1, 2,', '  3, 4, 6', '**GP9** fan, Q1 (JP3 1-2)', '**GP7, GP3**: LED data via U3', '**GP1** TX, **GP2** RX via U4', '**3V3** pin: rail for U2 logic,', '  pull-ups, STOP, U4 side 1', 'USB-C: bench programming only']
+Z = ['**ESP32-S3-Zero**', 'Waveshare, in sockets J10, J11', 'plugs in after assembly; not in BOM', '**GP4** EN (low = on), **GP5** DIR', '**GP6** STEP, **GP43** UART (1 k)', '**GP44** STOP from J6', '**GP13, 12, 11, 10, 8**: IN1, 2,', '  3, 4, 6', '**GP9** fan, Q1 (JP3 1-2)', '**GP7, GP3**: LED data via U3', '**GP1** TX, **GP2** RX via U4', '**3V3** pin: rail for U2 logic,', '  pull-ups, STOP, U4 side 1', 'USB-C: bench programming only']
 for i, l in enumerate(Z): s.t(770, 17 + 18.6 * i, l, 12.5 if i == 0 else 12, INK if i == 0 else GR, 400, 'start', 0)
 
 X = lambda t: f'<span class="rd">{t}</span>'

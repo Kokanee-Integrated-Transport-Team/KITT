@@ -25,7 +25,7 @@ def panel(x0, rev):
     s.l(x0 + xp, tipL, x0 + xp + 40, L, R_, 2.2); s.l(x0 + xp + 40, L, x0 + xf - 16, L, R_, 2.2)
     s.l(x0 + xf, L, x0 + xj, L, fr, 4.4); curve(xf, xj, U, fr, 4.4); s.c(x0 + xf, L, 4.4, fr, fr, 0)   # frog
     s.l(x0 + xj + 6, L, x0 + xe, L, R_, 3); curve(xj + 6, xe, U, K_, 3)                                  # next track
-    for jx, jy in ((xj + 3, L), (xj + 3, cy(xj + 3, U))): s.r(x0 + jx - 3.5, jy - 5.5, 7, 11, '#fff', INK, 1.3, 1)
+    for jx, jy in ((xj + 3, L), (xj + 3, cy(xj + 3, U)), (xj + 3, U), (xj + 3, cy(xj + 3, L))): s.r(x0 + jx - 3.5, jy - 5.5, 7, 11, '#fff', INK, 1.3, 1)   # joiners: both rails of both legs
     for y1, y2, c in ((U, cy(xp + 80, U), K_), (L, cy(xp + 80, L), R_)): s.l(x0 + xp + 80, y1, x0 + xp + 80, y2, c, 1.4, '2 2')
     s.t(x0 + xp + 84, U - 6, 'bonds', 12, GR)
     s.t(x0 + xp, U - 6, 'points', 12, GR, 400, 'middle')
@@ -33,10 +33,10 @@ def panel(x0, rev):
     s.t(x0 + xe, L + 16, 'main leg', 12, GR, 400, 'end'); s.t(x0 + xe, cy(xe, L) + 16, 'siding leg', 12, GR, 400, 'end')
     if rev:
         curve(xt + 6, xe - 8, (U + L) / 2, GN, 1.4, '6 4')
-        s.tt(x0 + xj + 12, U - 20, ['leg not set:', 'black meets red'], 12, RD, dy=13); s.l(x0 + xj + 3, U - 4, x0 + xj + 3, L - 7, RD, 1)
+        s.tt(x0 + xj + 12, U - 20, ['leg not set:', 'black meets red'], 12, RD, dy=13); s.l(x0 + xj + 22, U - 4, x0 + xj + 5, L - 6, RD, 1)   # leader clear of the outer-rail joiner
     else:
         s.l(x0 + xt + 6, (U + L) / 2, x0 + xe - 8, (U + L) / 2, GN, 1.4, '6 4')
-        s.tt(x0 + xf - 12, 172, ['leg not set:', 'red meets black'], 12, RD, 'end', dy=13); s.l(x0 + xj + 3, cy(xj + 3, U) + 7, x0 + xj + 3, 176, RD, 1); s.l(x0 + xj + 3, 176, x0 + xf - 8, 176, RD, 1)
+        s.tt(x0 + xf - 12, 172, ['leg not set:', 'red meets black'], 12, RD, 'end', dy=13); s.l(x0 + xj - 1, cy(xj + 3, U) + 4, x0 + xf - 8, 166, RD, 1)   # leader clear of the outer-rail joiner
     # relay feed below the plan
     yr, yb = 232, 262; yc = (yr + yb) / 2; xc = x0 + 112
     s.t(x0, yr - 6, 'red rail feed', 12, RD, 600); s.t(x0, yb + 16, 'black rail feed', 12, INK, 600)
@@ -52,7 +52,7 @@ def panel(x0, rev):
 
 panel(0, 0); panel(490, 1)
 s.l(478, 6, 478, 290, LG, 1)
-s.t(0, 308, 'Red and black: the two DCC rail polarities (wire colours), not on and off. Small boxes: insulated joiners. Dashed green: route set. During a move K-FE opens', 12, GR)
+s.t(0, 308, 'Red and black: the two DCC rail polarities (wire colours), not on and off. Small boxes: insulated joiners, both rails of both legs. Dashed green: route set. During a move K-FE opens', 12, GR)
 s.t(0, 324, 'first, so K-RT changes over with no current through its contacts. Draft rule: points closed, frog at the potential of the red rail; drawn for a turnout whose closed route is straight.', 12, GR)
 
 rows = [('Points', 'lower blade on the red rail', 'in travel', 'upper blade on the black rail', 'blade bonded to its own stock rail: touching it changes nothing'),
@@ -63,7 +63,7 @@ rows = [('Points', 'lower blade on the red rail', 'in travel', 'upper blade on t
         ('Leg not set', 'siding frog rail red, next rail black', 'n/a', 'main frog rail black, next rail red', 'a wheel across that joiner shorts the track; the output trips')]
 tbl = table(['Element', 'Route to main', 'During the move', 'Route to siding', 'Why it matters'], rows, (96, 196, 116, 206, None))
 notes = ul(['<b>Modification:</b> frog isolated, closure rails bonded (2 bonds, 24 AWG flexible, per turnout), factory blade-to-frog link cut, so the frog is fed only through the relays. ' + st('designed') + ' decided, not done.',
-            '<b>Joiners:</b> the draft gaps both rails just past each frog on the main side (8 places, 16 joiners on the oval). The siding frog rail needs a joiner too, or K-RT joins red to black; it is not listed in the draft and is to be checked against the Peco instructions for the SL-E88 and SL-E89.',
+            '<b>Joiners:</b> the draft cuts both rails just past each frog on both legs, at each end of the main and bypass blocks: 8 locations, 16 insulated joiners on the oval, 4 per turnout.',
             '<b>Not known:</b> which stock rail is red at each oval turnout (metered with the track unpowered before the relays are connected); frog relay rating against a 5 A short until the command station trips.'])
 body = s.html() + f'<div style="margin-top:4px">{tbl}</div><div style="margin-top:4px">{notes}</div>'
 finish(__file__, land('Turnout and Frog Polarity', body,

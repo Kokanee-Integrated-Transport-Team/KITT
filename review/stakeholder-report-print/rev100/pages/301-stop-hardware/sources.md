@@ -55,3 +55,14 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections = H-control-
 |---|---|
 | Pi box: replacement ordered (host statement of 27 December), status BOUGHT | task brief, host decision of 27 December |
 | Foot: one 24 V main supply with buck converters in place of separate 12 V supplies; ratings and models not known; machine feeds and K-S on it not drawn | host marks sample pages 184, 187 |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Hatch 24 V load and fuse: "not known" (0.6 A and the 1 A fuse were the hand-pulled hatch, "Motor: none"; hatches motorized from the start; PR 290 feeds a stepper up to 1.2 A through J2 of a Rev H); W30 conductor kept, marked as sized for the hand-pulled hatch | decisions.md D-795; facts/A-track-power.corrections.md lines 17-20 (overrides the H correction 3.1); study/lift-design/lift-and-hatch-design.md:716-726; PR 290 docs/wall-hatches.md |
+| Foot: currents and lengths are estimates of the stop design; 3.40 A and 4.15 A are test-oval sums that need the KITT trip settings 3000 mA and 2000 mA (not flashed) | ESD:297-305; review/drafts/test-oval-2026-12-24/test-oval-system.md:300-307 |
+| "no part chosen" replaced: relay type Omron G7SA proposed, other parts not chosen | ESD:91-92, 347 |
+| Link labels W80, W86a (RESET M to SR-M) and W85, W86b (RESET T to SR-T); table rows W85 and W86a, b split; W84 and W17 joined in one row (same values) | ESD:309-314 |
+| RailSync line drawn from command station to booster | ESD:50; fact sheet H corrections 2.8 |
+| "track lift" renamed "loading lift" | draft/STYLE.md rule 17 |

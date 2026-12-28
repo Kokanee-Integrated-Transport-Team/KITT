@@ -28,7 +28,7 @@
 | Lamp driver: PCA9685 per hut vs TBD62083APG plain pins, working assumption, choice open | F257 (D-320, D-408, D-585 opened) |
 | Timing: refresh 1 s, window 2.5 s, output 1.0 s vs oval 500 ms, 1250 ms, 250 ms | F258 |
 | Block light colours: 3 white 2 red vs P lunar white, 1, 2 red, 3 white, 4, 5 yellow | F261 (D-731) |
-| Track output cuts: no signal across a cut vs not possible by cuts alone; open | F271 (D-581; P263:1059-1076) |
+| Track output cuts: host rule (no signal across a cut) and design document (not possible by cuts alone) in the older column; Governs: open, host decides between tap B on each hut (D-581 fallback (a), a second DCC-presence input; drawn on page 503) and the command station proving the next track output (option (b)) | F271; D-581 (decisions.md line 378: the fallback 'comes back as a new card rather than being assumed'); PR 263 head c3d0692 docs/cror-signals.md lines 1059-1076 (Q9, SAFETY, options (a) and (b)); no later decision found in decisions.md |
 | Relays G2R-1-E and G2R-2 do not fit the screw sockets of the parts list (found 25 December) | D-735 (decisions.md line 532, opened: "Found: the planned relays (G2R-1-E, G2R-2) do not fit the screw sockets of the parts list") |
 
 ## Not known
@@ -64,5 +64,14 @@ Note: the sheet names "arm designers" for arm signals; the report's role list ha
 |---|---|
 | Track output cuts: cuts go where the final layout needs them (host, 27 December) | host marks sample p9 (rail cuts not a decision) |
 | Signals at arms and hatches: arm and hatch designers; junction signals proposed on page 507 | F286; page 507 |
-| Not known: junction signals, whether a train may stop on a triangle leg (coordinator); 24 V supply and buck converters, models (coordinator) | page 507 foot (G-149 legs 1.56 to 1.97 m; longest Phase 1 train 1.8 m, page 100); host marks p184, p187 |
+| Not known: junction signals, whether a train may stop on a triangle leg (coordinator); 24 V supply and buck converters, models (coordinator) | page 507 foot (G-149 legs 1.56 to 1.97 m; longest Phase 1 train 1.84 m, up to 5.1 m later, turning-design.md lines 190-197); host marks p184, p187 |
 | Table spans saying why each table matters | host mark p50 ("DONT ELL US SOMETHING UNLESS WE KNOW WHY IT MATTERS") |
+
+## Revision after the Fable check of 27 December
+
+| Change on the page | Source |
+|---|---|
+| Failure table replaced by a drawing: each failure written at the element where it occurs (signal path: command station, track outputs, hut program, keep-alive, lamp conductor, LED; block lights: lamp +5 V, shared 0 V, light 5 conductor, BD20 of B1); red bar = not covered or open. Same rows and sources as the failure table above | host marks p47, p48, p41, p42, p44 (host-marks-219.md lines 14, 15); rows F220 to F244 as listed under Failure cases |
+| Track output cuts: moved out of "Governs (newer)" into an open item; the host mark of 27 December on rail cuts removed from this row (it is about rail cuts in general) | D-581; cror-signals.md 1059-1076; host-marks-219.md p9 |
+| Not known: proof of the next track output, host | D-581; Q9 in cror-signals.md 5.2 |
+| Conflicts heading: "except where open" | follows the row above |

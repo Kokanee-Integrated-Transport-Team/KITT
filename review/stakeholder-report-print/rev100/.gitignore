@@ -3,3 +3,5 @@ page-1.png
 _p.html
 rev-report.html
 *.tmp
+__pycache__/
+pages/806-unload-print/3mf/

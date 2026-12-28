@@ -9,7 +9,7 @@ def branch(y, i, lab, sub, on=0, dy=30, x0=118, ci=GN):
     s.con(x0 + i * P + g, y + dy, on, ci, c); s.l(x0 + i * P + g + 34, y + dy, xb, y + dy, c, 2); s.l(xb, y + dy, xb, y, c, 2)
     s.t(xb + 8, y + dy + 4, lab, 12.5, INK, 600, 'start'); s.t(xb + 8 + len(lab) * 8 + 8, y + dy + 4, sub, 12, GR, 400, 'start')
 
-s.row(24, 'Rails at A', '15 V DCC, both rails', [('K4a, K4b', 'hatch 1 relays', 1), ('K-R1', 'working contact', 1), ('K-R2', 'working contact', 1)], ('section A: live', 118, 'box'), pitch=P)
+s.row(24, 'Rails at A', '15 V DCC, both rails', [('K4a, K4b', 'both hatches', 1), ('K-R1', 'working contact', 1), ('K-R2', 'working contact', 1)], ('section A: live', 118, 'box'), pitch=P)
 s.row(96, 'Coil K-R1', '12 V, 0.25 A fuse', [('T1', 'node, D37', 1), ('SR-3', 'stop relay', 1), ('S-WAIT', 'cart parked', 1), ('K-H pole 1', 'RELEASE', 1)], ('K-R1', 60, 'coil'), pitch=P)
 branch(96, 2, 'S-CLR1', 'cart at bottom')
 s.row(178, 'Coil K-R2', '12 V, 0.25 A fuse', [('T2', 'node, D38', 1), ('SR-4', 'stop relay', 1), ('S-CLR2', 'cart below Z2', 1), ('K-H pole 2', 'RELEASE', 1)], ('K-R2', 60, 'coil'), pitch=P)
@@ -35,8 +35,8 @@ right = [('Welded K-R1 or K-R2:', 'the other relay cuts the rails; RD stays open
          ('Not by wire:', 'CS (car at its mark) is the node program&rsquo;s decision; &ldquo;stay dead&rdquo; after a stop rests on the node program until a wired latch is drawn.')]
 ub = lambda q: ul([f'<b>{a}</b> {b}' for a, b in q])
 body = s.html() + f'<div style="margin-top:4px">{table(heads, rows, (138, 160, 236, 200, None))}</div><div class="row" style="margin-top:5px;gap:26px"><div style="flex:1">{ub(left)}</div><div style="flex:1">{ub(right)}</div></div>'
-foot = (st('proposed') + ' Coordinator&rsquo;s paper design; not decided. Drawn with a can waiting at S-WAIT and a train passing; green has voltage. '
+foot = (st('proposed') + ' Coordinator&rsquo;s paper design; not decided. Drawn with a can waiting at S-WAIT and a train passing; green has voltage. K4a, K4b: hatch relays for both hatches; either hatch not proven open drops both. '
         '<b>Conflicts:</b> the host decided one relay in the section feed driven by the cart-at-bottom switch; this design uses two relays and K-H, which changes that decision. '
         '12 V coil supply: buck converter on the 24 V main (host), rating not known. K-R1, K-R2: Omron G7SA-2A2B 12 V, 30 mA, or G7SA-3A3B 12 V, 41.7 mA with barrier arms: not settled. Wires: 2.08 mm2 (14 AWG) loop bus, 1.31 mm2 (16 AWG) to the relays, feeders 0.52 mm2 (20 AWG); clear lines and K-P chain 0.20 mm2 (24 AWG). Track trip 2.0 or 3.0 A: not settled. '
-        'Sources: lift and hatch design (proposed); waiting-with-can design (proposed); barrier arm changes (proposed); host decisions of 24 and 25 December.')
+        'Sources: lift and hatch design (proposed); waiting-with-can design (proposed); barrier arm changes (proposed); host decisions of 21 to 27 December.')
 finish(__file__, land('Rails at A and the Lift Lock', body, foot=foot))

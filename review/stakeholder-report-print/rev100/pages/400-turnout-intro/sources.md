@@ -20,7 +20,7 @@ Fact sheet: rev100/facts/B-turnouts.md (row ids). TOS = test-oval system draft (
 | Control loop: EX-RAIL, DCC, hut, microswitches, CAN state frame, Pi lined latch, EX-RAIL | TL-30, TS-08, TL-34, TL-49 |
 | DCC 15 V | TP-15 (15 V track supply) |
 | CAN reports only | TL-31 ("CAN is for feedback") |
-| Blind spot: 55 mm + turnout length + 55 mm; vehicle drawing no current seen by nothing | TF-26 (TOS:712) |
+| Blind spot: about 55 mm + turnout length + 55 mm (estimate: each beam at least 55 mm outside the moving part, positions set on the bench at step 5 and measured at step 24; turnout length not read); vehicle drawing no current seen by nothing | TF-26 (TOS:712: "about 55 mm + the turnout's length + 55 mm apart ... neither length was read, U-45"); TH-30 ("estimate, set on the bench"); TN-06 (turnout length to be read: coordinator; measured at step 24: hut designer) |
 | Hut 48 mm wide beside a single track; not constructed, fit not verified | TH-56 |
 | Triangle and wye need a polarity-swap section, not designed | TH-68 (DEC D-734 L531; D-703 L500) |
 | Spring holding the blade against the switch at both ends not tested; spring and switch forces not known | TN-03, TN-04 |
@@ -33,3 +33,8 @@ HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample)
 |---|---|
 | "Pi" replaced by R.O.N.A.L.D. (main computer software) in the control loop, the CAN term and the lined latch term; R.O.N.A.L.D. added to the terms | HM "Rules for the whole report" (design calls: call the main computer software R.O.N.A.L.D.); HM p12 ("Main computer" struck, "R.O.N.A.L.D." written) |
 | Triangle and wye: "changes the direction of travel of a train" in place of "turns a train" | HM p43 ("CHANGE ITS DIRECITON OF TRAVEL") |
+
+
+## R.O.N.A.L.D. meaning (after the Fable check, 28 December)
+
+"Main computer software" changed to the central control system: the main computer, hut 0 and the control network they run (decisions.md D-690, D-767).

@@ -38,3 +38,10 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections file.
 | Replacement Pi: ordered (host statement), status BOUGHT | host decision of 27 December |
 | Control enclosure row: Columbia Brewery, proposed on top of the fridge; model drawn for the test table | host mark sample page 120; FE README |
 | Ordering: KITT LINK in person or the order station; web or mobile ordering to be explored later (replaces "No web ordering") | host marks sample pages 10, 13, 14; D-501 (1) |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| "Fixed device names keyed on serial number or labelled port" (the two EX-CSB1 share one USB id; the command station name is keyed on the socket) | decisions.md D-545 (1); fact sheet H 2.4, 4.1 L1 |
+| Row split: "M.2 HAT+ / approved; order not known: host / NOT KNOWN" and "NVMe 512 GB / in hand; reused after its check / BOUGHT". The host's "ORDERED" of 27 December names the replacement main computer and command station, not the HAT | finances.md F-2 ("Approved; order not recorded"); decisions.md D-401, D-825 (7) |

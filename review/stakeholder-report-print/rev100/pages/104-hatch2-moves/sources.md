@@ -11,3 +11,5 @@ Unchanged sources as before. Added or changed 27 December:
 | K1 about 1.6 m south of the wall | G-159 |
 | "Creston" renamed C (kitchen east wall) | host marks p38, p172 (reading to be confirmed) |
 | Box trimmed: arrangement 3 to 6 line removed (shown on page 103) | page 103 |
+| 2a cost written in CAD: 21 to 34 CAD more in Phase 1 (width study); 24 to 38 CAD (option sheets of 25 December) | host mark p185 "(CAD)" (host-marks-219.md line 18); study/hatch-review/hatch-2-smaller/notes.md line 98; study/how-examples/hatch-2-options/hatch-2-options.html page 4 |
+| Why it matters (table): the arrangement moves supports, rail cuts, the stop at B and the kitchen sidings | host mark p50; the rows of this table (sources above) |

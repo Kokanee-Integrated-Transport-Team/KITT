@@ -53,3 +53,12 @@ Not sourced, left out or marked not known: motor type, motor position, shaft tra
 | Brake waiver asked, not granted | sheet C6 (D-754; I173 2026-12-25 05:20, 2026-12-27 03:17, 04:06) |
 | "Main computer link" in place of "Pi link" | host marks, sample page 12 ("Main computer" struck, R.O.N.A.L.D.) |
 | Supply: one 24 V main supply with buck converters; model and rating not known | host marks, sample pages 184 and 187 ("24V MAIN AND BUCK CONVERTOR"), decision of 27 December |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| Rev G bench board: motor 20 mm/s up and down on the breadboard; current not set; full sequence not confirmed (status of 4 December); status "BUILT, TESTED in part" | PR 189 firmware/beer_elevator/README.md line 5 ("Status 2026-12-04: bench testing. The motor runs on the breadboard (20 mm/s up and down test). Driver current still to be set, and the full sequence is not confirmed.") |
+| "the owner's existing loader" replaced by "existing loader, tested (lift designer)": "owner" is not a role in the report; the source says only that the existing loader is already tested | I173 comment 2026-12-23 01:38 item 1 |
+| Stepper motor: stated NEMA 17, 17HS19-2004S1, 2.0 A, 0.59 N.m (seller's listing, label not read); for this lift not known (the comment does not say which machines it covers); drawing label "type not confirmed, position not stated" | I173 comment 2026-12-27 03:17, "Your five things" item 4 |
+| Layout only: Power-up, Train and Supply bullets shortened to fit, facts unchanged | |

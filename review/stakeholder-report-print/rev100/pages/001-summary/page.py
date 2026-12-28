@@ -26,20 +26,20 @@ def length(d):
 net = [sum(length(v) for k, v in P.items() if k not in ('L3', 'CR', 'NL') and ph(k) <= n)/36.1 for n in (1, 2, 3)]
 SE = sum(length(P[k]) for k in ('E1', 'CM', 'E2', 'NW', 'S1'))/36.1          # kitchen east and south sides: second track beside them
 dbl = [0, SE, SE]
-ft = lambda m: f'{m:.0f} m ({m*3.2808:.0f} ft)'
+ft = lambda m: f'{m:.1f} m ({m*3.2808:.0f} ft)'
 
 # newest simulation results (night shift, map version ee499000)
 R = os.path.join(ROOT, 'night-shift', 'results')
 def row(f, setup):
     d = json.load(io.open(os.path.join(R, f), encoding='utf-8')); r = next(x for x in d['table'] if x['setup'] == setup); return r, d
-p1, d1 = row('compare-against-7.ee499000-97e9.json', 'rest 0 s'); p2, d2 = row('compare-phase2-6.ee499000-97e9.json', '2 beer trains'); p3, d3 = row('compare-layouts-7.ee499000-97e9.json', 'as drawn')
+p1, d1 = row('compare-against-7.ee499000-97e9.json', 'rest 0 s'); p2, d2 = row('compare-phase2-7.ee499000-97e9.json', '2 beer trains'); p3, d3 = row('compare-layouts-7.ee499000-97e9.json', 'as drawn')
 
 # drawing: network track per phase, single track and the added second track
 s = S(720, 104); k = 4.2; x0 = 90
 for i, (n, c) in enumerate(((1, '#1a9fd8'), (2, '#0000dd'), (3, '#f08519'))):
     y = 8 + i * 30; a = net[i] * k; b = dbl[i] * k
-    s.t(0, y + 13, f'Phase {n}', 12.5, INK, 600); s.r(x0, y, a, 18, c, 'none'); s.t(x0 + 6, y + 13, f'{net[i]:.0f} m', 12, '#fff', 600, 'start', 0)
-    if b: s.r(x0 + a, y, b, 18, '#fff', c, 1.6, 0, '4 2'); s.t(x0 + a + b + 6, y + 13, f'+ {dbl[i]:.0f} m = {net[i] + dbl[i]:.0f} m', 12, INK)
+    s.t(0, y + 13, f'Phase {n}', 12.5, INK, 600); s.r(x0, y, a, 18, c, 'none'); s.t(x0 + 6, y + 13, f'{net[i]:.1f} m', 12, '#fff', 600, 'start', 0)
+    if b: s.r(x0 + a, y, b, 18, '#fff', c, 1.6, 0, '4 2'); s.t(x0 + a + b + 6, y + 13, f'+ {dbl[i]:.1f} m = {net[i] + dbl[i]:.1f} m', 12, INK)
 s.t(0, 100, 'Solid: network as drawn, single track. Dashed: second track beside the kitchen east and south sides.', 12, GR)
 
 heads = ['Phase, line', 'Adds', 'Network track, single', 'Added second track, kitchen SE', 'Network total, with second track']
@@ -52,7 +52,7 @@ times = [('Phase 1, BEER-01 with FREIGHT-01', f'{p1["middle_min"]:.1f} min', f'{
 body = f'''<style>.pp table{{font-size:12px;line-height:1.2}}.pp p{{margin:0 0 4px}}</style>
 <p><b>KITT</b> stands for Kokanee Integrated Transport Team. KITT is an automated DCC model railway, HO scale (1:87), on wall-mounted shelving approximately 2.3 m (7 ft 6 in) above the floor of the office.</p>
 <p><b>Purpose.</b> To deliver a can of Kokanee Lager on order, from a mechanically cooled compartment to a defined delivery point within reach of the recipient. On each order a train collects one can at the fridge (A) and a wall lift lowers it to the recipient (B).
-The control is built for unattended operation after acceptance: deterministic control at the lowest layer, separate subsystems with explicit interfaces, and operation without an internet connection. The main computer software, R.O.N.A.L.D. (Railway Operations Network for Automated Lager Delivery), plans each run; the command station alone moves the trains.</p>
+The control is designed for unattended operation after acceptance: deterministic control at the lowest layer, separate subsystems with explicit interfaces, and operation without an internet connection. The central control system, R.O.N.A.L.D. (Railway Operations Network for Automated Lager Delivery: the main computer, hut 0 and the control network they run), plans each run; the command station alone moves the trains.</p>
 <h2>Phases <span>each phase is a complete delivery system and extends the preceding one</span></h2>
 {table(heads, rows, (118, 196, 120, 118, None))}
 {s.html()}
@@ -73,4 +73,3 @@ lead = ''
 foot = (f'Track: calculated from the layout map path data at 36.1 units per metre, &plusmn;15 %, as on the Layout Plan by Phase page; excludes the optional sidings at Creston and Nelson; the second track (kitchen east and south sides, {SE:.1f} m) is an assumption from the host&rsquo;s note. '
         'Times: night-shift simulation, map version ee499000, demand 3 single orders, bursts of 4 and 10 (Phases 1, 3) or 20 (Phase 2) orders an hour. Purpose: main repository description. No total cost is known yet; expenses to date $4,921.50 (CAD).')
 finish(__file__, port('Executive Summary', body, foot=foot))
-print('net', [round(v, 2) for v in net], 'SE', round(SE, 2), 'times', times)

@@ -9,7 +9,7 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file (correctio
 | 1 A fuse, W84 16 AWG 1.3 mm2 0.5 m | 1 A fuse at the supply; W84 supply to K-S 16 AWG 1.3 mm2 0.5 m | G-193 |
 | K-S1, K-S2 contacts | G7SA-3A1B 24 V, PROPOSED; contacts in series; coils from SR-M | G-061; G-193; G-060 |
 | W30 | two 2-core 18 AWG (0.82 mm2 AWG table), 12 m there and back, sleeve L | G-193 |
-| ES3 or ES4 | latching, 2 NC; candidate XB5AS8442; one pole in plus, one in minus; not chosen | G-047; G-193 |
+| ES3 or ES4 | latching, 2 NC; candidate set XB5AS8442 (1 NC) + ZBE102 (second NC) + XALK01H7 box; one pole in plus, one in minus; not chosen | G-047; G-193; PR #290 docs/wall-hatches/materials-and-prices.md b3e1cd34 L40 (Fable check, 27 December: XB5AS8442 alone has 1 NC) |
 | Hatch 24 V behind the stop | feeds SR, magnet path, K4 coils (hatch 1) | G-194; G-195; G-196; section 9.1 |
 | OPEN-A, OPEN-B (2 contacts each), CLOSED (1 contact at hard stop), D2F-01L candidate, DESIGNED | | G-038; G-024 |
 | W31 4-core 22 AWG contact 1 to SR channels 1, 2 | | G-205; G-206 |
@@ -29,7 +29,7 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file (correctio
 | Motor feed: fuse, wire, motor card not designed | | G-197; G-043; G-306 |
 | J2 feed, J3 motor | | G-042; G-197 |
 | Rev H, one per stepper, 10 on order (lift designer's word), BOUGHT | | G-041 |
-| NEMA 17, no model named, 1.2 A or less (A), DESIGNED (A) | | G-032; G-197 |
+| NEMA 17, no model named, 1.2 A or less (A), DESIGNED (A); printed "1.2 A or less, assumed" (a limit, not a rating) | | G-032; G-197; PR #290 docs/wall-hatches.md L235 to L236 ("current at or under 1.2 A (A)") |
 | Belt or cord, 20 N slip; spring 10 N revision 9 only | | G-033; G-034; G-035; section 9.1 |
 | 2 light curtains Type 4, YBB-14K4-0250-G012 candidate, Dold LG5925 controller | | G-028; G-030 |
 | Contact edge unit, jamb, 150 to 200 mm, part not known | | G-027 |

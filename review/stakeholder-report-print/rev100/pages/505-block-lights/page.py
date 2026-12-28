@@ -33,7 +33,7 @@ LT = [('<b>P</b> lunar white', 'lamp rail live, program running', 'lamp +5 V via
       ('<b>1</b> red', 'BD20 senses track current', '<b>BD20 relay</b>: terminal 3 closes to 1, fed from 4; 470 ohm', 'BD20 self-test: D11, 20 ms each second, clear', 'block clear; hut unpowered'),
       ('<b>2</b> red', 'hut reads the BD20 occupied (D32 low)', '<b>D49</b> high: driver chip output sinks to 0 V; 470 ohm', 'program: fast = approaching, pulse = unknown ' + st('proposed'), 'D49 low; K-KA released'),
       ('<b>3</b> white', 'train plan: a train may be present', '<b>A0</b> high: driver chip sinks; 470 ohm', 'as light 2 ' + st('proposed'), 'A0 low; K-KA released'),
-      ('<b>4</b> yellow', 'computer silent 5 s, or track off', '<b>A1</b> high: driver chip sinks; 470 ohm', 'program toggles A1', 'computer heard; K-KA released'),
+      ('<b>4</b> yellow', 'R.O.N.A.L.D. silent 5 s, or track off', '<b>A1</b> high: driver chip sinks; 470 ohm', 'program toggles A1', 'R.O.N.A.L.D. heard; K-KA released'),
       ('<b>5</b> yellow', 'hut program stopped; each start', 'logic 5 V via <b>K-KA pole 2</b> rest contact (pins 6, 7); 220 ohm in hut', 'the LED itself; type ' + st('unknown'), 'K-KA pulled in; no power')]
 lt = table(['Light', 'Lit when', 'Made to light by', 'Made to flash by', 'Dark when'], LT, (80, 112, 186, 150, None)).replace('<table>', '<table style="font-size:11.2px;line-height:1.12">', 1)
 s = S(960, 398)

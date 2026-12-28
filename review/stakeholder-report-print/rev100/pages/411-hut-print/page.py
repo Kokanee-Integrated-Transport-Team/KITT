@@ -19,7 +19,7 @@ B = lambda n: f'<b class="bl">{n}</b>'
 rows = [(B(1), 'Floor', '1', '236 x 48 x 2 (9.3 x 1.9 x 0.1)', 'flat', 'plug openings not designed: 16 plugs below it; the 10 mm shelf slot is too narrow to grip them'),
         (B(2), 'Long wall, track side: windows, doors, vents', '1', '236 x 90 x 2 (9.3 x 3.5 x 0.1)', 'flat, outside face up', 'relief up to 1.5 mm stands up from the bed, no support'),
         (B(3), 'Long wall, back', '1', '236 x 90 x 2 (9.3 x 3.5 x 0.1)', 'flat', 'service opening for the hut not designed'),
-        (B(4), 'End wall, one with windows', '2', '46 x 90 x 2 (1.8 x 3.5 x 0.1)', 'flat, outside face up', ''),
+        (B(4), 'End wall, one with windows', '2', '44 or 46 x 90 x 2 (1.7 or 1.8 x 3.5 x 0.1)', 'flat, outside face up', 'width not known, joints not designed: hut designer'),
         (B(5), 'Roof with slate deck', '1', '238 x 50 x 5 (9.4 x 2.0 x 0.2)', 'flat, deck up', 'model 237.6 x 49.6 mm; the trim overhangs the walls by 0.8 mm'),
         (B(6), 'Chimney', '2', '14 x 12 x 5 (0.6 x 0.5 x 0.2)', 'upright', 'decoration only'),
         ('', 'Board supports, controller mount, wall joints', '', 'size not set', '', 'not designed: no part to print yet')]

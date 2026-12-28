@@ -38,3 +38,9 @@ Nothing on this page is left as not known except the pocket depth and cover (N17
 | Hand-drawn section ("pocket depth and cover not known") replaced by a crop of the tag reader sheet of 25 December: tag (25 mm sticker), reader, cork, rail, cable to the hut. Its own label "cover: next page" is painted over | review/drafts/host-questions-2026-12-25/signal-parts/rfid.png (built by build_rfid.py from rfid_part.html), the sheet behind sample page 148 whose picture failed ("BRUH") |
 | "Bench pass: read at 21.5 mm through cork, tie and rail" | fact sheet S95 (TOS:933, bench step 13) |
 | Reduced proposal row: "Count follows the final layout: the single-track version (host's sketch of 27 December) is not counted yet" | host marks p149, p17, p24 (blue sketch: single track along the kitchen east and south sides); no source counts readers for it |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| The flat grey rectangle over the sheet's own label "cover: next page" (visible as a lighter patch under "reader") replaced by a fill blended from the clean rows above (y 641) and below (y 672) the label, and into the clean column at x 253, so the shadow gradient continues; no drawing content changed | review/drafts/host-questions-2026-12-25/signal-parts/rfid.png; page-1.png checked |

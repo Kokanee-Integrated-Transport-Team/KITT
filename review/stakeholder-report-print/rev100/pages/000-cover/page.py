@@ -35,7 +35,8 @@ for k in ('CR', 'NL'): s.p(tr(P[k]), C[2], 2, dash='5 4')
 south = ['M568 413.8V429.8Q568 469.8 608 469.8', 'M528 469.8Q568 469.8 568 429.8V413.8', 'M528 469.8H566']
 hatch2 = ['M891 335A39 39 0 0 0 852 296']           # turn-back leg TB, turning design (centre at map 852, 335)
 for d in south + hatch2: s.p(tr(d), RD, 3, dash='6 3')
-s.t(X(520), Y(500), 'south triangle', 12, RD, 600, 'end'); s.t(X(520), Y(500) + 14, 'aligned with the wye', 12, RD, 400, 'end')
+s.t(X(614), Y(506), 'south triangle', 12, RD, 600, 'start'); s.t(X(614), Y(506) + 13, 'aligned with the wye', 12, RD, 400, 'start')
+s.l(X(616), Y(495), X(602), Y(473), RD, 1)                     # leader to the red dashed curve
 s.t(X(880), Y(364), 'hatch 2 triangle', 12, RD, 600, 'end')
 s.t(X(548), Y(330), 'Fort Langley wye', 12, C[2], 600, 'end'); s.t(X(760), Y(333), 'lounge triangle', 12, C[1], 600, 'middle')
 for x, y, t in ((828, 122.6, 'A'), (868, 205, 'B')):
@@ -44,6 +45,7 @@ s.l(X(700), Y(545), X(700 + 36.1*5), Y(545), INK, 1.4); s.t(X(700 + 36.1*2.5), Y
 key = ''.join(f'<span style="display:inline-block;width:24px;height:4px;background:{C[n]};vertical-align:middle;margin:0 5px 0 14px"></span>Phase {n}, {t}'
               for n, t in ((1, 'Windermere Line'), (2, 'Nelson Line'), (3, 'BC Rail Port Line')))
 key += f'<span style="display:inline-block;width:24px;border-top:3px dashed {RD};vertical-align:middle;margin:0 5px 0 14px"></span>added, as read'
+key += f'<span style="display:inline-block;width:24px;border-top:2px dashed {C[2]};vertical-align:middle;margin:0 5px 0 14px"></span>optional sidings'
 
 body = f'''<div style="padding:0 0 0 8px">
 <div style="font-size:74px;line-height:1;color:#0000dd">KITT</div>
@@ -54,7 +56,7 @@ body = f'''<div style="padding:0 0 0 8px">
 </div>
 <div style="margin-top:8px">{s.html()}</div>
 <div style="font-size:12px;margin:2px 0 0 -14px">{key}</div>
-<div style="font-size:12px;color:#6c6d6f;margin-top:4px;line-height:1.3">Red dashed: the south triangle and the hatch 2 triangle, as read from the host&rsquo;s sketch of 27 December; to be confirmed. The rest is the Layout Plan by Phase as drawn on 26 December; no layout is chosen.</div>
+<div style="font-size:12px;color:#6c6d6f;margin-top:4px;line-height:1.3">Red dashed: the south triangle and the hatch 2 triangle, as read from the host&rsquo;s sketch of 27 December; to be confirmed. Blue dashed: optional sidings at Creston and Nelson. The rest is the Layout Plan by Phase as drawn on 26 December; no layout is chosen.</div>
 <div class="row" style="margin-top:6px;gap:26px">
 <div style="flex:1.25"><h2>Status marks used on every page</h2>{table(['Mark', 'Meaning'], [
  (st('built'), 'a source records a test on the bench or on the track'),

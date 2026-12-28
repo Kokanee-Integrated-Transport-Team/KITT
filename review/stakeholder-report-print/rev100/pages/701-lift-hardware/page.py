@@ -19,14 +19,14 @@ def lo(d, dash=''): s.p(d, LO, 1.4, dash=dash)
 # ---- row 1: supply chain
 dev(0, 6, 104, 66, '120 V outlet', 'proposed', ['GFCI group G3'])
 dev(124, 6, 204, 66, '24 V main supply, one only', 'unknown', ['buck converters in place of', 'separate 12 V supplies (host)'], tag='NOT KNOWN: model and rating')
-dev(348, 6, 128, 66, 'Master stop', 'proposed', ['4 A fuse', 'contacts K-S1, K-S2'])
+dev(348, 6, 128, 82, 'Master stop', 'proposed', ['4 A fuse, K-S1, K-S2:', 'drawn for one supply', 'per machine'])
 dev(612, 6, 162, 66, 'Terminal block at A', 'proposed', ['100 uF 50 V and clamp', 'below 38 V, plus to minus'])
 dev(796, 6, 164, 96, 'FLOW panel, 18 LEDs', 'designed', ['own 24 to 5 V, 1.5 A+; 1 A fuse', 'W39: 0.52 mm2 (20 AWG)', '5 V side: 0.82 mm2 (18 AWG)', 'about 1.1 A at full white (est.)'])
 pw('M104 39H124'); pw('M328 39H348'); pw('M476 39H612'); pw('M774 39H796')
 s.t(544, 32, 'W17, 4 to 8 m', 12, INK, 600, 'middle'); s.t(544, 56, '1.31 mm2 (16 AWG) pair', 12, GR, 400, 'middle')
 # bus to card and drop to J1
 pw('M618 72V96H190V400H204')
-s.t(250, 90, 'W18: 0.52 mm2 (20 AWG), 1 A fuses, to the machine card', 12, INK, 400, 'start')
+s.t(212, 111, 'W18: 0.52 mm2 (20 AWG), 1 A fuses, to the machine card', 12, INK, 400, 'start')
 pw('M646 72V106H600V122'); s.t(653, 117, 'W18: 1.31 mm2 (16 AWG), to J1', 12, INK, 400, 'start')
 
 # ---- legend (left, row 2)
@@ -66,7 +66,7 @@ for x, n in [(380, 'J6'), (422, 'J7'), (464, 'J9'), (560, 'J2.2'), (612, 'J2.1')
     stub(x, by0 + bh, n, 'bot')
 
 # ---- right devices, row 2
-dev(690, 122, 270, 70, 'Stepper motor', 'unknown', ['W21: 4 x 0.33 mm2 (22 AWG), 1 to 3 m', 'GT2 belt, 20-tooth pulley, 80 steps/mm'], tag='MACHINE BUILT; MOTOR TYPE NOT KNOWN')
+dev(690, 122, 270, 70, 'Stepper motor', 'unknown', ['stated: NEMA 17, 17HS19-2004S1 (label not read)', 'W21 4 x 0.33 mm2, 1 to 3 m; GT2, 80 steps/mm'], tag='MACHINE BUILT; TYPE NOT CONFIRMED')
 pw('M655 150H690')
 dev(690, 200, 270, 70, '202 WS2812 LEDs (6, 8, 90, 8, 90)', 'designed', ['W64: 3 x 0.33 mm2 (22 AWG), 5 V, data', 'code limits the chain to 1200 mA'], tag='AS CODED')
 lo('M655 214H690')
@@ -108,7 +108,7 @@ s.l(690, 568, 960, 568, TR, 2.2); s.l(690, 574, 960, 574, TR, 2.2)
 s.t(690, 592, 'Rails at A, DCC 15 V: K-R1, K-R2 working contacts', 12, INK, 400, 'start')
 lo('M800 548V566')
 
-foot = ('Machine: built and working by the lift designer&rsquo;s statement, no test record; program runs on the Rev G bench board. '
-        'Rev H: designed, not built or tested. Everything else: coordinator&rsquo;s paper design. Brake is required by the host and not waived. 24 V: one main supply with buck converters in place of separate supplies (host); lift worst case 3.0 A (est., coordinator). Main computer runs R.O.N.A.L.D.; replacement ordered (host). '
+foot = ('Machine: built and working by the lift designer&rsquo;s statement, no test record; Rev G program: motor 20 mm/s on the breadboard, full sequence not confirmed (4 December). '
+        'Rev H: designed, not built or tested. Everything else: coordinator&rsquo;s paper design. Brake is required by the host and not waived. 24 V: one main supply with buck converters in place of separate supplies (host); lift worst case 3.0 A (est., coordinator). Master stop contacts, fusing and 0 V separation for one 24 V main supply: not designed; not known: coordinator. Main computer runs R.O.N.A.L.D.; replacement ordered (host). '
         'Sources: lift control board files; order station branch firmware; lift and hatch design and stop design (proposed); host decisions of 25 and 27 December; designer&rsquo;s comments.')
 finish(__file__, land('Loading Lift: Hardware, Power and Logic', s.html(), foot=foot))

@@ -42,3 +42,9 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections; P160 = PR 1
 |---|---|
 | "adapter to the main computer" in place of "adapter to the Pi" | host marks, sample page 12 ("Main computer" / R.O.N.A.L.D.); wording only, sheet 4.6 D-333 |
 | Table column renamed "Cut wire or reset: result" (why the row matters) | host marks, sample page 50; values unchanged (sheet 4.1) |
+
+## Corrections after the Fable check (27 December)
+
+| Change on the page | Source |
+|---|---|
+| ESP32-S3-Zero: "plugs in after assembly; not in BOM" in place of "fitted by the owner" ("owner" is not a role in the report) | PR 160 hardware/beer_elevator/control_board/revH/README.md line 57 (the Zero and the TMC2209 plug into sockets, not on the factory assembly list; the Zero is not a line in either list) |

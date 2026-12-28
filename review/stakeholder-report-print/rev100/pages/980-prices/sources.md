@@ -20,7 +20,7 @@ finances = `KITT-coordination/finances.md` (expense record). cost book = `review
 | 18 more BD20 $431.82, only after the loop-back bench check | finances line 32 (C-1) |
 | Rev H boards, 5 assembled, $97.19 USD quote; 10 on order, price for 10 not quoted | finances line 21 (F-9); F corrections (2.4); price list row "Rev H boards" |
 | Price list: shop prices before tax and shipping; nothing ordered except Rev H | price list header |
-| 24 V 75 W supply Mean Well LRS-75-24 $15.89, not checked against the load | price list row 1; E corrections |
+| 24 V 75 W supply Mean Well LRS-75-24 $15.89, not ordered, not checked against the load (lift designer); whether the 24 V main replaces it: not known, host (D-825 (1) names only the 12 V supplies) | price list row 1 (PR 189 comment 8124401935); E corrections; decisions.md D-825 (1) |
 | Unloader at B $41.00, rods and bearings; screws on hand | price list row 2; F corrections |
 | Wall lift at B $164.04: C-beam, lead screw (price and stock not confirmed), small parts; cart and motor on hand; shipping excluded | price list row 3 |
 | Sensors and screws at B $19.75; catch tray $9.81 plus about 170 g filament (est.) | price list rows 4, 5 |
@@ -42,7 +42,7 @@ finances = `KITT-coordination/finances.md` (expense record). cost book = `review
 | Currency written as CAD, "$ (CAD)" | rev100/host-marks-219.md p185 "(CAD)" |
 | Replacement main computer moved to "ordered by the host's statement, not on the expense record" | rev100/host-marks-219.md p13 "ORDERED", p178 "computer" struck |
 | Peco SL-100 code 100 flex track, 25 x 914 mm (36 in), 22.9 m (75 ft), $204.99 before shipping and tax; $8.97 per metre, $2.73 per foot; host buys only this pack | rev100/host-marks-219.md p184; task text (host's invoice of 12 January 2026); calc. 204.99 / 22.86 = 8.97, 204.99 / 75 = 2.73 |
-| Packs for the network 1; 2; 5 | calc. 16.5, 44.0, 94.0 m (001-summary calculation) / 22.86 m, rounded up |
-| Second 12 V node supply row removed; LRS-75-24 marked as replaced by the 24 V main; 24 V main and buck converters without a price | rev100/host-marks-219.md p184, p187; task text |
+| Packs for the network 1; 2; 5; track printed 16.5, 44.0, 93.9 m as on 001-summary (16.47, 43.97, 93.95 m calculated) | calc. (001-summary calculation) / 22.86 m, rounded up |
+| Second 12 V node supply row removed; LRS-75-24 no longer marked as replaced (D-825 (1) covers the 12 V supplies only); 24 V main and buck converters without a price | rev100/host-marks-219.md p184, p187; task text |
 | Signals, controller boxes and block lights: can be added later | rev100/host-marks-219.md p184 "MENTION. CAN BE ADDED LATER" |
 | Parts list by phase: to be included following design finalization | rev100/host-marks-219.md p202 |

@@ -74,7 +74,7 @@ right = r.html() + '<div style="margin-top:6px">' + ul(['<b>Lamp watchdog:</b> n
     '<b>Mega silent:</b> mega_feed resets it by DTR after 3 s; after 3 resets in 60 s the letters stay held.',
     '<b>Enclosure:</b> Columbia Brewery, proposed on top of the fridge; see Control Enclosure.']) + '</div>'
 lt = table(['Pi sends', 'Panel shows', 'Pi sends', 'Panel shows'], [
-    ('G', 'green steady: track power on', 'a to m', 'bar: 0 to 12 LEDs lit'),
+    ('G', 'green steady: track power on', 'a to m', 'bar: 0 to 12 lit; positions 11 and 12 are spare channels, no LED fitted'),
     ('B', 'green blinking: on, a train known to run', 'n to y', 'bar: 1 to 12 lit, the top one blinking'),
     ('R', 'red steady: track power off', 'z', 'bar unknown: LED 1 slow blink; also at power-up'),
     ('F', 'red flashing: unknown; also at power-up', '?', 'Mega prints its READY line again'),

@@ -9,20 +9,20 @@ for k, d in P.items():
 for k, col in (('WQ', GN), ('NS', GN), ('SS', GN), ('WB', COL[2])): m.p(v.d(P[k]), col, 3.6)
 m.p(v.d(ADD['S2']), AMD, 3, dash='5 3'); m.p(v.d(ADD['TB']), BL, 2.4, dash='4 3')
 m.t(X(836), Y(176), 'A', 12, INK, 600, 'middle'); m.t(X(316), Y(352), 'office north siding', 12, GN, 600, 'middle'); m.t(X(316), Y(420), 'office south siding', 12, GN, 600, 'middle')
-m.t(X(842), Y(110) + 12, 'bypass at A', 12, GN, 600, 'end'); m.t(X(540), Y(400), 'west siding', 12, COL[2], 600, 'end')
+m.t(X(842), Y(110) + 12, 'bypass at A', 12, GN, 600, 'end'); m.t(X(542), Y(345), 'west', 12, COL[2], 600, 'end'); m.t(X(542), Y(345) + 13, 'siding', 12, COL[2], 600, 'end'); m.lead(X(544), Y(368), X(549), Y(384), COL[2])
 m.t(X(735), Y(507), 'second track (option)', 12, AMD, 600, 'middle'); m.t(X(842), Y(330), 'hatch 2 triangle', 12, BL, 600, 'end')
 m.t(X(720), Y(400), 'single track', 12, GR, 400, 'middle'); m.t(X(720), Y(400) + 13, 'everywhere else', 12, GR, 400, 'middle')
 ns = table(['Night shift, 27 December', 'Middle; slow tenth', 'Why it matters'], [
     'Layouts of Phase 3 (orders one at a time, four at once, 10 per hour)',
     ('as drawn', '3.5; 10.4 min', 'reference'),
-    ('west siding left out', '3.6; 10.4 min', 'no clear difference: the siding saves nothing measurable'),
+    ('west siding left out', '3.6; 10.4 min', 'no clear difference: the siding saves nothing measurable unless it is used as a second delivery point'),
     ('hatch 2 triangle added', '3.4; 11.1 min', 'no clear difference; long trains 20 against 22 scale km/h'),
     ('office north siding left out', '5.4; 13.6 min', '+54 %: this is where long trains clear the way'),
     ('office south siding left out', '4.2; 11.5 min', '+21 %; 3 beers not delivered'),
-    'Beer trains in Phase 3 (four at once, 10 and 20 per hour)',
-    ('1; 2; 3 beer trains', '27.6; 8.4; 7.2 min', 'one beer train cannot keep up: 143 beers not delivered'),
-    'Stop at each lift (three order patterns, up to 20 per hour)',
-    ('20 s; 30 s; 45 s', '9.3; 11.0; 13.1 min', 'every second at a lift reaches the recipient')], (170, 118, None))
+    'Beer trains in Phase 3 (four at once, 10 and 20 per hour): middle for each set-up',
+    ('1; 2; 3 beer trains', '27.6; 8.4; 7.2 min', 'one beer train cannot keep up: 143 beers not delivered; slow tenth 81.7; 30.6; 20.2 min'),
+    'Stop at each lift (three order patterns, up to 20 per hour): middle for each set-up',
+    ('20 s; 30 s; 45 s', '9.3; 11.0; 13.1 min', 'every second at a lift reaches the recipient; slow tenth 27.6; 32.8; 37.2 min')], (170, 118, None))
 s = S(960, 262)
 CX0, CX1, V0, V1 = 452, 742, -20, 40
 XX = lambda t: CX0 + (t - V0)/(V1 - V0)*(CX1 - CX0)
@@ -32,7 +32,7 @@ def row(y, label, sub, price, mid, lo, hi, note=''):
     s.t(XX(hi) + 6, y + 4, f'{mid:+g} s', 12, BL, 600)
     if note: s.t(800, y + 4, note, 12, GR)
 s.t(2, 12, 'Track pieces, layout study of 25 December: change in mean beer delivery time against the layout as drawn', 13, INK, 600)
-s.t(268, 30, 'price, middle (range), CAD', 12, GR, 600); s.t(800, 30, 'full laps past the wellness', 12, GR, 600); s.t(800, 43, 'room per hour', 12, GR, 600)
+s.t(268, 30, 'price, middle (range), CAD', 12, GR, 600); s.t(800, 30, 'full laps through the', 12, GR, 600); s.t(800, 43, 'wellness room per hour', 12, GR, 600)
 A = [('Bypass at A left out', 'Phase 1, A to B (mean 2.9 min)', '$900 ($810 to $990)', 26, 17, 35, 'freight 16.2 to 10.3'),
      ('West siding left out', 'Phase 2, 21 arrangements (mean 3.5 min)', '$920 ($830 to $1,020)', 3, 1, 6, '7.5, unchanged'),
      ('Hatch 2 triangle added', 'Phase 2, 21 arrangements', '$910 ($810 to $1,010)', 11, 3, 19, '0.1 (was 7.5)'),
@@ -48,5 +48,5 @@ lead = 'Beer trains share single track with the long trains and pass them only w
 body = (f'<div class="row" style="gap:14px;align-items:flex-start">{m.html()}<div style="flex:1">{ns}</div></div>'
         f'<div style="margin-top:4px">{s.html()}</div>')
 foot = ('Status: every option ' + st('proposed') + '; simulated, not tried on track. Not in the 25 December times: exact stopping at a lift and the right-of-way rules; those runs used 45 s per lift stop and predate the repair of unsafe cases on 26 December. '
-        'Prices before tax and shipping, no contingency. Middle = half the beers arrive sooner; slow tenth = one beer in ten arrives later. Sources: layout study results and prices (25 December); night shift jobs compare-layouts, compare-trains, compare-stops, round 7 (27 December).')
+        'Prices before tax and shipping, no contingency; flex track at the rate of 25 December ($9.83 to $13.10 per metre, web listings); 75 ft pack price not known yet (coordinator: invoices in the project folder on the S drive). Middle = half the beers arrive sooner; slow tenth = one beer in ten arrives later. Sources: layout study results and prices (25 December); night shift jobs compare-layouts, compare-trains, compare-stops, round 7 (27 December).')
 finish(__file__, land('Design Limitations: Beer Delivery Time', body, lead=lead, foot=foot))

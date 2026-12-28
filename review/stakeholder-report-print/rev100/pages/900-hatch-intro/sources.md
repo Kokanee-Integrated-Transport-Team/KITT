@@ -15,10 +15,11 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file applied (G
 | Walls not fire-rated | G-009 |
 | Trains may run with people in the room; shut hatch stops the trains | G-010 |
 | All track dead while a hatch is not proven open: proposed, owners to agree | G-016 |
-| Nothing built, bought, cut or measured; sizes and forces estimates or assumptions | G-006; G-013 |
+| Hatches not built or measured; sizes and forces estimates or assumptions | G-006; G-013 |
+| On order: 10 Rev H boards (lift designer's word); the two command stations (EX-CSB1), ordered by the host | PR #290 docs/wall-hatches.md b3e1cd34 L76 to L77; finances.md row F-1 (both ordered, delivery 4 to 12 January) |
 | No motor before the bench emergency stop is built and tested | G-007 |
 | Close: track dead first; 1.5 s; 50 mm/s or less; hard stop; magnet holds | G-234 to G-238 (section 5.1 steps 1 to 5); G-024 |
-| Open: OPEN button, any stop or loss of power releases the magnet; spring in revision 9 | G-240; G-241; G-227 |
+| Open: OPEN button, hatch stop ES3 or ES4, a master stop (MS1, ES5, MS2, ES6) or loss of power releases the magnet; the track power stop EST and the station stops ES1, ES2a, ES2b leave the hatches energized | stop design (study/stop-design/emergency-stop-design.md) section 2 table, rows ES1, ES2a/ES2b, ES3/ES4, EST, MS1 to ES6, and 3.1 "EST cuts the 15 V only"; lift and hatch design 4.2 (ES3 or ES4 in the hatch 24 V); G-240; G-241 (Fable check, 27 December: "any stop" corrected) |
 | Track back on after RESET 1 or 2 and RESET T | G-242; G-243 |
 | Hatch 1: W1, under beam 8, one straight track | G-090 (corrected line [290] L160) |
 | Hatch 2: south wall, two tracks after the turnout, frozen | G-102 (corrected line [290] L161); G-008 |
@@ -49,10 +50,11 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file applied (G
 | Why the sizes matter now: openings framed with the walls, not cut later; walls not built yet | PR #290 docs/wall-hatches.md line 156 |
 | Headroom at hatch 1 decides the door type | PR #290 docs/wall-hatches.md lines 83, 103 to 104; G-099 |
 | Lift designer, 27 December: NEMA 17 belt drive both ways, belt slips at 20 N, no spring | G-015; G-034; PR #290 lines 75 to 77 |
-| Owner decision: every machine has a passive safe state, proven with power removed; spring opens the hatch; the belt drive does not meet it (stays put or falls shut); owners decide | G-271; PR #290 lines 113 to 126 (D-540) |
+| Owner decision: every machine has a passive safe state, proven with power removed; spring opens the hatch. Belt drive, no spring: door A falls shut, "not a passive safe state as D-540 words it"; door B stays put, free to push: owners accept that as its passive safe state or keep a spring | G-271; PR #290 docs/wall-hatches.md L113 to L126, L433 to L434 (D-540) |
+| Drive: design (slip clutch, spring) DESIGNED; lift designer's belt drive PROPOSED | G-033; G-035; G-015 |
 | 24 V from the one 24 V main supply, 12 V for the hatch node from a buck converter; ratings and models not known | host decision of 27 December (host marks p184, p187: "24V MAIN AND BUCK CONVERTOR"), as given in the chapter task |
 | 3D view, hatch 1 type B, panel open: clear 125 x 143 (z -33 to 110 about the rail), wall 117.5, panel 165 laps 20 each side and 10 above and below, parks 75 past the opening edge, frame about 465 along the wall, 60 mm of it for drive, clutch, spring (closing side), top and bottom guides 40 deep, contact edge on the fixed jamb, OPEN-A and OPEN-B at the open end, can car 66 wide 80 high | G-091; G-092; G-081; G-020; G-094; G-019; G-023; G-027; G-038; G-085 |
-| Drive box on the closing side: 465 = 260 (side room) + 125 (opening) + 80; 80 = 20 lap + 60 drive | calculated from G-094 |
+| Drive box at the open end, beyond the parked panel and the OPEN-A/OPEN-B end jamb; closed side ends with the 20 mm jamb that holds the contact edge. Frame 82.5 left of the opening centre to 382.5 right of it: 20 jamb + 125 opening + 75 overlap + 165 panel + 20 jamb + 60 drive = 465 | PR #290 b3e1cd34 docs/wall-hatches/make_openings.py L62 to L77, L95 (fend = p0 + pw + JAMB; drive = fend + 60; label at fend + 30); docs/wall-hatches.md L192 to L193 (corrected after the Fable check; the earlier calculated position at the closing side was wrong) |
 | Panel passing the rails: not designed (bottom guide drawn only beside the opening) | G-301 |
 | Guide and drive box thicknesses, rail section: schematic, not labelled (no source size) | none (stated in the foot) |
 | Removed from this page: hatch 1 wall and rough opening conflict (stands on page 904) | G-275; G-276 |

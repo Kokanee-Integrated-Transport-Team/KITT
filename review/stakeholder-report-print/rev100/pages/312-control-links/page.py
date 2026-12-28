@@ -10,7 +10,7 @@ def pg(s, x, y, w, h, head, lines=(), col=GR, dash=''):
 s = S(960, 262)
 s.r(0, 0, 716, 262, BG, 'none')
 s.t(8, 214, 'Inside the Pi: programs (boxes),', 12.5, INK, 600); s.t(8, 230, 'Unix sockets and files (grey', 12.5, INK, 600); s.t(8, 246, 'dashed)', 12.5, INK, 600)
-pg(s, 10, 30, 178, 46, 'Supervised lap, drive', ['the only senders today'])
+pg(s, 10, 30, 178, 46, 'Supervised lap, drive', ['live senders; refused live today'])
 pg(s, 10, 130, 178, 46, 'Drive guardian', ['stop sequence if the drive dies'])
 pg(s, 262, 130, 150, 46, 'mega_feed', ['sole owner of hut 0 port'])
 pg(s, 506, 30, 200, 46, 'KITT LINK window', ['today view only; opens no port'])
@@ -30,8 +30,8 @@ lg(s, [(120, 30), (120, 8), (742, 8)]); s.t(346, 22, 'USB serial, 115200, throug
 lg(s, [(400, 130), (400, 92), (742, 92)]); s.t(640, 106, 'USB serial, 115200, isolator 3', 12, BL, 400, 'middle')
 h = s.html()
 rows = [('Pi to command station', 'DCC-EX text, 115200 baud', 'drive: link error runs the stop sequence; dispatcher halts. USB pulled during a drive: the loco keeps its last speed until track power is cut (accepted for the test track only)', 'used before the fault; isolator not fitted ' + st('bought')),
-        ('"Pi alive" latch on the command station', 'one command every 100 ms on the same link', 'guard loop checks every 500 ms; on expiry all off, every stored speed overwritten: stop in 0.5 to 1.0 s, at most 0.32 m at 60 scale mph', 'required before any Pi-commanded run ' + st('proposed')),
-        ('Pi to hut 0', 'one letter each way; lines READY, OCC, TAG', 'lamp to red flashing in 3 s; mega_feed holds letters after 2 s silence, resets the Mega by DTR after 3 s, at most 3 in 60 s', 'ran 11 to 15 December; isolator not fitted ' + st('built')),
+        ('"Pi alive" latch on the command station', 'one command every 100 ms on the same link', 'guard loop checks every 500 ms; on expiry all off, every stored speed overwritten: stop in 0.5 to 1.0 s (test-oval draft, at most 0.32 m at 60 scale mph) or about 1.1 s (turnout confirmation design); not settled', 'required before any Pi-commanded run except the supervised drive on the test track; not built ' + st('proposed')),
+        ('Pi to hut 0', 'Pi to Mega: one character each; Mega to Pi: lines READY, OCC, TAG and replies', 'lamp to red flashing in 3 s; mega_feed holds letters after 2 s silence, resets the Mega by DTR after 3 s, at most 3 in 60 s', 'ran 11 to 15 December; isolator not fitted ' + st('built')),
         ('Pi to CAN', 'SocketCAN, listen only, 125 kbit/s', 'interface disappears on USB loss; listen-only not restored after a replug; no Pi code reads it yet', st('designed')),
         ('Block occupancy', 'BD20 on turnout Megas, on CAN; Pi sets an expiring "block clear" latch per block', 'Pi offline: every block counts occupied, nothing runs', 'decided; not built ' + st('designed')),
         ('Pi to Rev H, J5', 'heartbeat from the Pi; stop latches until RESET', 'required: the lift stops by itself on a missed heartbeat; unloader safe state: plates open, can lowered', st('designed')),
@@ -40,6 +40,6 @@ rows = [('Pi to command station', 'DCC-EX text, 115200 baud', 'drive: link error
 tbl = table(['Link', 'What passes', 'On loss or silence', 'Status'], rows, (146, 238, 386, None))
 body = h + f'<div style="margin-top:6px">{tbl}</div>'
 foot = ('Unix socket: a local channel between two programs on the Pi, with no network port. DTR: a USB serial control line that resets the Mega. No stop passes through any of these links. '
-        'Train and turnout control from KITT LINK: not barred, not designed yet. '
+        'Train and turnout control from KITT LINK: not barred (host, 27 December); a design for throttle panels in KITT LINK is open, not approved; the Throttle window is built as a dry run and sends nothing. '
         'Sources: link monitor, kitt_mega, dispatch and supervised drive documents on main; host decisions on CAN, occupancy and USB; test-oval and communications drafts (proposed); fact sheet H with corrections.')
 finish(__file__, land('Links: Serial, CAN, USB and Sockets', body, foot=foot))

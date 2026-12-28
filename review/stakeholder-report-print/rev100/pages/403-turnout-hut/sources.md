@@ -32,3 +32,5 @@ HM = rev100/host-marks-219.md (host marks of 27 December on the 219-page sample)
 | CAN interface "reports to R.O.N.A.L.D." | HM p12 |
 | Slot is in the shelf, not the floor | TH-57; TH-56 ("cables down through a slot in the shelf") |
 | Pointer to the new print page 411 | HM p127 ("SHOW THE 3DP BED") |
+
+Revision after the Fable check of 27 December: the open view is cropped down to y = 608 of hut.png so that the sheet's own leader ends at its label "15 plugs below, in a slot of the shelf" (hut.png, read 27 December; hut_part.html label); before, the crop cut the label and left the leader without an end. The view is drawn 484 px wide so the page still fits.

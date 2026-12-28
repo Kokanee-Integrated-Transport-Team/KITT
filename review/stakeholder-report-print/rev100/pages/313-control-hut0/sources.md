@@ -37,3 +37,9 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections file. KMR = 
 | Ribbon caption "PROPOSED" (host struck "Concept only, not approved") | host mark sample page 120 |
 | Bullet "Mega silent: DTR reset after 3 s, after 3 resets in 60 s letters held" folded in from 314 | fact sheet H 6.1 (KMR:136-146) |
 | Enclosure: proposed on top of the fridge | host mark sample page 120 |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Letters a to m: "bar: 0 to 12 lit; positions 11 and 12 are spare channels, no LED fitted" (board channels 0 to 9 are LEDs 1 to 10; channels 10 and 11 are spare positions) | origin/main firmware/arduino/kitt_mega/README.md:33-34, 96-97 |

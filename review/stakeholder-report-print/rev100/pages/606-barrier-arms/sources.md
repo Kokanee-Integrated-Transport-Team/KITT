@@ -54,3 +54,16 @@ The page was redrawn from a 3D sheet built in this folder: `sheet/build_arms.py`
 | Bullets: rails live only with both UP switches and machine clear; servo power via K-ARM and K-R rest contacts; timing (rise 20 s ahead, up in 6 to 7 s, down in 10 s, up again 9 s before the machine is clear, 20 s stop: under 2 s down); faults; not settled items | as the first draft rows (BAD sections 1, 4.2, 5, 7; fact sheet S70-S78, F28-F30, C17, C18); "9 s before" = 97.2 - 88.2 s (BAD 4.2) |
 | "At A this puts the beer siding on the aisle side of the main track" | consequence of the mirrored drawing; BAD section 6: tip reaches 25 mm past the centre toward the next track at 61 mm centres |
 | Removed: the 2D end view, the K-ARM ladder and the plan at A; their numbers moved to the foot (0.45 m and 0.48 m, blade 113 mm, pivot 88 mm, 16 mm, 85 degrees, 0.5 N and 5 N) | as the first draft rows above |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Clear lines referred to by page title "(page Dead Rails and Run-On at A and B)" instead of "(previous page)": in the report order 606 comes before 604 and 605 | rev100/order.py lines 39 to 41 |
+| Sentence "At A this puts the beer siding on the aisle side of the main track" removed (no source places the siding); now "Side of the main track for the siding at A: not known yet; host to confirm" | BAD section 6 first line (pivot on the wall side); host-marks-219.md p91 |
+| Key 15 now "Main track, 61 mm (2.4 in) centres; side as drawn, TBC" (was "wall side") | as above |
+| Callout 11 leader now ends on the beam post under the blade (scene point 3.4, 36, 12 in the unmirrored frame), no longer on the lower signal head | BAD section 5 per-arm table (beam under the blade); posts drawn at (3.4, 36) and (-3.4, -36) in arms_part_orig.html |
+| Callout 2 bubble moved off the sign face, below right, leader to the sign edge | drawing fix only |
+| Bullet font 12.4 to 12.2 px so the longer wording fits above the foot | layout only |
+
+Not done here: print bed and parts list of the eight printed arm parts (host marks p120, p127, p138, p145; BAD section 6 printed parts table). No room on this page; a new page needs a folder and an order.py entry, and the report is at its 100-page limit.

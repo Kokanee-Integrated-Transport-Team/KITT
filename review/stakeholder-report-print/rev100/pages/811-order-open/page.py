@@ -22,18 +22,20 @@ def m(a, b, txt, sub='', dash='', col=BL, at=None):
     s.t(X, y - 5, txt, 12, INK if not dash else GR);
     if sub: s.t(max(x1, x2) + 8, y + 4, sub, 12, GR)
     y += 22
+def note(x, yy, txt):                             # note on a white ground, so the lifelines do not run through it
+    s.r(x - 3, yy - 11, len(txt) * 5.3 + 6, 15, '#fff'); s.t(x, yy, txt, 12, GR)
 m('card', 'st', 'UID read, 13.56 MHz', 'ring: blue spin', col=GR)
 m('st', 'pi', 'TAP 12 04A1B2C3D4E5F6', 'answer due within 4 s')
 m('pi', 'st', 'OK 12  or  QUEUED 12  or  NO 12', at=LX['st'] + 10)
-s.t(LX['card'] - 30, y - 3, 'green fill and chase; amber spin (green asked); two red flashes', 12, GR)
+note(LX['card'] - 30, y - 3, 'green fill and chase; amber spin (green asked); two red flashes')
 y += 12
 m('pi', 'rw', 'start the next leg: not written', dash='5 4')
 m('rw', 'pi', 'can at B, unloader clear: not defined', dash='5 4', at=LX['pi'] + 10)
-m('pi', 'st', 'DONE 12', at=LX['st'] + 10); s.t(LX['card'] - 30, y - 3, 'ring: blue breathing', 12, GR)
+m('pi', 'st', 'DONE 12', at=LX['st'] + 10); note(LX['card'] - 30, y - 3, 'ring: blue breathing')
 y += 6
 s.l(LX['st'] + 6, y, LX['pi'] - 6, y, BL, 1.5); s.ar(LX['pi'] - 7, y, LX['pi'] - 1, y, BL, 1.5); s.ar(LX['st'] + 7, y, LX['st'] + 1, y, BL, 1.5)
-s.t(LX['st'] + 10, y - 5, 'HB once a second, both ways', 12, INK); s.t(LX['card'] - 30, y + 18, 'no line from the Pi for 3.5 s: OFFLINE, taps ignored', 12, GR)
-s.t(LX['pi'] + 8, y + 18, 'TAKEN typed at the Pi closes the order', 12, GR)
+s.t(LX['st'] + 10, y - 5, 'HB once a second, both ways', 12, INK); note(LX['card'] - 30, y + 18, 'no line from the Pi for 3.5 s: OFFLINE, taps ignored')
+note(LX['pi'] + 8, y + 18, 'TAKEN typed at the Pi closes the order')
 
 # ---- ring states as drawn by the firmware: 24 LEDs, data on GP6 -----------------------------
 import math

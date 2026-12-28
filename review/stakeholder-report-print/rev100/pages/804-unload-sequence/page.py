@@ -48,13 +48,14 @@ for lab, col, f in (('A: unloader board', BL, BLF), ('B: wall lift board', GN, G
 tick(x + 6, y - 1); s.t(x + 20, y, 'proof', 12, INK); x += 64; cross(x, y + 1); s.t(x + 14, y, 'action on failure', 12, RD)
 
 D = '-'
+I = lambda t: f'<i>{t}</i>'                      # inferred: not in the sequence
 states = [('HOME switches', 'made', 'made', 'made', 'made', 'open by 4.5', 'open', 'open', 'made', 'made', 'made', 'made', 'made'),
-          ('Beam 1, can on car', D, D, 'can, 0.5 s', 'can', 'not read', 'clears', D, 'not read', 'clear', D, D, D),
+          ('Beam 1, can on car', D, D, 'can, 0.5 s', I('can'), I('not read'), 'clears', D, I('not read'), 'clear', D, D, D),
           ('Top limit switch', 'made', D, D, 'made', D, D, D, D, D, 'open by 15', D, 'within 2 mm'),
           ('TOP beam, can in cart', 'clear 1 s', D, D, 'clear', D, D, 'blocked', D, D, D, D, 'clear 1 s'),
           ('TRAY beam', 'not defined', D, D, D, D, D, D, D, D, 'blocked', 'clears', D),
-          ('Lifter motor (A)', 'off', 'off', 'off', 'off', 'runs', 'holds', 'holds', 'runs, off', 'off', 'off', 'off', 'off'),
-          ('Wall lift motor (B)', 'off', 'off', 'off', 'off', 'off', 'off', 'hold', 'hold', 'hold', 'runs', 'not stated', 'runs, off')]
+          ('Lifter motor (A)', 'off', 'off', 'off', 'off', 'runs', 'holds', I('holds'), 'runs, off', 'off', 'off', 'off', 'off'),
+          ('Wall lift motor (B)', I('off'), I('off'), I('off'), I('off'), I('off'), I('off'), I('hold'), I('hold'), I('hold'), 'runs', 'not stated', 'runs, ' + I('off'))]
 tbl = table(['Element (-: not used)'] + [str(i) for i in range(12)], states, (136,) + (68,) * 11 + (None,))
 # ---- option asked by the host: a delivery siding at B -----------------------------------------
 d = S(440, 90)
@@ -84,6 +85,6 @@ side = (f'<h2 style="margin-top:5px">Option: Delivery Siding at B <span>{st("pro
         f'<div class="row" style="gap:18px">{d.html()}<div style="flex:1">{chg}</div></div>')
 body = s.html() + f'<div style="margin-top:2px">{tbl}</div>' + side
 foot = ("Rules in every step: no motor without a time limit; a limit stops the motor first and reports second; the train leaves only with the plates HOME; one retry at most; alarms hold until reset. "
-        "Sequence: the lift designer's proposal; station firmware not written. Siding drawing schematic. "
+        "Sequence: the lift designer's proposal; station firmware not written. <i>Italic</i> cells: inferred from the wall lift hold rule and the unloader files; not in the sequence (the lift kit script turns the driver off on STOP). Siding drawing schematic. "
         "Sources: lift designer's sequence and unloader files (draft, 26 December); host decisions of 25 and 27 December.")
 finish(__file__, land('Unloader and Wall Lift: Sequence', body, foot=foot))

@@ -9,7 +9,7 @@ s.box(x, 34, 'tap 2', 64, 1, fill=1); s.l(x + 64, 34, x + 84, 34, GN, 2); s.box(
 s.box(x + 168, 34, 'dead section, both rails cut', 210, 1, fill=1)
 s.t(x + 32, 62, 'read on A12', 12, GR, 400, 'middle'); s.t(x + 116, 62, 'detector', 12, GR, 400, 'middle'); s.t(x + 273, 62, 'A or B; length below', 12, GR, 400, 'middle')
 # clear lines feed the rail relay coils
-x1, _ = s.row(112, 'Clear line 1', '12 V, 0.25 A fuse', [('T1', 'photorelay', 1), ('SR-3', 'stop relay', 1), ('S-CLR1', 'machine clear', 1), ('U1', 'arm 1 up', 1), ('K-TMR', 'A only, 47 s', 1), ('K-H', 'pole 1', 1)], ('K-R1 coil', 92, 'coil'), 1, pitch=P, tail=20)
+x1, _ = s.row(112, 'Clear line 1', '12 V, 0.25 A fuse', [('T1', 'photorelay', 1), ('SR-3', 'stop relay', 1), ('S-CLR1', 'machine clear', 1), ('U1', 'arm 1 up', 1), ('K-TMR', 'A only, timer', 1), ('K-H', 'pole 1', 1)], ('K-R1 coil', 92, 'coil'), 1, pitch=P, tail=20)
 x2, _ = s.row(190, 'Clear line 2', '12 V, same fuse', [('T2', 'photorelay', 1), ('SR-4', 'stop relay', 1), ('S-CLR2', 'machine clear', 1), ('U2', 'arm 2 up', 1), ('K-TMR', 'A only', 1), ('HUT', 'A only, points', 1), ('K-H', 'pole 2', 1)], ('K-R2 coil', 92, 'coil'), 1, pitch=P, tail=20)
 s.t(x1 + 8, 108, 'diode and 15 V zener', 12, GR); s.t(x1 + 8, 122, 'across each K-R coil', 12, GR)
 x3, _ = s.row(262, 'Hold relay K-H', '5 V switched by K-KA', [('K-KA', 'keep-alive', 1), ('D6', 'node output', 1)], ('K-H coil', 82, 'coil'), 1, pitch=P, tail=20)
@@ -34,6 +34,7 @@ right = '<h2>How the cut works, and run-on</h2>' + ul([
     '<b>Run-on</b>, distance travelled after the rails go dead: 0.05 m from Slow, 103 mm/s (estimate); simulated 9 to 300 mm. Measured per locomotive (bench T9, T10); the result sets the dead rail length.',
     '<b>Stored power:</b> a 3 s keep-alive adds 0.26 m; such locomotives are barred until measured.',
     '<b>Pushed cars:</b> dead rails stop the locomotive, not a car ahead of it. A, 1.00 m, car leading: 68 % stop before the arm, worst 0.14 m before the machine (simulated).',
+    '<b>Timer K-TMR, A only:</b> decided 60 s up per raise; the arms design proposes 47 s of live rails; not settled.',
     '<b>States:</b> only LIVE (both relays in, tap 2 live) counts as free; a detector on dead rails reads empty.'])
 body = s.html() + f'<div class="row" style="margin-top:4px;gap:22px"><div style="flex:1.12">{left}</div><div style="flex:1">{right}</div></div>'
 foot = ('Same circuit at A and B; K-TMR and HUT at A only. B has no points and no timer; it adds guard beams 0.90 m from the lift centre that cut all track by wire. '

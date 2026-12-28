@@ -39,7 +39,7 @@ Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.correcti
 | CS-MAIN two arms, 1.31 mm2 (16 AWG), 2.45 m each (E) | P-04; OV 6.1 bus lengths (line ~441) |
 | B1 west curve T1, T4; B2 east curve T2, T3; on CS-MAIN; B3, B4 on A1; B5, B6 on A2 | P-04, P-06, P-07; OV 2.2 (lines 94-101) |
 | BD20 on the red feeder; 4 in hand, 3 more bought (BOUGHT) | H-49; D-697; D-737; C-12 |
-| Rails BUILT, TESTED: oval track laid and connected at the fault; shorts found on B5 and B6, not fixed | decisions.md D-206 (line 76), D-323 (line 631); D-737 (24 m flex track and 6 turnouts in hand) |
+| Rails B1 to B4 laid, not tested; B5, B6 laid, shorts found, not fixed; cuts and insulated joiners not known (host). Bought colour: no source records a test of the rails (fact sheet: BUILT-TESTED needs a source that says it was tested) | decisions.md D-206 (line 76: track laid and connected at the fault), D-323 (line 631: shorts); D-737 (24 m flex track and 6 turnouts in hand); A status words (line 5), H-50 |
 | Tap 1: 32 mA fast fuse + 2 x 510 ohm, 0.33 mm2 (22 AWG) twisted pair | P-09, H-43, L-04; OV:349-350, 398 |
 | Tap 2 from A1 or A2 bus ends to DCC-B | P-09, L-05; OV:399 |
 | Nodes TC-01 to TC-04, Arduino Mega, DESIGNED (Megas approved, order not recorded) | OV 2.3; finances.md F-3; OV:52 |
@@ -61,3 +61,7 @@ Not sourced, left as not known on the page: whether the programming track is lai
 | Pi 5 box: "R.O.N.A.L.D.", "replacement ordered" | host marks p12 (R.O.N.A.L.D. for the main computer), p13 ("ORDERED") |
 | Foot: PSU-A, PSU-B feed the oval nodes; full size uses one 24 V main supply with buck converters | A P-11, P-12; host marks p184, p187 |
 | Removed from the foot: insulated joiners note (now on 020-test-table) | A H-50 |
+
+## Revision after the Fable check (27 December)
+
+Rail boxes B1 to B6 changed from BUILT, TESTED to laid, not tested (bought colour), B1/B2 box adds "cuts, joiners: not known (host)"; LOGIC label moved down clear of the box. Foot: "designed, not built" in place of "designed, nothing wired" (the hut 0 lamp wires W009 to W017 are built; test-track.toml on main).

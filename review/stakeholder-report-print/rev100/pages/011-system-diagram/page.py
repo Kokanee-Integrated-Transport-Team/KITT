@@ -1,7 +1,7 @@
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
 from rk import *
 
-SC = {'built': (GN, 'BUILT, TESTED'), 'bought': (AMD, 'BOUGHT'), 'designed': (BL, 'DESIGNED'), 'proposed': (GR, 'PROPOSED'), 'unknown': (RD, 'NOT KNOWN'), 'site': (INK, 'EXISTING BUILDING')}
+SC = {'built': (GN, 'BUILT, TESTED'), 'stated': (GN, 'BUILT (STATED)'), 'bought': (AMD, 'BOUGHT'), 'designed': (BL, 'DESIGNED'), 'proposed': (GR, 'PROPOSED'), 'unknown': (RD, 'NOT KNOWN'), 'site': (INK, 'EXISTING BUILDING')}
 s = S(960, 546)
 PW, LW = 2.4, 1.3          # power, logic line widths
 
@@ -35,13 +35,13 @@ def sup(x, w, stt, title, lines):
     pw([(x + w / 2, 54), (x + w / 2, Y0)]); box(x, Y0, w, YH, stt, title, lines)
 sup(0, 112, 'unknown', 'Hut 0 supply', ['9 V 1 A proposed', 'input not decided'])
 sup(123, 112, 'designed', 'Pi supply', ['27 W, 5.1 V 5.0 A', 'USB-C'])
-sup(250, 455, 'designed', '24 V main supply and buck converters (host decision)', ['replaces the 12 V node supplies and separate 24 V supplies', 'bucks: 24 V to 12 V for huts and nodes; machines on 24 V', 'machine feeds through K-S1, K-S2 (master stop); ratings, models not known'])
+sup(250, 455, 'designed', '24 V main supply and buck converters (host decision)', ['replaces the 12 V node supplies (host decision); bucks: 24 V to 12 V', 'for huts and nodes; ratings, models not known', 'machine 24 V supplies: kept or replaced by the main, not known (host)'])
 sup(720, 110, 'proposed', 'Stop loop supply', ['24 V 1 A, Class 2', '1 A fuse'])
 sup(840, 120, 'bought', '15 V supplies (2)', ['5 A each, in the kits', 'through K-T1, K-T2'])
 
 # ---- central control, column 1 -----------------------------------------
 pw([(179, 146), (179, 166)])
-box(14, 166, 221, 82, 'designed', 'R.O.N.A.L.D., Raspberry Pi 5', ['main computer software on main', 'planner, dispatcher: dry run', 'replacement ordered (host)'])
+box(14, 166, 221, 82, 'designed', 'R.O.N.A.L.D., Raspberry Pi 5', ['main computer; software on main', 'planner, dispatcher: dry run', 'replacement ordered (host)'])
 def iso(x, y=280):
     s.r(x - 5, y - 5, 10, 10, '#fff', AMD, 1.8)
 s.r(14, 258, 84, 44, '#fff', AMD, 1.6); s.t(20, 273, 'BOUGHT', 12, AMD, 600, 'start', 0)
@@ -64,7 +64,7 @@ box(255, 310, 140, 64, 'proposed', 'Hatch nodes 17, 18', ['Mega; hatch beams,', 
 pw([(565, 146), (565, 342)])
 for y in (198, 270): pw([(558, y), (572, y)])
 pw([(565, 342), (558, 342)])
-box(425, 166, 133, 64, 'built', 'Loading lift A', ['designer&rsquo;s statement', 'Rev H; brake not chosen'])
+box(425, 166, 133, 64, 'stated', 'Loading lift A', ['no test record; no brake', 'Rev H board on order'], dash='4 2')
 box(572, 166, 133, 64, 'designed', 'Fridge at A', ['concept, parked', '120 V: not cut by stops'])
 box(425, 238, 133, 64, 'designed', 'Unloader at B', ['two-plate lifter', 'Rev H board A'])
 box(572, 238, 133, 64, 'designed', 'Wall lift at B', ['C-beam, lead screw', 'Rev H board B'])
@@ -91,15 +91,19 @@ lg([(120, 300), (120, 436), (745, 436), (745, 374)])
 s.t(152, 432, 'command station: USB, DCC-EX text at 115200 baud; lead without 5 V conductor (proposed)', 12, BL)
 
 # ---- track band ----------------------------------------------------------
-rails([(790, 374), (790, 466), (20, 466)])
-s.t(24, 458, 'Command station A, B: oval main B1, B2 and turnouts, 3.0 A trip; programming track, 0.25 A; full size: stations', 12, INK)
-rails([(905, 374), (905, 500), (20, 500)])
-s.t(24, 486, 'Booster A, B: oval A1, A2, 2.0 A trip each; full size: loop and wellness room (proposed); trip 2.0 or 3.0 A not decided', 12, INK)
+rails([(790, 374), (790, 458), (20, 458)])
+s.t(24, 451, 'Command station A, B: oval main B1, B2 and turnouts, 3.0 A trip; programming track, 0.25 A', 12, INK)
+rails([(905, 374), (905, 480), (20, 480)])
+s.t(24, 473, 'Booster A, B: oval A1, A2, 2.0 A trip each; BD20 on each block; taps to nodes; full-size trip 2.0 or 3.0 A, not decided', 12, INK)
 def contact(x, y, label, stt='proposed'):
     c = SC[stt][0]; s.r(x - 30, y - 9, 60, 18, '#fff', c, 1.4); s.t(x, y + 4.5, label, 12, c, 600, 'middle', 0)
-contact(740, 500, 'K4a, K4b'); contact(520, 500, 'K-R1, K-R2'); contact(300, 500, 'K-R1, K-R2')
-s.t(740, 522, 'hatch relays', 12, GR, 400, 'middle'); s.t(520, 522, 'rails at A', 12, GR, 400, 'middle'); s.t(300, 522, 'rails at B', 12, GR, 400, 'middle')
-s.t(24, 522, 'BD20 on each block; taps to nodes', 12, GR, 400, 'start')
+s.t(24, 504, 'Full-size Phase 1, proposed:', 12, INK, 600)
+rails([(310, 500), (735, 500)])
+s.r(180, 491, 130, 18, '#fff', RD, 1.4); s.t(245, 504, 'output not decided', 12, RD, 600, 'middle', 0)
+contact(370, 500, 'K4a, K4b'); contact(580, 500, 'K-R1, K-R2'); contact(700, 500, 'K-R1, K-R2')
+s.t(742, 504, 'each: tap, BD20, dead section', 12, GR, 400, 'start')
+s.t(245, 523, 'stations and loop', 12, GR, 400, 'middle'); s.t(370, 523, 'hatch relays', 12, GR, 400, 'middle'); s.t(475, 523, 'loop bus', 12, GR, 400, 'middle')
+s.t(580, 523, 'rails at A', 12, GR, 400, 'middle'); s.t(700, 523, 'rails at B', 12, GR, 400, 'middle')
 
 # ---- legend --------------------------------------------------------------
 yl = 543

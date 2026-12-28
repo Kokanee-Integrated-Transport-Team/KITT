@@ -34,20 +34,20 @@ ME = MX + MW
 dev(s, 0, 0, 172, 60, 'Hut supply', ['24 V main, buck converter'], 'unknown', 'ratings, models')
 s.tt(0, 76, ['Feed to the hut: one 24 V main', 'with buck converters (host);', 'draft: 12 V GST40A12 per 2 huts', '2 A fast fuse, 5 x 20, at supply', '0.82 mm2 (18 AWG) pair, to 3 m'], 12, GR, dy=13.5)
 pw(s, (172, 26), (HX + 12, 26)); fuse(s, 174, 26, '2 A')
-dev(s, 0, 146, 180, 58, 'CSB1 command station', ['CS-MAIN trip 3000 mA', 'same bus feeds the stock rails'], 'bought', 'two')
+dev(s, 0, 146, 180, 72, 'CSB1 command station', ['CS-MAIN trip 3000 mA (draft', 'build; 3.0 or 2.0 A not decided)', 'same bus feeds the stock rails'], 'bought', 'two')
 tk(s, (180, 156), (MX, 156)); tk(s, (186, 166), (MX, 166), dash='6 4')
 s.t(188, 192, 'tap B: far', 12, TR) if 0 else None
-dev(s, 0, 216, 180, 44, '15 V 5 A kit supply', ['with each CSB1'], 'bought'); s.ar(90, 216, 90, 206, INK, 1.4)
-dev(s, 0, 276, 180, 44, 'TRACK POWER STOP', ['part not confirmed'], 'unknown'); s.ar(90, 276, 90, 262, INK, 1.4)
-s.tt(0, 338, ['Wall duplex 15 A: one half to the', 'stop, the other to the power bar.'], 12, GR, dy=13.5, head=0)
-ly = 376; s.t(0, ly, 'Legend', 12.5, INK, 600)
-for i, (f, lab) in enumerate(((pw, 'power, 12 V or 5 V'), (lg, 'logic, pin to pin'), (tk, 'track, 15 V DCC'))):
+dev(s, 0, 230, 180, 44, '15 V 5 A kit supply', ['with each CSB1'], 'bought'); s.ar(90, 230, 90, 220, INK, 1.4)
+dev(s, 0, 286, 180, 44, 'TRACK POWER STOP', ['part not confirmed'], 'unknown'); s.ar(90, 286, 90, 276, INK, 1.4)
+s.tt(0, 346, ['Wall duplex 15 A: one half to the', 'stop, the other to the power bar.'], 12, GR, dy=13.5, head=0)
+ly = 382; s.t(0, ly, 'Legend', 12.5, INK, 600)
+for i, (f, lab) in enumerate(((pw, 'power: hut feed or 5 V'), (lg, 'logic, pin to pin'), (tk, 'track, 15 V DCC'))):
     y = ly + 18 + 15 * i; f(s, (0, y - 4), (32, y - 4)); s.t(40, y, lab, 12)
 y = ly + 63; pw(s, (0, y - 4), (32, y - 4), dash='5 4'); s.t(40, y, 'dashed: not designed', 12)
 y += 15; dot(s, 16, y - 4); s.t(40, y, 'dot: joined; crossing: not', 12)
 y += 15; s.r(0, y - 10, 32, 12, '#fff', BL, 1.4, 2); s.t(40, y, 'blue box: relay', 12)
 for i, k in enumerate(('built', 'bought', 'designed', 'proposed', 'unknown')): tag(s, (i % 2) * 96, ly + 130 + 19 * (i // 2), k)
-s.tt(0, ly + 190, ['K-KA opens when the D7 pulses', 'stop for about 100 ms: servo,', 'contact feed, frog relays and', 'lamps go dead together.'], 12, INK, dy=13.5, head=0)
+s.tt(0, ly + 190, ['K-KA opens about 100 ms after', 'the D7 pulses stop: servo, contact', 'feed, frog relays, lamps dead.'], 12, INK, dy=13.5, head=0)
 
 # ---------- 12 V and the three 5 V rails ----------
 dev(s, HX + 12, 12, 104, 44, 'Schottky 3 A', [], 'unknown')
@@ -109,7 +109,7 @@ dev(s, RX, p - 14, RW, 44, '16 lamps: 12 signal, 4 block light', ['20-way ribbon
 p = 534
 pw(s, (BR, 520), (BR, p), (RX, p)); fuse(s, 532, p, '0.75 A')
 lg(s, (ME, p + 16), (RX, p + 16)); pin(p + 16, 'D14 to D19'); s.t(570, p + 30, 'Serial 3, 2, 1', 12, BL)
-dev(s, RX, p - 14, RW, 44, '3 x PN532 RFID reader', ['4-core shielded, JST XH 4-pin'], 'bought', '15 in hand')
+dev(s, RX, p - 14, RW, 44, '3 x PN532 RFID reader', ['4-core shielded, JST XH 4-pin'], 'bought', '15 ordered')
 # r8 CAN
 p = 580
 pw(s, (BG, 568), (BG, p), (560, p))
@@ -123,4 +123,4 @@ s.tt(RX, 126, ['Regulators OKI-78SR-5/1.5; relays G2R'], 12.5, INK); tag(s, RX, 
 tag(s, RX, 170, 'bought', 'clock DS3231 (1), TC-01 only')
 
 finish(__file__, land('Turnout Hut: Hardware, Power and Logic', s.html(),
-    foot='Drawn for hut TC-01 of the test oval; the four huts are alike; values from the test-oval system draft, marked do not build. Hut supply: one 24 V main with buck converters in place of separate 12 V supplies (host, 27 December); converter output, ratings and models not known yet. The stop cuts track power only. No hut exists.<br>Sources: test-oval system draft of 24 December (sections 4, 6); host decisions of 22 to 27 December; part sheets; purchase record.'))
+    foot='Drawn for hut TC-01 of the test oval: controller pin use the same on all four huts; TC-03 and TC-04 read one BD20 each; clock on TC-01 only. PN532: 15 ordered, first 10 due 5 January 2027, delivery not recorded. Hut supply converter output and ratings not known yet. Values: test-oval system draft, marked do not build. The stop cuts track power only. No hut exists.<br>Sources: test-oval system draft of 24 December (sections 4, 6); host decisions of 22 to 27 December; part sheets; purchase record.'))

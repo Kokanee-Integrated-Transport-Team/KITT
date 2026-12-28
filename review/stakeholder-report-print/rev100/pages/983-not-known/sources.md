@@ -16,7 +16,9 @@ Role mapping: "hut designer (Ron)" and "stop designer" = coordinator (C F277; E 
 | Order station place at B, cable route (5 m); stop pod place | F N24, N20 |
 | **Lift designer** loading lift motor type, current; height and travel | E N1, N2 |
 | Brake part, ratings, mounting, output | E N3; F N9 |
-| 24 V supply model and rating per machine | E N4; A N-18 |
+| 24 V supply model and rating of each machine; load current of each machine | E N4; A N-18 |
+| Host: whether the machines are fed from the 24 V main or each from its own 24 V supply | decisions.md D-825 (1) names only the 12 V supplies; A P-44 to P-49 (own 24 V supply per machine) |
+| Title 'Unknown Items and Responsible Roles' (noun title) | rev100/host-marks-219.md p3, p13 "NO QUESTIONS" |
 | Rev H programs: loading lift (heartbeat, latch, no motion at power-up), both boards at B | E N5; F N4 |
 | Rev H production start, delivery; socket legs against 0.8 mm holes | E N7, N8; E corrections (U2 socket holes) |
 | Switch types; two switches per Rev H input | E N11, N12 |
@@ -51,4 +53,4 @@ Role mapping: "hut designer (Ron)" and "stop designer" = coordinator (C F277; E 
 |---|---|
 | Replacement main computer ordered; its supply not known | rev100/host-marks-219.md p13 |
 | Geometry of the south and hatch 2 triangles; new line names (host) | rev100/host-marks-219.md cover, p17 |
-| Machine load currents set the 24 V main rating; 24 V main and bucks: rating, model, place, fusing (coordinator) | rev100/host-marks-219.md p184, p187; E corrections (LH sums 3.0 A and 1.6 A, not checked) |
+| 24 V main and bucks: rating, model, place, fusing (coordinator); the earlier row "machine load currents set the 24 V main rating" removed, since machines on the 24 V main is not decided | rev100/host-marks-219.md p184, p187; E corrections (LH sums 3.0 A and 1.6 A, not checked) |

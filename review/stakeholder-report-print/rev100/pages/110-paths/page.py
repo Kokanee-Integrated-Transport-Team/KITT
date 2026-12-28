@@ -36,7 +36,7 @@ for r, (head, row) in enumerate(PANELS):
         v = View(c*CW + 4, y0 + 22, sc, 74.5, 120)
         for rr in ROOM: s.p(v.d(rr), '#e3e4e7', 1)
         for k in BASE: s.p(v.d(G[k]), '#c4c6cb', 1.4)
-        pts = []
+        pts = []; lens = []
         for q, off in route(seq):
             qq = [(v.X(x), v.Y(y)) for x, y in q]
             if off:
@@ -45,11 +45,13 @@ for r, (head, row) in enumerate(PANELS):
                     a, b = qq[max(0, j - 1)], qq[min(len(qq) - 1, j + 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; n = math.hypot(dx, dy) or 1
                     o.append((x - dy/n*off, y + dx/n*off))
                 qq = o
-            pts += qq
+            pts += qq; lens.append(sum(math.dist(a, b) for a, b in zip(qq, qq[1:])))
         col = BL if r < 2 else COL[1]
         s.p('M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in pts), col, 2.6)
         segs = list(zip(pts, pts[1:])); tot = sum(math.dist(a, b) for a, b in segs)
-        for f in (.08, .3, .5, .7, .92):
+        # in and out on the same track: entry arrow near the junction, exit arrow near the far end, pointing away from each other, so they do not print on top of each other
+        fr = (.08, .3, .5, .7, .92) if len(seq[0]) < 3 else (.85*lens[0]/tot, .3, .5, .7, 1 - .15*lens[-1]/tot)
+        for f in fr:
             acc = 0
             for a, b in segs:
                 d = math.dist(a, b)

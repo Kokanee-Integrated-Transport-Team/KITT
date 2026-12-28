@@ -14,7 +14,7 @@
 | 438 replaces 431 or 435 only, with special instruction | F184 (P263:319-321) |
 | At a beer siding entrance, on the route into the siding: 439 or 438 only | D-649 and D-669 (decisions.md lines 446 and 466, opened) |
 | Wholly dark signal = 439, CROR 27(a) | F201 |
-| Some lamps out: CROR 27(b), Slow through turnouts, prepared to stop at the next signal | F232 (P263:178-183) |
+| Some lamps out and a green or yellow still showing: CROR 27(b), when practicable, Slow through turnouts, prepared to stop at the next signal; a lone steady bottom yellow reads as Restricting | F232; PR 263 head c3d0692 docs/cror-signals.md lines 177-183 (opened 27 December: the condition and the exception added after the Fable check) |
 | One lamp per set lit; two in one set never | F206 |
 | Flashing 1 s on, 1 s off, all flashing lamps on one hut in step, PROPOSED; CROR states no rate | F205 |
 | A plate: without it the single red reads 437 Stop and Proceed; 405 and 411 under a fixed A plate is KITT's reading, unverified as CROR intent | F203 |

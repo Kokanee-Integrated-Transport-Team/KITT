@@ -48,7 +48,7 @@ s.t(W - 18, Yh(973) + 4, 'C-beam 973', 12, GR, 400, 'end')
 s.t(W - 18, Yh(930) + 4, 'motor 915 to 963', 12, GR, 400, 'end')
 # stage numbers
 def n(x, y, i): s.c(x, y, 9, BL, BL, 0); s.t(x, y + 4.3, str(i), 12, '#fff', 600, 'middle', 0)
-n(xt + 30, yr + 22, 1); n(xt + 44, yr - 24, 2); n(W + CB + 60, Yh(2411) - 30, 3); n(xt - 8, yr + 24, 4); n(W + CB + 66, Yh(1150), 5); n(W + 93 * q * 2.2 + 16, yt - 8, 6)
+n(xt + 30, yr + 22, 1); n(xt + 44, yr - 24, 2); n(W + CB + 60, Yh(2411) - 30, 3); n(xt + 34, yr - 8, 4); n(W + CB + 66, Yh(1150), 5); n(W + 93 * q * 2.2 + 16, yt - 8, 6)
 s.t(W + CB + 60, 306, 'mm above the floor, model', 12, GR)
 s.t(xt + 50, yr - 118 * q - 6, 'room tower', 12, GR); s.lead(W + CB + 30, yr + 30, W + CB + 30, Yh(2411) + 1); s.t(W + CB + 4, yr + 44, 'gondola', 12, GR)
 s.t(W + CB + 64, yt + 26, 'catch tray', 12, GR); s.t(W + CB + 4, Yh(2250) + 14, 'C-beam', 12, GR)
@@ -58,7 +58,7 @@ steps = ul(['<b>1 Train stops</b> with the car at the plates. Light beam 1 (an i
             '<b>3 Can rolls</b> down the wall plate into the gondola at the top. The top beam must see it within 3 s.',
             '<b>4 Plates open</b> to HOME; the train may leave. Message to the Pi and rail cut at B not designed.',
             '<b>5 Gondola runs down</b> 1350 mm at 30 mm/s. Over the last 15 mm two screw pegs roll the can over the lip into the tray.',
-            '<b>6 Recipient takes the can</b>; the tray beam clears. The gondola returns to the top switch and the magnet catch.'])
+            '<b>6 Gondola returns</b> to the top switch and the magnet catch as soon as it is empty. The can waits in the tray; the recipient takes it and the tray beam clears.'])
 note = '<p style="color:#6c6d6f;font-size:12px;line-height:1.3;margin-top:4px">Heights from the lift designer&rsquo;s model, rail top 2400 mm. Planning value for the rail: about 2300 mm; the lift designer drafted two ways to lower the lift. Site measurement before the C-beam is cut.</p>'
 top = f'<div class="row" style="gap:16px">{s.html()}<div style="flex:1;margin-top:2px">{steps}{note}</div></div>'
 
@@ -84,13 +84,13 @@ g.p(f'M{2 * (W + GX) + W / 2} {22 + H}V{22 + H + 7}H{W / 2}V{22 + H + 12}', GR, 
 g.t(0, 13, 'KITT LINK shows B as &ldquo;not built yet&rdquo; and holds orders for it. Host, 27 December: &ldquo;build it&rdquo;. Work in order of dependency:', 12.5, INK)
 rules = [
     ('Plates open without power', 'A spring opens the plates', 'No spring; waiver asked for again (a request)'),
-    ('Wall lift holds without power', 'Brake, or all three: fixed tray, drop test with a full can and 24 V off, platform lifts off by hand', 'Tray fixed (designer); drop test not run; third condition to be explained; no brake output on Rev H'),
+    ('Wall lift holds without power', 'Brake, or all three: fixed tray, drop test with a full can and 24 V off, platform lifts off by hand', 'Tray fixed (designer); drop test not run; third condition to be explained; no brake output on Rev&nbsp;H'),
     ('Stop removes motor power', 'Each station stop removes its motor power directly, not through the Pi', 'Firmware input only; stop design proposes a relay contact in J2'),
     ('Safe state', 'On link loss, stop or power loss: plates open, can lowered', 'Bench script: driver off, no opening move'),
     ('Hand-over', 'Plates let go only onto a gondola proven at the top and empty', 'The two wall lift switches not designed'),
     ('Train release', 'When the unloader is proven clear and the rails are live', 'Unloader-clear switch, rail cut at B not designed')]
-t2 = table(['Rule', 'Required by the host', 'State of the design'], rules, (156, 282, None))
+t2 = table(['Rule', 'Required by the host', 'State of the design'], rules, (156, 304, None))
 body = top + '<h2>Steps to Build B</h2>' + g.html() + '<h2>Rules in Force and State of the Design</h2>' + t2
-foot = ("Design files only: nothing is printed, built, wired or tested. Parts total: unloader $41.00, wall lift $164.04, sensors and screws $19.75, catch tray $9.81 and about 170 g filament; brakes, guards and floor frames not designed or priced. 24 V: one main supply with buck converters (host, 27 December), rating and model not known yet. "
+foot = ("Design files only: nothing is printed, built, wired or tested. Parts total (CAD): unloader $41.00, wall lift $164.04, sensors and screws $19.75, catch tray $9.81 and about 170 g filament; brakes, guards and floor frames not designed or priced. 24 V: one main supply with buck converters (host, 27 December), rating and model not known yet. "
         "Sources: lift designer's files (draft, 26 December), statements and price list of 27 December; places file on main; host decisions of 22 to 27 December.")
 finish(__file__, port('Unloader and Wall Lift at B', body, foot=foot))

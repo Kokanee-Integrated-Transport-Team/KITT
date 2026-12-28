@@ -100,7 +100,8 @@ for y, b in ((222, 'B1 west curve, T1, T4'), (258, 'B2 east curve, T2, T3')):
     s.l(545, y, 790, y, TK, 2.8)
     s.r(790, y - 10, 44, 20, '#fff', AMD, 1.4); s.t(812, y + 4.5, 'BD20', 12, INK, 600, 'middle', 0)
     s.l(834, y, 852, y, TK, 2.8)
-s.r(852, 210, 108, 60, '#fff', GN, 1.6); s.t(858, 226, 'B1, B2 rails', 12.5, INK, 600, 'start', 0); s.t(858, 241, '4 turnouts', 12, GR, 400, 'start', 0); s.t(858, 256, 'BUILT, TESTED', 12, GN, 600, 'start', 0)
+s.r(852, 206, 108, 82, '#fff', AMD, 1.6); s.t(858, 221, 'B1, B2 rails', 12.5, INK, 600, 'start', 0); s.t(858, 235, '4 turnouts', 12, GR, 400, 'start', 0); s.t(858, 250, 'laid; not tested', 12, AMD, 600, 'start', 0)
+s.t(858, 265, 'cuts, joiners:', 12, RD, 600, 'start', 0); s.t(858, 280, 'not known (host)', 12, RD, 400, 'start', 0)
 s.t(650, 236, 'west arm', 12, GR, 400, 'middle', 0); s.t(650, 272, 'east arm', 12, GR, 400, 'middle', 0)
 # tap 1 from the east arm down to the nodes
 s.l(600, 258, 600, 340, TK, 1.8); fuse(600, 296); s.t(608, 300, '32 mA fuse + 2 x 510 ohm', 12, INK, 400, 'start', 0)
@@ -111,21 +112,22 @@ s.t(568, 356, 'Turnout nodes TC-01 to TC-04 (Arduino Mega, one per turnout)', 12
 for i, l in enumerate(['DCC-A: 6N137 optocoupler to D3: accessory commands, from tap 1 (CS-MAIN)', 'DCC-B: second 6N137 to A12: proof that A1 or A2 is live, no commands', 'BD20 LOGIC to D32 or D33, LOW = occupied; 12 V from PSU-A or PSU-B']):
     s.t(568, 372 + 15 * i, l, 12, GR, 400, 'start', 0)
 s.t(568, 432, 'DESIGNED', 12, BL, 600, 'start', 0); s.t(640, 432, 'CAN to the Pi: Turnout chapter', 12, GR, 400, 'start', 0)
-s.l(812, 268, 812, 340, LG_, 1.4); s.t(818, 290, 'LOGIC, 4-core', 12, LG_, 600, 'start', 0)
-s.t(818, 304, '0.20 mm2 (24 AWG)', 12, GR, 400, 'start', 0); s.t(818, 318, 'up to 1.1 m (3.6 ft)', 12, GR, 400, 'start', 0)
+s.l(812, 268, 812, 340, LG_, 1.4); s.t(818, 303, 'LOGIC, 4-core', 12, LG_, 600, 'start', 0)
+s.t(818, 317, '0.20 mm2 (24 AWG)', 12, GR, 400, 'start', 0); s.t(818, 331, 'up to 1.1 m (3.6 ft)', 12, GR, 400, 'start', 0)
 # A1 and A2
-for y, lab, b, k, ss in ((505, 'A1 bus 1.7 m (5.6 ft) (E)', 'B3, B4 rails', 'on', 'BUILT, TESTED'), (550, 'A2 bus 1.7 m (5.6 ft) (E)', 'B5, B6 rails', 'off', 'BUILT; shorts open')):
+for y, lab, b, k, ss in ((505, 'A1 bus 1.7 m (5.6 ft) (E)', 'B3, B4 rails', 'on', ['laid; not tested']), (550, 'A2 bus 1.7 m (5.6 ft) (E)', 'B5, B6 rails', 'off', ['laid; shorts found,', 'not fixed'])):
     c, dash = (TK, '') if k == 'on' else (GR, '5 4')
     s.l(545, y, 780, y, c, 2.8, dash); s.t(560, y - 6, lab, 12, GR, 400, 'start', 0)
     s.r(780, y - 10, 62, 20, '#fff', AMD, 1.4); s.t(811, y + 4.5, '2 x BD20', 12, INK, 600, 'middle', 0)
     s.l(842, y, 852, y, c, 2.8, dash)
-    s.r(852, y - 17, 108, 34, '#fff', GN, 1.6); s.t(858, y - 2, b, 12.5, INK, 600, 'start', 0); s.t(858, y + 12, ss, 12, GN, 600, 'start', 0)
+    s.r(852, y - 17, 108, 20 + 14 * len(ss), '#fff', AMD, 1.6); s.t(858, y - 2, b, 12.5, INK, 600, 'start', 0)
+    for j, q in enumerate(ss): s.t(858, y + 12 + 13 * j, q, 12, AMD, 600, 'start', 0)
 # taps 2 up to the nodes
 s.l(760, 505, 760, 444, TK, 1.8); fuse(760, 472); s.t(768, 476, 'tap 2', 12, INK, 400, 'start', 0)
 s.l(700, 550, 700, 512, GR, 1.6, '5 4'); s.p('M700 512 A6 6 0 0 0 700 498', GR, 1.6, dash='5 4'); s.l(700, 498, 700, 444, GR, 1.6, '5 4'); fuse(700, 472); s.t(708, 476, 'tap 2', 12, INK, 400, 'start', 0)
 s.t(480, 590, 'A2 plug left out until the south-straight shorts are fixed and recorded', 12, RD, 400, 'start', 0)
 
-foot = ('Test oval, system definition revision 4 (draft): designed, nothing wired. The stop cuts the 120 V side; the stop design (proposed) cuts the 15 V outputs instead (see Power Distribution From the Wall). '
+foot = ('Test oval, system definition revision 4 (draft): designed, not built. The stop cuts the 120 V side; the stop design (proposed) cuts the 15 V outputs instead (see Power Distribution From the Wall). '
         'Taps: one per node per output, drawn once. PSU-A, PSU-B (12 V) feed the nodes on the oval; the full size uses one 24 V main supply with buck converters (host decision, 27 December). BD20: occupancy detector, a current transformer on the red feeder. (E): estimate from the draft. Trip settings are not settled: 3.0 or 2.0 A is a host decision. '
         'Sources: test oval system definition (24 December); EX-CSB1 part file; host decisions to 27 December; host expense list.')
 finish(__file__, land('Track Power: Hardware, Power and Logic', s.html(), foot=foot))

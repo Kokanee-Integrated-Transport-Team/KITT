@@ -57,3 +57,8 @@ Keys: `S:` = PR 282 head 16cd15d hardware/bdt1/SEQUENCE.md (opened with git show
 | Unloader 285 mm deep from wall to room side; room tower on the room side of the track | F 2.1 mechanism (p3/README.md:141) |
 | Spacing at B, siding length, signals not set | not in any fact sheet |
 | Legend moved to the title row; bullets "power-up after a loss" (in 805 failure table) and "not defined" (in 805 Not Known) removed; "rules in every step" moved to the foot | F 5.1 rules line |
+
+## Revision after the Fable check (27 December)
+| Fact | Source |
+|---|---|
+| Inferred cells now set in italics on the page, with the note in the foot: Beam 1 step 3 "can" (S:51 checks HOME, cart at top, TOP beam and car position, not beam 1), steps 4 and 7 "not read" (p3:237, not the sequence); lifter motor step 6 "holds" (plates assumed closed until the release of step 7); wall lift motor steps 0 to 8 and the "off" of step 11 (wl:77 hold rule, not the sequence) | S:48-59; p3:237; wl:77; gondola_lift_test_kit/README.md:132-140 (lift kit script: STOP turns the driver off; DRIVER_ON_AT_REST keeps it on between moves); conflict listed on page 805 ("Lift STOP, can aboard") |

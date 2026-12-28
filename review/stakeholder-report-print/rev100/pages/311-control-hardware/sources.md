@@ -39,3 +39,12 @@ Fact sheet = rev100/facts/H-control-safety-software.md (section 9.1 diagram as s
 | Change | Source |
 |---|---|
 | Pi box status: ordered (host), BOUGHT colour | host decision of 27 December |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Pi USB budget labelled "test oval: 3 isolators" (1.00 A of 1.6 A); added "full size, 5 isolators: 1.60 A of 1.6 A by the same derivation, not resolved; 5th isolator not bought" (5 x 0.30 + 0.10 = 1.60; four isolators bought: command station, hut 0, order station, spare or CAN) | review/drafts/test-oval-2026-12-24/test-oval-system.md:338; decisions.md D-686; finances.md F-10, F-12 |
+| Hut 0 supply fed from the always-on bar (line drawn); box: lead to the hut 0 barrel jack. EX-CSB1 supplies fed from the wall through the track stop, dashed (place not settled); box: out through K-T to each board's J201 | review/drafts/test-oval-2026-12-24/test-oval-system.md:271-294; fact sheet H 3.1 row "Test oval mains tree"; ESD:79-82 |
+| Left-column boxes made taller so the status words sit clear of the bottom border; drawing 492 px high | layout only |
+| "Radios off on every layout board, checked at commissioning. The KITT configuration on main sets Wi-Fi and Ethernet off on the EX-CSB1; it is flashed later, not before first power-on" (replaces "EX-CSB1 built with Wi-Fi and Ethernet disabled") | origin/main kitt/ex-csb1/myConfig.h:21-22; decisions.md D-553 (1), (2); fact sheet H 2.8 |

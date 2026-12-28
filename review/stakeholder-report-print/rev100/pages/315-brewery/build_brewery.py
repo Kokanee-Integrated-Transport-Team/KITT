@@ -58,6 +58,12 @@ box(B1,[5,5,0],[129,129,4],BZ);box(B1,[13,13,4],[121,121,7],BZ);for(const [a,c] 
  const sx=31+i*58;box(B2,[sx-22,74,0],[sx+22,118,2.4],CS);tube(B2,[[sx,96,0],[sx,96,18]],24,CS,28);tube(B2,[[sx,160,0],[sx,160,1.6]],25,CS,28);box(B2,[sx-24,159.4,0],[sx+24,160.6,1.6],CS);box(B2,[sx-0.6,136,0],[sx+0.6,184,1.6],CS)}}
 box(B3,[5,5,0],[122,122,3],CL);for(const [a,c] of [[[8.4,8.4],[118.6,11]],[[8.4,116],[118.6,118.6]],[[8.4,8.4],[11,118.6]],[[116,8.4],[118.6,118.6]]])box(B3,[a[0],a[1],3],[c[0],c[1],11],CL);
 for(const y0 of [5,98]){box(B3,[127,y0,0],[215,y0+88,3],CT);for(let k=y0+10;k<y0+80;k+=7)box(B3,[135,k,3],[207,k+3.5,3.3],CP)}
+// bed 4: tower, hollow 114.9 x 114.9 x 54.5, wall 3, trim band 1.5 out and 4 high (printed trim down: pose proposed)
+const B4=[],B5=[];
+{const a=6.5,b=121.4,h=54.5,t=3;box(B4,[a,a,0],[b,a+t,h],CW);box(B4,[a,b-t,0],[b,b,h],CW);box(B4,[a,a+t,0],[a+t,b-t,h],CW);box(B4,[b-t,a+t,0],[b,b-t,h],CW);
+ box(B4,[a-1.5,a-1.5,0],[b+1.5,a,4],CT);box(B4,[a-1.5,b,0],[b+1.5,b+1.5,4],CT);box(B4,[a-1.5,a,0],[a,b,4],CT);box(B4,[b,a,0],[b+1.5,b,4],CT)}
+// beds 5 to 8: one deck tile each, 197.8 x 140.3 x 4 (slots and sled holes not drawn)
+box(B5,[11,40,0],[208.8,180.3,4],BZ);
 '''
 TRY = r'''
 try{
@@ -65,15 +71,17 @@ try{
  s+=lead(a,[Wb*0.6,0,60],0,52,1)+lead(a,[-1.4,200,40],-26,36,2)+lead(a,[100,60,Hb+3],-30,-34,3)+lead(a,[300,Db-30,Hb+3],34,-34,4)+lead(a,[Wb-TW/2,0,TH-30],36,-6,5)+lead(a,[Wb-TW/2,TW/2,TH],30,-24,6)
    +lead(a,[60,-5,190],-40,-10,7)+lead(a,[90,Db-39,Hb+50],-70,30,9)+lead(a,[-3,85,214],-30,-6,12)+lead(a,[Wb+AW-10,AY0,50],34,10,13);
  svg('oa',560,372,s);
- const v1=view('c1',300,196,0.78,68,52,[110,104,4],B1,[0,0,220,220]);svg('o1',300,196,lead(v1,[20,120,7],-14,-14,7)+lead(v1,[210,80,3],16,-12,12));
- const v2=view('c2',300,196,0.78,68,52,[110,104,4],B2,[0,0,220,220]);svg('o2',300,196,lead(v2,[30,50,22],-18,-12,9)+lead(v2,[148,110,18],18,-8,10)+lead(v2,[160,178,1.6],18,-6,11));
- const v3=view('c3',300,196,0.78,68,52,[110,104,4],B3,[0,0,220,220]);svg('o3',300,196,lead(v3,[14,110,11],-16,-12,6)+lead(v3,[212,120,3],18,8,12));
+ const v1=view('c1',182,196,0.48,68,52,[110,104,4],B1,[0,0,220,220]);svg('o1',182,196,lead(v1,[20,120,7],-14,-14,7)+lead(v1,[210,80,3],16,-12,12));
+ const v2=view('c2',182,196,0.48,68,52,[110,104,4],B2,[0,0,220,220]);svg('o2',182,196,lead(v2,[30,50,22],-18,-12,9)+lead(v2,[148,110,18],18,-8,10)+lead(v2,[160,178,1.6],18,-6,11));
+ const v3=view('c3',182,196,0.48,68,52,[110,104,4],B3,[0,0,220,220]);svg('o3',182,196,lead(v3,[14,110,11],-16,-12,6)+lead(v3,[212,120,3],18,8,12));
+ const v4=view('c4',182,196,0.48,68,52,[110,104,20],B4,[0,0,220,220]);svg('o4',182,196,lead(v4,[64,6.5,40],-18,-12,5));
+ const v5=view('c5',182,196,0.48,68,52,[110,104,4],B5,[0,0,220,220]);svg('o5',182,196,lead(v5,[60,40,4],-18,-12,15));
  document.title='ok';
 }catch(e){document.body.append(e.stack);document.title='error'}
 '''
 cards = ('<div class="card" style="left:0;top:0;width:562px;height:374px"><canvas id="ca"></canvas><h2>Assembled, from the south-west</h2><svg class="o" id="oa"></svg></div>'
-         + ''.join(f'<div class="card" style="left:{x}px;top:384px;width:302px;height:198px"><canvas id="c{i}"></canvas><h2>{h}</h2><svg class="o" id="o{i}"></svg></div>'
-                   for i, (x, h) in enumerate([(0, 'Bed 1: light panel, filter frame'), (329, 'Bed 2: cooling tower'), (658, 'Bed 3: tower cap, fan grilles')], 1)))
+         + ''.join(f'<div class="card" style="left:{x}px;top:384px;width:184px;height:198px"><canvas id="c{i}"></canvas><h2>{h}</h2><svg class="o" id="o{i}"></svg></div>'
+                   for i, (x, h) in enumerate([(0, 'Bed 1: panel, frame'), (194, 'Bed 2: cooling tower'), (388, 'Bed 3: cap, grilles'), (582, 'Bed 4: tower'), (776, 'Beds 5 to 8: deck tile')], 1)))
 html = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>brewery</title>' + css.replace('width:1100px;height:850px', 'width:960px;height:584px')
         + '</head><body>' + cards + '<script>const STL={};\n' + l1 + l3 + JS + l2 + TRY + '</script></body></html>')
 out = os.path.join(D, 'brewery.html'); io.open(out, 'w', encoding='utf-8', newline='\n').write(html)

@@ -31,3 +31,9 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | Not Covered list moved to Failure Modes and Responses (residual weaknesses) | fact sheet H 6.2 |
 | Enclosure place: proposed on top of the fridge | host mark sample page 120 |
 | Not known no longer lists whether the replacement Pi is ordered (host: ordered) | host decision of 27 December |
+
+## Fable check of 27 December
+
+| Change | Source |
+|---|---|
+| Weak place row reworded to the source's two cases: "Very short 15 V dip, or K-V welded / K-V may not drop; only the command station program keeps the outputs off (restarts STOPPED) / its program; ST4" | review/emergency-stop-design-2026-12-25.md:285, 93 |

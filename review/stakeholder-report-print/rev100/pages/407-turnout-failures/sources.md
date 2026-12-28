@@ -31,7 +31,7 @@ Fact sheet: rev100/facts/B-turnouts.md and B-turnouts.corrections.md (row ids). 
 | K-KA contact welds | TF-13 (TOS:876) |
 | Contact wire open | TF-06 (TOS:860) |
 | Wires A and B shorted | TF-07 (TOS:861) |
-| IR receiver wire cut: draft FOULED; check: no pull-up on D34 to D36, may float low | TF-23 (PR193:105-110); TF-34 (FHC:681-683); page 409 row "IR wire broken" |
+| IR receiver wire cut: proposal reads FOULED, relying on a pull-up at the node input; the draft's pin row for D34 to D36 lists no pull-up and states no result; check: input may float low = clear | PR 193 docs/turnout-clearance-sensors.md:105-108 ("a broken OUT wire (the node input's pull-up holds it HIGH)"); TOS:478 (D34 to D36 row, note column empty); FHC:683 (finding 3); TF-23, TF-34. Fable check of 27 December: "draft: reads FOULED" was wrong, the draft does not say it |
 | DCC tap A or B open | TF-11, TF-12 (TOS:865, 866) |
 | Supply for two huts fails; one hut's fault can drop both | TF-10 (TOS:855); TP-36 |
 | TRACK POWER STOP | TF-18 (TOS:833); TP-40 |
@@ -53,7 +53,7 @@ Fact sheet: rev100/facts/B-turnouts.md and B-turnouts.corrections.md (row ids). 
 | Spring and switch forces; blade held at both ends | TN-03, TN-04 |
 | Hut supply: 24 V main with buck converters, ratings and models not known | Host's marks of 27 December; replaces TN-24 (12 V supplies) |
 | Huts for roughed-in turnouts; 4 straps give 15 ids, about 20 needed | TN-22, TN-23 |
-| Polarity of each turnout not metered; siding frog rail joiner | TN-09; page 410 |
+| Polarity: which stock rail is red at each turnout, not metered | TN-09; page 410. The siding frog rail joiner is not open: the draft and the oval README cut both rails of both legs (TOS:83; origin/main:kitt/layouts/oval-4x8/README.md:100-109); removed after the Fable check of 27 December |
 | Triangle and wye polarity-swap section | TN-26; TH-68 |
 | Node program not written | TN-31 |
 | Settled by (roles) | Section 8 of the fact sheet, "Who finds out" column |

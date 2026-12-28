@@ -23,7 +23,7 @@
 | Green bridged to +5 V: stays dark | F229 |
 | +5 V bridged to 0 V: lamp fuse trips, all signals and block lights P and 2 to 4 dark = 439 | F230 |
 | Lamp conductor touches 0 V: lamp lights, green included, nothing notices; not covered | F228, F246 |
-| LED burnt out: dark, not sensed; CROR 27(b) | F231, F232 |
+| LED burnt out: dark, not sensed; CROR 27(b) only if a green or yellow still shows; wholly dark is 439 | F231, F232; cror-signals.md lines 177-183 (PR 263 head c3d0692); F201 (CROR 27(a), wholly dark = 439) |
 | Currents at 470 ohm: red 6.3, yellow 5.5, green 3.8 mA; typical Vf; green Vf unverified | F091, F092 |
 | Values chosen on the bench per colour | F033 |
 | LED model not selected | F030 |
