@@ -1,6 +1,6 @@
 # Night shift: summary
 
-Written by a program, not by Claude, at **2026-12-28 01:47 UTC** (18:47 Vancouver).
+Written by a program, not by Claude, at **2026-12-28 04:48 UTC** (21:48 Vancouver).
 
 - Sent to GitHub about every 3 hours. If this page is older than 7 hours, the night shift is off or has no connection.
 - Everything here is **simulation**. Nothing goes live without a review.
@@ -8,9 +8,9 @@ Written by a program, not by Claude, at **2026-12-28 01:47 UTC** (18:47 Vancouve
 
 ## Now
 
-- Works on: **planner-stress-8** (514 of 1280 runs), **tune-drawn-8** (try 0 of at most 80, 0 in a row without gain (ends at 6)).
-- Since the first start on 2026-12-25 23:50 UTC: 208389 cases, 802.6 hours of processor time, 5 starts, round 8 of the list.
-- Uses 18 of 20 threads at the lowest priority; 29 GB of memory free; 0.1 GB on disk.
+- Works on: **tune-leg-8** (try 3 of at most 80, 3 in a row without gain (ends at 6)), **compare-layouts-8** (round 253 of at most 960).
+- Since the first start on 2026-12-25 23:50 UTC: 226929 cases, 856.2 hours of processor time, 5 starts, round 8 of the list.
+- Uses 18 of 20 threads at the lowest priority; 43 GB of memory free; 0.1 GB on disk.
 - Runs until 2027-01-04 07:59 UTC, then it ends by itself.
 
 ## Faults
@@ -32,16 +32,47 @@ Written by a program, not by Claude, at **2026-12-28 01:47 UTC** (18:47 Vancouve
 
 ## Results so far
 
+### Better settings for the dispatcher, layout: short leg
+
+- Job `tune-leg-8`, version `study-ef8c7cc7`: running, try 3 of at most 80, 3 in a row without gain (ends at 6).
+- Best settings: **score 96.9** (95 % range 94.6 to 99.2), today = 100, lower is better. Beer times 97.0 (94.6 to 99.4), long trains run 101 % of today's laps. Checked on 288 cases that were not used for the search.
+- Changed: avsid 20.9 (today 12), depth 12.0 (today 11), det 122.0 (today 60), roam 0 (today 1), wberth 0.0481 (today 0.03). Computing time per plan 19.8 ms (today 18.1 ms).
+
+### Layouts of Phase 3 that are still in question
+
+- Job `compare-layouts-8`, version `ee499000-97e9`: running, round 253 of at most 960.
+- Fastest so far: **short leg**. Unsafe runs: **0**.
+- as drawn: middle 3.5 min, slow tenth 10.6 min, 6800 beers, long trains 22 scale km per hour, slower than the best by 2.2 % (-0.3 to 4.8 %), not a clear difference
+- no siding at C: middle 3.7 min, slow tenth 10.6 min, 6800 beers, long trains 22 scale km per hour, slower than the best by 2.8 % (0.4 to 5.2 %)
+- short leg: middle 3.5 min, slow tenth 10.7 min, 6784 beers, long trains 20 scale km per hour
+- no north siding: middle 5.4 min, slow tenth 13.7 min, 6759 beers, long trains 18 scale km per hour, slower than the best by 62.0 % (53.9 to 70.5 %)
+- no south siding: middle 4.2 min, slow tenth 11.6 min, 6718 beers, long trains 21 scale km per hour, not delivered 2, slower than the best by 25.1 % (19.5 to 31.0 %)
+
+### Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
+
+- Job `compare-against-8`, version `ee499000-97e9`: finished (more runs do not change the answer), round 40 of at most 960.
+- Fastest so far: **rest 600 s**. Unsafe runs: **0**.
+- rest 0 s: middle 1.9 min, slow tenth 5.5 min, 1040 beers, long trains 20 scale km per hour, slower than the best by 2.0 % (0.7 to 3.3 %)
+- rest 60 s: middle 1.9 min, slow tenth 5.5 min, 1040 beers, long trains 20 scale km per hour, slower than the best by 2.0 % (0.7 to 3.3 %)
+- rest 120 s: middle 2.0 min, slow tenth 5.7 min, 1040 beers, long trains 17 scale km per hour, slower than the best by 3.5 % (1.7 to 5.4 %)
+- rest 300 s: middle 1.7 min, slow tenth 5.5 min, 1040 beers, long trains 10 scale km per hour, slower than the best by 1.3 % (-0.3 to 2.9 %), not a clear difference
+- rest 600 s: middle 1.7 min, slow tenth 5.5 min, 1040 beers, long trains 6 scale km per hour
+
 ### Stress test of the real planner (Python): random orders, faults, nonsense reports, wrong speeds, all direction mixes
 
-- Job `planner-stress-8`, version `a16e6e53-1210`: running, 514 of 1280 runs.
-- 514 runs, 589 simulated hours, 5600 orders.
-- Faults: 45 x an order never arrives (only with a smaller search or older rules than today) (8.8 %), 19 x an order never arrives (3.7 %). Unsafe: **0**.
+- Job `planner-stress-8`, version `a16e6e53-1210`: finished (1280 runs), 1280 of 1280 runs.
+- 1280 runs, 1465 simulated hours, 13770 orders.
+- Faults: 120 x an order never arrives (only with a smaller search or older rules than today) (9.4 %), 69 x an order never arrives (5.4 %). Unsafe: **0**.
+
+### Better settings for the dispatcher, layout: no siding at C
+
+- Job `tune-noC-8`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 80, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Better settings for the dispatcher, layout: as drawn
 
-- Job `tune-drawn-8`, version `study-ef8c7cc7`: running, try 0 of at most 80, 0 in a row without gain (ends at 6).
-- No better settings found so far (0 tries): today's dispatcher stays the best.
+- Job `tune-drawn-8`, version `study-ef8c7cc7`: finished (no more gain in 6 tries in a row), try 6 of at most 80, 6 in a row without gain (ends at 6).
+- No better settings found so far (6 tries): today's dispatcher stays the best.
 
 ### Stress test of the map logic: random buttons in all phases
 
@@ -947,18 +978,13 @@ Written by a program, not by Claude, at **2026-12-28 01:47 UTC** (18:47 Vancouve
 - **First: look at the unsafe cases.** `results/faults.json` has the case; the same case and version give the same run again. Find the rule that failed, repair it in the planner or the map, add the case as a test, and send it through the normal review.
 - Stuck cases are not dangerous, but a beer does not arrive: look at the kinds in `results/faults.json` and whether one cause explains many.
 - Better settings are a **proposal**. Compare them with today's on the map in all phases, then propose them in a pull request. Do not copy them into the live map without a review.
-- Finished comparisons (compare-against-1, compare-layouts-1, compare-trains-1, rush-24-1, compare-stops-1, compare-speeds-1, compare-week-1, compare-phase2-1, compare-against-2, compare-layouts-2, compare-trains-2, rush-24-2, compare-stops-2, compare-speeds-2, compare-week-2, compare-phase2-2, compare-against-3, compare-layouts-3, compare-trains-3, rush-24-3, compare-stops-3, compare-speeds-3, compare-week-3, compare-phase2-3, compare-against-4, compare-layouts-4, compare-trains-4, rush-24-4, compare-stops-4, compare-speeds-4, compare-week-4, compare-phase2-4, compare-against-5, compare-layouts-5, compare-trains-5, rush-24-5, compare-stops-5, compare-speeds-5, compare-week-5, compare-phase2-5, compare-against-6, compare-layouts-6, compare-trains-6, rush-24-6, compare-stops-6, compare-speeds-6, compare-week-6, compare-phase2-6, compare-against-7, compare-layouts-7, compare-trains-7, rush-24-7, compare-stops-7, compare-speeds-7, compare-week-7, compare-phase2-7) may go to the host as they are, with the word simulation.
+- Finished comparisons (compare-against-1, compare-layouts-1, compare-trains-1, rush-24-1, compare-stops-1, compare-speeds-1, compare-week-1, compare-phase2-1, compare-against-2, compare-layouts-2, compare-trains-2, rush-24-2, compare-stops-2, compare-speeds-2, compare-week-2, compare-phase2-2, compare-against-3, compare-layouts-3, compare-trains-3, rush-24-3, compare-stops-3, compare-speeds-3, compare-week-3, compare-phase2-3, compare-against-4, compare-layouts-4, compare-trains-4, rush-24-4, compare-stops-4, compare-speeds-4, compare-week-4, compare-phase2-4, compare-against-5, compare-layouts-5, compare-trains-5, rush-24-5, compare-stops-5, compare-speeds-5, compare-week-5, compare-phase2-5, compare-against-6, compare-layouts-6, compare-trains-6, rush-24-6, compare-stops-6, compare-speeds-6, compare-week-6, compare-phase2-6, compare-against-7, compare-layouts-7, compare-trains-7, rush-24-7, compare-stops-7, compare-speeds-7, compare-week-7, compare-phase2-7, compare-against-8) may go to the host as they are, with the word simulation.
 - To ask for something: `requests.json`, see `README.md`.
 
 ## Still to come
 
 - `training-continue-1`: Goes on from the best settings of the training study (waits for from-training.json: the training study has not said that it still improves)
-- `tune-noC-8`: Better settings for the dispatcher, layout: no siding at C
-- `tune-leg-8`: Better settings for the dispatcher, layout: short leg
-- `compare-against-8`: Phase 1, FREIGHT-01 against BEER-01: how long the freight train rests between two passes
-- `compare-layouts-8`: Layouts of Phase 3 that are still in question
 - `compare-trains-8`: One, two or three beer trains in Phase 3
-- `optimization-close-8`: Set-ups of the layout study that were too close to call
 - `rush-24-8`: 24 beers at once: trains with 1 to 6 beer cars
 - `compare-stops-8`: Stops at the lifts of 20, 30 and 45 s
 - `compare-speeds-8`: Trains that run slower or faster than the program believes
