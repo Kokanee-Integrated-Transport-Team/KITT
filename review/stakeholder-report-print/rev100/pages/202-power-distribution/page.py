@@ -38,7 +38,7 @@ s.t(X, 15, 'Full-size Phase 1: stop design and lift and hatch design, proposed',
 dev(X, 28, 118, 62, 'Receptacle', ['circuit N17, shared;', 'breaker not read'], 'existing')
 G = [('G1 electronics', ['Pi, hut 0, stop loop 24 V 1 A,', 'alarm charger']),
      ('G2 track', ['15 V supplies 1, 2, then relays', 'K-T1, K-T2, then the boards']),
-     ('G3 24 V main', ['one supply: bucks to 12 V huts;', 'machines too: reading, to confirm']),
+     ('G3 24 V main', ['one supply: bucks to 12 V huts;', 'machines too: host intent, not', 'designed; coordinator explores']),
      ('G4 tools', ['tool outlet'])]
 pw((X + 118, 59), (X + 138, 59)); pw((X + 138, 46), (X + 138, 241))
 for i, (g, ls) in enumerate(G):
@@ -64,9 +64,9 @@ left = ul(['<b>Mains, test oval:</b> 264.5 W, 2.2 A by supply ratings, before th
            '<b>As shipped</b> each output trips at 5000 mA: the booster could ask 10.15 A and the command station 5.40 A of a 5 A supply. No feeder is plugged in until the KITT builds (3000 and 2000 mA) are flashed.',
            '<b>GFCI</b> (trips on a small leakage current to ground): required for the full layout, not before the test oval first runs. None fitted.'])
 right = ul(['<b>Mains, full size:</b> 12 A allowed on the 15 A circuit. The last sums (about 4.5 A by loads, 7.8 A by supply plates) were made for six 24 V and four 12 V supplies; to be recalculated for the 24 V main, whose rating is not known.',
-            '<b>Where the stop cuts:</b> test oval draft, 120 V side; older full-size draft, two mains contactors K-M; stop design (newest), 15 V and 24 V supply outputs. None adopted.',
+            '<b>Where the stop cuts:</b> test oval draft, 120 V side; older full-size draft, two mains contactors K-M; stop design (newest), 15 V and 24 V supply outputs, drawn for one supply per machine, to be revised for the 24 V main. None adopted.',
             '<b>Hut supplies stay on after every stop,</b> so the huts report dead track. Oval: PSU-A, PSU-B; whether it changes to the 24 V main: to be confirmed.'])
 body = s.html() + f'<div style="margin-top:8px">{tbl}</div><div class="row" style="margin-top:8px;gap:26px"><div style="flex:1">{left}</div><div style="flex:1">{right}</div></div>'
 foot = ('Wattages: supply ratings, not measured. (E): estimate from the draft. Pi supply: the old one if it passes its check after the fault, else a new one (approved, not ordered). '
-        'Sources: test oval system definition, sections 3 and 4 (24 December); lift and hatch design and stop design (proposed, 25 December); full-size Phase 1 draft (24 December); host decisions to 27 December.')
+        'Sources: test oval system definition, sections 3 and 4 (24 December); lift and hatch design and stop design (proposed, 25 December); full-size Phase 1 draft (24 December); host, to 28 December.')
 finish(__file__, land('Power Distribution From the Wall', body, foot=foot))

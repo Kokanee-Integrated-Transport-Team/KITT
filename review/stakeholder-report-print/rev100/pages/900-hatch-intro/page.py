@@ -113,10 +113,10 @@ open_ = ul([
     f'<b>Door type</b> {st("proposed")}: A rises into the wall, B (drawn) slides; chosen on the measured headroom at hatch 1 (lift designer).',
     f'<b>Drive:</b> design {st("designed")}: 20 N slip clutch closes, 10 N spring opens. Lift designer, 27 December {st("proposed")}: NEMA 17 belt both ways, slips at 20 N, no spring.',
     '<b>Owner decision in force:</b> a passive safe state for every machine, proven with power removed; the spring meets it. Belt, no spring: door A falls shut, does not meet it; door B &ldquo;stays put, free to push&rdquo;: owners decide, or keep a spring.',
-    f'<b>Power:</b> 24 V main supply; 12 V for the hatch node from a buck converter (decision of 27 December); ratings, models not known.'])
+    f'<b>Power:</b> hatch node 12 V from a buck converter on the 24 V main (host); drive on the main: host intent, being explored (coordinator); ratings, models not known.'])
 body = (f'<div class="row" style="gap:16px;align-items:flex-start">{s.html()}<div style="flex:1">{side}<h2 style="margin-top:4px">How it works <span>(next pages)</span></h2>{how}</div></div>'
         f'<h2 style="margin-top:4px">Sizes <span>(estimates, nothing measured)</span></h2>{table(heads, rows, (150, 270, None))}<p style="font-size:12.4px;line-height:1.25">{basis}</p>'
         f'<div class="row" style="gap:12px;align-items:flex-start">{g.html()}<div style="flex:1">{open_}</div></div>')
 foot = ('Plan: Phase 1 track from the layout map, &plusmn;15 %; light blue dashed: roughed in for Phase 2. 3D view: sizes labelled are from drawing HW-1; guide and drive box thicknesses are drawn schematic; shelves left out. '
-        'Sources: hatch design revision 10 of 27 December; lift and hatch design of 25 December (proposed); track supports design of 26 December; host and owner decisions of 22 to 27 December.')
+        'Sources: hatch design revision 10 of 27 December; lift and hatch design of 25 December (proposed); track supports design of 26 December; host and owner decisions of 22 to 27 December; host answer of 28 December.')
 finish(__file__, port('Wall Hatches', body, foot=foot))

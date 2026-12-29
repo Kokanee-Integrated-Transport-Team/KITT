@@ -24,7 +24,7 @@ rows = [
  'Quoted',
  ('Rev H boards, 5 assembled', '$97.19 USD', 'supplier quotation', 'shipping; price for 10 not quoted'),
  'Lift designer&rsquo;s price list, 27 December: shop prices, before tax and shipping, nothing ordered except Rev H',
- ('24 V 75 W supply, Mean Well LRS-75-24', '$15.89', 'not ordered; not checked against the load (lift designer)', 'whether the 24 V main replaces it: not known (host)'),
+ ('24 V 75 W supply, Mean Well LRS-75-24', '$15.89', 'not ordered; the host intends the 24 V main to replace it; being explored (coordinator)', 'not checked against the load (lift designer)'),
  ('unloader at B: rods and bearings', '$41.00', 'screws and small parts on hand', ''),
  ('wall lift at B: C-beam, lead screw, parts', '$164.04', 'lead screw price not confirmed', 'cart, motor on hand; shipping'),
  ('sensors and screws; catch tray, at B', '$19.75; $9.81', 'tray: plus about 170 g filament (est.)', ''),
@@ -43,5 +43,5 @@ right = [('No total is printed:', 'the groups rest on different bases. Approved 
 ub = lambda q: ul([f'<b>{a}</b> {b}' for a, b in q])
 body += f'<div class="row" style="margin-top:6px;gap:24px"><div style="flex:1">{ub(left)}</div><div style="flex:1">{ub(right)}</div></div>'
 foot = ('CAD unless marked USD. Packs: network track divided by 22.86 m, rounded up (calc.). Sources: expense record; cost book of 25 December; lift designer&rsquo;s price list of 27 December; '
-        'track support prices of 26 December; hatch design prices; host&rsquo;s flex track invoice. Fridge controls ($154.98) are paid; no fridge is bought.')
+        'track support prices of 26 December; hatch design prices; host&rsquo;s flex track invoice; host answer of 28 December. Fridge controls ($154.98) are paid; no fridge is bought.')
 finish(__file__, port('Prices With a Source', body, lead='What is spent, what is approved and what the next purchases cost, each with its source. Parts with no price are listed below the table.', foot=foot))

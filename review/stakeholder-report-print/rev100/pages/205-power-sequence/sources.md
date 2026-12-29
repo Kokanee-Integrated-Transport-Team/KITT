@@ -50,3 +50,11 @@ Not sourced, left as not known: coast time after the stop (supply drain time); k
 | Not known items: pointer to the Not Known page (983-not-known) | A section 8 (N-01 to N-29) |
 | Dropped from the 206 table (left to the Not Known page and the stop chapter): wellness route owners' conflict (C-08), "a stop does not free a trapped hand" (F-33) | C-08; F-33 |
 | Power-on boxes shortened to two lines; same steps | S-01 to S-06 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added. Applied from a Fable check of job p24 (stop section read as current where the power section says to be revised; 202, 204, 301, 701, 710, 901 already marked).
+
+| Change | Source |
+|---|---|
+| 'Open between sources' bullet: 'stop design: 15 V and 24 V outputs' became 'stop design: 15 V and 24 V outputs, drawn for one supply per machine' | D-826 (3); stop design ES:84-85 |

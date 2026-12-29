@@ -54,3 +54,13 @@ Not sourced, left as not known: breaker size of the wall circuits; whether the o
 |---|---|
 | Mains, test oval: "against the 15 A outlet rating; breaker size not read" (was "circuit 15 A") | test-oval-system.md section 4.1 (line 292, "against 15 A"); A P-01 (wall duplex outlet 15 A; building breaker size not read) |
 | G3: machines from the 24 V main marked as a reading, to confirm (same point as the 204 finding) | host-marks-219.md line 115; D-825 (1) |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| G3 24 V main: 'machines too: reading, to confirm' replaced by 'machines too: host intent, not designed; coordinator explores' (two label lines; role for the exploring named (Fable check of p24); the check's wording 'being explored (coordinator)' ran past the page edge, so shortened) | D-826 (3) |
+| 'Where the stop cuts' bullet: stop design cut at the 15 V and 24 V supply outputs marked 'drawn for one supply per machine, to be revised for the 24 V main' | D-826 (3); ES:84-85; fact sheet A H-69, H-72 |
+| Foot sources: 'host decisions to 27 December' became 'host, to 28 December' | D-826 |

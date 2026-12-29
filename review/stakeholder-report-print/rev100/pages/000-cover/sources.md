@@ -15,3 +15,11 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 | Status mark meanings | rk.py ST; fact sheet headers A, D, H |
 | Roles and scopes | host-preferences.md "Respect scopes", "Ask before shopping"; G G-012 |
 | Flow header added by the build | task text |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Map comment, map key and caption: "as read from the host's sketch of 27 December; to be confirmed" replaced by "places confirmed by the host; geometry proposed, not measured". Key entry for the red dashed lines now reads "added triangles" (was "added, as read"). An interim "triangles" was replaced because the lounge triangle on the same map is drawn solid in the Phase 1 colour, so red dashed marks only the two added triangles (Fable check of 28 December). The key stays on one line. Source: D-826 item (1), host's "yes" to both triangle readings; geometry is still the coordinator's drawing from the layout study (D-826 task text), so it stays marked proposed.
+- Foot: "host decisions and marks to 27 December 2026" changed to "to 28 December 2026". Source: D-826.
+- KITT name: left as printed ("Kokanee Integrated Transport Team"). Transport or Transportation is still open: the host answered "tbd" (D-826 item (4)).

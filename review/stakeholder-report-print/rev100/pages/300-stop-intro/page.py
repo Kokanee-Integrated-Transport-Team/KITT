@@ -46,6 +46,6 @@ b.append(table(['Button', 'Place', 'NC blocks', 'Removes'], btn, (118, 300, 66, 
 b.append('<h2>What Exists Today: Software Stops Only</h2>')
 b.append(ul(['<b>Supervised drive, test track:</b> a fixed stop sequence ends with track power off, confirmed only by &lt;p0. Live runs refused today.',
              '<b>Throttle window:</b> STOP and EMERGENCY STOP built; dry run, sends nothing. <b>KITT LINK:</b> view only. <b>On-screen stop:</b> proposed only; needs a working computer, stops no machine. Not emergency stops.']))
-foot = ('Stop relays and supplies (EST, MS1, SR-M, SR-T, K-S, K-T): place not known, host decides; earlier proposal in or at the wellness room. '
+foot = ('Stop relays and supplies (EST, MS1, SR-M, SR-T, K-S, K-T): place not known, host decides; earlier proposal in or at the wellness room. K-S contacts and 4 A fuse: drawn for one 24 V supply per machine; to be revised for the 24 V main (host intent, not designed; coordinator). '
         'Sources: host decisions on stops and restarts; stop design draft of 25 December, second version (proposed); supervised drive and throttle documents on main; control and safety fact sheet.')
 finish(__file__, port('Stop Chain', ''.join(b), foot=foot))

@@ -51,7 +51,7 @@ tk(s, C+178, y1, 960); s.t(D+4, y1-9, 'station outputs, programming track', 12, 
 tk(s, C+178, y2, 960); s.t(D+4, y2-9, 'loop and wellness outputs', 12, INK)
 s.t(D+4, y1+18, 'full size: proposed split', 12, GR); s.t(D+4, y2+18, 'all track dead when K-T opens', 12, GR)
 # row 4: machines
-dev(s, A, 304, 168, 90, 'Six 24 V supplies', ['one per machine or hatch', 'Class 2, floating; fuse 4 A', 'machines; hatch fuse:', 'not known'], 'proposed')
+dev(s, A, 304, 168, 120, 'Six 24 V supplies', ['one per machine or hatch', 'Class 2, floating; fuse 4 A', 'machines; hatch fuse:', 'not known. Drawn for one', 'supply per machine; to be', 'revised for the 24 V main'], 'proposed')
 dev(s, B, 304, 178, 90, 'K-S1a, K-S2a; K-S1b, K-S2b', ['G7SA-3A1B, two in series', 'a: fridge, loading lift,', 'hatch 1; b: unloader, wall', 'lift, hatch 2'], 'proposed')
 dev(s, C, 304, 178, 62, 'Machine terminal blocks', ['fridge, lifts, unloader;', '100 uF 50 V + clamp < 38 V'], 'proposed')
 dev(s, C, 372, 178, 62, 'Hatch 1, hatch 2', ['magnet through ES3 or ES4;', 'motorized: load not known'], 'proposed')
@@ -87,8 +87,8 @@ for i, k in enumerate(['built', 'bought', 'designed', 'proposed', 'unknown']):
     leg.r(xx, yy-10, 18, 12, '#fff', SC[k], 1.6); leg.t(xx+24, yy, SW[k].split(',')[0].lower(), 12)
 leg.t(0, 146, 'No stop path passes through the Pi.', 12, RD, 600)
 body = h + f'<div class="row" style="margin-top:8px;gap:14px"><div style="flex:1">{tbl}</div><div style="width:222px">{leg.html()}</div></div>'
-foot = ('Stop design of 25 December (proposed, paper only): relay type Omron G7SA, other parts not chosen; not built; no safety rating. '
-        'Currents and lengths are estimates; 3.40 A and 4.15 A are test-oval sums that need the reduced trip settings (not flashed). '
-        'Hatches motorized (host, 25 December): hatch load and fuse not known (hatch designer, coordinator); W30 sized for the hand-pulled hatch. '
-        '24 V main supply with buck converters (host, 27 December): ratings, models, place of K-S not known. Sources: stop and lift-hatch designs; fact sheet H.')
+foot = ('Stop design of 25 December (proposed, paper only): relays Omron G7SA, other parts not chosen; no safety rating. '
+        'Currents, lengths: estimates; 3.40 A and 4.15 A: test-oval sums needing the reduced trip settings (not flashed). '
+        'Hatches motorized (host): load and fuse not known (hatch designer, coordinator); W30 sized for the hand-pulled hatch. '
+        '24 V main with buck converters (host): ratings, models, place of K-S not known; machines too: host intent, not designed; stop, fusing, 0 V separation being explored (coordinator). Sources: stop, lift-hatch designs; fact sheet H.')
 finish(__file__, land('Stop Chain: Hardware, Power and Logic', body, foot=foot))

@@ -26,3 +26,13 @@ Primary sources: layout-map/index.html line 202 (P), line 206 (phase sets) [MAP]
 | Line names under revision; new names not known (host) | host mark p17 "WINDEMERE LINE MAKES MORE SENSE TO BE CRESTON TURN. NEED TO REVISE NAMES"; D-825 (11); decisions page 982 item 49 |
 | Why it matters (table): phase sets what is bought and installed first; roughed-in turnout avoids reopening finished track at 2.3 m | host mark p16 (finalizing layout and phasing finalizes controllers and the full comm, logic, power system); host mark p50 (every table says why it matters); [TD] section 2.3 (avoid work on laid track at 2.3 m); D-727 |
 | Radius 610 mm (24 in), 560 mm (22 in) only where space limits it (same figure as page 103) | host mark sample p15; D-825 (2) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Foot: "C and E as read from the host's marks of 27 December (sample page 172); to be confirmed" changed to "C, E and both triangle places confirmed by the host; triangle geometry proposed". Source: D-826 items (1) and (2): C on the kitchen east wall (staff lockers), unloading, optional; the offices are E. Text shortened to keep the page within its frame.
+- Lettering checked: C is the dashed box on the kitchen east side ("C, optional") and in the Beer places row (kitchen east wall, staff lockers); E is at the offices on the map and in the Phase 3 column. No D left at the offices. No change needed.
+- Map labels "hatch 2 triangle (proposed)" and "south triangle (proposed)" kept: the geometry is still proposed (D-826).
+- Line names: "under revision; new names not known yet (host)" kept; new names are to be suggested to the host, not decided (D-826 item (5)).
+- Foot sources: "host decisions of 24 to 27 December" changed to "24 to 28 December". Source: D-826.

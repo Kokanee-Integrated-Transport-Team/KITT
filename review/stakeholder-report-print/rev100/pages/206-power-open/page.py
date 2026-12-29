@@ -14,7 +14,7 @@ fail = table(['Fault', 'What happens', 'What limits it'], [
     (R('K-T closes onto the board (full size)'), 'live 15 V onto about 330 uF with nothing to limit the surge', 'relay switches 6 A at most; open test item')], (176, 268, None))
 
 conf = table(['Topic', 'Older source', 'Newer source', 'Standing'], [
-    ('Where the stop cuts', 'oval draft: 120 V side', 'stop design: 15 V and 24 V supply outputs', 'none adopted'),
+    ('Where the stop cuts', 'oval draft: 120 V side', 'stop design: 15 V and 24 V supply outputs, drawn for one supply per machine', 'none adopted'),
     ('Trip current', 'main files: 5000 mA default', 'oval: 3000 and 2000 mA; lift design: 2.0 A', 'host decision'),
     ('Supply voltage', 'main files: 12 V', 'kits bought with 15 V 5 A', 'main not updated'),
     ('RailSync source', 'host: a dedicated command station output', 'oval: CS-MAIN bus through 1.8 kohm', 'open, for this report'),

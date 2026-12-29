@@ -67,11 +67,11 @@ left = f'<div><h2>Triangle or Wye: One Pattern <span>(base leg drawn below, apex
 right = f'<div style="flex:1"><h2>Aspects at a Triangle</h2>{asp}<h2 style="margin-top:6px">Beer Siding in the Kitchen</h2>{k.html()}{bl}</div>'
 rows = [('Lounge triangle', 'beside the wellness room; apex TN toward the wellness loop', 'TW, TL base; TN apex', 'Phase 1 (turning, recommended)'),
         ('Fort Langley wye', 'north-west corner of the kitchen; apex toward the kitchen west side', '3, names not set', 'roughed in, Phase 2; in use, Phase 3'),
-        ('South triangle', 'south end of the kitchen west side, where the office line joins; aligned with the wye. As read from the host\'s sketch of 27 December; to be confirmed', '3, names not set', 'roughed in, Phase 2'),
+        ('South triangle', 'south end of the kitchen west side, where the office line joins; aligned with the wye. Place confirmed by the host; geometry proposed, not measured', '3, names not set', 'roughed in, Phase 2'),
         ('Kitchen beer sidings', 'Creston and Nelson, kitchen east wall; siding length not known (coordinator)', '2 each, one at each end', 'proposed options')]
 tb = table(['Junction', 'Where', 'Turnouts', 'Phase'], rows, (132, 470, 140, None)).replace('<table>', '<table style="font-size:11.6px;line-height:1.15">', 1)
 body = f'<div class="row" style="gap:22px">{left}{right}</div><div style="margin-top:2px"><h2>Junctions <span>(where these signals are needed, and from which phase)</span></h2>{tb}</div>'
 foot = ('All signals on this page ' + st('proposed') + ': coordinator\'s design from the turnout signal rules; not reviewed. Schematic, not to scale; positions beside the track (room side or wall side) not known. '
         'Open: legs of 1.56 to 1.97 m (lounge triangle, map estimates) against trains of 1.84 m in Phase 1 (FREIGHT-01, 6 cars) and up to 5.1 m later (FREIGHT-01, 20 cars; PASS-01 4.9 m): a leg shorter than the train lets one train bridge both gaps; whether a train may stop on a leg, or the route through is set end to end as at two turnouts joined directly; polarity change of the reversing sections not designed; rail cuts where the final layout needs them.<br>'
-        'Sources: turnout signal rules (signal design document, open; host decisions of 25 December); layout facts (lounge triangle map, host marks of 27 December); signal rules for unused track (host decision of 25 December).')
+        'Sources: turnout signal rules (signal design document, open; host decisions of 25 December); layout facts (lounge triangle map, host marks of 27 December, host answers of 28 December); signal rules for unused track (host decision of 25 December).')
 finish(__file__, land('Signals at the Triangles, the Wye and Kitchen Sidings', body, foot=foot))

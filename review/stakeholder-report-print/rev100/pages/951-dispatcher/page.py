@@ -38,7 +38,7 @@ b.append(ul(['<b>Moves ordered ahead:</b> each plan gives every train go or hold
 b.append(table(['Simulation, one order, four trains, 16 direction mixes', 'Beer delivery time, min: middle / 90 % / worst', 'Laps per hour'], [
     ('Planner before the beer-first rules', '6.1 / 12.1 / 20.1', '2.9 / 2.6'),
     ('Beer-first rules, default settings', '5.6 / 10.3 / 13.9', '2.0 / 1.8'),
-    ('Same, a loaded beer train waits at D (setting off, for the host)', '2.2 / 6.7 / 9.5', '2.1 / 2.0'),
+    ('Same, a loaded beer train waits at E, offices (off; host decides)', '2.2 / 6.7 / 9.5', '2.1 / 2.0'),
     ('Plus right-of-way proposals 1 to 4 (measuring tool only)', '2.0 / 2.2 / 2.2', '2.4 / 2.7')], (330, 270, None)))
 b.append('<p style="font-size:12px;color:#6c6d6f;margin:-2px 0 4px">Why it matters: the rule settings, not the track alone, set how long a beer waits behind a long train. Laps: freight / passenger.</p>')
 

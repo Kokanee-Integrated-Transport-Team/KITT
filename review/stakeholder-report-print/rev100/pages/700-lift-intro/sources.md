@@ -62,3 +62,12 @@ Not sourced, left out or marked not known: motor type, motor position, shaft tra
 | "the owner's existing loader" replaced by "existing loader, tested (lift designer)": "owner" is not a role in the report; the source says only that the existing loader is already tested | I173 comment 2026-12-23 01:38 item 1 |
 | Stepper motor: stated NEMA 17, 17HS19-2004S1, 2.0 A, 0.59 N.m (seller's listing, label not read); for this lift not known (the comment does not say which machines it covers); drawing label "type not confirmed, position not stated" | I173 comment 2026-12-27 03:17, "Your five things" item 4 |
 | Layout only: Power-up, Train and Supply bullets shortened to fit, facts unchanged | |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| 'Decided by the host', Supply bullet: 'Lift on it: intended, being explored (coordinator).' added; 'buck converters' shortened to 'bucks' to fit | D-826 (3) |
+| Foot sources: 'host answer of 28 December' added | D-826 |

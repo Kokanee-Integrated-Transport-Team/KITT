@@ -53,7 +53,7 @@ b.append(table(['From the button to', 'Steps, ms', 'Total, as stated'], t, (276,
 b.append(ul(['<b>78 mm (3 in)</b> of travel at 60 scale mph (0.31 m/s) in 0.25 s, plus the run-on of the locomotive, not measured.',
              '<b>Hatch first:</b> K4 rail contacts cut the hatch output in 0.03 s, ahead of the panel; a third K4 contact in each SR-T channel cuts the rest.',
              '<b>A shut hatch acts as a hatch stop</b> on the track: all track stays off until the hatch is open, RESET 1 or 2, then RESET T.',
-             '<b>Stays energized after a master stop:</b> R.O.N.A.L.D., turnout huts, zone nodes, the stop circuit, the 15 V and 24 V supplies up to K-T and K-S at the stop relays (place not known, host decides), the fridge 120 V.',
+             '<b>Stays energized after a master stop:</b> R.O.N.A.L.D., turnout huts, zone nodes, the stop circuit, the 15 V and 24 V supplies up to K-T and K-S at the stop relays (place not known, host decides), drawn for one supply per machine, the fridge 120 V.',
              '<b>Hatch magnets off</b> (master or hatch stop): a hatch opens by spring only if the spring is kept; hatch drive not decided: owners. An open hatch ends privacy in the room.',
              '<b>Bench test ST3</b> measures each button, and each of the three track outputs and the programming track by itself. ' + st('proposed')]))
 foot = ('Full size: three track outputs on two EX-CSB1 boards (proposed). SR: safety relay; K-R: rail relay at A or B; K4: hatch relay; K-S, K-T: machine and track relays. '

@@ -97,3 +97,12 @@ Keys: `F x.y` = fact sheet rev100/facts/F-unload-order.md section and row; `C n`
 | J6 only informs the program (opto from the stop relay) | emergency-stop-design:138, :196, :202 |
 | Removed: "J2 link plug A3" and "J2 link plug B9: kept" (superseded by the stop design; designer asked for confirmation, not answered) | C 14 |
 | "Main computer (Pi)" renamed "R.O.N.A.L.D. (on the Pi)" | host mark p12 (host-marks-219.md, System overview) |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| 24 V supply box: 'one main, bucks (host); machines too: intended' (was 'one 24 V main with buck converters (host)') | D-826 (3) |
+| Foot: '24 V main: rating, model not known; machine feeds: being explored (coordinator). Designer's list: Mean Well LRS-75-24 (75 W, not bought).' Sources shortened to fit three lines: 'lift designer's files (26 December) and statements (27 December) ... host, 27 and 28 December' | D-826 (3); designer's price list of 27 December |

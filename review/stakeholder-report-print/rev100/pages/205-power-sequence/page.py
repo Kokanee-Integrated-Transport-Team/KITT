@@ -54,7 +54,7 @@ for i, (hd, ls) in enumerate(R):
 after = ul(['<b>After EST alone:</b> steps 1, 2, 5, 7. <b>After a hatch stop:</b> 1, 2, 4 (that hatch), 5, 7. A welded K-T contact refuses RESET T.',
             R_('<b>15 V supply fails and returns:</b>') + ' K-V drops the track safety relay; track dead until RESET T. ' + R_('<b>Very short dip, or K-V welded:</b>') + ' the command station restarts STOPPED by its program only (weak point).'])
 open_ = ul(['<b>Return, test oval:</b> clear stop (968), refused while the move lock or a trip latch is set; then power on (950). After both, every loco is still at stop.',
-            '<b>Open between sources:</b> where the stop cuts (oval: 120 V side; stop design: 15 V and 24 V outputs); trip current 3.0 or 2.0 A; RailSync source, and the loss handler required before a live run that the oval leaves out on purpose; cleaning rule, four or five plugs; firmware retry, 40 ms or 10 s.',
+            '<b>Open between sources:</b> where the stop cuts (oval: 120 V side; stop design: 15 V and 24 V outputs, drawn for one supply per machine); trip current 3.0 or 2.0 A; RailSync source, and the loss handler required before a live run that the oval leaves out on purpose; cleaning rule, four or five plugs; firmware retry, 40 ms or 10 s.',
             '<b>Not covered:</b> steady DC of one polarity is not seen, and no screen text means safe to touch. Other unknowns of this chapter: see Not Known: Who Finds Out.'])
 
 body = ('<h2 style="margin-top:2px">Power On, Test Oval <span>(designed)</span></h2>' + s.html()

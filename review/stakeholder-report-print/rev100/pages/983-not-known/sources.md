@@ -54,3 +54,13 @@ Role mapping: "hut designer (Ron)" and "stop designer" = coordinator (C F277; E 
 | Replacement main computer ordered; its supply not known | rev100/host-marks-219.md p13 |
 | Geometry of the south and hatch 2 triangles; new line names (host) | rev100/host-marks-219.md cover, p17 |
 | 24 V main and bucks: rating, model, place, fusing (coordinator); the earlier row "machine load currents set the 24 V main rating" removed, since machines on the 24 V main is not decided | rev100/host-marks-219.md p184, p187; E corrections (LH sums 3.0 A and 1.6 A, not checked) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Host row "Geometry of the south triangle and the hatch 2 triangle (sketch read, to be confirmed); new line names" split by role: Host row "New line names (the coordinator suggests names to the host)" (D-826 item (5): the host decides, the coordinator suggests); Coordinator row "Geometry of the south and hatch 2 triangles (places confirmed; drawing proposed, not measured)" (D-826 item (1): places confirmed, geometry is the coordinator's drawing).
+- Host row "Whether the machines are fed from the 24 V main supply or each from its own 24 V supply" removed and replaced by the Coordinator row "24 V main for every machine (host's intent): stop, fusing, 0 V separation; being explored". Source: D-826 item (3): "that would be the intent. nned to explore this." Intended by the host, not designed.
+- Lift designer row "24 V supply model and rating of each machine; load current of each machine" (needed for: supply purchase) changed to "Load current of each machine; 24 V supply model and rating of each, if kept (host intends the main)" (needed for: supply design). Source: D-826 item (3): the host intends the 24 V main to replace each machine's own 24 V supply; not designed. The load currents are needed either way; the per-machine supplies are needed only if they are kept, so nothing is to be bought for them yet (Fable check of 28 December).
+- No KITT name row on this page; nothing to change for D-826 item (4).
+- Foot sources: "host answers of 28 December" added. Source: D-826.

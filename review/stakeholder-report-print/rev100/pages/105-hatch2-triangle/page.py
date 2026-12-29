@@ -49,7 +49,7 @@ right = (f'<div style="margin-bottom:4px">{arr}</div><h2 style="margin:6px 0 2px
          f'<h2 style="margin:6px 0 2px">Beer delivery time</h2>{sim}'
          '<div style="font-size:12px;color:#6c6d6f;margin-top:2px">Night shift: as drawn 0.7 % slower (99 % range &minus;1.2 to 2.7 %), not a clear difference. Price 810 to 1,010 CAD (middle 910) before tax and shipping, flex track at the rate of 25 December; 75 ft pack price not known yet (coordinator).</div>')
 lead = ('Status: ' + st('proposed') + ' (simulation first). The curve joining the wellness room loop to the kitchen east side just outside hatch 2: '
-        'TE, T2 and K1 form a triangle. As read from the host&rsquo;s sketch on the cover of the sample (27 December); to be confirmed.')
+        'TE, T2 and K1 form a triangle. The host confirmed the triangle at this place; the geometry is the coordinator&rsquo;s proposed drawing, not measured.')
 body = f'<div style="margin:0 0 4px">{lead}</div><div class="row" style="gap:16px;align-items:flex-start">{s.html()}<div style="flex:1">{right}</div></div>'
 foot = ('TB position: map 852, 296 to 891.4, 335.4 (layout study code, radius 39.4 units); map scale &plusmn;2 %, curves &plusmn;15 %. Simulated times provisional: unsafe cases in the map logic were repaired on 26 December, after the 25 December runs. '
         'Sources: turning design, second version (TB, 25 December); layout study variants, results and prices (25 December); hatch 2 width study; night shift layouts of Phase 3 (27 December); layout phase map.')

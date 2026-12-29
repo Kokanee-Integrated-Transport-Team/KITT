@@ -1,8 +1,8 @@
 import os, sys; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'lib'))
 from rk import *
 # status colours, as the st() marks
-SC = {'built': GN, 'bought': AMD, 'designed': BL, 'proposed': GR, 'unknown': RD, 'decided': INK}
-SW = {'built': 'built, tested', 'bought': 'bought', 'designed': 'designed', 'proposed': 'proposed', 'unknown': 'not designed', 'decided': 'host decision'}
+SC = {'built': GN, 'bought': AMD, 'designed': BL, 'proposed': GR, 'unknown': RD, 'decided': INK, 'intent': INK}
+SW = {'built': 'built, tested', 'bought': 'bought', 'designed': 'designed', 'proposed': 'proposed', 'unknown': 'not designed', 'decided': 'host decision', 'intent': 'hatch feed: host intent'}
 PW, LGC, TK = BL, INK, GN   # power, logic, track line colours
 s = S(960, 606)
 def dev(x, y, w, h, title, lines, k, note=''):
@@ -22,7 +22,7 @@ def contact(x, y, c=TK):  # normally open contact symbol on a horizontal line
 
 # ---------- power chain, left column ----------
 s.t(2, 12, '120 V circuit N17, GFCI-protected', 12, INK, 600)
-dev(0, 18, 168, 62, '24 V main supply', ['one for the layout; rating', 'and model not known yet'], 'decided')
+dev(0, 18, 168, 62, '24 V main supply', ['one for the layout; rating', 'and model not known yet'], 'intent')
 pw((75, 80), (75, 124)); fuse(75, 90); lab(86, 92, ['1 A branch fuse', 'W84 16 AWG', '1.3 mm², 0.5 m'])
 dev(0, 124, 168, 48, 'K-S1, K-S2 contacts', ['G7SA-3A1B; coils from SR-M'], 'proposed')
 pw((75, 172), (75, 212)); lab(86, 181, ['W30: 2 x 2-core', '18 AWG, 0.82 mm²', '12 m, sleeve L'])
@@ -122,7 +122,7 @@ for i, (k, t) in enumerate((('bought', 'bought'), ('designed', 'designed'), ('pr
 lab(LX, LY + 196, ['Nothing built.', 'cand. = part', 'named, not', 'chosen.'])
 s.t(958, 12, 'One hatch shown', 12.5, INK, 600, 'end'); s.t(958, 26, 'Hatch 1 and 2: same parts', 12, GR, 400, 'end')
 
-foot = ('24 V main and buck converter (host decision of 27 December) replace the per-hatch 24 V and the 12 V node supplies; whether the hatch branch stays floating, as the two-pole stop assumes, is not set (coordinator). '
+foot = ('24 V main and buck converter replace the 12 V node supplies (host, 27 December); per-hatch 24 V from the main: host intent, not designed; stop, fusing and 0 V separation (hatch branch floating, as the two-pole stop assumes) being explored (coordinator). K-S1, K-S2, 1 A branch fuse: drawn for one supply per machine; to be revised for the 24 V main. '
         'Wire names W.. from the coordinator&rsquo;s lift and hatch design. Motor values assumed (A). '
-        'Sources: hatch design revision 10 of 27 December; lift and hatch design and stop design of 25 December (proposed); hatch materials list; project expense record (command stations).')
+        'Sources: hatch design rev. 10 (27 December); lift and hatch, stop designs of 25 December (proposed); hatch materials list; expense record.')
 finish(__file__, land('Wall Hatch: Hardware, Power and Logic', s.html(), foot=foot))

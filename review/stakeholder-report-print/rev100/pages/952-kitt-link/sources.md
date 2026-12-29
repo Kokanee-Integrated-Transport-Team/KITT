@@ -29,3 +29,9 @@ Revised 27 December 2026 for host marks p162 (struck from "It never": moves a tr
 | Merged on main with tests | LM "Tests" |
 
 Boxes on the right of the first drawing made taller after the Fable check (text touched the borders). Removed: the 3-wrong-passwords line, the stop-circuit file details (on the stop pages), the separate occupancy bullet (folded into "Cannot show").
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Checked against D-826 items (1) to (4); no text on this page is settled by it (no "to be confirmed" triangle reading, no place C, D or E lettering, no 24 V machine supply text, no KITT name). No change; page not re-run.

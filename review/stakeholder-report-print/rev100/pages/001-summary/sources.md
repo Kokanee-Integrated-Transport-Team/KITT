@@ -21,3 +21,11 @@
 ## R.O.N.A.L.D. meaning (after the Fable check, 28 December)
 
 "Main computer software" changed to the central control system: the main computer, hut 0 and the control network they run (decisions.md D-690, D-767).
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Key Decisions Required, first bullet: "the south triangle and the hatch 2 triangle (as read from the host's sketch, to be confirmed)" changed to "geometry of the south triangle and the hatch 2 triangle (places confirmed by the host)". Source: D-826 item (1); geometry is still to design.
+- Single track with handovers or added double track: left as it was; the host asked for a suggestion (D-826 item (5)), not decided.
+- KITT name printed "Transport": left; host answer "tbd" (D-826 item (4)).

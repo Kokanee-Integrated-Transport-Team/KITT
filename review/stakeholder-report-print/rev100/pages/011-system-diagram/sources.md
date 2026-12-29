@@ -58,3 +58,14 @@ Fact sheets: `rev100/facts/<X>.md`; corrections: `rev100/facts/<X>.corrections.m
 ## R.O.N.A.L.D. meaning (after the Fable check, 28 December)
 
 "Main computer software" changed to the central control system: the main computer, hut 0 and the control network they run (decisions.md D-690, D-767).
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| 24 V main box, third line 'machine 24 V supplies: kept or replaced by the main, not known (host)' replaced by 'machines too: intended by the host, not designed; stop, fusing and 0 V separation for one supply being explored (coordinator)'; first line shortened to keep the box at three lines (the repeated '(host decision)' dropped; the box title still says host decision) | D-826 (3) |
+| Foot: 'K-S1, K-S2: drawn for one supply per machine; to be revised for the 24 V main.' (the stop circuit box shows SR-M opening K-S1, K-S2) | D-826 (3); stop design ES:84-85 (one supply per machine cut by K-S1, K-S2); fact sheet A H-69, H-72 |
+| Foot sources: 'host, 27 December (24 V main; replacements ordered) and 28 December (machines from the main)' | D-825, D-826 |
+| 24 V main box status changed from 'designed' (DESIGNED, blue) to 'unknown' (NOT KNOWN, red outline), as on 701, 710 and 801 and drawn red on 204; the box text said 'not designed' under a DESIGNED tag. Title and three lines unchanged (Fable check of p24) | D-826 (3); 701, 710, 801, 204 page.py |

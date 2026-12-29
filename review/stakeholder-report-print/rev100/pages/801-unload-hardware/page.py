@@ -24,7 +24,7 @@ def box(x, y, w, h, lines, k, dash=''):
 C0, CW = 22, 148
 box(C0, 0, CW, 62, ['Mains outlet', 'circuit, breaker'], 'unknown')
 s.l(40, 62, 40, 86, PW, 2.6); s.t(48, 79, 'fuse: not known', 12, RD)
-box(C0, 86, CW, 80, ['24 V supply', 'one 24 V main with', 'buck converters (host)'], 'unknown')
+box(C0, 86, CW, 80, ['24 V supply', 'one main, bucks (host);', 'machines too: intended'], 'unknown')
 s.l(40, 166, 40, 196, PW, 2.6); s.t(48, 178, 'P1: 2 x 0.52 mm²', 12, INK); s.t(48, 193, '(20 AWG), 600 mm', 12, INK)
 box(C0, 196, CW, 58, ['Terminal strip, 24 V', 'branch fuse: not known'], 'designed')
 # A1 to board A J1; B1 to board B J1, round the left of the stop box
@@ -95,6 +95,6 @@ for k in ('built', 'bought', 'designed', 'proposed', 'unknown'): x += tag(s, x, 
 foot = ('Switches normally open to ground, 10 k pull-up to 3.3 V: a wire off reads not made. '
         "Stop: the designer's single 2 NC button (one contact to J6 of each board) is withdrawn; stop design: relay contact 1 in J2 is the stop, J6 only informs the program. "
         'Runs down the C-beam (junctions JS, JM) not sized. '
-        "24 V main: rating and model not known yet; the designer's list names a Mean Well LRS-75-24 (75 W, not bought). "
-        "Sources: lift designer's electronics, bench and lift kit files (draft, 26 December), statements of 27 December; Rev H files; stop design draft; host decisions of 27 December.")
+        "24 V main: rating, model not known; machine feeds: being explored (coordinator). Designer's list: Mean Well LRS-75-24 (75 W, not bought). "
+        "Sources: lift designer's files (26 December) and statements (27 December); Rev H files; stop design draft; host, 27 and 28 December.")
 finish(__file__, land('Unloader and Wall Lift: Hardware, Power and Logic', s.html(), foot=foot))

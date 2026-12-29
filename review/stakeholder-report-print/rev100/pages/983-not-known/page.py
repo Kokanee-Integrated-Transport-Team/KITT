@@ -6,9 +6,8 @@ rows = [
  'Host',
  ('On arrival: maker, mark, earthing and short behaviour of the 15 V supplies; booster identity, firmware', 'first power-on'),
  ('Arrival of the isolators; supply for the replacement main computer (computer ordered)', 'first power-on'),
- ('Geometry of the south triangle and the hatch 2 triangle (sketch read, to be confirmed); new line names', 'layout design'),
+ ('New line names (the coordinator suggests names to the host)', 'layout design'),
  ('Breaker of wall circuit N17 and what else it feeds', 'mains loads'),
- ('Whether the machines are fed from the 24 V main supply or each from its own 24 V supply', 'supply design'),
  ('BD20 count: 4 by invoice; 3 more decided, purchase not recorded', 'detector wiring'),
  ('Models of parts in hand: IR beam sensors ($55.17), servo controller, the 5 mm LEDs', 'use of the parts'),
  ('Peco model under each oval turnout; frog polarity of each, metered unpowered', 'turnout wiring'),
@@ -18,7 +17,7 @@ rows = [
  'Lift designer',
  ('Loading lift motor type and current setting; height and travel as built', 'brake, stop wiring'),
  ('Brake part, ratings, mounting and the output that drives it', 'brake purchase'),
- ('24 V supply model and rating of each machine; load current of each machine', 'supply purchase'),
+ ('Load current of each machine; 24 V supply model and rating of each, if kept (host intends the main)', 'supply design'),
  ('Rev H programs: loading lift (heartbeat, latched stop, no motion at power-up); both boards at B', 'any motor run'),
  ('Rev H production start and delivery; driver socket legs against 0.8 mm holes', 'board fit-up'),
  ('Switch types for limits, zones and the waiting place; two switches per Rev H input', 'lift wiring'),
@@ -34,6 +33,8 @@ rows = [
  ('Anchor for 4 kN pull, 2 kN shear at 60 mm depth; strut joint ratings; site seismic value', 'any drilling'),
  ('Pool table, lights and sprinkler heads under the leg of hatch 2 option 2a; access to beam 9', 'supports at hatch 2'),
  'Coordinator',
+ ('Geometry of the south and hatch 2 triangles (places confirmed; drawing proposed, not measured)', 'layout design'),
+ ('24 V main for every machine (host&rsquo;s intent): stop, fusing, 0 V separation; being explored', 'supply design'),
  ('Safety relay type, buttons, loop supply, 15 V sensing relays, status optos, damping parts', 'stop wiring'),
  ('Hatch motor card, close timer, motor wire and fuse; light curtain small enough; its supply', 'hatch wiring'),
  ('Phase 1 track feed: output for the loop; where RailSync and the node taps leave', 'track wiring'),
@@ -52,5 +53,5 @@ rows = [
 ]
 body = '<style>.pp table{font-size:12.2px;line-height:1.2}.pp td{padding-top:1px;padding-bottom:1px}.pp td.k{font-weight:400}</style>' + table(heads, rows, (560, None))
 foot = ('Items a builder needs. Hatch designer: anchor check and seismic value with a second engineer. Bench tests: the sources name a detection designer and bench steps, with no person assigned. '
-        'Sources: section 8 of fact sheets A to H and their corrections.')
+        'Sources: section 8 of fact sheets A to H and their corrections; host answers of 28 December.')
 finish(__file__, port('Unknown Items and Responsible Roles', body, foot=foot))

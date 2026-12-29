@@ -59,3 +59,14 @@ Fact sheet rev100/facts/G-hatches-layout.md (G-nnn); corrections file (correctio
 | 120 V label: GFCI group G3 dropped (groups were per supply in the coordinator's design and are not set for one main) | G-192 (groups G1 to G4 tied to separate supplies) |
 | 1 A fuse kept as the hatch branch fuse; floating branch not set | G-193 (1 A fuse, floating supply); G-213 (stop optos prove both poles); coordinator to settle (G-306, G-307 role) |
 | Drive text: design closes through a 20 N slip clutch, 10 N spring opens; lift designer belt both ways, slips at 20 N, no spring (open) | G-033; G-035; G-015; G-034; G-271 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| Foot: '24 V main and buck converter (host decision of 27 December) replace the per-hatch 24 V and the 12 V node supplies' corrected: the 27 December decision named only the 12 V supplies; the per-hatch 24 V from the main is host intent, not designed; stop, fusing and 0 V separation (hatch branch floating, as the two-pole stop assumes) being explored (coordinator) | D-825 (1); D-826 (3) |
+| Foot: 'K-S1, K-S2, 1 A branch fuse: drawn for one supply per machine; to be revised for the 24 V main.' (the left column shows the main through the 1 A fuse and K-S1, K-S2) | D-826 (3); fact sheet A H-70, H-71, H-72 |
+| Foot shortened to fit: 'hatch design rev. 10 (27 December)'; 'lift and hatch, stop designs of 25 December (proposed)'; 'expense record' (was 'project expense record (command stations)') | layout |
+| 24 V main supply box: status line 'host decision' replaced by 'hatch feed: host intent' (new status key 'intent', same colour as 'decided'); the box is drawn feeding the 1 A hatch branch fuse and K-S1, K-S2, and the 27 December decision named only the 12 V supplies. The 12 V buck converter box keeps 'host decision'. No geometry change (Fable check of p24) | D-825 (1); D-826 (3) |

@@ -38,3 +38,11 @@ Not sourced, left open: turnout names at the wye and the south triangle; apex tu
 | Apex-leg signal arrows moved below the heads, clear of the labels | drawing fix |
 | Table heading states why the table matters | host mark p50 |
 | Bullet "Leg toward unused track" shortened (same rule) | C-signals.corrections.md (D-738) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Junctions table, South triangle row: "As read from the host's sketch of 27 December; to be confirmed" changed to "Place confirmed by the host; geometry proposed, not measured". Source: D-826 item (1).
+- Foot sources: "host answers of 28 December" added to the layout facts. Source: D-826.
+- Kitchen sidings text (Creston, kitchen east wall, staff lockers; siding at C) checked against D-826 item (2); no change.

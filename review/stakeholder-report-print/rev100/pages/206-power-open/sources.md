@@ -51,3 +51,11 @@ Fact sheet = rev100/facts/A-track-power.md; corrections = A-track-power.correcti
 | Start-up order between 12, 15 and 24 V supplies: coordinator | N-22; F-35 |
 | Isolators arrived: host | N-25 |
 | New triangle option named by the host on 27 December: host | N-12 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added. Applied from a Fable check of job p24 (stop section read as current where the power section says to be revised; 202, 204, 301, 701, 710, 901 already marked).
+
+| Change | Source |
+|---|---|
+| Conflicts table, 'Where the stop cuts', newer source: 'stop design: 15 V and 24 V supply outputs' became 'stop design: 15 V and 24 V supply outputs, drawn for one supply per machine' | D-826 (3); stop design ES:84-85 |

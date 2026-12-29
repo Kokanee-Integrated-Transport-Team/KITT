@@ -62,9 +62,9 @@ dec = ul(['<b>Brake:</b> holds a full can without power; required before the lin
           '<b>Main computer link:</b> USB through J5 and an isolated adapter; no wireless; stop on a lost heartbeat.',
           '<b>Train:</b> held until BOTTOM; can waiting below the track and early departure allowed, each subject to a safety check.',
           '<b>Track:</b> a fail-safe relay in the section feed, driven by the cart-at-bottom switch.',
-          '<b>Supply:</b> one 24 V main, buck converters; model, rating not known.'])
+          '<b>Supply:</b> one 24 V main, bucks; model, rating not known. Lift on it: intended, being explored (coordinator).'])
 body = (s.html() + f'<div style="margin-top:10px">{tab}</div>'
         + f'<div class="row" style="gap:20px"><div style="flex:1"><h2>Lift program, as coded</h2>{how}</div><div style="flex:1"><h2>Decided by the host</h2>{dec}</div></div>')
 foot = ('ELEV-LOAD-01 at A, on the bypass track beside the fridge (Phase 1). Track 193 mm from the wall in the model (host figure about 183 mm, open); rail height about 2.30 m (host), 2.40 m in the models: not measured. '
-        'Sources: lift designer&rsquo;s comments of 22 to 27 December; order station branch firmware; host decisions of 20 to 27 December.')
+        'Sources: lift designer&rsquo;s comments of 22 to 27 December; order station branch firmware; host decisions of 20 to 27 December; host answer of 28 December.')
 finish(__file__, port('Loading Lift at A', body, foot=foot))

@@ -17,3 +17,9 @@
 | "change their direction of travel" in place of "turning" | host mark p43 (host-marks-219.md line 80) |
 | Price uses flex track at $9.83 to $13.10 per metre (web listings, 25 December); 75 ft pack price not known yet (coordinator, invoices on the S drive) | review/layout-study-2026-12-25/prices.md, Unit prices; host mark p184 (host-marks-219.md line 114) |
 | Labels "kitchen west side" and "2.60 m" turned vertical, off the dimension and wall lines; leg label moved below the kitchen south wall line | drawing fix (Fable check 27 December) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Lead: "As read from the host's sketches on the cover and sample pages 17 and 27 (27 December), drawn with the layout study's leg TS; to be confirmed" replaced by "The host confirmed the triangle at this place; the geometry is the coordinator's proposed drawing with the layout study's leg TS, not measured". Source: D-826 item (1): south triangle at the south end of the kitchen west side, aligned with the Fort Langley wye. Leg length, turnout places and radii are unchanged.

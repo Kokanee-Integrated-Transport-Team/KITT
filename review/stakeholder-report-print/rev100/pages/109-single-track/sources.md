@@ -14,3 +14,9 @@
 | South second track alone: simulated 25 December, -3 s (-6 to 0) with the west siding left out, Phase 2 mean over 21 arrangements | study/layout-study/result.md, Phase 2, "Mean over all 21 arrangements", row "Without siding at C, with kitchen south siding"; page 102 |
 | As drawn: "simulated (next page)": page 102 follows this page | rev100/order.py lines 69 to 71 |
 | Why it matters: host asked for the comparison; choice sets track, passing places, beer delivery time | host marks p17, p24, p45; host mark p50 (every table says why it matters) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Checked; no change. The lead's reading of the single-track versions ("as read from the host's sketches on sample pages 17, 24, 45 and 149 ... To be confirmed") was not part of the host's "yes" in D-826 and is not tied to the triangles, so it stays. Double track with handover text left as it was: the host asked for a suggestion (D-826 item (5)).

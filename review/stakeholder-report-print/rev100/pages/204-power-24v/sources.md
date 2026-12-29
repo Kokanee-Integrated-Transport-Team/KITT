@@ -37,3 +37,16 @@ Fact sheet = rev100/facts/A-track-power.md (+ corrections). ES = study/stop-desi
 | Branch cable: W17 for the machines only; hatch cable not known: hatch designer | A P-44 to P-49; corrections |
 | Main box and first bullet: host decision limited to the 12 V supplies; machines from the main is a reading, to confirm | host-marks-219.md line 115 (p184, p187); D-825 (1); track-electrics.md:139 (one supply per machine recommended) |
 | Coil line ends at the K-S contact column, caption moved left | drawing fix |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| Lead added: 'The host intends the 24 V main to feed the machines too, in place of their own 24 V supplies; not designed, being explored (coordinator).' | D-826 (3) |
+| Main box: 'reading, to confirm' under 'feeds the machines too:' replaced by 'intended; not designed' | D-826 (3) |
+| Red note over the branches: 'K-S and fuses: drawn for one supply per machine; to be revised for the 24 V main' | D-826 (3); stop design ES:84-85; lift and hatch design LH:360, 495 |
+| Left column, first bullet rewritten: intended by the host, not designed; the existing designs assume one Class 2 (about 100 W) supply per machine, with a floating 0 V, cut by the master stop, so a fault stops one machine; one main above 100 W is not Class 2 and each branch depends on a fuse sized to its cable; being explored (coordinator): the stop, branch fuses, 0 V separation. No new numbers: 100 W Class 2 limit already cited on this page | D-826 (3); fact sheet A H-69 ('one per machine, Class 2, floating'), H-71 (fuse at each supply ahead of K-S1), H-72 (K-S1a to K-S2b at the 24 V outputs), P-44 to P-47 ('own 24 V supply', cut by K-S1, K-S2); power24_part.html (Class 2, about 100 W) |
+| Bullet text tightened to fit ('power-limited' dropped from the Class 2 note); bullet order unchanged | layout |
+| Foot: 'Whether the same main replaces the six per-machine 24 V supplies: reading, to confirm (host)' replaced by 'Host, 28 December: the main is intended to replace the six per-machine 24 V supplies; not designed'; 'drawn on the one-supply reading' became 'drawn for one supply per machine' | D-826 (3) |

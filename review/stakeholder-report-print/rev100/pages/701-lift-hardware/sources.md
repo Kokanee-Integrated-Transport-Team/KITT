@@ -54,3 +54,13 @@ Fact sheet = rev100/facts/E-load-lift-fridge.md; Corr = corrections file. AWG to
 | Foot: Rev G program: motor 20 mm/s on the breadboard, full sequence not confirmed (status of 4 December) | PR 189 firmware/beer_elevator/README.md line 5 |
 | Stepper motor box: "stated: NEMA 17, 17HS19-2004S1 (label not read)"; tag "type not confirmed" (the comment does not say which machines it covers) | I173 comment 2026-12-27 03:17, "Your five things" item 4 |
 | W18 label moved left, clear of the J1 drop (layout only) | |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| 24 V main box: third line 'feeds the lift too: intended' (box 14 px taller) | D-826 (3) |
+| Foot: 'Master stop contacts, fusing and 0 V separation for one 24 V main supply: not designed; not known: coordinator' replaced by 'Machines on the main: host intent, not designed; stop, fusing, 0 V separation being explored (coordinator); master stop to be revised for it.' The Master stop box already reads 'drawn for one supply per machine' | D-826 (3); ES:84-85 |
+| Foot shortened to fit: '24 V: one main with buck converters'; sources 'lift and hatch design, stop design (proposed); host, 25 to 28 December' | layout; D-826 |

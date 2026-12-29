@@ -16,3 +16,9 @@
 | Slow tenths: 1/2/3 beer trains 81.72 / 30.6 / 20.15 min; stops 20/30/45 s 27.58 / 32.83 / 37.15 min; group heads say the three figures are middles | night-shift/results/compare-trains-7.ee499000-97e9.json; compare-stops-7.ee499000-97e9.json |
 | West siding: saves nothing measurable "unless it is used as a second delivery point" | host marks p16 "UNLESS USED AS A SECOND DELIVERY POINT", p19 "UNLESS DILIVERY" (host-marks-219.md lines 65, 73) |
 | Piece prices use flex track at $9.83 to $13.10 per metre (web listings, 25 December); 75 ft pack price not known yet (coordinator, invoices on the S drive) | review/layout-study-2026-12-25/prices.md, Unit prices (Flex track); review/drafts/meta-expenses-2026-12-23.json line 20; host mark p184 (host-marks-219.md line 114) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Checked against D-826 items (1) to (4); no text on this page is settled by it (no "to be confirmed" triangle reading, no place C, D or E lettering, no 24 V machine supply text, no KITT name). No change; page not re-run.

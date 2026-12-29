@@ -52,3 +52,11 @@ Fact sheet = rev100/facts/H-control-safety-software.md. ESD = review/emergency-s
 | EST, MS1: "control enclosure" replaced by "at the stop relays and supplies; place not known, host decides; earlier proposal in or at the wellness room" (the stop design says "cupboard"; the host's fridge-top mark is for the Columbia Brewery enclosure, which no source says holds the stop relays) | ESD:27-28; decisions.md D-746, D-825 (9); fact sheet H 2.5, 7 C20 |
 | ES3, ES4: "spring not decided": the motorized hatch's drive (spring or belt with no spring) is open; owners decide | decisions.md D-795 ("Still open: opening without power"); PR 290 head b3e1cd3 docs/wall-hatches.md:38, 42, 118-123 |
 | "track lift" renamed "loading lift" (same machine) | draft/STYLE.md rule 17 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added. Applied from a Fable check of job p24 (stop section read as current where the power section says to be revised; 202, 204, 301, 701, 710, 901 already marked).
+
+| Change | Source |
+|---|---|
+| Foot: 'K-S contacts and 4 A fuse: drawn for one 24 V supply per machine; to be revised for the 24 V main (host intent, not designed; coordinator).' added after the stop relay place sentence; the page says the master stop cuts at the 15 V and 24 V supply outputs | D-826 (3); stop design ES:84-85 (one supply per machine cut by K-S1, K-S2) |

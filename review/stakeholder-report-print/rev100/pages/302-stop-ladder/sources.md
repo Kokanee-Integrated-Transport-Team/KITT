@@ -40,3 +40,12 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | W84 label "4 A or 1 A fuse" replaced by "4 A fuse"; note "Hatch fuse: not known" (hatches motorized, earlier 1 A fuse was for the hand-pulled hatch) | decisions.md D-795; facts/A-track-power.corrections.md lines 17-20 |
 | "no part chosen" replaced: relay type Omron G7SA proposed, the rest not chosen | ESD:91-92, 347 |
 | "track lift" renamed "loading lift" | draft/STYLE.md rule 17 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added. Applied from a Fable check of job p24 (stop section read as current where the power section says to be revised; 202, 204, 301, 701, 710, 901 already marked).
+
+| Change | Source |
+|---|---|
+| Foot: 'K-S contacts and 4 A fuse: drawn for one 24 V supply per machine; to be revised for the 24 V main (host intent, not designed; coordinator).' added; the ladder row '24 V, group a / W84, 4 A fuse / K-S1a, K-S2a' draws the per-machine arrangement, as 301 does | D-826 (3); stop design ES:84-85 |
+| Foot shortened to fit the added sentence (no fact removed): 'a module that compares two channels, finds a short between them and accepts RESET' became 'compares two channels, finds a short between them, accepts RESET'; 'Times are estimates of the stop design' became 'Times: stop design estimates'; 'Proposed design, paper only: relay type Omron G7SA proposed' became 'Paper design only: relay Omron G7SA proposed' | layout |

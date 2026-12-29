@@ -46,3 +46,12 @@ finances = `KITT-coordination/finances.md` (expense record). cost book = `review
 | Second 12 V node supply row removed; LRS-75-24 no longer marked as replaced (D-825 (1) covers the 12 V supplies only); 24 V main and buck converters without a price | rev100/host-marks-219.md p184, p187; task text |
 | Signals, controller boxes and block lights: can be added later | rev100/host-marks-219.md p184 "MENTION. CAN BE ADDED LATER" |
 | Parts list by phase: to be included following design finalization | rev100/host-marks-219.md p202 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| Mean Well LRS-75-24 row: basis 'not ordered; not checked against the load (lift designer)' replaced by 'not ordered; the host intends the 24 V main to replace it; being explored (coordinator)'; 'Not in it' cell 'whether the 24 V main replaces it: not known (host)' replaced by 'not checked against the load (lift designer)' (fact moved from the basis column, not removed; role for the exploring added (Fable check of p24)) | D-826 (3); lift designer's price list of 27 December |
+| Foot sources: 'host answer of 28 December' added | D-826 |

@@ -66,3 +66,12 @@ Fact sheet = rev100/facts/H-control-safety-software.md; corrections = H-control-
 | Link labels W80, W86a (RESET M to SR-M) and W85, W86b (RESET T to SR-T); table rows W85 and W86a, b split; W84 and W17 joined in one row (same values) | ESD:309-314 |
 | RailSync line drawn from command station to booster | ESD:50; fact sheet H corrections 2.8 |
 | "track lift" renamed "loading lift" | draft/STYLE.md rule 17 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added.
+
+| Change | Source |
+|---|---|
+| 'Six 24 V supplies' box (taller, two lines added): 'Drawn for one supply per machine; to be revised for the 24 V main' | D-826 (3); fact sheet A H-69, H-70, H-71 |
+| Foot: 'machines too: host intent, not designed; stop, fusing, 0 V separation being explored (coordinator)'. To fit three lines: dates dropped from the hatch and main notes (25 and 27 December, still in the rows above), 'not built' dropped ('paper only' stays), 'relay type' became 'relays', estimates sentence shortened | D-826 (3); D-795 (hatches motorized, 25 December); D-825 (24 V main, 27 December) |

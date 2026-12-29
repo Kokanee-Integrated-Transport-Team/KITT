@@ -17,8 +17,8 @@ Primary sources opened: layout-map/index.html (coordination) lines 135 to 138 (p
 | BEER-02 joins; FREIGHT-01 20 box cars | map line 135 |
 | Kitchen west wall passage 650 mm wide, touches nothing, DESIGNED; supports add H4 to H9, R9 to R12 | G-074; PR 289 make_drawings.py TS-1 note |
 | TB PROPOSED: 1.71 m, 2 turnouts; long trains round the wellness room while a beer is on order; simulated first, in the plan only if worth it | G-157; G-164; decisions.md D-791, D-793; corrections file (TB Phase 2) |
-| Phase 3: loop past the offices, two passing sidings, unloading at D, wye joins it to the Nelson Line | map lines 135 to 138; D-703 |
-| Phase 3 blocks ARRS, SM (D), SS, UT, NM, NS: 16; turnouts P1 to P4: 16 in use | G-174; G-175; map line 510 |
+| Phase 3: loop past the offices, two passing sidings, unloading at E (lettering per the host's answer of 28 December, D-826 item 2), wye joins it to the Nelson Line | map lines 135 to 138; D-703 |
+| Phase 3 blocks ARRS, SM (E), SS, UT, NM, NS: 16; turnouts P1 to P4: 16 in use | G-174; G-175; map line 510 |
 | PASS-01 joins, future acquisition | map line 135 |
 | Wye DESIGNED on the map; joins rails of opposite polarity, one part must be a reversing section; polarity change not designed | G-169; G-176; D-703 |
 | TS PROPOSED, 1.5 m at the arrival | [TD] lines 28, 121 to 122 |
@@ -27,3 +27,11 @@ Primary sources opened: layout-map/index.html (coordination) lines 135 to 138 (p
 | Triangle in use from Phase 1 needs W-G1 to W-G3 and one reversing output | G-154 |
 | TB and the long cut-off cross; one or the other | G-160 |
 | Nothing laid; planning drawing | G-173 |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Phase 3, first bullet: "unloading at D" changed to "unloading at E". Source: D-826 item (2), the offices become E. Matches 100-layout-map ("unloading at E, the offices").
+- Phase 3, blocks: "SM (D)" changed to "SM (E)". Same source. SM is the offices unloading block (layout-map/index.html line 228, `U.d = 'SM'`, "D, Port of Vancouver"; D-728).
+- Not changed, noted for the editor: Phase 2 still prints "WC (C)" and "Siding at C". The layout map names C "beside the wye" (block WC); D-826 item (2) places C on the kitchen east wall (staff lockers). Whether block WC is still C is not known (coordinator).

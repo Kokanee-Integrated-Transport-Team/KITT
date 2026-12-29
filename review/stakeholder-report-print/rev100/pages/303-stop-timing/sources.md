@@ -30,3 +30,11 @@ ESD = review/emergency-stop-design-2026-12-25.md (coordination branch), proposed
 | "inside the enclosure" replaced by "at the stop relays (place not known, host decides)" | ESD:27-28; decisions.md D-746, D-825 (9); fact sheet H 2.5, 7 C20 |
 | Bar drawing: K-S and K-T labels set above their 10 ms boxes; "under 0.1 s" moved clear of the 100 ms line; bar pitch 36 px | layout only (same values, ESD 3.4) |
 | Column name "loading lift" kept; pages 300 to 302 now use the same name | draft/STYLE.md rule 17 |
+
+## Host answers of 28 December (D-826)
+
+Source for every row: decisions.md D-826 item (3), 01:20 UTC 29 December (18:20 Vancouver, 28 December), host's words: 'that would be the intent. nned to explore this.' Read as: the 24 V main is intended to replace each machine's own 24 V supply; not designed; the stop, fusing and 0 V separation for one supply are being explored (coordinator). No new stop arrangement, fuse value, wire or rating was added. Applied from a Fable check of job p24 (stop section read as current where the power section says to be revised; 202, 204, 301, 701, 710, 901 already marked).
+
+| Change | Source |
+|---|---|
+| 'Stays energized after a master stop' bullet: ', drawn for one supply per machine' added after 'the 15 V and 24 V supplies up to K-T and K-S at the stop relays (place not known, host decides)' | D-826 (3); stop design ES:84-85 |

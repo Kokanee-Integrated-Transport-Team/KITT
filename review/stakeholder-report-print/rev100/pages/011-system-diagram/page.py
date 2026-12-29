@@ -35,7 +35,7 @@ def sup(x, w, stt, title, lines):
     pw([(x + w / 2, 54), (x + w / 2, Y0)]); box(x, Y0, w, YH, stt, title, lines)
 sup(0, 112, 'unknown', 'Hut 0 supply', ['9 V 1 A proposed', 'input not decided'])
 sup(123, 112, 'designed', 'Pi supply', ['27 W, 5.1 V 5.0 A', 'USB-C'])
-sup(250, 455, 'designed', '24 V main supply and buck converters (host decision)', ['replaces the 12 V node supplies (host decision); bucks: 24 V to 12 V', 'for huts and nodes; ratings, models not known', 'machine 24 V supplies: kept or replaced by the main, not known (host)'])
+sup(250, 455, 'unknown', '24 V main supply and buck converters (host decision)', ['replaces the 12 V node supplies; bucks 24 V to 12 V; ratings, models not known', 'machines too: intended by the host, not designed; stop, fusing and', '0 V separation for one supply being explored (coordinator)'])
 sup(720, 110, 'proposed', 'Stop loop supply', ['24 V 1 A, Class 2', '1 A fuse'])
 sup(840, 120, 'bought', '15 V supplies (2)', ['5 A each, in the kits', 'through K-T1, K-T2'])
 
@@ -134,5 +134,5 @@ how = (f'<div class="row" style="gap:24px;margin-top:2px"><div><h2>How R.O.N.A.L
        f'<div><h2>How the turnouts report</h2>{rep}</div></div>')
 
 foot = ('Full-size Phase 1 as proposed (stop design, lift and hatch design), test oval values where they differ. '
-        'USB isolators: Adafruit 2107, 4 bought. Sources: fact sheets A, B, D, E, F, G, H of 27 December and corrections; host decision of 27 December (24 V main supply; replacements ordered).')
+        'K-S1, K-S2: drawn for one supply per machine; to be revised for the 24 V main. USB isolators: Adafruit 2107, 4 bought. Sources: fact sheets A, B, D, E, F, G, H of 27 December and corrections; host, 27 December (24 V main; replacements ordered) and 28 December (machines from the main).')
 finish(__file__, land('System: Hardware, Power and Logic', s.html() + how, foot=foot))

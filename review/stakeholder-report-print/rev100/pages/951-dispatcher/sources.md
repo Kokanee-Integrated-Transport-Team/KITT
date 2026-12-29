@@ -15,7 +15,7 @@ Revised 27 December 2026 for host marks p156 ("MENTION PRE ORDERING HOW IT IS CO
 | Schematic of the order of moves: drawn by the coordinator from the rules above; no times | TP rules; labelled "schematic: the order of moves, not simulated times" |
 | Reading of "pre ordering": the planner fixing the order of all moves ahead and naming the train that takes a can ahead of an order | coordinator's reading of host mark p156 (arrow to "It looks ahead"); to confirm |
 | Simulation table (one order, four trains, 16 direction mixes; minutes middle / 90 % / worst; laps freight / passenger) | TP "Numbers" tables |
-| Loaded beer train waits at D: off; for the owners | TP rules table `loaded_at`; "whether cans may wait on a train at D ... are for the owners to decide" |
+| Loaded beer train waits at E, the offices: off; for the owners (the planner code names this place D; the report letter is E, D-826 item 2) | TP rules table `loaded_at`; "whether cans may wait on a train at D ... are for the owners to decide" |
 | Phase 1: freight with no rest 1.9 min middle, 5.2 min slow tenth, freight 19 scale km/h; rest 600 s 1.7 and 5.3 min, freight 6 scale km/h | NS "Phase 1, FREIGHT-01 against BEER-01", job compare-against-7, version ee499000-97e9 |
 | Freight laps without a break; trains pass only at A; A to B one train at a time | host decision of 25 December (decisions.md D-807, map v42); sample page 158 |
 | Delivery siding at B: to explore; not simulated yet; reading of the note (a beer train stands at B off the line) to be confirmed; what the siding is for: not known, host | host mark p158, words only ("EXPLORE ADDING THE DELIVERY SIDING", at B); the marks log records no sketch at p158, so the dashed line is the coordinator's reading, not a drawn source (Fable check of 27 December) |
@@ -28,3 +28,9 @@ Revised 27 December 2026 for host marks p156 ("MENTION PRE ORDERING HOW IT IS CO
 | Simulation assumes a train stops at the end of its last block | TP "What the simulation takes for granted" |
 
 Removed: the rules table (its content is in the pre-ordering bullets) and the line "7 of 8 runs with speeds 30 % wrong ended unsafe" (the condition is kept in the foot).
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Simulation table, third row: "Same, a loaded beer train waits at D (setting off, for the host)" changed to "Same, a loaded beer train waits at E, offices (off; host decides)". Source: D-826 item (2), the offices become E. The planner's D is the offices place: TP rules table `loaded_at` ("waits at a delivery place (D)"), TP "Numbers" ("D (Port of Vancouver)"), layout-map/index.html line 228 (`d`: block SM, "D, Port of Vancouver"), D-728 ("place D = Port of Vancouver"). The planner code still names it D. Wording shortened from "the offices (setting off, for the host)" so the row stays on one line; the page printed OVERFLOW with the longer text.

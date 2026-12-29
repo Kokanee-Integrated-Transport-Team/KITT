@@ -20,7 +20,7 @@ s.l(112, 178, 128, 178, INK, 2.4)
 dev(128, 154, 74, 52, 'GFCI', ['group open'], 'proposed', 0)
 s.l(202, 178, 216, 178, INK, 2.4)
 s.r(216, 106, 150, 140, '#fff', RD, 2.2)
-for i, (t, z, c, wt) in enumerate((('24 V main supply', 13.5, INK, 600), ('host decision: with bucks,', 12, GR, 400), ('in place of the 12 V', 12, GR, 400), ('supplies', 12, GR, 400), ('feeds the machines too:', 12, RD, 600), ('reading, to confirm', 12, RD, 400), ('rating: not known', 12, RD, 600), ('model: not known', 12, RD, 600))):
+for i, (t, z, c, wt) in enumerate((('24 V main supply', 13.5, INK, 600), ('host decision: with bucks,', 12, GR, 400), ('in place of the 12 V', 12, GR, 400), ('supplies', 12, GR, 400), ('feeds the machines too:', 12, RD, 600), ('intended; not designed', 12, RD, 400), ('rating: not known', 12, RD, 600), ('model: not known', 12, RD, 600))):
     s.t(224, 124 + 15 * i, t, z, c, wt, 'start', 0)
 s.l(366, 178, 388, 178, INK, 3); s.l(388, 34, 388, 286, INK, 3)
 
@@ -33,6 +33,7 @@ s.t(826, 30, 'Not cut by any stop:', 12, INK, 600, 'start'); s.t(826, 45, 'huts 
 
 # branches b: one fused pair per machine, through the master stop relays
 s.t(404, 98, 'fuse', 12, GR, 400, 'start'); s.t(826, 98, 'With no 24 V', 12, GR, 600, 'start')
+s.t(530, 86, 'K-S and fuses: drawn for one supply per machine;', 12, RD, 400, 'start'); s.t(530, 100, 'to be revised for the 24 V main', 12, RD, 400, 'start')
 M = [('Fridge', 'a', 'Rev H, 2.0 A (E)', ('motor stops; power-off', 'brake holds the barrel (1)')), ('Track lift', 'a', 'Rev H, 3.0 A (E)', ('motor stops; power-off', 'brake holds the cart (1)')),
      ('Unloader', 'b', 'board open, 1.6 A (E)', ('plates spring open',)), ('Wall lift', 'b', 'Rev H, 2.2 A (E)', ('brake grips (1)',)),
      ('Hatch 1', 'a', 'stepper up to 1.2 A (A)', ('spring opens panel as', 'written; not decided (2)')), ('Hatch 2', 'b', 'stepper up to 1.2 A (A)', ('spring opens panel as', 'written; not decided (2)'))]
@@ -57,13 +58,14 @@ s.t(0, 404 - 0, 'Proposed. K-S: Omron G7SA-3A1B, 24 V coil, force-guided. TB: ma
 s.t(0, 420, '(1) Power-off brake, 24 V to release, 0.5 Nm or more, 0.5 A or less, at the fridge, track lift and wall lift: not chosen. (A): assumed value in the wall hatch design.', 12, GR, 400, 'start')
 s.t(0, 435, '(2) Hatch drive with no spring proposed 27 December: the panel then stays put (type B) or falls shut (type A). Not decided. not known: owners.', 12, GR, 400, 'start')
 
-left = ul(['<b>Machines from the main:</b> whether the same main replaces the six per-machine 24 V supplies of the stop design is a reading, to confirm. not known: host. The stop design has one Class 2 (power-limited, about 100 W) supply per machine, so a fault stops one machine. One 24 V main above 100 W is not Class 2: each branch would then depend on its own fuse, sized to its cable.',
+left = ul(['<b>Machines from the main:</b> intended by the host; not designed. The existing designs assume one Class 2 (about 100 W) supply per machine, with a floating 0 V, cut by the master stop: a fault stops one machine. One main above 100 W is not Class 2; each branch depends on a fuse sized to its cable. Being explored (coordinator): the stop, branch fuses, 0 V separation.',
            '<b>A main supply fault</b> darkens every hut at once, and stops every machine if the main feeds them. The blocks then read occupied and no train is sent: the system fails toward stop.',
            '<b>RESET M</b> closes live 24 V onto 4 to 8 m of W17 with the board switch J2 open: the swing can reach toward twice the supply, past the 38 V regulator limit. The TB damping is for that.'])
 right = ul(['<b>Known loads:</b> four machines 8.8 A (E: 2.0 + 3.0 + 1.6 + 2.2). Not known: hatch motor 24 V load, hut load through the bucks. Main rating: not known until both are set.',
             '<b>Not known:</b> main supply model; buck converter model and place; branch fuse ratings; hatch branch cable; whether the stop loop supply also comes from the main; whether the test oval changes from its two 12 V supplies.',
             '<b>Track power stays apart:</b> the two 15 V 5 A supplies of the command station and booster are not part of this.'])
 body = s.html() + f'<div class="row" style="margin-top:6px;gap:22px"><div style="flex:1.1">{left}</div><div style="flex:1">{right}</div></div>'
-foot = ('Host decision of 27 December: one 24 V main supply with buck converters in place of separate 12 V supplies; ratings and models not known. Whether the same main replaces the six per-machine 24 V supplies: reading, to confirm (host). Branches, relays, damping, brakes and loads (E): stop design and lift and hatch design (proposed, 25 December), drawn on the one-supply reading. '
+foot = ('Host decision of 27 December: one 24 V main supply with buck converters in place of separate 12 V supplies; ratings and models not known. Host, 28 December: the main is intended to replace the six per-machine 24 V supplies; not designed. Branches, relays, damping, brakes and loads (E): stop design and lift and hatch design (proposed, 25 December), drawn for one supply per machine. '
         'Hatch motor, 1.2 A (A) and spring: wall hatch design, revision 10 (open, 27 December). Rev H: open board design. Sources: fact sheet A (H-69 to H-75, P-44 to P-57) and corrections.')
-finish(__file__, land('24 V Main Supply to the Beer-Handling Equipment and Huts', body, foot=foot))
+lead = 'The host intends the 24 V main to feed the machines too, in place of their own 24 V supplies; not designed, being explored (coordinator).'
+finish(__file__, land('24 V Main Supply to the Beer-Handling Equipment and Huts', body, lead=lead, foot=foot))

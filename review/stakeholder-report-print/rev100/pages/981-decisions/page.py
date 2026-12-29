@@ -6,9 +6,9 @@ heads = ['', 'Decision, needed before', 'Options and what each changes']
 rows = [
  'Layout and walls',
  ('1', d('Single or double track', 'Phase 1 design'), 'single track with handovers (host&rsquo;s sketch: through hatch 2, along the kitchen east and south sides) against added double track; to be evaluated'),
- ('2', d('South triangle', 'Phase 1 design'), 'at the south end of the kitchen west side, aligned with the Fort Langley wye (host); geometry as read from the host&rsquo;s sketch, to be confirmed, then designed'),
+ ('2', d('South triangle', 'Phase 1 design'), 'at the south end of the kitchen west side, aligned with the Fort Langley wye: place confirmed by the host; geometry still to design (coordinator&rsquo;s proposed drawing, not measured)'),
  ('3', d('Rough-in of later junctions', 'Phase 1 track'), 'Phase 2 junctions roughed in during Phase 1, the wye and south junction during Phase 2 (host); how they are roughed in is not designed'),
- ('4', d('Track arrangement at hatch 2', 'south wall framed'), '1: turnout inside, 450 mm (18 in), panel and drive do not fit; 2a to 2c: outside, 200 mm (8 in), lounge track moves 0.28 to 0.55 m; 3 to 6: 200 to 300 mm; hatch 2 triangle option as read from the host&rsquo;s sketch, to be confirmed'),
+ ('4', d('Track arrangement at hatch 2', 'south wall framed'), '1: turnout inside, 450 mm (18 in), panel and drive do not fit; 2a to 2c: outside, 200 mm (8 in), lounge track moves 0.28 to 0.55 m; 3 to 6: 200 to 300 mm; hatch 2 triangle: place confirmed by the host, geometry proposed, not measured'),
  ('5', d('Hatch state on loss of power', 'Phase 1 design'), 'spring opens: hand freed, track clear, privacy ends at every power cut or master stop; belt drive both ways without spring (lift designer): stays shut, passive safe state not defined'),
  ('6', d('Hatch 1 opening; curve near a hatch', 'framing'), '150 x 153 mm rough (hatch design) or 200 x 200 mm (coordinator studies); smallest curve 0.46 m (hatch design), 560 mm only where space limits it, or 900 mm or more (asked before framing)'),
  ('7', d('Backing in the walls', 'hatch frames'), 'outside the fit-out scope today; the hatch frames need it from 2100 to 2500 mm above the floor'),
@@ -35,5 +35,5 @@ rows = [
 ]
 body = '<style>.pp table{font-size:11.6px;line-height:1.18}.pp td{padding-top:2px;padding-bottom:2px}</style>' + table(heads, rows, (24, 232, None))
 foot = ('rec.: recommended in the coordinator&rsquo;s design notes; the owners decide. '
-        'Sources: decisions list of 25 December; conflicts sections of fact sheets A to H and their corrections; host decisions and marks to 27 December.')
+        'Sources: decisions list of 25 December; conflicts sections of fact sheets A to H and their corrections; host decisions and marks to 28 December.')
 finish(__file__, port('Decisions Required', body, foot=foot))

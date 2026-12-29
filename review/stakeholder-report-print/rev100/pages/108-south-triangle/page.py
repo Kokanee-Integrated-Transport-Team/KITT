@@ -37,7 +37,7 @@ sim = table(['Simulated, 25 December', 'With the leg', 'Without'], [
 right = (f'<h2 style="margin:0 0 2px">What it changes</h2>{why}<h2 style="margin:6px 0 2px">Beer delivery time</h2>{sim}'
          '<div style="font-size:12px;color:#6c6d6f;margin-top:2px">Not a clear gain for the beer on its own; its value is that trains can change their direction of travel both ways, and the lap. Price 800 to 970 CAD (middle 890) before tax and shipping, flex track at the rate of 25 December; 75 ft pack price not known yet (coordinator). Night shift: not run for this leg.</div>')
 lead = ('Status: ' + st('proposed') + ', Phase 3. A second triangle at the south end of the kitchen west side, where the office line joins, on one line with the Fort Langley wye. '
-        'As read from the host&rsquo;s sketches on the cover and sample pages 17 and 27 (27 December), drawn with the layout study&rsquo;s leg TS; to be confirmed.')
+        'The host confirmed the triangle at this place; the geometry is the coordinator&rsquo;s proposed drawing with the layout study&rsquo;s leg TS, not measured.')
 body = f'<div style="margin:0 0 4px">{lead}</div><div class="row" style="gap:16px;align-items:flex-start">{s.html()}<div style="flex:1">{right}</div></div>'
 foot = (f'Leg {metres(ADD["TSL"]):.2f} m and the 2.60 m between WY.S and CS calculated from the map path data at 36.1 units per metre; geometry from the layout study code (TS: map 568, 446 to 568, 500; turnout T5 at 568, 500). Plan, &plusmn;15 %, not measured. '
         'Sources: turning design, second version (TS, 25 December); layout study variants, results and prices (25 December); layout phase map.')

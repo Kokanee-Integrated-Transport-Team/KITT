@@ -27,7 +27,7 @@ left = [('Welded contact in K-S or K-T:', 'the second relay in the same line cut
 right = [('RESET held or taped down:', 'refused. The safety relay wants press and release.'),
          ('Not covered: both blocks off, or the button jammed.', 'That button is dead. Only a test press finds it.'),
          ('15 V supply fails and returns:', 'K-V drops SR-T. The track stays dead until RESET T.')]
-foot = ('Safety relay (SR): a module that compares two channels, finds a short between them and accepts RESET only after press and release. Times are estimates of the stop design (bench test ST3). '
-        'Proposed design, paper only: relay type Omron G7SA proposed; safety relay, buttons, loop supply, optos, K-V, damping parts and clamps not chosen; nothing built or tested. Place of the stop relays and MS1: not known (host decides). Sources: stop design draft of 25 December (proposed).')
+foot = ('Safety relay (SR): compares two channels, finds a short between them, accepts RESET only after press and release. Times: stop design estimates (bench test ST3). K-S contacts and 4 A fuse: drawn for one 24 V supply per machine; to be revised for the 24 V main (host intent, not designed; coordinator). '
+        'Paper design only: relay Omron G7SA proposed; safety relay, buttons, loop supply, optos, K-V, damping parts and clamps not chosen; nothing built or tested. Place of the stop relays and MS1: not known (host decides). Sources: stop design draft of 25 December (proposed).')
 h = ladder_page('Stop Chain: Contacts and Relays', s, heads, rows, (112, 64, 160, 96, 104, 140, None), left, right, foot, gap=6)
 finish(__file__, h)

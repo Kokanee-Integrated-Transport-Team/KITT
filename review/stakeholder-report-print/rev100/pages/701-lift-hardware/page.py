@@ -18,7 +18,7 @@ def lo(d, dash=''): s.p(d, LO, 1.4, dash=dash)
 
 # ---- row 1: supply chain
 dev(0, 6, 104, 66, '120 V outlet', 'proposed', ['GFCI group G3'])
-dev(124, 6, 204, 66, '24 V main supply, one only', 'unknown', ['buck converters in place of', 'separate 12 V supplies (host)'], tag='NOT KNOWN: model and rating')
+dev(124, 6, 204, 80, '24 V main supply, one only', 'unknown', ['buck converters in place of', 'separate 12 V supplies (host);', 'feeds the lift too: intended'], tag='NOT KNOWN: model and rating')
 dev(348, 6, 128, 82, 'Master stop', 'proposed', ['4 A fuse, K-S1, K-S2:', 'drawn for one supply', 'per machine'])
 dev(612, 6, 162, 66, 'Terminal block at A', 'proposed', ['100 uF 50 V and clamp', 'below 38 V, plus to minus'])
 dev(796, 6, 164, 96, 'FLOW panel, 18 LEDs', 'designed', ['own 24 to 5 V, 1.5 A+; 1 A fuse', 'W39: 0.52 mm2 (20 AWG)', '5 V side: 0.82 mm2 (18 AWG)', 'about 1.1 A at full white (est.)'])
@@ -109,6 +109,6 @@ s.t(690, 592, 'Rails at A, DCC 15 V: K-R1, K-R2 working contacts', 12, INK, 400,
 lo('M800 548V566')
 
 foot = ('Machine: built and working by the lift designer&rsquo;s statement, no test record; Rev G program: motor 20 mm/s on the breadboard, full sequence not confirmed (4 December). '
-        'Rev H: designed, not built or tested. Everything else: coordinator&rsquo;s paper design. Brake is required by the host and not waived. 24 V: one main supply with buck converters in place of separate supplies (host); lift worst case 3.0 A (est., coordinator). Master stop contacts, fusing and 0 V separation for one 24 V main supply: not designed; not known: coordinator. Main computer runs R.O.N.A.L.D.; replacement ordered (host). '
-        'Sources: lift control board files; order station branch firmware; lift and hatch design and stop design (proposed); host decisions of 25 and 27 December; designer&rsquo;s comments.')
+        'Rev H: designed, not built or tested. Everything else: coordinator&rsquo;s paper design. Brake is required by the host and not waived. 24 V: one main with buck converters in place of separate supplies (host); lift worst case 3.0 A (est., coordinator). Machines on the main: host intent, not designed; stop, fusing, 0 V separation being explored (coordinator); master stop to be revised for it. Main computer runs R.O.N.A.L.D.; replacement ordered (host). '
+        'Sources: lift control board files; order station branch firmware; lift and hatch design, stop design (proposed); host, 25 to 28 December; designer&rsquo;s comments.')
 finish(__file__, land('Loading Lift: Hardware, Power and Logic', s.html(), foot=foot))

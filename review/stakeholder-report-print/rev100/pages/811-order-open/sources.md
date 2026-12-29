@@ -75,3 +75,9 @@ Keys: `F x.y` fact sheet; `P:` = PR 189 head c06d8f4 firmware/bos1/BOS1_PROTOCOL
 | Fact | Source |
 |---|---|
 | Message drawing: the four notes ("green fill and chase ...", "ring: blue breathing", "no line from the Pi for 3.5 s ...", "TAKEN typed at the Pi ...") set on a white ground, so the lifelines no longer run through them | layout only; text unchanged |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Checked against D-826 items (1) to (4); no text on this page is settled by it (no "to be confirmed" triangle reading, no place C, D or E lettering, no 24 V machine supply text, no KITT name). No change; page not re-run.

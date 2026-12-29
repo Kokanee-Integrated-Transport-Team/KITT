@@ -18,3 +18,10 @@ Facts collected in notes.md in this folder (keys [TD], [VAR], [RES], [PRC], [H2S
 | Site checks | [TD] line 119 |
 | W-G4 label moved west of the kitchen track, clear of the 1.62 m dimension line | drawing fix (Fable check 27 December) |
 | Price uses flex track at $9.83 to $13.10 per metre (web listings, 25 December); 75 ft pack price not known yet (coordinator, invoices on the S drive) | review/layout-study-2026-12-25/prices.md, Unit prices; host mark p184 (host-marks-219.md line 114) |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Lead: "As read from the host's sketch on the cover of the sample (27 December); to be confirmed" replaced by "The host confirmed the triangle at this place; the geometry is the coordinator's proposed drawing, not measured". Source: D-826 item (1): the hatch 2 triangle is the short link (turn-back leg) just outside hatch 2. Lengths and turnout places (TB, 1.71 m, R 1.09 m) are unchanged and remain the layout study's drawing.
+- "First turnout of C" on the kitchen east side: consistent with D-826 item (2); no change.

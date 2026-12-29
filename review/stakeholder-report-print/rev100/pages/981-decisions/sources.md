@@ -56,3 +56,13 @@ Renumbered 1 to 26 (items 24 to 26 moved here from the second page). Removed: Ph
 | 8 Reversing sections without the rail cut and owner remarks | rev100/host-marks-219.md p9 (rail cuts not a decision) |
 | 9 Support check without the ceiling test | rev100/host-marks-219.md p9 (ceiling test struck) |
 | 11 Delivery points: siding at C only as a second delivery point; Creston, Nelson unloading as options; loading only at A; delivery siding at B | rev100/host-marks-219.md p16, p19, p38, p158 |
+
+## Host answers of 28 December (D-826)
+
+Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
+
+- Row 2, South triangle: "(host); geometry as read from the host's sketch, to be confirmed, then designed" changed to "place confirmed by the host; geometry still to design (coordinator's proposed drawing, not measured)". Source: D-826 item (1).
+- Row 4, Track arrangement at hatch 2: "hatch 2 triangle option as read from the host's sketch, to be confirmed" changed to "hatch 2 triangle: place confirmed by the host, geometry proposed, not measured". Source: D-826 item (1).
+- Row 1 (single or double track) left as it was: the host asked for a suggestion on double track with handover (D-826 item (5)).
+- Row 11 (C at the kitchen east wall, staff lockers) checked against D-826 item (2); no change.
+- Foot: "host decisions and marks to 27 December" changed to "to 28 December". Source: D-826.

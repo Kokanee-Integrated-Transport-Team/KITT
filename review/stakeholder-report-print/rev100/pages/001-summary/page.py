@@ -65,7 +65,7 @@ The control is designed for unattended operation after acceptance: deterministic
 <div style="flex:1.05">{ul(['Order to can at the recipient; half of the beers are faster than the middle, one in ten slower than the slowest tenth.',
      'Limits: planned lengths, assumed lift stops and orders; the program knows no real track. Not measured.'])}</div></div>
 <h2>Key Decisions Required <span>see Decisions Required</span></h2>
-{ul(['Layout: single track with handovers, or added double track; the south triangle and the hatch 2 triangle (as read from the host&rsquo;s sketch, to be confirmed).',
+{ul(['Layout: single track with handovers, or added double track; geometry of the south triangle and the hatch 2 triangle (places confirmed by the host).',
      'Track arrangement at hatch 2 and hatch state on loss of power.',
      'Reset method of the track emergency stop; track de-energized at the unloader while it occupies the train&rsquo;s path.',
      'Machines that must hold their load without power: brakes, or the waiver the lift designer asks for.'])}'''

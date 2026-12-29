@@ -2,7 +2,7 @@ import os, sys, re, io; sys.path.insert(0, os.path.join(os.path.dirname(os.path.
 from rk import *
 
 # Map: the drawing of the Layout Plan by Phase page (100-layout-map: track from layout-map/index.html, phase sets as there),
-# redrawn at cover size. Added: the south triangle and the hatch 2 triangle, as read from the host's sketch of 27 December.
+# redrawn at cover size. Added: the south triangle and the hatch 2 triangle; places confirmed by the host on 28 December, geometry the coordinator's proposed drawing.
 MAPF = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..', '..', 'layout-map', 'index.html'))
 src = io.open(MAPF, encoding='utf-8').read(); i0 = src.index('const P={N1:'); P = dict(re.findall(r"(\w+):'(M[^']+)'", src[i0:src.index('};', i0)]))
 KIT = set('N1 L1 L3 E1 E2 CM CR NW NL S1 WLOW WC WB WJ WTOP'.split()); OFF = set('ARRS SM SS UT NM NS NB NA WYE'.split())
@@ -44,7 +44,7 @@ for x, y, t in ((828, 122.6, 'A'), (868, 205, 'B')):
 s.l(X(700), Y(545), X(700 + 36.1*5), Y(545), INK, 1.4); s.t(X(700 + 36.1*2.5), Y(545) - 4, '5 m (16 ft), map scale', 12, INK, 400, 'middle')
 key = ''.join(f'<span style="display:inline-block;width:24px;height:4px;background:{C[n]};vertical-align:middle;margin:0 5px 0 14px"></span>Phase {n}, {t}'
               for n, t in ((1, 'Windermere Line'), (2, 'Nelson Line'), (3, 'BC Rail Port Line')))
-key += f'<span style="display:inline-block;width:24px;border-top:3px dashed {RD};vertical-align:middle;margin:0 5px 0 14px"></span>added, as read'
+key += f'<span style="display:inline-block;width:24px;border-top:3px dashed {RD};vertical-align:middle;margin:0 5px 0 14px"></span>added triangles'
 key += f'<span style="display:inline-block;width:24px;border-top:2px dashed {C[2]};vertical-align:middle;margin:0 5px 0 14px"></span>optional sidings'
 
 body = f'''<div style="padding:0 0 0 8px">
@@ -56,7 +56,7 @@ body = f'''<div style="padding:0 0 0 8px">
 </div>
 <div style="margin-top:8px">{s.html()}</div>
 <div style="font-size:12px;margin:2px 0 0 -14px">{key}</div>
-<div style="font-size:12px;color:#6c6d6f;margin-top:4px;line-height:1.3">Red dashed: the south triangle and the hatch 2 triangle, as read from the host&rsquo;s sketch of 27 December; to be confirmed. Blue dashed: optional sidings at Creston and Nelson. The rest is the Layout Plan by Phase as drawn on 26 December; no layout is chosen.</div>
+<div style="font-size:12px;color:#6c6d6f;margin-top:4px;line-height:1.3">Red dashed: the south triangle and the hatch 2 triangle, places confirmed by the host; geometry proposed, not measured. Blue dashed: optional sidings at Creston and Nelson. The rest is the Layout Plan by Phase as drawn on 26 December; no layout is chosen.</div>
 <div class="row" style="margin-top:6px;gap:26px">
 <div style="flex:1.25"><h2>Status marks used on every page</h2>{table(['Mark', 'Meaning'], [
  (st('built'), 'a source records a test on the bench or on the track'),
@@ -70,6 +70,6 @@ body = f'''<div style="padding:0 0 0 8px">
  ('hatch designer', 'wall hatch design and track supports'),
  ('coordinator', 'paper designs: test oval, turnout huts, wiring, stops; this report')], (105, None))}</div>
 </div>'''
-h = port('', body, foot='Sources: fact sheets A to H of 27 December 2026 and their corrections; host decisions and marks to 27 December 2026; layout map of 26 December. Preliminary design; dimensions subject to field verification.')
+h = port('', body, foot='Sources: fact sheets A to H of 27 December 2026 and their corrections; host decisions and marks to 28 December 2026; layout map of 26 December. Preliminary design; dimensions subject to field verification.')
 h = h.replace('<h1></h1>', '')
 finish(__file__, h)

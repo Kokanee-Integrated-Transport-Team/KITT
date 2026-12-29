@@ -42,8 +42,8 @@ body = ('<div style="font-size:12px;color:#6c6d6f;margin-bottom:2px">Plans: grey
         f'<b>Kitchen west wall:</b> framed passage 650 mm wide, touches nothing {st("designed")}. Supports add H4 to H9, R9 to R12.',
         f'<b>Turn-back leg TB</b> {st("proposed")}: 1.71 m, 2 turnouts; long trains go round the wellness room on it while a beer is on order. Simulated first; in the plan only if it shows its worth.'])
     + sec(3, 'BC Rail Port Line, the offices', [
-        '<b>Loop past the offices</b> with two passing sidings; unloading at D; the Fort Langley wye joins it to the Nelson Line.',
-        '<b>Blocks</b> ARRS, SM (D), SS, UT, NM, NS: 16 in all. <b>Turnouts</b> P1 to P4: all 16 in use.',
+        '<b>Loop past the offices</b> with two passing sidings; unloading at E; the Fort Langley wye joins it to the Nelson Line.',
+        '<b>Blocks</b> ARRS, SM (E), SS, UT, NM, NS: 16 in all. <b>Turnouts</b> P1 to P4: all 16 in use.',
         '<b>Trains:</b> PASS-01 joins, a future acquisition.',
         f'<b>Wye</b> {st("designed")} on the map; it joins rails of opposite polarity, so one part must be a reversing section; polarity change not designed.',
         f'<b>Turn-back leg TS</b> {st("proposed")}: 1.5 m at the arrival. Supports: type H at every beam.'])
