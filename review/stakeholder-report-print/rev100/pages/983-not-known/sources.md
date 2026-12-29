@@ -64,3 +64,9 @@ Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Va
 - Lift designer row "24 V supply model and rating of each machine; load current of each machine" (needed for: supply purchase) changed to "Load current of each machine; 24 V supply model and rating of each, if kept (host intends the main)" (needed for: supply design). Source: D-826 item (3): the host intends the 24 V main to replace each machine's own 24 V supply; not designed. The load currents are needed either way; the per-machine supplies are needed only if they are kept, so nothing is to be bought for them yet (Fable check of 28 December).
 - No KITT name row on this page; nothing to change for D-826 item (4).
 - Foot sources: "host answers of 28 December" added. Source: D-826.
+
+
+## Host answers of 28 December (D-827)
+
+- Line names: the coordinator's suggestions were not accepted ('no. names pending'); the names of D-728 stay.
+- Orders for a later time in 15-minute steps through KITT LINK: added to the scope (D-827 (2)); the open design questions are listed as coordinator items.

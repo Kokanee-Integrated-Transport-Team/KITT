@@ -31,7 +31,7 @@ g.r(456, 54, 162, 24, '#fff', GR, 1.2); g.t(537, 70, 'lap, behind the beer', 12,
 g.r(x0, 94, 522, 24, GYF, GR, 1); g.t(357, 110, 'rests in a siding: the long trains take turns, one lap at most every 15 min', 12, GR, 400, 'middle', 0)
 g.t(626, 30, 'reserved ahead', 12, BL); g.t(626, 44, 'with times', 12, BL)
 b.append('<h2>Pre-Ordering: How the Planner Controls Traffic <span>schematic: the order of moves, not simulated times</span></h2>' + g.html())
-b.append(ul(['<b>Moves ordered ahead:</b> each plan gives every train go or hold with the reason, its next block reservations with times, its speed and the turnouts it wants. A new plan follows every order, delay and refusal.',
+b.append(ul(['<b>Moves ordered ahead:</b> each plan gives every train go or hold with the reason, its next block reservations with times, its speed and the turnouts it wants. A new plan follows every order, delay and refusal. Later-time orders (scope added): not designed.',
              '<b>The order goes to the beer train that delivers first over a whole plan,</b> not to the nearest one. Each plan also names the beer train that gets a can before any order arrives.',
              '<b>Long trains clear the way:</b> no lap starts while a beer is on order unless they have stood 25 min; 30 scale mph where the track allows; track claimed only as far ahead as braking needs.',
              '<b>Right of way has the last word:</b> a refusal holds the train and causes a new plan; a turnout is passed only when confirmed set with its foul sensor clear.']))

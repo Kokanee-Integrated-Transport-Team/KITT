@@ -35,3 +35,10 @@ Boxes on the right of the first drawing made taller after the Fable check (text 
 Source for every line below: decisions.md D-826 (01:20 UTC 29 December, 18:20 Vancouver 28 December, UTC-7).
 
 - Checked against D-826 items (1) to (4); no text on this page is settled by it (no "to be confirmed" triangle reading, no place C, D or E lettering, no 24 V machine supply text, no KITT name). No change; page not re-run.
+
+
+## Host answers of 28 December (D-827)
+
+- Pre-ordering: the dispatcher orders every train's moves in advance (host 'yes'); the page already reads this way.
+- Orders for a later time, 15-minute steps, through KITT LINK: added to the project scope by the host; not designed (decisions.md D-827 (2)).
+- Cancel bullet shortened to fit; the detail that the program on main offers Cancel only while no can is loaded stays in the row above (D-827 edit).

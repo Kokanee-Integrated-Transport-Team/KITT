@@ -36,8 +36,8 @@ o.r(636, 104, 66, 18, GYF, GR, 1, 3); o.t(669, 117, 'Cancel…', 12, INK, 400, '
 o.t(212, 117, 'special guests first, then first come, first served', 12, GR, 400, 'start', 0)
 b.append('<h2>Orders Panel <span>redrawn from the program on main; "name" stands for a saved name</span></h2>' + o.html())
 b.append(ul(['<b>B reads "not built yet":</b> no unloading place is constructed; an order to B waits. Host mark: build it (unloader and wall lift at B).',
-             '<b>Cancel:</b> a beer once ordered is still delivered; no can returns to the fridge (host, 27 December). The program on main offers Cancel only while no can is loaded and is to be changed to match.',
-             '<b>Queue:</b> special guests go ahead of every open order, never ahead of a started one; one order at a time (one fridge, one lift).']))
+             '<b>Cancel:</b> a beer once ordered is still delivered; no can returns to the fridge (host); the program on main is to change to match.',
+             '<b>Queue:</b> special guests go ahead of every open order, never ahead of a started one; one order at a time (one fridge, one lift). <b>Orders for a later time</b> (scope added by the host): 15 min steps; not designed.']))
 
 b.append('<div style="margin-top:2px"></div>'); b.append(table(['Tab', 'Shows', 'Who'], [
     ('Monitor', 'track plan recoloured live: locos, blocks, turnouts; the two link panes', 'everyone'),
