@@ -1,0 +1,217 @@
+Polarity check of the double track study, written by polarity_dt.py. Paper only.
+
+0. Joint finder against study/turning/polarity.py (as drawn, without CR and NL):
+   polarity.py joints 38, found from the geometry 38; only in polarity.py: []; only found here: []
+   polarity.py itself prints:
+     no gaps, conflicts at: [('N1', 'L1'), ('N1', 'NA'), ('WLOW', 'WB'), ('WLOW', 'WC')]
+     Port Line cut off -> conflicts left: [('N2', 'L3')]
+     Windermere cut off -> conflicts left: [('WJ', 'WYE')]
+     both -> conflicts left: []
+     Port district ['ARRS', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT'] 44.2 m of track; shortest way through 28.1 m
+     Windermere district ['WA', 'WE', 'WQ', 'WT', 'WW', 'WX'] 11.2 m; shortest way through 9.3 m
+
+=== AD as drawn, no gaps: 
+  sections/pieces 30, joints 38, gaps 0: none
+  check 1 (colouring): opposite rails meet at 4 joint(s): ['NBe-NAs', 'WLOWe-WBs', 'WLOWe-WCs', 'L1e-WWs']
+  check 2 (rails followed): sections with both rails joined: ['ARRS', 'CM', 'E1', 'E2', 'L1', 'L2', 'L3', 'N1', 'N2', 'NA', 'NB', 'NM', 'NW', 'S1', 'SM', 'UT', 'WA', 'WB', 'WC', 'WE', 'WJ', 'WLOW', 'WQ', 'WT', 'WTOP', 'WW', 'WX', 'WYE']
+
+=== AD as drawn, gaps of turning-design.md 2.2 (W-G1 to W-G4, P-G1 to P-G3): 
+  sections/pieces 37, joints 38, gaps 7: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2 at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 46.91 m, pieces ['ARRS#1', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 33.81 m
+
+=== SL two short links, no gaps: 
+  sections/pieces 34, joints 45, gaps 0: none
+  check 1 (colouring): opposite rails meet at 5 joint(s): ['WJe-WTOPs', 'WLOWe-WBs', 'WLOWe-WCs', 'WEe-NXs', 'L2e-WWs']
+  check 2 (rails followed): sections with both rails joined: ['ARA', 'ARRS', 'CM', 'E1', 'E2', 'L1', 'L2', 'L3', 'N1', 'N2', 'NA', 'NB', 'NM', 'NW', 'NX', 'S1', 'SM', 'TB', 'TSL', 'UT', 'WA', 'WB', 'WC', 'WE', 'WJ', 'WLOW', 'WQ', 'WT', 'WTOP', 'WW', 'WX', 'WYE']
+
+=== SL two short links, the eight gaps of turning-design.md 2.2 (P-G3 on the redrawn arrival leg, P-G4 on TS): 
+  sections/pieces 42, joints 45, gaps 8: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on NX at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARA at (573, 479), P-G4 on TSL at (568, 473)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'NX#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 48.15 m, pieces ['ARA#1', 'ARRS', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'TSL#1', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0), ('P-G4', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 35.93 m
+
+=== SL two short links, without P-G4 (to show it is needed): 
+  sections/pieces 41, joints 45, gaps 7: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on NX at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARA at (573, 479)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'NX#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 84.08 m
+  P-G1: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  P-G2: both sides in district main; same polarity both sides: the gap does nothing
+  P-G3: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+
+=== DT double track with handover, no gaps: 
+  sections/pieces 35, joints 44, gaps 0: none
+  check 1 (colouring): opposite rails meet at 4 joint(s): ['NBe-NAs', 'XD2s-S1ae', 'E2s-XD1e', 'L1e-WWs']
+  check 2 (rails followed): sections with both rails joined: ['ARRS', 'B1', 'B2', 'B3', 'CM', 'E1', 'E2', 'L1', 'L2', 'L3', 'N1', 'N2a', 'N2b', 'NA', 'NB', 'NM', 'NW', 'S1a', 'S1b', 'SM', 'UT', 'WA', 'WC', 'WE', 'WJ', 'WQ', 'WT', 'WTOP', 'WW', 'WX', 'WYE', 'XD1', 'XD2']
+
+=== DT with the seven gaps of the as-drawn layout (W-G1 to W-G4, P-G1 to P-G3), none at X1 or X2: 
+  sections/pieces 42, joints 44, gaps 7: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2a#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 46.91 m, pieces ['ARRS#1', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 46.38 m
+
+=== DT without W-G1 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 46.91 m, pieces ['ARRS#1', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 61.58 m
+  W-G2: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  W-G4: both sides in district main; same polarity both sides: the gap does nothing
+  W-G3: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+
+=== DT without W-G2 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G1 on L1 at (751, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 46.91 m, pieces ['ARRS#1', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 61.58 m
+  W-G1: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  W-G4: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  W-G3: both sides in district main; same polarity both sides: the gap does nothing
+
+=== DT without W-G3 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 46.91 m, pieces ['ARRS#1', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 61.58 m
+  W-G1: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  W-G2: both sides in district main; same polarity both sides: the gap does nothing
+  W-G4: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+
+=== DT without W-G4 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 46.91 m, pieces ['ARRS#1', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 61.58 m
+  W-G1: both sides in district main; same polarity both sides: the gap does nothing
+  W-G2: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  W-G3: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+
+=== DT without P-G1 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G2 on WYE at (563, 312), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2a#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 93.28 m
+  P-G2: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  P-G3: both sides in district main; same polarity both sides: the gap does nothing
+
+=== DT without P-G2 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G3 on ARRS at (556, 472)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2a#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 93.28 m
+  P-G1: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+  P-G3: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+
+=== DT without P-G3 (to show each gap is needed: the district then cannot flip): 
+  sections/pieces 41, joints 44, gaps 6: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2a#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 93.28 m
+  P-G1: both sides in district main; same polarity both sides: the gap does nothing
+  P-G2: both sides in district main; rails of OPPOSITE polarity face each other across it: a wheel on it shorts the track
+
+=== DT, Windermere gaps only (Port district left out): 
+  sections/pieces 39, joints 44, gaps 4: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293)
+  check 1 (colouring): opposite rails meet at 3 joint(s): ['NBe-NAs', 'XD2s-S1ae', 'E2s-XD1e']
+  check 2 (rails followed): sections with both rails joined: ['ARRS', 'B1', 'B2', 'B3', 'CM', 'E1#1', 'E2', 'L1#0', 'L2#0', 'L3', 'N1', 'N2a#1', 'N2b', 'NA', 'NB', 'NM', 'NW', 'S1a', 'S1b', 'SM', 'UT', 'WC', 'WJ', 'WTOP', 'WYE', 'XD1', 'XD2']
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2a#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 1), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 93.28 m
+
+=== DT, crossover diagonals cut at both ends only (the coordinator's reading), no other gap: 
+  sections/pieces 39, joints 44, gaps 4: X1-n on XD1 at (883.0045011397588, 342.5934061613463), X1-s on XD1 at (890.7954988602411, 373.4065938386537), X2-e on XD2 at (653.4065938386536, 469.1954988602412), X2-w on XD2 at (622.5934061613464, 461.4045011397589)
+  check 1 (colouring): opposite rails meet at 2 joint(s): ['NBe-NAs', 'L1e-WWs']
+  check 2 (rails followed): sections with both rails joined: ['ARRS', 'B1', 'B2', 'B3', 'CM', 'E1', 'E2', 'L1', 'L2', 'L3', 'N1', 'N2a', 'N2b', 'NA', 'NB', 'NM', 'NW', 'S1a', 'S1b', 'SM', 'UT', 'WA', 'WC', 'WE', 'WJ', 'WQ', 'WT', 'WTOP', 'WW', 'WX', 'WYE', 'XD1#0', 'XD1#3', 'XD2#0', 'XD2#3']
+  district 1: 0.88 m, pieces ['XD1#2']
+     gaps and setting relative to the colouring (0 / 1): [('X1-n', 0), ('X1-s', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 0.88 m, pieces ['XD2#2']
+     gaps and setting relative to the colouring (0 / 1): [('X2-e', 1), ('X2-w', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 106.73 m
+--- DT: the shortest loop of track through each joint named (no gaps). Odd number of swaps = opposite rails meet on it
+  joint WEe-N2as: 0 swap(s), even: WE > WX > WT > WA > WW > L2 > N2b > N2a
+  joint N2ae-N2bs: 0 swap(s), even: N2a > WE > WX > WT > WA > WW > L2 > N2b
+  joint N2bs-B1s: 1 swap(s), ODD: N2b > N2a > WE > E1 > CM > E2 > XD1 > B1
+  joint B1e-XD1s: 1 swap(s), ODD: B1 > N2b > N2a > WE > E1 > CM > E2 > XD1
+  joint XD2s-S1ae: 0 swap(s), even: XD2 > B3 > B2 > B1 > XD1 > E2 > NW > S1a
+  joint XD2e-B3s: 0 swap(s), even: XD2 > S1a > NW > E2 > XD1 > B1 > B2 > B3
+
+=== DTS double track plus arrival link, no gaps: 
+  sections/pieces 37, joints 47, gaps 0: none
+  check 1 (colouring): opposite rails meet at 4 joint(s): ['NBe-NAs', 'XD2s-S1ae', 'E2s-XD1e', 'L1e-WWs']
+  check 2 (rails followed): sections with both rails joined: ['ARA', 'ARRS', 'B1', 'B2', 'B3', 'CM', 'E1', 'E2', 'L1', 'L2', 'L3', 'N1', 'N2a', 'N2b', 'NA', 'NB', 'NM', 'NW', 'S1a', 'S1b', 'SM', 'TSL', 'UT', 'WA', 'WC', 'WE', 'WJ', 'WQ', 'WT', 'WTOP', 'WW', 'WX', 'WYE', 'XD1', 'XD2']
+
+=== DTS with W-G1 to W-G4, P-G1, P-G2, P-G3 on the arrival curve, P-G4 on the link: 
+  sections/pieces 45, joints 47, gaps 8: W-G1 on L1 at (751, 288), W-G2 on L2 at (770, 288), W-G4 on E1 at (891, 299), W-G3 on N2a at (877, 293), P-G1 on NA at (568, 296), P-G2 on WYE at (563, 312), P-G3 on ARA at (573, 479), P-G4 on TSL at (568, 473)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 15.21 m, pieces ['E1#0', 'L1#1', 'L2#1', 'N2a#0', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('W-G1', 0), ('W-G2', 1), ('W-G4', 0), ('W-G3', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 48.15 m, pieces ['ARA#1', 'ARRS', 'NA#0', 'NB', 'NM', 'NS', 'SM', 'SS', 'TSL#1', 'UT', 'WYE#0']
+     gaps and setting relative to the colouring (0 / 1): [('P-G1', 0), ('P-G2', 1), ('P-G3', 0), ('P-G4', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 46.92 m
+
+=== DOG pure two loops joined by the double track, without the crossovers: 
+  sections/pieces 27, joints 30, gaps 0: none
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+
+=== DOG pure two loops with both crossovers, no gaps: 
+  sections/pieces 29, joints 34, gaps 0: none
+  check 1 (colouring): opposite rails meet at 2 joint(s): ['XD2e-B3s', 'B1e-XD1s']
+  check 2 (rails followed): sections with both rails joined: ['ARRS', 'B1', 'B2', 'B3', 'CM', 'E1', 'E2', 'L2', 'N2b', 'NB', 'NM', 'NW', 'S1a', 'S1b', 'SM', 'UT', 'WA', 'WC', 'WE', 'WJ', 'WQ', 'WT', 'WW', 'WX', 'WYE', 'XD1', 'XD2']
+--- DOG: the shortest loop of track through each joint named (no gaps). Odd number of swaps = opposite rails meet on it
+  joint WEe-E1s: 1 swap(s), ODD: WE > WX > WT > WA > WW > L2 > N2b > B1 > XD1 > E2 > CM > E1
+  joint N2bs-B1s: 1 swap(s), ODD: N2b > L2 > WW > WA > WT > WX > WE > E1 > CM > E2 > XD1 > B1
+  joint B1e-XD1s: 0 swap(s), even: B1 > B2 > B3 > XD2 > S1a > NW > E2 > XD1
+  joint XD2s-S1ae: 0 swap(s), even: XD2 > B3 > B2 > B1 > XD1 > E2 > NW > S1a
+  joint XD2e-B3s: 0 swap(s), even: XD2 > S1a > NW > E2 > XD1 > B1 > B2 > B3
+
+=== DOG with each crossover diagonal cut at both ends (crossovers as reversing sections): 
+  sections/pieces 33, joints 34, gaps 4: X1-n on XD1 at (883.0045011397588, 342.5934061613463), X1-s on XD1 at (890.7954988602411, 373.4065938386537), X2-e on XD2 at (653.4065938386536, 469.1954988602412), X2-w on XD2 at (622.5934061613464, 461.4045011397589)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 1: 0.88 m, pieces ['XD1#2']
+     gaps and setting relative to the colouring (0 / 1): [('X1-n', 1), ('X1-s', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 0.88 m, pieces ['XD2#2']
+     gaps and setting relative to the colouring (0 / 1): [('X2-e', 0), ('X2-w', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 93.77 m
+
+=== DOG with each loop cut off at both ends (loops as reversing sections): 
+  sections/pieces 33, joints 34, gaps 4: N-A on E1 at (891, 299), N-B on N2b at (830, 296), S-A on ARRS at (556, 472), S-B on WC at (568, 420)
+  check 1 (colouring): opposite rails meet at 0 joint(s): []
+  check 2 (rails followed): sections with both rails joined: []
+  district 0: 15.18 m, pieces ['E1#0', 'L2', 'N2b#1', 'WA', 'WE', 'WQ', 'WT', 'WW', 'WX']
+     gaps and setting relative to the colouring (0 / 1): [('N-A', 0), ('N-B', 1)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  district 2: 48.81 m, pieces ['ARRS#1', 'NB', 'NM', 'NS', 'SM', 'SS', 'UT', 'WC#1', 'WJ', 'WYE']
+     gaps and setting relative to the colouring (0 / 1): [('S-A', 1), ('S-B', 0)]; neighbours ['main']; NEEDS BOTH SETTINGS: reversing district
+  main district (never flips; holds N1, or track B where N1 is not built): 31.55 m

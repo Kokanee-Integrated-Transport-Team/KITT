@@ -1,0 +1,541 @@
+{
+"layouts": [
+{
+"id": "as drawn",
+"gone": [],
+"add": []
+},
+{
+"id": "two short links",
+"gone": [],
+"add": [
+"TB",
+"TS"
+]
+},
+{
+"id": "double track",
+"gone": [
+"CR",
+"NL",
+"WB"
+],
+"add": [
+"TB",
+"DT"
+]
+},
+{
+"id": "two short links lt",
+"gone": [],
+"add": [
+"TB",
+"TS"
+],
+"var": {
+"lt": 1
+}
+},
+{
+"id": "double track lt",
+"gone": [
+"CR",
+"NL",
+"WB"
+],
+"add": [
+"TB",
+"DT"
+],
+"var": {
+"lt": 1
+}
+}
+],
+"rounds": {
+"sample": {
+"cells": [
+{
+"layout": "as drawn",
+"phase": 1,
+"load": "A",
+"act": "b",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7,
+11
+]
+},
+{
+"layout": "as drawn",
+"phase": 2,
+"load": "A",
+"act": "b",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7,
+11
+]
+},
+{
+"layout": "as drawn",
+"phase": 2,
+"load": "A",
+"act": "bn",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "as drawn",
+"phase": 2,
+"load": "A",
+"act": "bn",
+"to": "n",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "as drawn",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<",
+"><><",
+">><<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "as drawn",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "d",
+"mixes": [
+">>>>",
+"<<<<",
+"><><",
+">><<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "as drawn",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "b",
+"mixes": [
+">>>>"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "as drawn",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "d",
+"mixes": [
+"<<<<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "as drawn",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "n",
+"mixes": [
+"><>>"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 1,
+"load": "A",
+"act": "b",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7,
+11
+]
+},
+{
+"layout": "two short links",
+"phase": 2,
+"load": "A",
+"act": "b",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7,
+11
+]
+},
+{
+"layout": "two short links",
+"phase": 2,
+"load": "A",
+"act": "bn",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 2,
+"load": "A",
+"act": "bn",
+"to": "n",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<",
+"><><",
+">><<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "d",
+"mixes": [
+">>>>",
+"<<<<",
+"><><",
+">><<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "b",
+"mixes": [
+">>>>"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "d",
+"mixes": [
+"<<<<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "n",
+"mixes": [
+"><>>"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 1,
+"load": "A",
+"act": "b",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7,
+11
+]
+},
+{
+"layout": "double track",
+"phase": 2,
+"load": "A",
+"act": "b",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7,
+11
+]
+},
+{
+"layout": "double track",
+"phase": 2,
+"load": "A",
+"act": "bn",
+"to": "b",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 2,
+"load": "A",
+"act": "bn",
+"to": "n",
+"mixes": [
+">",
+"<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<",
+"><><",
+">><<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "d",
+"mixes": [
+">>>>",
+"<<<<",
+"><><",
+">><<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "b",
+"mixes": [
+">>>>"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "d",
+"mixes": [
+"<<<<"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "double track",
+"phase": 3,
+"load": "A",
+"act": "bdn",
+"to": "n",
+"mixes": [
+"><>>"
+],
+"seeds": [
+7
+]
+},
+{
+"layout": "two short links lt",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<"
+],
+"seeds": [
+7
+],
+"turn": "b1"
+},
+{
+"layout": "two short links lt",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<"
+],
+"seeds": [
+7
+],
+"turn": "fr"
+},
+{
+"layout": "two short links lt",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<"
+],
+"seeds": [
+7
+],
+"turn": "pa"
+},
+{
+"layout": "double track lt",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<"
+],
+"seeds": [
+7
+],
+"turn": "b1"
+},
+{
+"layout": "double track lt",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<"
+],
+"seeds": [
+7
+],
+"turn": "fr"
+},
+{
+"layout": "double track lt",
+"phase": 3,
+"load": "A",
+"act": "bd",
+"to": "b",
+"mixes": [
+">>>>",
+"<<<<"
+],
+"seeds": [
+7
+],
+"turn": "pa"
+}
+]
+}
+},
+"chunk": 24,
+"page": "C:\\Users\\matt\\Ron\\KITT-coordination\\review\\stakeholder-report-print\\study\\double-track/base_today.html",
+"par": null
+}
