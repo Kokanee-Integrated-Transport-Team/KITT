@@ -1,0 +1,59 @@
+{
+ "track_B_share": {
+  "2": {
+   "b1": 0.01,
+   "b2": 0.291,
+   "fr": 0.092,
+   "runs_with_a_train_on_B": 1.0
+  },
+  "3": {
+   "b1": 0.028,
+   "b2": 0.035,
+   "fr": 0.071,
+   "pa": 0.051,
+   "runs_with_a_train_on_B": 1.0
+  }
+ },
+ "phase3_by_destination": {
+  "to B vs as drawn": {
+   "n": 96,
+   "mean": -1.6,
+   "r99": [
+    -7.9,
+    3.3
+   ],
+   "mean_dt": 134.5,
+   "mean_base": 136.1
+  },
+  "to B vs two short links": {
+   "n": 96,
+   "mean": 0.7,
+   "r99": [
+    -1.0,
+    4.3
+   ],
+   "mean_dt": 134.5,
+   "mean_base": 133.9
+  },
+  "to E vs as drawn": {
+   "n": 96,
+   "mean": -6.2,
+   "r99": [
+    -19.4,
+    1.8
+   ],
+   "mean_dt": 47.7,
+   "mean_base": 53.8
+  },
+  "to E vs two short links": {
+   "n": 96,
+   "mean": -5.2,
+   "r99": [
+    -14.9,
+    2.3
+   ],
+   "mean_dt": 47.7,
+   "mean_base": 52.8
+  }
+ }
+}

@@ -1,0 +1,6 @@
+ran 264, left: 0, 151 s
+results file st_b3_0be5540b.jsonl | 264 of 264 runs done, problems 0
+  layout as drawn               runs  88  problems 0  b3 present 88
+  layout two short links        runs  88  problems 0  b3 present 88
+  layout double track           runs  88  problems 0  b3 present 88
+no train can reach it: [] | no safe places: []

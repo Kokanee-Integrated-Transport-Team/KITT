@@ -1,0 +1,19 @@
+
+PHASE 3
+as drawn                         n  384 unsafe 0 stuck 0 | mean  349.9 [320.4, 381.2] mid  328.0 [202.0, 337.0] slow10  659.0 [643, 749] | held 0.39 mean held 60 s
+     vs two short links  mean 57.8 [37.4, 78.3] middle 19.0 [-4.5, 126.0] slow tenth 151 [108, 252]
+     fr full 2.46 [2.24, 2.68] south 2.38 [2.15, 2.6] m/h 157 [146, 167] stops/h 4.8 [4.56, 5.13] stand 42% [0.388, 0.461] rev/h 0.00
+     pa full 2.33 [2.12, 2.57] south 2.31 [2.09, 2.55] m/h 154 [143, 166] stops/h 4.8 [4.47, 5.15] stand 44% [0.4, 0.476] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 159.4
+two short links                  n  384 unsafe 0 stuck 0 | mean  292.1 [269.5, 315.3] mid  309.0 [191.0, 327.0] slow10  508.0 [470, 545] | held 0.32 mean held 33 s
+     vs as drawn         mean -57.8 [-78.3, -37.4] middle -19.0 [-126.0, 4.5] slow tenth -151 [-252, -108]
+     fr full 0.01 [0.0, 0.03] south 2.73 [2.49, 2.96] m/h 218 [211, 224] stops/h 5.1 [4.76, 5.48] stand 17% [0.158, 0.191] rev/h 0.00
+     pa full 0.00 [0.0, 0.0] south 2.67 [2.45, 2.92] m/h 216 [210, 222] stops/h 5.0 [4.58, 5.28] stand 17% [0.149, 0.185] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 153.3
+double track                     n  384 unsafe 0 stuck 0 | mean  272.8 [254.2, 291.7] mid  309.0 [191.0, 329.0] slow10  468.0 [428, 494] | held 0.25 mean held 17 s
+     vs as drawn         mean -77.1 [-98.7, -57.3] middle -19.0 [-109.0, 40.0] slow tenth -191 [-293, -156]
+     vs two short links  mean -19.3 [-34.6, -4.6] middle 0.0 [-53.5, 110.0] slow tenth -40 [-101, 7]
+     fr full 0.00 [0.0, 0.0] south 4.17 [4.0, 4.33] m/h 236 [230, 242] stops/h 4.4 [4.13, 4.75] stand 14% [0.123, 0.155] rev/h 0.00
+     pa full 0.00 [0.0, 0.0] south 4.09 [3.93, 4.26] m/h 226 [221, 231] stops/h 4.8 [4.51, 5.16] stand 15% [0.132, 0.162] rev/h 0.00
+     passes/h {'bs': 0.19, 'met': 0.89, 'ls': 0.05} all 1.13 [0.94, 1.34] runs with pass 35% beer rev/h 0.00 hours 151.2
+written results/summary_b3.json

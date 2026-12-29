@@ -1,0 +1,56 @@
+
+PHASE 2
+as drawn                         n   48 unsafe 0 stuck 0 | mean  186.4 [169.2, 204.3] mid  191.0 [151.5, 197.0] slow10  252.0 [215, 270] | held 0.35 mean held 19 s
+     vs two short links  mean 6.7 [-10.0, 22.1] middle 31.0 [-27.0, 62.0] slow tenth -4 [-51, 45]
+     fr full 6.05 [5.27, 6.88] south 8.77 [8.03, 9.51] m/h 246 [235, 258] stops/h 4.5 [2.79, 6.27] stand 6% [0.031, 0.087] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 9.6
+two short links                  n   48 unsafe 0 stuck 0 | mean  179.7 [160.0, 200.4] mid  160.0 [129.0, 218.5] slow10  256.0 [224, 283] | held 0.21 mean held 10 s
+     vs as drawn         mean -6.7 [-22.1, 10.0] middle -31.0 [-62.0, 27.0] slow tenth 4 [-45, 51]
+     fr full 0.11 [0.0, 0.44] south 9.80 [8.86, 10.83] m/h 247 [239, 255] stops/h 6.5 [4.43, 8.43] stand 4% [0.027, 0.062] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 9.5
+double track                     n   48 unsafe 0 stuck 0 | mean  183.1 [161.9, 209.1] mid  160.0 [129.0, 228.0] slow10  252.0 [228, 300] | held 0.19 mean held 6 s
+     vs as drawn         mean -3.3 [-21.6, 19.3] middle -31.0 [-62.0, 37.0] slow tenth 0 [-39, 77]
+     vs two short links  mean 3.4 [-6.0, 16.0] middle 0.0 [-24.0, 24.5] slow tenth -4 [-40, 74]
+     fr full 0.00 [0.0, 0.0] south 11.22 [10.42, 12.07] m/h 263 [252, 272] stops/h 3.5 [2.04, 4.99] stand 4% [0.018, 0.06] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 9.5
+as drawn, no west siding         n   48 unsafe 0 stuck 0 | mean  186.9 [170.0, 205.0] mid  191.0 [151.5, 204.0] slow10  252.0 [215, 270] | held 0.38 mean held 20 s
+     vs as drawn         mean 0.5 [-2.2, 4.9] middle 0.0 [0.0, 6.0] slow tenth 0 [-20, 29]
+     vs two short links  mean 7.2 [-8.6, 21.9] middle 31.0 [-27.0, 64.0] slow tenth -4 [-43, 45]
+     fr full 6.15 [5.43, 6.94] south 8.76 [8.01, 9.51] m/h 248 [238, 260] stops/h 4.3 [2.67, 5.79] stand 5% [0.027, 0.081] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 9.6
+two short links, no west siding  n   48 unsafe 0 stuck 0 | mean  175.3 [157.6, 194.6] mid  160.0 [129.0, 207.0] slow10  250.0 [219, 270] | held 0.17 mean held 8 s
+     vs as drawn         mean -11.1 [-26.0, 5.0] middle -31.0 [-62.0, 16.0] slow tenth -2 [-46, 38]
+     vs two short links  mean -4.4 [-7.4, -1.7] middle 0.0 [-25.0, 0.0] slow tenth -6 [-19, 0]
+     fr full 0.11 [0.0, 0.44] south 10.07 [9.14, 11.12] m/h 250 [242, 258] stops/h 4.0 [2.52, 5.61] stand 3% [0.013, 0.047] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 0.00 hours 9.4
+
+PHASE 3
+as drawn                         n  192 unsafe 0 stuck 0 | mean   95.0 [85.8, 104.6] mid  129.0 [46.0, 129.0] slow10  136.0 [136, 136] | held 0.01 mean held 0 s
+     vs two short links  mean 1.6 [-5.3, 9.0] middle 0.0 [-83.0, 70.0] slow tenth 0 [0, 0]
+     fr full 2.85 [2.72, 2.98] south 2.66 [2.49, 2.83] m/h 167 [157, 176] stops/h 6.0 [5.5, 6.6] stand 43% [0.403, 0.463] rev/h 0.00
+     pa full 1.85 [1.56, 2.12] south 1.82 [1.52, 2.13] m/h 121 [108, 132] stops/h 4.8 [4.41, 5.27] stand 59% [0.552, 0.63] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 3.04 hours 68.1
+two short links                  n  192 unsafe 0 stuck 0 | mean   93.3 [84.6, 102.6] mid  129.0 [46.0, 129.0] slow10  136.0 [136, 136] | held 0.00 mean held 0 s
+     vs as drawn         mean -1.6 [-9.0, 5.3] middle 0.0 [-70.0, 83.0] slow tenth 0 [0, 0]
+     fr full 0.00 [0.0, 0.0] south 1.50 [1.22, 1.77] m/h 136 [127, 144] stops/h 5.4 [5.06, 5.84] stand 50% [0.471, 0.53] rev/h 0.00
+     pa full 0.00 [0.0, 0.0] south 0.51 [0.31, 0.72] m/h 113 [104, 119] stops/h 5.1 [4.73, 5.51] stand 58% [0.562, 0.611] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 2.63 hours 68.0
+double track                     n  192 unsafe 0 stuck 0 | mean   91.1 [82.9, 99.4] mid  112.0 [46.0, 129.0] slow10  136.0 [136, 136] | held 0.00 mean held 0 s
+     vs as drawn         mean -3.9 [-11.0, 1.1] middle -17.0 [-83.0, 39.5] slow tenth 0 [0, 0]
+     vs two short links  mean -2.3 [-7.9, 1.8] middle -17.0 [-83.0, 44.0] slow tenth 0 [0, 0]
+     fr full 0.00 [0.0, 0.0] south 2.36 [2.15, 2.55] m/h 147 [137, 158] stops/h 5.1 [4.79, 5.45] stand 48% [0.44, 0.512] rev/h 0.00
+     pa full 0.00 [0.0, 0.0] south 2.05 [1.78, 2.28] m/h 128 [120, 136] stops/h 5.2 [4.8, 5.59] stand 57% [0.541, 0.595] rev/h 0.00
+     passes/h {'bs': 0.15, 'met': 0.35} all 0.50 [0.32, 0.69] runs with pass 18% beer rev/h 2.09 hours 67.9
+as drawn, no west siding         n  192 unsafe 0 stuck 0 | mean   97.3 [87.4, 108.1] mid  129.0 [46.0, 129.0] slow10  136.0 [136, 150] | held 0.02 mean held 0 s
+     vs as drawn         mean 2.3 [-6.0, 10.5] middle 0.0 [-52.5, 63.5] slow tenth 0 [0, 14]
+     vs two short links  mean 4.0 [-3.3, 11.9] middle 0.0 [-71.5, 74.0] slow tenth 0 [0, 14]
+     fr full 2.83 [2.69, 2.96] south 2.57 [2.4, 2.72] m/h 169 [161, 177] stops/h 5.9 [5.43, 6.27] stand 42% [0.391, 0.446] rev/h 0.00
+     pa full 2.05 [1.8, 2.33] south 2.05 [1.76, 2.38] m/h 126 [116, 137] stops/h 4.7 [4.32, 5.15] stand 58% [0.549, 0.614] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 3.14 hours 68.2
+two short links, no west siding  n  192 unsafe 0 stuck 0 | mean   92.6 [83.5, 103.0] mid  129.0 [46.0, 129.0] slow10  136.0 [136, 136] | held 0.00 mean held 0 s
+     vs as drawn         mean -2.4 [-9.9, 3.8] middle 0.0 [-83.0, 35.5] slow tenth 0 [0, 0]
+     vs two short links  mean -0.7 [-7.8, 8.2] middle 0.0 [-83.0, 30.5] slow tenth 0 [0, 0]
+     fr full 0.00 [0.0, 0.0] south 1.62 [1.36, 1.86] m/h 136 [128, 144] stops/h 5.3 [4.9, 5.79] stand 50% [0.474, 0.532] rev/h 0.00
+     pa full 0.00 [0.0, 0.0] south 0.66 [0.43, 0.89] m/h 115 [108, 122] stops/h 4.9 [4.53, 5.22] stand 58% [0.56, 0.604] rev/h 0.00
+     passes/h {} all 0.00 [0.0, 0.0] runs with pass 0% beer rev/h 2.10 hours 67.9
+written results/summary_final.json

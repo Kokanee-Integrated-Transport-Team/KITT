@@ -120,8 +120,9 @@ def gap_settings(G, J, cuts, comp, col):
     return R
 
 def cycle_through(G, J, joint):
-    """shortest loop of track that uses one joint: path between its two pieces without that joint, plus the joint.
-    Returns (pieces on the loop, number of swaps): odd = rails of opposite polarity meet somewhere on it"""
+    """shortest cycle of joined sections that uses one joint: path between its two pieces without that joint, plus the joint.
+    A check of the joint graph: a train cannot run every such cycle, because some pass a turnout from leg to leg.
+    Returns (pieces on the cycle, number of swaps): odd = no consistent rail polarity on it"""
     (a, ea), (b, eb) = joint; adj = {k: [] for k in G}
     for j in J:
         if j == joint: continue
@@ -137,7 +138,8 @@ def cycle_through(G, J, joint):
 
 def cycles(name, L, sel):
     G, _ = pieces(L, {}); J = joints(G, [])
-    say(f'--- {name}: the shortest loop of track through each joint named (no gaps). Odd number of swaps = opposite rails meet on it')
+    say(f'--- {name}: the shortest cycle of joined sections through each joint named (no gaps; a check of the joint graph: a train cannot run all of them, '
+        'because some pass a turnout from leg to leg). Odd number of swaps = no consistent rail polarity on the cycle')
     for j in J:
         (a, ea), (b, eb) = j
         if any({a, b} == set(x) for x in sel):
@@ -149,7 +151,16 @@ def analyse(name, L, gaps, note=''):
     G, cuts = pieces(L, gaps); gp = [c[2] for c in cuts.values()]
     J = joints(G, gp); col, bad, adj = colour(G, J); sh = rails(G, gp)
     say(f'  sections/pieces {len(G)}, joints {len(J)}, gaps {len(gaps)}: {", ".join(f"{g} on {s} at {p}" for g, (s, p) in gaps.items()) or "none"}')
-    say(f'  check 1 (colouring): opposite rails meet at {len(bad)} joint(s): {[f"{a[0]}{a[1]}-{b[0]}{b[1]}" for a, b in bad]}')
+    if bad:
+        import random
+        seen = set()
+        for seed in range(40):                                                   # the same colouring started from other sections
+            ks = list(G); random.Random(seed).shuffle(ks); seen.add(len(colour({k: G[k] for k in ks}, J)[1]))
+        say(f'  check 1 (colouring): NO assignment of rail polarity exists (short circuit). The colouring meets a contradiction at {len(bad)} joint(s) '
+            f'{[f"{a[0]}{a[1]}-{b[0]}{b[1]}" for a, b in bad]}; started from 40 other section orders it meets one at {min(seen)} to {max(seen)}: '
+            'the number and places depend on the section it starts from and do not locate the fault')
+    else:
+        say('  check 1 (colouring): a consistent assignment of rail polarity exists (0 conflicts)')
     say(f'  check 2 (rails followed): sections with both rails joined: {sh}')
     C, comp, lens = districts(G, J, gaps, cuts)
     if gaps:

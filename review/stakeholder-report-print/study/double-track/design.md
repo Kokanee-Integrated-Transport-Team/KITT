@@ -6,7 +6,7 @@
 
 **Line names.** Present names only (D-827 (3)): Windermere Line (wellness room loop), Nelson Line (kitchen loop), BC Rail Port Line (office loop), Fort Langley wye.
 
-**Source keys.** [MAP] `layout-map/index.html` line 202 (track paths) and line 114 (outline). [VAR] `study/layout-study/variants.py` line 22 (TB, TS, S2) and the comment above it (S2 spacing). [TD] `study/turning/turning-design.md`. [PRC] `study/layout-study/prices.json` and `prices.md`. [G] `rev100/facts/G-hatches-layout.md` (row G-nnn). [P100] `rev100/pages/100-layout-map`. Map units: x east, y south, 36.1 units per metre ([TD] lines 57 to 60); curves are sketches, plus or minus 15 %. All lengths below are calculated by `geom.py` from the path data, unless a source is named.
+**Source keys.** [MAP] `layout-map/index.html` line 202 (track paths), line 104 (outline) and line 114 (hatches). [VAR] `study/layout-study/variants.py` line 22 (TB, TS, S2) and the comment above it (S2 spacing). [TD] `study/turning/turning-design.md`. [PRC] `study/layout-study/prices.json` and `prices.md`. [G] `rev100/facts/G-hatches-layout.md` (row G-nnn). [P100] `rev100/pages/100-layout-map`. Map units: x east, y south, 36.1 units per metre ([TD] lines 57 to 60); curves are sketches, plus or minus 15 %. All lengths below are calculated by `geom.py` from the path data, unless a source is named.
 
 ## 1. Geometry
 
@@ -25,8 +25,8 @@
 - **Track B total**, T2 to the kitchen west side: 13.88 m (45 ft 7 in). Parallel straight on the east side: 3.04 m (10 ft); on the south side, corner to X2: 6.88 m (22 ft 7 in).
 - **How each end loop joins.** North: the wellness room loop keeps the turnout TE after B (WE to E1 and N2), so the Phase 1 loop stays closed. Its west end N2 now also leads, over T2 and B1, onto track B. So the loop joins track A at TE and track B at T2: one end on each track. South: track A runs straight on from S1 into the arrival track ARRS (BC Rail Port Line); track B curves north into the kitchen west side WC, which leads over the Fort Langley wye to the other end of the Port Line. One end on each track.
 - **Taken out against the layout as drawn:** turnout TS at the end of S1 (A no longer branches there); the curve WLOW (0.97 m) whose place B3 takes; the west siding WB (2.93 m) and its turnouts CS and CN, because B3 joins the west side 7.2 units (0.20 m, 8 in) north of where CS stands; WC is 0.20 m shorter; the south-east corner of A is redrawn (1.3). The Creston and Nelson sidings (CR, NL) cannot be built: they are drawn 20.4 units inside track A and would cross track B.
-- **Why track B is inside, not outside as S2.** N2 lies inside the loop. An outside east track would have to cross track A to reach the wellness room loop (a diamond crossing, which no source has), and its centre would lie 0.19 m (7 in) from the outline at x 907.2. Track B must therefore run inside on the south side as well. The layout study's S2 (outside S1, 9.34 m, [VAR]) does not fit this double track; the inside track along the south side replaces it.
-- **Coordinator's figure of about 4.5 m for the east side.** Wall line to the south-east corner is 4.51 m (P100 sources). Track B on the east side is 4.44 m (B1 plus the straight to the corner), of which 3.04 m runs parallel.
+- **Why track B is drawn inside.** Track B is drawn inside because it is joined to N2 at T2, so that the wellness room loop has one end on each track. This is a design choice, not a proven need. An outside track joined to track A by a turnout south of hatch 2 (as S2 joins S1, [VAR]) needs no crossing at that join; it was not drawn or checked here. Its centre would lie 0.19 m (7 in) from the outline at x 907.2; G-183 asks 44 mm beside a track centre, and no source read here gives a rule that 0.19 m breaks. Wall lift at C on the wall side of an outside track, and a shelf at 0.19 m from the outline: not known (coordinator). The layout study's S2 (outside S1, 9.34 m, [VAR]) is not used in this double track; the inside track along the south side takes its place.
+- **Coordinator's figure of about 4.5 m for the east side.** Wall line to the south-east corner is 4.51 m (P100 sources). Track B on the east side is 4.48 m (14 ft 8 in): B1 1.52 m plus the straight from X1 (y 332) to the corner (y 438.8), 106.8 map units = 2.96 m (calc, `geom.json` DT_paths B1 and B2). Of this, 3.04 m (from the end of B1's arc at y 329 to the corner) runs parallel.
 
 ### 1.2 Track centres and crossover length
 
@@ -46,7 +46,7 @@
 |---|---|---|
 | Hatch 2 | No new track through hatch 2: the opening keeps the two tracks of today (WE to E1 and N2, the legs of TE). B1 starts on N2 0.52 m (20 in) south of the wall line and runs south and east of it | calc |
 | Gap W-G3 | W-G3 (877, 293) [TD] lies on N2 between T2 and TE: 0.77 m (30 in) from T2, 0.50 m (20 in) beyond the end of the 0.26 m turnout; [TD] line 81 asks 0.34 m or more | calc |
-| N2 west of T2 | 1.48 m (4 ft 10 in) left between T2 and TL; a beer train needs 1.16 m (the bypass at A, [TD] line 252) | calc |
+| N2 west of T2 | 1.48 m (4 ft 10 in) left between T2 and TL; a 6-car beer train is 1.34 m (G-118); the siding at A has 1.16 m clear ([TD] line 252) | calc |
 | Hatch 2 triangle (place confirmed by the host, D-826 (1)) | B1 takes TB's corner and turnout place. TB and B1 cannot both be built (they leave T2 in the same direction). The triangle becomes TE, T2 and X1: TB's turnout K1 on E1 is replaced by X1 | calc; geometry proposed |
 | The door | [TD] line 119 asks to check door swing, sprinklers and the free corner at the TB corner. B1 uses the same corner, 0.91 m instead of 1.09 m. Door position: not known | site visit |
 | The shelf | Corner shelf for B1: about 1.0 m by 1.0 m (B1 spans 0.91 m east to west and 1.0 m north to south) plus 44 mm beside each track centre (G-183). Double track shelf on the east and south sides: at least 0.249 m + 2 x 44 mm = 0.337 m (13 in) wide. Phase 2 supports are "rough only" (P100 sources, PR 289); loads of 19 kg/m single shelf and 25 kg/m at 500 mm wide (G-182) | calc; supports not checked (track supports designer) |
@@ -73,9 +73,9 @@ A single crossover joins the two tracks for two of the four moves. The hands cho
 | Train from the kitchen west side (B eastbound) to C or into the wellness room | B to A at X2 |
 | Train on A northbound (from ARRS) to T2, to change its direction of travel at the hatch 2 triangle | A to B at X1 |
 | Overtake a train standing on B | at X1 and X2, either direction |
-| Overtake a train standing on A | **not possible** with these hands |
+| Pass a train standing on A | on B for trains between T2 and the kitchen west side, either direction, no crossover used (track B is a through route of its own: N2b, T2, B1, B2, B3, WC). Not possible for a train behind it on A (from TE, or from ARRS), and not possible towards ARRS, with these hands |
 
-- So the rule that follows: long trains stand on track B, beer trains use track A, where C is.
+- So the rule that follows: long trains stand on track B, beer trains use track A, where C is. Reason: a train behind a train standing on B between the crossovers moves to A at X1 (southbound) or X2 (eastbound) and passes it, in both directions; a train standing on A cannot be passed by a train behind it on A, and a train on B cannot get past it towards ARRS.
 - The other two moves at each end need a second crossover of the opposite hand (two more turnouts each) or a double crossover (four turnouts and a diamond crossing, no price on record). Not in this design.
 - Changing direction of travel: N2 eastbound over T2, B1 and X1 onto A southbound; A northbound over X1, B1 and T2 onto N2 westbound. The same moves as TB gives ([TD] section 3.3), plus B southbound directly.
 
@@ -116,28 +116,30 @@ Then, for each district between gaps, the setting it needs at each of its gaps. 
 
 | Layout | No gaps | With gaps | Gaps | Reversing districts |
 |---|---|---|---|---|
-| (a) As drawn | opposite rails meet at 4 joints (check 1); check 2 finds both rails joined (a short) | **clean**, both checks | W-G1, W-G2, W-G3, W-G4, P-G1, P-G2, P-G3 ([TD] table) | Windermere (15.21 m of track), Port (46.91 m, office sidings included) |
-| (b) Two short links | opposite rails meet at 5 joints | **clean** | the same seven, P-G3 on the redrawn arrival curve, plus P-G4 on the TS leg | the same two; without P-G4 two Port gaps face opposite rails |
-| (c) Double track | opposite rails meet at 4 joints | **clean** with the same seven gaps as (a); W-G3 on N2 between T2 and TE | none at X1, none at X2, none at T2 | the same two; no third output |
-| (c) plus arrival link | opposite rails meet at 4 joints | **clean** | seven of (a), P-G3 on the arrival curve, P-G4 on the link | the same two |
+| (a) As drawn | short circuit: no assignment of rail polarity exists (both checks). The colouring meets a contradiction at 4 joints; their number and places depend on the section it starts from and do not locate the fault | **clean**, both checks | W-G1, W-G2, W-G3, W-G4, P-G1, P-G2, P-G3 ([TD] table) | Windermere (15.21 m of track), Port (46.91 m, office sidings included) |
+| (b) Two short links | short circuit: no assignment of rail polarity exists (both checks). The colouring meets a contradiction at 5 joints; their number and places depend on the section it starts from and do not locate the fault | **clean** | the same seven, P-G3 on the redrawn arrival curve, plus P-G4 on the TS leg | the same two; without P-G4 two Port gaps face opposite rails |
+| (c) Double track | short circuit: no assignment of rail polarity exists (both checks). The colouring meets a contradiction at 4 joints; their number and places depend on the section it starts from and do not locate the fault | **clean** with the same seven gaps as (a); W-G3 on N2 between T2 and TE | none at X1, none at X2, none at T2 | the same two; no third output |
+| (c) plus arrival link | short circuit: no assignment of rail polarity exists (both checks). The colouring meets a contradiction at 4 joints; their number and places depend on the section it starts from and do not locate the fault | **clean** | seven of (a), P-G3 on the arrival curve, P-G4 on the link | the same two |
 
+- **Order of the colouring.** Started from 40 other section orders, the colouring meets a contradiction at 2 to 4 joints in (a), 4 to 7 in (b), 3 to 7 in (c) and 4 to 8 in (c) plus arrival link (`polarity_result.txt`). The joints it names are where the walk of the graph meets a contradiction, not where the fault is. The no-gap result rests on the fact that no assignment exists, which check 2 confirms independently: both rails of every section are joined.
+- **Where opposite rails face each other with the gaps in.** With the seven gaps of (c) (eight with the arrival link), the main district is one consistent piece that includes T2, B1, track B, both crossovers and track A from W-G4 to P-G3 (`polarity_result.txt`, "DT with the seven gaps"). Opposite rails then face each other only across a district gap whose setting is the other one: W-G1 and W-G4 when the Windermere district is set W, W-G2 and W-G3 when it is set N; P-G1 and P-G3 when the Port district is set Y, P-G2 (and P-G4 with the arrival link) when it is set M. No joint at T2, X1 or X2 is among them.
 - **Settings found at each gap match [TD]'s table:** W-G1 and W-G4 one setting (N), W-G2 and W-G3 the other (W); P-G1 and P-G3 one (M), P-G2 and P-G4 the other (Y). Unchanged in (c).
 - **Every gap of (c) is needed.** Taken out one at a time (each of the seven): the district is then joined to the main district and cannot flip, and two of its remaining gaps have rails of opposite polarity facing each other; a wheel on either shorts the track. This is [TD] section 2.1, "All gaps of a district are needed", confirmed for the new track graph.
 - **Wheels and lit cars** bridge a gap as [TD] section 5.1 says; the rule "all gaps of a district that have a train on them must need the same setting" (5.1) is unchanged, because the districts and gaps are unchanged.
 
 ### 3.3 The graph check
 
-Shortest loop of track through each joint of the new pieces, no gaps (`polarity_result.txt`, "--- DT"). An odd number of swaps on a loop means rails of opposite polarity meet somewhere on it.
+Shortest cycle of joined sections through each joint of the new pieces, no gaps (`polarity_result.txt`, "--- DT"). This is a check of the joint graph; a train cannot run all of these cycles, because some pass a turnout from leg to leg (N2a, WE, E1 enters and leaves WE by the same end, at the toe of TE; CM, E2, XD1 does the same at the A turnout of X1; B2, B1, XD1 at the B turnout of X1). An odd number of swaps on a cycle means no consistent rail polarity exists on it.
 
-| Joint | Swaps | Loop |
+| Joint | Swaps | Cycle of joined sections |
 |---|---|---|
 | T2: N2 west part to B1 | 1, odd | N2b, N2a, WE, E1, CM, E2, XD1, B1 |
-| X1: B1 to the diagonal | 1, odd | the same loop (the hatch 2 triangle TE, T2, X1) |
+| X1: B1 to the diagonal | 1, odd | the same cycle |
 | X2: diagonal to S1a or to B3 | 0, even | XD2, B3, B2, B1, XD1, E2, NW, S1a |
 | TE: WE to N2 | 0, even | the wellness room loop alone (Phase 1 needs no gap, as [TD] 2.1) |
 
-- The odd loop through T2 and X1 passes W-G3 (on N2a) and W-G4 (on E1). So the Windermere district breaks it, as it breaks TB's triangle in (b).
-- The loops through X2 and the Port Line pass P-G2 or P-G3; the two-colouring with the seven gaps proves that no odd loop is left anywhere.
+- **The drivable fact.** The triangle TE, T2, X1 (sides N2a, E1 with CM, B1 with the X1 diagonal; tails WE, N2b, E2) turns a train, so it has an odd swap count. W-G3 on N2a and W-G4 on E1 cut two of its three sides, so the Windermere district breaks it, as it breaks TB's triangle in (b). Checked by hand against `geom.json` DT_paths and in `polarity_result.txt`.
+- The cycles through X2 and the Port Line pass P-G2 or P-G3; the two-colouring with the seven gaps proves that no odd cycle is left anywhere.
 
 ### 3.4 The coordinator's reading, tested
 
@@ -145,10 +147,10 @@ Reading: "each crossover joins rails of opposite polarity and needs a reversing 
 
 - **Pure two-loop line** (layout DOG in the scripts: only the wellness room loop, the double track and the office loop, no TE, no lounge triangle, no kitchen north side, wye with its WYE leg only; a test case, not a proposal):
   - without the crossovers: clean, no gap. **Confirmed:** the loops need none.
-  - with the crossovers: odd loops through each crossover (for example WE, the room, L2, N2, B1, XD1, E2, CM, E1: 1 swap). **Confirmed:** each crossover joins rails of opposite polarity.
+  - with the crossovers: odd cycles of joined sections through each crossover (for example WE, the room, L2, N2, B1, XD1, E2, CM, E1: 1 swap; a joint graph cycle, which passes the A turnout of X1 from leg to leg). **Confirmed:** each crossover joins rails of opposite polarity.
   - crossover diagonals cut at both ends: clean on paper, but the piece between the gaps is 0.88 m (35 in) in the test (1.47 m diagonal), shorter than a 6-car beer train (1.34 m, G-118) and far shorter than FREIGHT-01 (5.1 m). A train then bridges both gaps of one district at once and shorts the track ([TD] 5.1 counts the full train length). **Refuted** as a working design.
   - both loops cut off instead (gaps on E1 and N2 at the north, on ARRS and WC at the south): clean; north loop 15.18 m, south loop 48.81 m of track, both longer than every train. So with crossovers **the loops must be the reversing sections**, the opposite of "the loops need none".
-- **Double track as proposed here (c)**, with TE, the lounge triangle, the kitchen north side and the wye kept: the two districts of the layout as drawn already break every odd loop. X1 and X2 then join rails of the **same** polarity, and need no gap and no reversing section of their own. Cutting only the crossover diagonals leaves opposite rails meeting at the wye and the lounge triangle. **Refuted for (c).**
+- **Double track as proposed here (c)**, with TE, the lounge triangle, the kitchen north side and the wye kept: the two districts of the layout as drawn already break every odd cycle. X1 and X2 then join rails of the **same** polarity, and need no gap and no reversing section of their own. Cutting only the crossover diagonals leaves a short circuit (no assignment of rail polarity exists, both checks): the Fort Langley wye and the lounge triangle still turn trains and nothing then breaks their odd cycles. **Refuted for (c).**
 
 ### 3.5 What this needs on site
 

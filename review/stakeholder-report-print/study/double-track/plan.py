@@ -46,6 +46,8 @@ for k, d in L.items():
     path(v.d(d), GREY, 3.4)
 path(v.d(L['L3']), GREY, 3.4)
 for k in NEW: path(v.d(L[k]), BLUE, 3.6)
+CORNER_A = L['S1a'].split(' H')[0]                                      # redrawn corner of track A (geom.py, S1a up to its straight)
+path(v.d(CORNER_A), INK, 3.6)
 # turnouts
 TO = {'T2': (geom.XT2, 296), 'X1 (B)': (geom.XB, geom.YX1B), 'X1 (A)': (891.4, geom.YX1A), 'X2 (A)': (geom.XX2A, 469.8), 'X2 (B)': (geom.XX2B, geom.YB)}
 OLD = [(891.4, 264), (804, 147.5), (868, 147.5), (725, 296), (796, 296), (760.5, 262), (608, 296), (528, 296), (568, 352), (452, 386.2), (180, 386.2), (180, 296), (463, 296)]
@@ -69,7 +71,7 @@ text(X(883), Y(258), 'TE', 13, INK, 600, 'end')
 text(X(900), Y(302), 'W-G4', 12, RED, 600); text(X(869), Y(289.5), 'W-G3', 12, RED, 600, 'end')
 text(X(755), Y(282), 'W-G1', 12, RED, 600, 'end'); text(X(774), Y(282), 'W-G2', 12, RED, 600)
 text(X(910), Y(452), 'corner of A', 12, '#5a5b60', 600, 'start'); text(X(910), Y(460), 'redrawn,', 12, '#5a5b60', 400, 'start'); text(X(910), Y(468), '0.86 m (34 in)', 12, '#5a5b60', 400, 'start')
-text(X(905), Y(402), 'C (kitchen', 13, INK, 600, 'start'); text(X(905), Y(411), 'east wall):', 13, INK, 400, 'start'); text(X(905), Y(420), 'on track A,', 13, INK, 400, 'start'); text(X(905), Y(429), 'south of X1', 13, INK, 400, 'start')
+text(X(910), Y(402), 'C (kitchen', 13, INK, 600, 'start'); text(X(910), Y(411), 'east wall):', 13, INK, 400, 'start'); text(X(910), Y(420), 'on track A,', 13, INK, 400, 'start'); text(X(910), Y(429), 'south of X1', 13, INK, 400, 'start')
 text(X(866), Y(392), 'track A', 13, '#5a5b60', 600, 'end'); line(X(866), Y(390), X(891.4) - 2, Y(395), '#5a5b60')
 text(X(874), Y(412), 'track B, centres 0.25 m (10 in)', 13, BLUE, 600, 'end'); text(X(874), Y(421), 'from track A', 13, BLUE, 400, 'end'); line(X(874), Y(410), X(882.4) - 2, Y(408), BLUE)
 text(X(856), Y(445), f'corner radius {lab(geom.R_C/U)}', 12, BLUE, 400, 'end'); line(X(856), Y(443), X(866), Y(452), BLUE)
@@ -78,9 +80,9 @@ text(X(910), Y(318), 'hatch 2', 12, INK, 600); text(X(910), Y(326), 'triangle:',
 mid = (geom.XX2B + 860.4) / 2
 text(X(700), Y(400), f'track B: {lab(geom.metres(L["B1"]) + geom.metres(L["B2"]) + geom.metres(L["B3"]))}, T2 to the kitchen west side', 13, BLUE, 600, 'middle')
 text(X(700), Y(409), f'{lab(geom.metres(L["B2"]))} of it between the crossovers', 13, BLUE, 400, 'middle')
-text(X(640), Y(486), 'crossover X2', 13, BLUE, 600, 'middle'); text(X(640), Y(495), lab(geom.metres(L['XD2'])), 13, BLUE, 400, 'middle')
-text(X(562), Y(420), 'B joins the kitchen', 13, BLUE, 600, 'end'); text(X(562), Y(429), f'west side, radius {lab(geom.R_C/U)}', 13, BLUE, 400, 'end'); line(X(563), Y(428), X(571), Y(446), BLUE)
-text(X(605), Y(445), 'kitchen west wall', 12, '#5a5b60', 400, 'start', -90)
+text(X(640), Y(480.5), 'crossover X2', 13, BLUE, 600, 'middle'); text(X(640), Y(489), lab(geom.metres(L['XD2'])), 13, BLUE, 400, 'middle')
+text(X(611), Y(433), 'B joins the kitchen', 13, BLUE, 600, 'start'); text(X(611), Y(442), f'west side, radius {lab(geom.R_C/U)}', 13, BLUE, 400, 'start'); line(X(610), Y(445), X(577), Y(452), BLUE)
+text(X(605), Y(438), 'kitchen west wall', 12, '#5a5b60', 400, 'start', -90)
 text(X(548), Y(470), 'P-G3', 12, RED, 600, 'end'); text(X(556), Y(296.5) - 8 / 2, '', 12)
 text(X(574), Y(290), 'P-G1', 12, RED, 600); text(X(556), Y(318), 'P-G2', 12, RED, 600, 'end')
 text(X(612), Y(518), 'removed against the layout as drawn: turnout TS at the end of S1, the west siding (WB) and its turnouts CS and CN;', 12, INK, 400)
@@ -98,9 +100,10 @@ path(f'M230 {y0} H270', BLUE, 3.6); text(280, y0 + 5, 'added: track B, crossover
 circ(560, y0, 4.6, '#fff', BLUE, 2); text(572, y0 + 5, 'added turnout (5)', 13)
 circ(720, y0, 4.2, '#fff', GREY); text(732, y0 + 5, 'turnout as drawn', 13)
 line(880, y0 - 9, 880, y0 + 9, RED, 3.2); text(892, y0 + 5, 'reversing rail gap, both rails (turning-design.md 2.2)', 13)
+path(f'M1290 {y0} H1330', INK, 3.6); text(1340, y0 + 5, 'track A, corner redrawn, 0.86 m (34 in)', 13)
 path(f'M30 {y0+28} H70', WIN, 13, .35); text(80, y0 + 33, 'Windermere district (reversing section)', 13)
 path(f'M380 {y0+28} H420', PORT, 13, .30); text(430, y0 + 33, 'Port district (reversing section)', 13)
-text(700, y0 + 33, 'No gap at X1 or X2: the two districts of the layout as drawn break every loop that would join opposite rails (polarity_dt.py).', 13)
+text(700, y0 + 33, 'No gap at X1 or X2: the two districts of the layout as drawn break every cycle of joined sections that would join opposite rails (polarity_dt.py).', 13)
 line(X(640), Y(548), X(640 + U * 5), Y(548), INK, 1.6); text(X(640 + U * 2.5), Y(548) - 6, '5 m (16 ft)', 13, INK, 400, 'middle')
 text(30, y0 + 70, 'Sources: layout-map/index.html line 202 (track as drawn); study/layout-study/variants.py (spacing of S2, 9 map units); study/turning/turning-design.md '
      '(gap places, 0.91 m advised for 85 ft cars); host minimum radius 610 mm (24 in), D-825 (2). Line names: present names only (D-827 (3)).', 12, '#5a5b60')

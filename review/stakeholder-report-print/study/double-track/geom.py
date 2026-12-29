@@ -116,7 +116,7 @@ if __name__ == '__main__':
     for a, b in (('B2', 'S1a'), ('B2', 'CM'), ('B2', 'NW'), ('B3', 'ARRS'), ('B1', 'N2a'), ('B1', 'E1'), ('B2', 'E2')):
         dd = min_dist(L[a], L[b]); print(f'  {a} to {b}: {dd:.1f} units = {dd/U:.3f} m')
     print('  B1 to the hatch 2 wall line y 277.3:', round((296 - 277.3) / U, 3), 'm (B1 starts on N2 at y 296 and runs south)')
-    print('  B at the kitchen west wall x 601: y', YB, '; opening on the map y 455 to 484 [MAP] line 114; B is', round((YB - 455) / U, 3), 'm from its north end, A', round((484 - YA) / U, 3), 'm from its south end')
+    print('  B at the kitchen west wall x 601: y', YB, '; opening on the map y 455 to 484 [MAP] line 104; B is', round((YB - 455) / U, 3), 'm from its north end, A', round((484 - YA) / U, 3), 'm from its south end')
     print('  east outline x 907.2 to A:', round((907.2 - XA) / U, 3), 'm; south outline y 495.1 to A:', round((495.1 - YA) / U, 3), 'm')
     print('  T2 to W-G3 (877, 293):', round((877 - XT2) / U, 3), 'm; minus the turnout 0.26 m:', round((877 - XT2) / U - .26, 3), 'm; N2 west of T2 to TL:', round((XT2 - 796) / U, 3), 'm')
     print('  TB as drawn would leave T2 on the same tangent as B1: radius 1.09 m against 0.914 m')

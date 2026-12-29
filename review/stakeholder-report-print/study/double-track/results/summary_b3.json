@@ -1,0 +1,377 @@
+{
+ "files": [
+  "results/sim_b3.jsonl"
+ ],
+ "boot": 4000,
+ "jobs_per_phase": {
+  "3": 384
+ },
+ "rows": {
+  "3": [
+   {
+    "layout": "as drawn",
+    "phase": 3,
+    "runs": 384,
+    "unsafe": 0,
+    "unsafe_ids": [],
+    "stuck": 0,
+    "stuck_ids": [],
+    "delivered": 384,
+    "mean": 349.9,
+    "middle": 328.0,
+    "slow10": 659,
+    "held_share": 0.3880208333333333,
+    "held_mean_s": 59.6328125,
+    "mean_r99": [
+     320.4,
+     381.2
+    ],
+    "middle_r99": [
+     202.0,
+     337.0
+    ],
+    "slow10_r99": [
+     643,
+     749
+    ],
+    "emean": 57.8,
+    "emiddle": 19.0,
+    "eslow10": 151,
+    "emean_r99": [
+     37.4,
+     78.3
+    ],
+    "emiddle_r99": [
+     -4.5,
+     126.0
+    ],
+    "eslow10_r99": [
+     108,
+     252
+    ],
+    "rates": {
+     "fr": {
+      "full_laps_h": 2.4647911861241383,
+      "south_laps_h": 2.3769869199517775,
+      "m_h": 157.3170221810301,
+      "stops_h": 4.822962906181838,
+      "stand_share": 0.42346704901011145,
+      "reverse_h": 0.0
+     },
+     "pa": {
+      "full_laps_h": 2.3330847868655966,
+      "south_laps_h": 2.3079978536734935,
+      "m_h": 154.07328171929115,
+      "stops_h": 4.79160423969171,
+      "stand_share": 0.43848499313593636,
+      "reverse_h": 0.0
+     },
+     "passes_h": {},
+     "passes_h_all": 0.0,
+     "runs_with_pass": 0.0,
+     "beer_reverse_h": 0.0,
+     "hours": 159.44555555555556
+    },
+    "rates_r99": {
+     "fr": {
+      "full_laps_h_r99": [
+       2.24,
+       2.68
+      ],
+      "south_laps_h_r99": [
+       2.15,
+       2.6
+      ],
+      "stops_h_r99": [
+       4.56,
+       5.13
+      ],
+      "m_h_r99": [
+       146,
+       167
+      ],
+      "stand_share_r99": [
+       0.388,
+       0.461
+      ]
+     },
+     "pa": {
+      "full_laps_h_r99": [
+       2.12,
+       2.57
+      ],
+      "south_laps_h_r99": [
+       2.09,
+       2.55
+      ],
+      "stops_h_r99": [
+       4.47,
+       5.15
+      ],
+      "m_h_r99": [
+       143,
+       166
+      ],
+      "stand_share_r99": [
+       0.4,
+       0.476
+      ]
+     },
+     "passes_h_all_r99": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "layout": "two short links",
+    "phase": 3,
+    "runs": 384,
+    "unsafe": 0,
+    "unsafe_ids": [],
+    "stuck": 0,
+    "stuck_ids": [],
+    "delivered": 384,
+    "mean": 292.1,
+    "middle": 309.0,
+    "slow10": 508,
+    "held_share": 0.3203125,
+    "held_mean_s": 32.611979166666664,
+    "mean_r99": [
+     269.5,
+     315.3
+    ],
+    "middle_r99": [
+     191.0,
+     327.0
+    ],
+    "slow10_r99": [
+     470,
+     545
+    ],
+    "dmean": -57.8,
+    "dmiddle": -19.0,
+    "dslow10": -151,
+    "dmean_r99": [
+     -78.3,
+     -37.4
+    ],
+    "dmiddle_r99": [
+     -126.0,
+     4.5
+    ],
+    "dslow10_r99": [
+     -252,
+     -108
+    ],
+    "rates": {
+     "fr": {
+      "full_laps_h": 0.006523760077850204,
+      "south_laps_h": 2.7334554726192355,
+      "m_h": 217.8883675921345,
+      "stops_h": 5.088532860723159,
+      "stand_share": 0.17309144680689129,
+      "reverse_h": 0.0
+     },
+     "pa": {
+      "full_laps_h": 0.0,
+      "south_laps_h": 2.6747416319185837,
+      "m_h": 215.7205221182649,
+      "stops_h": 4.964581419244005,
+      "stand_share": 0.16731766543621304,
+      "reverse_h": 0.0
+     },
+     "passes_h": {},
+     "passes_h_all": 0.0,
+     "runs_with_pass": 0.0,
+     "beer_reverse_h": 0.0,
+     "hours": 153.28583333333333
+    },
+    "rates_r99": {
+     "fr": {
+      "full_laps_h_r99": [
+       0.0,
+       0.03
+      ],
+      "south_laps_h_r99": [
+       2.49,
+       2.96
+      ],
+      "stops_h_r99": [
+       4.76,
+       5.48
+      ],
+      "m_h_r99": [
+       211,
+       224
+      ],
+      "stand_share_r99": [
+       0.158,
+       0.191
+      ]
+     },
+     "pa": {
+      "full_laps_h_r99": [
+       0.0,
+       0.0
+      ],
+      "south_laps_h_r99": [
+       2.45,
+       2.92
+      ],
+      "stops_h_r99": [
+       4.58,
+       5.28
+      ],
+      "m_h_r99": [
+       210,
+       222
+      ],
+      "stand_share_r99": [
+       0.149,
+       0.185
+      ]
+     },
+     "passes_h_all_r99": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   {
+    "layout": "double track",
+    "phase": 3,
+    "runs": 384,
+    "unsafe": 0,
+    "unsafe_ids": [],
+    "stuck": 0,
+    "stuck_ids": [],
+    "delivered": 384,
+    "mean": 272.8,
+    "middle": 309.0,
+    "slow10": 468,
+    "held_share": 0.24739583333333334,
+    "held_mean_s": 17.184895833333332,
+    "mean_r99": [
+     254.2,
+     291.7
+    ],
+    "middle_r99": [
+     191.0,
+     329.0
+    ],
+    "slow10_r99": [
+     428,
+     494
+    ],
+    "dmean": -77.1,
+    "dmiddle": -19.0,
+    "dslow10": -191,
+    "dmean_r99": [
+     -98.7,
+     -57.3
+    ],
+    "dmiddle_r99": [
+     -109.0,
+     40.0
+    ],
+    "dslow10_r99": [
+     -293,
+     -156
+    ],
+    "emean": -19.3,
+    "emiddle": 0.0,
+    "eslow10": -40,
+    "emean_r99": [
+     -34.6,
+     -4.6
+    ],
+    "emiddle_r99": [
+     -53.5,
+     110.0
+    ],
+    "eslow10_r99": [
+     -101,
+     7
+    ],
+    "rates": {
+     "fr": {
+      "full_laps_h": 0.0,
+      "south_laps_h": 4.172582846415668,
+      "m_h": 235.93608505338796,
+      "stops_h": 4.43708889056246,
+      "stand_share": 0.1377746592188622,
+      "reverse_h": 0.0
+     },
+     "pa": {
+      "full_laps_h": 0.0,
+      "south_laps_h": 4.093231033171629,
+      "m_h": 225.8114549485591,
+      "stops_h": 4.840460607886321,
+      "stand_share": 0.14704453069464063,
+      "reverse_h": 0.0
+     },
+     "passes_h": {
+      "bs": 0.19176688200642528,
+      "met": 0.892707898995428,
+      "ls": 0.04628855772568886
+     },
+     "passes_h_all": 1.1307633387275422,
+     "runs_with_pass": 0.3515625,
+     "beer_reverse_h": 0.0,
+     "hours": 151.2252777777778
+    },
+    "rates_r99": {
+     "fr": {
+      "full_laps_h_r99": [
+       0.0,
+       0.0
+      ],
+      "south_laps_h_r99": [
+       4.0,
+       4.33
+      ],
+      "stops_h_r99": [
+       4.13,
+       4.75
+      ],
+      "m_h_r99": [
+       230,
+       242
+      ],
+      "stand_share_r99": [
+       0.123,
+       0.155
+      ]
+     },
+     "pa": {
+      "full_laps_h_r99": [
+       0.0,
+       0.0
+      ],
+      "south_laps_h_r99": [
+       3.93,
+       4.26
+      ],
+      "stops_h_r99": [
+       4.51,
+       5.16
+      ],
+      "m_h_r99": [
+       221,
+       231
+      ],
+      "stand_share_r99": [
+       0.132,
+       0.162
+      ]
+     },
+     "passes_h_all_r99": [
+      0.94,
+      1.34
+     ]
+    }
+   }
+  ]
+ }
+}

@@ -7,6 +7,8 @@ One order per run after its own warm start (m3.js). The same job (phase, order, 
 Rounds add seeds, so a later round extends an earlier one in the same results file:
   r1: Phase 2 seeds 1 to 24, Phase 3 seeds 1 to 6 (= runlist_dt.json)     r2: Phase 2 seeds 25 to 72, Phase 3 seeds 7 to 12
   r3: Phase 2 seeds 73 to 120, Phase 3 seeds 13 to 18                      eq: a small set for the equality check
+  r4: Phase 2 only, seeds 121 to 360 (Phase 2 runs are short; narrows the Phase 2 ranges)
+  b3: Phase 3 only, the three layouts of the study, seeds 1 to 12, for run3.py (third beer train BEER-03 on)
 Layouts: the three of the study, plus the two controls without the west siding (the double track has none).
 Run: python mkrunlist_sim.py, then python run.py runlist_sim.json ../results/sim.jsonl 3 2400 --long --round r1"""
 import json, os
@@ -25,6 +27,8 @@ for rn, (s2, s3) in SEEDS.items():
         C += [dict(tier=1, layout=l['id'], phase=2, load='A', act='b', to='b', mixes=['>', '<'], seeds=list(s2))]
         C += [dict(tier=1, layout=l['id'], phase=3, load='A', act='bd', to=t, mixes=MIX16, seeds=list(s3)) for t in 'bd']
     R[rn] = dict(cells=C)
+R['r4'] = dict(cells=[dict(tier=1, layout=l['id'], phase=2, load='A', act='b', to='b', mixes=['>', '<'], seeds=list(range(121, 361))) for l in L])
+R['b3'] = dict(cells=[dict(tier=1, layout=l['id'], phase=3, load='A', act='bd', to=t, mixes=MIX16, seeds=list(range(1, 13))) for l in L[:3] for t in 'bd'])
 C = []
 for l in L[:3]:
     C += [dict(tier=1, layout=l['id'], phase=2, load='A', act='b', to='b', mixes=['>', '<'], seeds=[1, 2])]

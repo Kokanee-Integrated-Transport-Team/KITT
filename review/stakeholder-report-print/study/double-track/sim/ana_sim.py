@@ -109,11 +109,12 @@ for ph in sorted(by):
         lr = {}
         for t in LONG:
             if t not in row['rates']: continue
-            fl, sl, st = [], [], []
+            fl, sl, st, mh, ss = [], [], [], [], []
             for B in boots[:1000]:
                 sub = [rs[i] for i in B]; rr = rates(sub)
-                fl.append(rr[t]['full_laps_h']); sl.append(rr[t]['south_laps_h']); st.append(rr[t]['stops_h'])
-            lr[t] = dict(full_laps_h_r99=[round(x, 2) for x in rng(fl)], south_laps_h_r99=[round(x, 2) for x in rng(sl)], stops_h_r99=[round(x, 2) for x in rng(st)])
+                fl.append(rr[t]['full_laps_h']); sl.append(rr[t]['south_laps_h']); st.append(rr[t]['stops_h']); mh.append(rr[t]['m_h']); ss.append(rr[t]['stand_share'])
+            lr[t] = dict(full_laps_h_r99=[round(x, 2) for x in rng(fl)], south_laps_h_r99=[round(x, 2) for x in rng(sl)], stops_h_r99=[round(x, 2) for x in rng(st)],
+                         m_h_r99=[round(x) for x in rng(mh)], stand_share_r99=[round(x, 3) for x in rng(ss)])
         pa = []
         for B in boots[:1000]:
             pa.append(rates([rs[i] for i in B])['passes_h_all'])
@@ -133,7 +134,7 @@ for ph, rows in summary.items():
         for t in LONG:
             if t in rt:
                 x = rt[t]; y = r['rates_r99'][t]
-                print('     %s full %.2f %s south %.2f %s m/h %.0f stops/h %.1f %s stand %.0f%% rev/h %.2f' % (t, x['full_laps_h'], y['full_laps_h_r99'], x['south_laps_h'], y['south_laps_h_r99'], x['m_h'], x['stops_h'], y['stops_h_r99'], 100*x['stand_share'], x['reverse_h']))
+                print('     %s full %.2f %s south %.2f %s m/h %.0f %s stops/h %.1f %s stand %.0f%% %s rev/h %.2f' % (t, x['full_laps_h'], y['full_laps_h_r99'], x['south_laps_h'], y['south_laps_h_r99'], x['m_h'], y['m_h_r99'], x['stops_h'], y['stops_h_r99'], 100*x['stand_share'], y['stand_share_r99'], x['reverse_h']))
         print('     passes/h %s all %.2f %s runs with pass %.0f%% beer rev/h %.2f hours %.1f' % ({k: round(v, 2) for k, v in rt['passes_h'].items()}, rt['passes_h_all'], r['rates_r99']['passes_h_all_r99'], 100*rt['runs_with_pass'], rt['beer_reverse_h'], rt['hours']))
         if r['unsafe_ids']: print('     UNSAFE', r['unsafe_ids'])
         if r['stuck_ids']: print('     STUCK', r['stuck_ids'])

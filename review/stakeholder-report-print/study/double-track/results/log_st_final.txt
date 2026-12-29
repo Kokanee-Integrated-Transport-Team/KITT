@@ -1,0 +1,9 @@
+ran 408, left: 0, 98 s
+results file st_final_2d7f7ed1.jsonl | 408 of 408 runs done, problems 0
+  layout as drawn               runs 120  problems 0
+  layout two short links        runs 120  problems 0
+  layout double track           runs 120  problems 0
+  layout two short links lt     runs  24  problems 0
+  layout double track lt        runs  24  problems 0
+turned round: 48 of 48 | longest 1992 s
+no train can reach it: [] | no safe places: []
